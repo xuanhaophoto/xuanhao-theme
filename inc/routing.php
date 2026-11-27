@@ -2,7 +2,7 @@
 // Đường dẫn giữ y như web cũ: / · /en/ · /ja/ · /about/ · /portfolio/ (+ bản /en/, /ja/).
 if (!defined('ABSPATH')) exit;
 
-const XH_PAGES = ['about', 'portfolio', 'tai-nguyen', 'podcast', 'bang-gia', 'nhiep-anh'];
+const XH_PAGES = ['about', 'portfolio', 'tai-nguyen', 'podcast', 'bang-gia', 'nhiep-anh', 'quay-dung'];
 
 add_action('init', function () {
   add_rewrite_rule('^(en|ja)/?$', 'index.php?xh_page=home&xh_lang=$matches[1]', 'top');
