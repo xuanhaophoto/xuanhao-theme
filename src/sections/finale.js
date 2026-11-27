@@ -31,7 +31,7 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
 
     // KHÔNG ghim, KHÔNG gắn vào cuộn: mục này đúng 1 màn hình; vào tới nơi (core/snap.js dừng hẳn ở đây khi lăn 1 nhịp) là tự chạy một lần
     const tl = gsap.timeline({ paused: true });
-    ScrollTrigger.create({ trigger: sec, start: 'top 8%', once: true, onEnter: () => tl.play() });
+    ScrollTrigger.create({ trigger: sec, start: 'top 30%', once: true, onEnter: () => tl.play() });
     addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
     tl.from(leadT, { opacity: 0, x: 30, filter: 'blur(8px)', duration: 0.12 }, 0)
       .from(num, { opacity: 0, scale: 0.6, duration: 0.08 }, 0.03)
@@ -54,6 +54,6 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
       .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92)
       .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
       .to({}, { duration: 0.06 });
-    tl.duration(3.8);
+    tl.duration(3.0);
   });
 }

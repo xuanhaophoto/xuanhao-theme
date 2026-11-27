@@ -121,6 +121,7 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
       .to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78)
       .to({}, { duration: 0.02 });
     tl.duration(1.6);
+    if (import.meta.env.DEV) window.__dive = tl;
   }
 
   return { intro, dive };

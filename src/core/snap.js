@@ -4,7 +4,7 @@
 export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
   if (!lenis || reduced || mobile) return;
 
-  const DUR = 1.15;
+  const DUR = 0.9;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
   const stages = [
     { el: document.querySelector('.hero'), dive: hero?.dive },
@@ -24,12 +24,29 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
       unlockT = setTimeout(done, DUR * 1000 + 500); // phòng khi onComplete không chạy
       return;
     }
-    // Hero: chuyển cảnh ống kính chạy ĐỨNG YÊN tại chỗ (lấy nét → chui vào ống kính), xong mới trượt sang mục kế (lúc này hero đã mờ hết);
-    // lăn ngược: trượt về hero (đang trống) rồi ống kính chạy lùi (lùi ra khỏi ống kính).
-    const left = d.duration() * (dir > 0 ? 1 - d.progress() : d.progress()) * 1000;
-    if (dir > 0) { d.play(); setTimeout(() => scroll(y, 0.7, done), left); }
-    else scroll(y, 0.7, () => { d.reverse(); setTimeout(done, left); });
-    unlockT = setTimeout(done, left + 700 + 1500);
+    // Hero: chuyển cảnh ống kính chạy ĐỨNG YÊN tại chỗ (lấy nét → đi thẳng vào tâm ống kính → ống kính tắt hẳn). Hero lúc này trống nên
+    // NHẢY thẳng sang mục kế (không trượt → không lộ đường cắt nền), mục kế hiện dần. Lăn ngược: mục hiện tại mờ đi → nhảy về hero (trống) → ống kính chạy lùi.
+    const main = document.querySelector('main');
+    const left = (d.duration() / d.timeScale()) * (dir > 0 ? 1 - d.progress() : d.progress()) * 1000 + 60; // duration() là thời gian nội bộ; thời gian thật = duration / timeScale
+    if (dir > 0) {
+      d.play();
+      setTimeout(() => {
+        gsap.set(main, { opacity: 0 });
+        lenis.scrollTo(y, { immediate: true, force: true });
+        gsap.to(main, { opacity: 1, duration: 0.7, ease: 'power1.out', clearProps: 'opacity', onComplete: done });
+      }, left);
+    } else {
+      gsap.to(main, {
+        opacity: 0, duration: 0.25, ease: 'power1.in',
+        onComplete: () => {
+          lenis.scrollTo(y, { immediate: true, force: true });
+          gsap.set(main, { clearProps: 'opacity' });
+          d.reverse();
+          setTimeout(done, left);
+        },
+      });
+    }
+    unlockT = setTimeout(() => { gsap.set(main, { clearProps: 'opacity' }); done(); }, left + 2500);
   };
 
   // quyết định cho 1 nhịp lăn theo hướng dir (+1 xuống, -1 lên); trả true nếu đã xử lý
