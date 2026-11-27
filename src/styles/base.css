@@ -247,6 +247,7 @@ html.xh-in .loader__state b { --p: 1; }
 @media (prefers-reduced-motion: reduce) { .btn--book::after, .btn__rec { animation: none; } }
 .btn__outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .btn__outline rect { width: calc(100% - 1.5px); height: calc(100% - 1.5px); fill: none; stroke: #2a2118; stroke-opacity: .35; stroke-width: 1; }
+.btn__outline { display: none; } /* viền đen bên trong nút Đặt lịch (từ thời nút vuông) — nút pill đã có viền riêng */
 .menu-btn { display: none; width: 44px; height: 44px; place-items: center; color: var(--ink); }
 .menu-btn .ico { width: 30px; height: 30px; }
 .menu-btn .m-rot { transform-box: view-box; } /* xoay quanh tâm (12,12) của icon, không lệch */
