@@ -74,37 +74,20 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
       .to(af, { opacity: 0, duration: 0.5, delay: 0.9 });
   }
 
-  // desktop: ghim 500vh, mỗi 100vh một ảnh
+  // desktop: cuộn tới là tự chạy — mỗi ~4,2 giây tự chuyển ảnh kế (đủ 6 hiệu ứng máy ảnh), hết thì quay lại ảnh đầu.
+  // Không ghim, không gắn vào cuộn (2026-11-27). Bấm tên thể loại bên phải để nhảy tới ảnh đó.
   mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
     gsap.set(slides.slice(1), { autoAlpha: 0 });
     const N = slides.length;
     const tl = gsap.timeline({
+      paused: true,
       defaults: { ease: 'power2.inOut' },
-      scrollTrigger: {
-        // mỗi ảnh chỉ ~35vh cuộn: lăn 1 nấc → tự trượt sang ảnh kế (theo hướng cuộn); cuộn nhanh thì lướt qua cả 6 ảnh
-        trigger: sec, pin, start: 'top top', end: `+=${(N - 1) * 35 + 20}%`, scrub: 0.4,
-        snap: {
-          // theo hướng cuộn tới ảnh kế; lệch dưới ~2% (vừa chạm vào) thì giữ ảnh hiện tại, không nhảy cóc
-          snapTo: (p, self) => {
-            const L = Object.values(tl.labels).map((v) => v / tl.duration()).sort((a, b) => a - b);
-            const eps = 0.02;
-            if (self.direction > 0) return L.find((v) => v >= p - eps) ?? L[L.length - 1];
-            return [...L].reverse().find((v) => v <= p + eps) ?? L[0];
-          },
-          duration: { min: 0.35, max: 0.7 }, delay: 0.04, ease: 'power2.inOut', inertia: false,
-        },
-        onEnter: () => {
-          gsap.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.5, ease: 'power2.out' });
-          show(0, true);
-        },
-        onEnterBack: () => show(index < 0 ? 0 : index, false),
-        onUpdate: (self) => {
-          const t = self.progress * tl.duration();
-          let i = 0;
-          for (let k = 1; k < N; k++) if (t >= k - 0.45) i = k;
-          show(i);
-          bars.forEach((b, k) => b.style.setProperty('--p', k < i ? 1 : k === i ? 1 : 0));
-        },
+      onUpdate: () => {
+        const t = tl.time();
+        let i = 0;
+        for (let k = 1; k < N; k++) if (t >= k - 0.45) i = k;
+        show(i);
+        bars.forEach((b, k) => b.style.setProperty('--p', k <= i ? 1 : 0));
       },
     });
     tl.addLabel('s0', 0);
@@ -145,7 +128,24 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
     swapText(5, at); tl.addLabel('s5', 5);
     tl.to({}, { duration: 0.4 });
 
-    return () => { gsap.set([...slides, ...genres, numTrack], { clearProps: 'all' }); index = -1; };
+    // tự chạy khi đang nhìn thấy
+    let step = 0, timer = 0, seen = false;
+    const go = (k) => {
+      step = k;
+      if (k === 0) { tl.pause(0); gsap.fromTo(flash, { opacity: 0.6 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }); index = -1; show(0, true); }
+      else tl.tweenTo(`s${k}`, { duration: 1.1, ease: 'power2.inOut' });
+    };
+    const play = () => { clearInterval(timer); timer = setInterval(() => go((step + 1) % N), 4200); };
+    const st = ScrollTrigger.create({
+      trigger: sec, start: 'top 60%', end: 'bottom 40%',
+      onToggle: (s) => {
+        if (s.isActive) { if (!seen) { seen = true; go(0); } play(); }
+        else clearInterval(timer);
+      },
+    });
+    const pick = items.map((li, k) => { const f = () => { go(k); play(); }; li.addEventListener('click', f); return f; });
+
+    return () => { clearInterval(timer); st.kill(); items.forEach((li, k) => li.removeEventListener('click', pick[k])); tl.kill(); gsap.set([...slides, ...genres, numTrack], { clearProps: 'all' }); index = -1; };
   });
 
   // điện thoại / giảm chuyển động: từng khối hiện dần

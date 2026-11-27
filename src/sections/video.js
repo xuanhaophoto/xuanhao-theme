@@ -1,5 +1,4 @@
 import { t } from '../core/i18n.js';
-import { stepSnap } from '../core/motion.js';
 import { tc } from '../core/hud.js';
 
 // 3 clip nối liền trong reel-scrub (giây): nến & thiệp → cổng hoa → cô dâu chú rể bên sông
@@ -64,40 +63,19 @@ export function initVideo(gsap, ScrollTrigger, { mm }) {
     });
   };
 
-  // desktop: thanh cuộn = playhead, video tua theo cuộn
-  mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-    video.pause();
-    let target = 0, ready = false;
-    video.addEventListener('loadedmetadata', () => { ready = true; }, { once: true });
-    if (video.readyState >= 1) ready = true;
-    const st = ScrollTrigger.create({
-      // 3 clip = 3 bước: lăn 1 nấc sang clip kế, cuộn nhanh thì lướt qua (giống phần Nhiếp ảnh)
-      trigger: sec, pin, start: 'top top', end: '+=110%', scrub: 0.4,
-      snap: stepSnap([0, ...CLIPS.slice(1).map((c) => c.start / TOTAL), 1]),
-      onUpdate: (self) => { target = self.progress; setPlayhead(self.progress); },
-    });
-    // tua mượt: chỉ seek khi frame trước đã xong
-    let seeking = false;
-    video.addEventListener('seeked', () => { seeking = false; });
-    const tick = () => {
-      if (!ready || seeking) return;
-      const t = Math.min(target * TOTAL, (video.duration || TOTAL) - 0.04);
-      if (Math.abs(video.currentTime - t) > 0.02) { seeking = true; video.currentTime = t; }
-    };
-    gsap.ticker.add(tick);
-    setPlayhead(0);
-    return () => { gsap.ticker.remove(tick); st.kill(); };
+  // Cuộn tới là tự phát (lặp, tắt tiếng), playhead + timecode chạy theo video — không ghim, không gắn vào cuộn (2026-11-27)
+  video.loop = true; video.muted = true;
+  let on = false, lastT = -1;
+  const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) video.play().catch(() => {}); else video.pause(); }, { threshold: 0.35 });
+  io.observe(video);
+  gsap.ticker.add(() => {
+    if (!on) return;
+    const ct = video.currentTime;
+    if (ct === lastT) return;
+    lastT = ct;
+    setPlayhead(ct / (video.duration || TOTAL));
   });
-
-  // điện thoại: tự phát lặp, tắt tiếng; thanh tiến độ chạy theo video
-  mm.add('(max-width: 900px), (prefers-reduced-motion: reduce)', () => {
-    video.loop = true;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
-    io.observe(video);
-    const upd = () => { const p = video.currentTime / (video.duration || TOTAL); head.style.left = `${8 + p * (tl.clientWidth - 18)}px`; tcEl.textContent = tc(video.currentTime); };
-    video.addEventListener('timeupdate', upd);
-    return () => { io.disconnect(); video.removeEventListener('timeupdate', upd); video.loop = false; };
-  });
+  setPlayhead(0);
 
   // Showreel: màn xem trước nở ra toàn màn hình
   const modal = document.querySelector('.reel-modal');
