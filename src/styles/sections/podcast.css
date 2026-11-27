@@ -4,7 +4,7 @@
 .ep { display: flex; flex-direction: column; gap: 0; }
 .ep__cover { margin-bottom: 16px; border-radius: var(--r-md); }
 .ep__no { margin-bottom: 8px; }
-.ep__cover { position: relative; aspect-ratio: 9 / 16; border-radius: 2px; overflow: hidden; display: grid; place-items: center; background: #120d08; } /* bìa dọc nguyên khung như trang Podcast */
+.ep__cover { position: relative; aspect-ratio: 9 / 16; border-radius: var(--r-md); overflow: hidden; display: grid; place-items: center; background: #120d08; } /* bìa dọc nguyên khung như trang Podcast */
 .ep__cover b { font-family: var(--font-display); font-size: clamp(80px, 8vw, 132px); font-weight: 700; color: transparent; -webkit-text-stroke: 1.5px rgba(244,235,220,.8); letter-spacing: -0.04em; transition: transform .8s var(--ease); }
 .ep__cover--1 { background: radial-gradient(circle at 30% 20%, #e49c23, #7a4510 70%); }
 .ep__cover--2 { background: radial-gradient(circle at 70% 30%, #8a6a48, #2a2118 75%); }

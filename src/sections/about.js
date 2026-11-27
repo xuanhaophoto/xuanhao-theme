@@ -16,7 +16,7 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
 
   if (reduced) { ScrollTrigger.create({ trigger: sec, start: 'top 75%', once: true, onEnter: count }); return; }
 
-  gsap.set(frame, { clipPath: 'inset(100% 0% 0% 0%)' });
+  gsap.set(frame, { clipPath: 'inset(100% 0% 0% 0% round 20px)' });
   gsap.set(lines, { opacity: 0, y: 28 });
   gsap.set(vf, { opacity: 0, scale: 1.8 });
   gsap.set(af, { opacity: 0 });
@@ -24,7 +24,7 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
     trigger: sec, start: 'top 70%', once: true,
     onEnter: () => {
       gsap.timeline()
-        .to(frame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power4.inOut' })
+        .to(frame, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.2, ease: 'power4.inOut' })
         .fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.6, ease: 'power3.out' }, 0)
         .to(vf, { opacity: 0.9, scale: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out' }, 0.8)
         // khung AF tìm mặt: co 140→100%, nháy rồi khoá nét (bíp)
