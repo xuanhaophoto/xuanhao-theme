@@ -2,12 +2,12 @@
 .video__pin { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: calc(var(--header-h) + 16px) var(--pad-x) 48px; overflow: hidden; }
 .video__head.sec-head { margin-bottom: 32px; }
 .video__head .h2 { max-width: none; } /* phần ghim: gọn hơn để đủ chỗ cho màn xem trước */
-.video__monitor { position: relative; width: min(56vw, 66vh, 860px); aspect-ratio: 16/9; background: #120d08; border-radius: 0; overflow: hidden; box-shadow: 0 30px 70px rgba(42,33,24,.28); flex: none; }
+.video__monitor { position: relative; width: min(56vw, 66vh, 860px); aspect-ratio: 16/9; background: #120d08; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 30px 70px rgba(42,33,24,.28); flex: none; }
 .video__clip { width: 100%; height: 100%; object-fit: cover; }
-.video__tc { position: absolute; right: 14px; top: 12px; font-size: 12px; letter-spacing: .12em; color: #fff3df; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.video__tc { position: absolute; right: 14px; top: 12px; font-size: var(--fs-label); letter-spacing: .12em; color: #fff3df; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .video__reel { position: absolute; left: 16px; bottom: 16px; height: 40px; padding: 0 18px; background: rgba(244,235,220,.92); color: #2a2118; border-color: transparent; } /* nằm trên video: màu cố định, không đổi theo nền */
 .video__reel .ico { width: 16px; }
-.tl { margin-top: 24px; position: relative; width: min(72vw, 100%); background: var(--glass); border: 1px solid var(--line); border-radius: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+.tl { margin-top: 24px; position: relative; width: min(72vw, 100%); background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; flex: none; }
 .tl__ruler { position: relative; height: 18px; margin-left: 34px; font-size: 9px; letter-spacing: .06em; color: var(--ink-2); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); }
 .tl__ruler span { position: absolute; bottom: 4px; translate: -50% 0; line-height: 1; }
 .tl__ruler b { position: absolute; bottom: 0; width: 1px; height: 4px; background: rgba(42,33,24,.35); }
@@ -15,7 +15,7 @@
 .tl__track--a1 { height: 34px; }
 .tl__name { width: 24px; font-size: 10px; font-weight: 600; color: var(--ink-2); letter-spacing: .08em; }
 .tl__lane { position: relative; flex: 1; height: 100%; }
-.tl__clip { position: absolute; top: 0; height: 100%; border-radius: 0; overflow: hidden; background: var(--paper-3); border: 1.5px solid rgba(42,33,24,.35); display: flex; }
+.tl__clip { position: absolute; top: 0; height: 100%; border-radius: var(--r-xs); overflow: hidden; background: var(--paper-3); border: 1.5px solid rgba(42,33,24,.35); display: flex; }
 .tl__clip img { height: 100%; width: auto; flex: none; object-fit: cover; opacity: .9; }
 .tl__clip em { position: absolute; left: 6px; top: 3px; font-size: 9px; font-style: normal; font-weight: 600; color: #fff6e6; text-shadow: 0 1px 3px rgba(0,0,0,.7); white-space: nowrap; }
 .tl__clip--b { background: #d9c4a2; border-style: dashed; }
@@ -29,14 +29,14 @@
   .tl { width: 100%; padding: 8px; }
   .tl__ruler, .tl__track--v2, .tl__track--a1, .tl__name { display: none; }
   .tl__track { height: 6px; }
-  .tl__lane { background: var(--line); border-radius: 0; }
+  .tl__lane { background: var(--line); border-radius: var(--r-xs); }
   .tl__clip { display: none; }
   .tl__playhead { top: 8px; bottom: auto; height: 6px; left: 8px; }
   .tl__playhead::before { display: none; }
 }
 .services { padding-top: 56px; }
 .cards4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.card { position: relative; padding: 32px 28px; border-radius: 0; background: var(--glass); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; top: 0; transition: top .4s var(--ease); }
+.card { position: relative; padding: 32px 28px; border-radius: var(--r-lg); background: var(--glass); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; top: 0; transition: top .4s var(--ease); }
 .card:hover { top: -6px; }
 .card .ico { width: 32px; height: 32px; color: var(--label); }
 .card h3 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }

@@ -14,14 +14,14 @@ html.no-webgl .hero__canvas { display: none; }
 .hero__af i { border-color: var(--paper-1); width: 20px; height: 20px; }
 .hero__af.is-ok i { border-color: var(--accent); }
 /* Typography: nhãn Montserrat in hoa → câu dẫn Playfair nghiêng → tiêu đề Darker Grotesque thật lớn */
-.hero__label { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-size: 12px; letter-spacing: 0.32em; }
+.hero__label { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-size: var(--fs-label); letter-spacing: 0.32em; }
 .hero__label::before, .hero__label::after { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: 0.7; }
 .hero__title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hero__l1 { font-family: var(--font-serif); font-size: var(--fs-lead); font-weight: 400; font-style: italic; color: var(--ink-2); line-height: 1.25; }
 .hero__l2 { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; color: var(--ink); }
 .hero__foot { position: relative; margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.hero__foot strong { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; color: var(--ink); }
-.hero__scroll { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 6px; overflow: hidden; }
+.hero__foot strong { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; color: var(--ink); }
+.hero__scroll { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 6px; overflow: hidden; }
 .hero__scroll .ico { width: 16px; height: 16px; }
 .hero__scroll i { position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); animation: scrollLine 2.2s var(--ease) infinite; }
 @keyframes scrollLine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }

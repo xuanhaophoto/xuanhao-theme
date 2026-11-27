@@ -112,7 +112,7 @@
           <a class="chip" href="#front-end"><span data-icon="code"></span>Front-end</a>
           <span class="chip"><span data-icon="spark"></span>Claude AI</span>
         </div>
-        <a class="afbtn" data-l href="/about/"><span class="afbtn__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="afbtn__t">Xem thêm về mình</span><span class="afbtn__go" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+        <a class="btn btn--solid afbtn" data-l href="/about/"><span class="afbtn__t">Xem thêm về mình</span><span class="afbtn__go" aria-hidden="true"><span data-icon="arrow"></span></span></a>
       </div>
     </section>
 

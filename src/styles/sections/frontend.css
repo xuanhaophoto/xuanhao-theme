@@ -11,10 +11,10 @@
 .fe__hint-ico::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--accent); animation: fe-pulse 1.8s ease-in-out infinite; }
 @keyframes fe-pulse { 50% { transform: scale(.45); opacity: .5; } }
 
-.fx { position: relative; width: 100%; background: #2a2118; box-shadow: 0 50px 100px -40px rgba(42,33,24,.55), 0 0 0 1px rgba(42,33,24,.12); }
+.fx { position: relative; width: 100%; background: #2a2118; box-shadow: 0 50px 100px -40px rgba(42,33,24,.55), 0 0 0 1px rgba(42,33,24,.12); border-radius: var(--r-lg); overflow: hidden; }
 .browser__bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; background: #3a2e22; }
 .browser__bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--paper-2); opacity: .8; }
-.browser__url { margin-left: 16px; height: 24px; background: rgba(244,235,220,.1); color: var(--paper-2); font: 500 12px var(--font-mono); display: flex; align-items: center; padding: 0 12px; letter-spacing: .04em; }
+.browser__url { margin-left: 16px; height: 24px; background: rgba(244,235,220,.1); color: var(--paper-2); font: 500 12px var(--font-mono); display: flex; align-items: center; padding: 0 12px; letter-spacing: .04em; border-radius: var(--r-pill); }
 
 .fx__view { --p: 50; position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
 .fx__live, .fx__design > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -34,7 +34,7 @@
 .fx__rule::before { left: 0; } .fx__rule::after { right: 0; }
 .fx__rule b { position: absolute; left: 50%; top: 6px; translate: -50% 0; font: 600 clamp(8px, 1.05cqw, 13px)/1 var(--font-mono); color: #2a2118; background: var(--accent); padding: .3em .5em; }
 
-.fx__tag { position: absolute; top: 14px; z-index: 3; padding: 7px 10px; font: 600 clamp(9px, 1cqw, 12px)/1 var(--font-mono); letter-spacing: .08em; pointer-events: none; background: rgba(23,17,12,.82); color: #f4ebdc; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.fx__tag { position: absolute; top: 14px; z-index: 3; padding: 7px 10px; font: 600 clamp(9px, 1cqw, 12px)/1 var(--font-mono); letter-spacing: .08em; pointer-events: none; background: rgba(23,17,12,.82); color: #f4ebdc; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: var(--r-pill); }
 .fx__tag--l { left: 14px; color: #ffd696; }
 .fx__tag--r { right: 14px; }
 
