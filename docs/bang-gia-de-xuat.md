@@ -11,7 +11,7 @@
 - Bán **tay nghề**, không bán chỗ chụp: chưa có studio cố định → không đăng gói "chụp tại nhà anh".
 - Phong cách cá nhân: **tối giản** (phông trơn, ánh sáng đẹp, tập trung gương mặt). Không làm concept cầu kỳ.
 - Tiệc, lễ cưới: **chỉ chụp ảnh**, không quay (1 người không làm được cả hai). Reel chỉ có khi chụp ngoại cảnh hoặc sản phẩm.
-- Make up: CTV quen, **700.000/người** (anh đổi 2026-11-27, trước là 500k), anh thu hộ rồi trả CTV (giá giữ như thường, kể cả Tết).
+- Make up: CTV quen, **500.000/người** (anh chốt lại 2026-11-28 tối: về 500k, từng thử 700k), anh thu hộ rồi trả CTV (giá giữ như thường, kể cả Tết).
 - Mỗi nhóm có 1 gói ⭐ "Được chọn nhiều".
 
 ---
@@ -23,7 +23,7 @@ Giao nhanh: chỉnh màu 3 ngày, sửa kỹ 5 ngày.
 |---|---|---|
 | Áo dài Tết – ngoại cảnh | 1.800.000 | 1 địa điểm, 2 giờ, 1–2 bộ khách mang, 15 ảnh sửa kỹ + toàn bộ ảnh chọn chỉnh màu |
 | ⭐ Áo dài Tết trọn gói | 2.500.000 | Như trên + make up & tóc (CTV), 20 ảnh sửa kỹ |
-| Gia đình / nhóm bạn Tết | 2.500.000 | Tối đa 5 người (+200.000/người thêm), 2 giờ, 1 địa điểm, 20 ảnh sửa kỹ. Khách tự make up; make up thêm +700.000/người, tối đa 2 người |
+| Gia đình / nhóm bạn Tết | 2.500.000 | Tối đa 5 người (+200.000/người thêm), 2 giờ, 1 địa điểm, 20 ảnh sửa kỹ. Khách tự make up; make up thêm +500.000/người, tối đa 2 người |
 | Ảnh quà Tết cho shop | 3.000.000 | Tối đa 10 sản phẩm, nền Tết đơn giản, 3–4 góc/sản phẩm |
 | ⭐ Quà Tết + Reel bán hàng | 5.000.000 | 15 sản phẩm + 1 reel dọc 15–30 giây |
 | Menu Tết nhà hàng | 300.000/món | Từ 10 món, 4–5 góc/món |
