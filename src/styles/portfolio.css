@@ -52,14 +52,14 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
 .pf { position: relative; padding: 0 var(--pad-x) 140px; }
 .pf-filter { position: sticky; top: 64px; z-index: 50; display: flex; align-items: center; gap: 24px; margin: 0 calc(-1 * var(--pad-x)); padding: 14px var(--pad-x); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); transition: top .45s var(--ease); }
 .pf-page:has(.header.is-hidden) .pf-filter { top: 0; }
-.pf-filter__chips { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; isolation: isolate; }
+.pf-filter__chips { position: relative; display: flex; gap: 4px; padding: 9px 10px; overflow-x: auto; scrollbar-width: none; isolation: isolate; }
 .pf-filter__chips::-webkit-scrollbar { display: none; }
-.pf-filter__pill { position: absolute; left: 0; top: 0; height: 100%; width: 0; z-index: -1; background: var(--ink); pointer-events: none; border-radius: var(--r-md); }
-.pf-filter__pill::after { content: ''; position: absolute; inset: -4px; --c: var(--accent); background:
-    linear-gradient(var(--c),var(--c)) 0 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px 7px,
-    linear-gradient(var(--c),var(--c)) 100% 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px 7px,
-    linear-gradient(var(--c),var(--c)) 0 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px 7px,
-    linear-gradient(var(--c),var(--c)) 100% 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px 7px;
+.pf-filter__pill { position: absolute; left: 0; top: 9px; height: calc(100% - 18px); width: 0; z-index: -1; background: var(--ink); pointer-events: none; border-radius: var(--r-md); }
+.pf-filter__pill::after { content: ''; position: absolute; inset: -6px; --c: var(--accent); background:
+    linear-gradient(var(--c),var(--c)) 0 0 / 10px 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px 10px,
+    linear-gradient(var(--c),var(--c)) 100% 0 / 10px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px 10px,
+    linear-gradient(var(--c),var(--c)) 0 100% / 10px 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px 10px,
+    linear-gradient(var(--c),var(--c)) 100% 100% / 10px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px 10px;
   background-repeat: no-repeat; }
 .pf-filter__chips button { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); transition: color .3s; border-radius: var(--r-md); }
 .pf-filter__chips button { position: relative; }
