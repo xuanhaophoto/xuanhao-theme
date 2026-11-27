@@ -1,6 +1,6 @@
 /* Câu chốt "3 cách khác nhau, một câu chuyện.": 3 thẻ ảnh · phim · web gộp làm một → khung AF nở ra khoá nét vào câu chốt (src/sections/finale.js) */
 .finale__pin { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 20px); text-align: center; overflow: hidden; padding: 0 var(--gutter); }
-.finale__vignette { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 50%, transparent 30%, rgba(90,65,40,.35) 100%); opacity: 0; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); pointer-events: none; }
+.finale__vignette { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 50%, transparent 30%, rgba(90,65,40,.35) 100%); opacity: 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent); pointer-events: none; }
 /* tiêu đề: số 3 lớn màu cam + vạch đứng + chữ "cách khác nhau," */
 .finale__lead { position: relative; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); margin: 0; }
 .finale__num { font-family: var(--font-display); font-size: clamp(72px, 9vw, 150px); font-weight: 200; line-height: .8; letter-spacing: -0.06em; color: var(--accent); font-variant-numeric: tabular-nums; min-width: .62em; text-align: right; }

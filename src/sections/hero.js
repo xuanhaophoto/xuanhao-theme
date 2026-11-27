@@ -120,7 +120,7 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
       // cuối cảnh: ống kính mờ dần, lộ nền đang chuyển tối sang mục Về Xuân Hào (không phủ lớp kem → không lộ đường cắt)
       .to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78)
       .to({}, { duration: 0.02 });
-    tl.duration(1.15);
+    tl.duration(1.6);
   }
 
   return { intro, dive };

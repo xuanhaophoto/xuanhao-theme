@@ -15,11 +15,21 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
 
   let locked = false, needFresh = false, lastWheel = 0, unlockT = 0;
   const done = () => { locked = false; needFresh = true; clearTimeout(unlockT); };
+  const scroll = (y, dur, cb) => lenis.scrollTo(y, { duration: dur, easing: ease, force: true, lock: true, onComplete: cb });
   const go = (y, s, dir) => {
     locked = true;
-    if (s?.dive) { dir > 0 ? s.dive.play() : s.dive.reverse(); }
-    lenis.scrollTo(y, { duration: DUR, easing: ease, force: true, lock: true, onComplete: done });
-    unlockT = setTimeout(done, DUR * 1000 + 500); // phòng khi onComplete không chạy
+    const d = s?.dive;
+    if (!d) { // Câu chốt: trượt thẳng tới
+      scroll(y, DUR, done);
+      unlockT = setTimeout(done, DUR * 1000 + 500); // phòng khi onComplete không chạy
+      return;
+    }
+    // Hero: chuyển cảnh ống kính chạy ĐỨNG YÊN tại chỗ (lấy nét → chui vào ống kính), xong mới trượt sang mục kế (lúc này hero đã mờ hết);
+    // lăn ngược: trượt về hero (đang trống) rồi ống kính chạy lùi (lùi ra khỏi ống kính).
+    const left = d.duration() * (dir > 0 ? 1 - d.progress() : d.progress()) * 1000;
+    if (dir > 0) { d.play(); setTimeout(() => scroll(y, 0.7, done), left); }
+    else scroll(y, 0.7, () => { d.reverse(); setTimeout(done, left); });
+    unlockT = setTimeout(done, left + 700 + 1500);
   };
 
   // quyết định cho 1 nhịp lăn theo hướng dir (+1 xuống, -1 lên); trả true nếu đã xử lý
