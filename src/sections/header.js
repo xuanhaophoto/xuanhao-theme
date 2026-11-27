@@ -58,7 +58,7 @@ export function initHeader(gsap, ScrollTrigger, lenis) {
   const initNav = () => ['nhiep-anh', 'quay-dung', 'front-end', 'podcast', 'bang-gia'].forEach((id) => {
     const sec = document.getElementById(id);
     if (!sec) return;
-    const endEl = id === 'nhiep-anh' ? document.querySelector('.album') : id === 'quay-dung' ? document.querySelector('.services') : sec;
+    const endEl = id === 'nhiep-anh' ? document.querySelector('.album') : sec;
     ScrollTrigger.create({
       trigger: sec, endTrigger: endEl, start: 'top 50%', end: 'bottom 50%',
       onToggle: (self) => { if (self.isActive) moveBar(links.find((l) => l.dataset.nav === id)); else if (!ScrollTrigger.getAll().some((t) => t.vars.id === 'nav' && t.isActive)) moveBar(null); },

@@ -211,14 +211,6 @@
         </div>
       </div>
     </section>
-    <section class="services section" aria-label="Dịch vụ quay dựng" data-scene="04" data-name="QUAY DỰNG" data-hud="800|1/50|2.0|35mm · 4K 25p">
-      <div class="cards4">
-        <article class="card"><span data-icon="film"></span><h3>Phóng sự cưới</h3><p>Ghi lại trọn ngày cưới theo dòng thời gian thật, không dàn dựng.</p></article>
-        <article class="card"><span data-icon="calendar"></span><h3>Lễ gia tiên</h3><p>Nghi lễ, ánh nến, những cái nắm tay trước bàn thờ.</p></article>
-        <article class="card"><span data-icon="timeline"></span><h3>Highlight film</h3><p>3–5 phút cảm xúc, dựng theo nhịp nhạc.</p></article>
-        <article class="card"><span data-icon="mic"></span><h3>Video podcast</h3><p>Quay đa máy, thu âm sạch, dựng sẵn bản dọc cho mạng xã hội.</p></article>
-      </div>
-    </section>
 
     <!-- 05 FRONT-END -->
     <section class="fe" id="front-end" data-scene="05" data-name="FRONT-END" data-hud="100|1/60|4|24mm">

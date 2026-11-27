@@ -99,13 +99,6 @@ export function initVideo(gsap, ScrollTrigger, { mm }) {
     return () => { io.disconnect(); video.removeEventListener('timeupdate', upd); video.loop = false; };
   });
 
-  // 4 thẻ dịch vụ hiện so le
-  gsap.from('.services .card', { y: 40, opacity: 0, filter: 'blur(6px)', duration: 0.7, stagger: 0.1, ease: 'power2.out', scrollTrigger: { trigger: '.services', start: 'top 80%', once: true } });
-  document.querySelectorAll('.services .card').forEach((c) => {
-    c.addEventListener('mouseenter', () => window.__vf?.hover(c));
-    c.addEventListener('mouseleave', () => window.__vf?.unhover(c));
-  });
-
   // Showreel: màn xem trước nở ra toàn màn hình
   const modal = document.querySelector('.reel-modal');
   const reel = modal.querySelector('video');

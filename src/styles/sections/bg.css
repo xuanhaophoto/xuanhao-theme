@@ -6,7 +6,6 @@
 .photo    { background: linear-gradient(180deg, #f6eee0, #efe3cd); }                                              /* kem ấm */
 .album    { background: linear-gradient(180deg, #ffffff, #faf8f4); }                                               /* trắng gallery */
 .video    { background: #ece0cc repeating-linear-gradient(90deg, rgba(42, 33, 24, .06) 0 1px, transparent 1px 28px); } /* vạch thước timeline */
-.services { background: #f7f1e6; }
 .fe       { background: #f2efe9 radial-gradient(rgba(42, 33, 24, .14) 1px, transparent 1.4px) 0 0 / 18px 18px; }  /* lưới chấm kiểu bản vẽ code */
 .podcast  { background: #f6e9e1 repeating-radial-gradient(circle at 50% 36%, rgba(228, 156, 35, .14) 0 1px, transparent 1px 42px); } /* sóng âm đồng tâm, hồng kem */
 .pricing  { background: #f4ebdc; }
