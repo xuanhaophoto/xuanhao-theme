@@ -50,39 +50,24 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
 
 /* ---------- 2. Thanh lọc thể loại ---------- */
 .pf { position: relative; padding: 0 var(--pad-x) 140px; }
-/* ---------- thanh lọc thể loại: "ống kính thể loại" (hướng B, anh duyệt 28.11) ----------
-   mỗi thể loại = một ống kính tròn có ảnh bìa thật; đang chọn: vòng vàng + 4 góc AF khoá nét. Cuộn xuống thì thu gọn thành viên kính (.is-stuck) */
-.pf-filter { position: sticky; top: 64px; z-index: 50; height: var(--pf-fh, 132px); margin: 0 calc(-1 * var(--pad-x)); padding: 14px var(--pad-x) 0; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; transition: top .45s var(--ease); }
+.pf-filter { position: sticky; top: 64px; z-index: 50; display: flex; align-items: center; gap: 24px; margin: 0 calc(-1 * var(--pad-x)); padding: 14px var(--pad-x); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); transition: top .45s var(--ease); }
 .pf-page:has(.header.is-hidden) .pf-filter { top: 0; }
-.pf-filter__chips { position: relative; pointer-events: auto; display: flex; align-items: flex-start; gap: clamp(8px, 1.6vw, 22px); max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 10px 14px 12px; border-radius: var(--r-lg); transition: background .4s, box-shadow .4s, gap .4s, padding .4s, border-radius .4s; }
+.pf-filter__chips { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; isolation: isolate; }
 .pf-filter__chips::-webkit-scrollbar { display: none; }
-.pf-filter__pill { display: none; } /* viên trượt cũ (JS vẫn đặt vị trí nhưng ẩn) */
-.pf-filter__chips button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 92px; padding: 0; color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; text-align: center; transition: color .3s; }
-.pf-lens { position: relative; display: block; width: 64px; height: 64px; border-radius: 50%; opacity: .6; filter: saturate(.7); box-shadow: 0 12px 26px -10px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.2); transition: width .4s var(--ease), height .4s var(--ease), translate .45s var(--ease), opacity .3s, filter .3s, outline-color .3s; outline: 2px solid transparent; outline-offset: 5px; }
-.pf-lens img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.pf-lens__mos { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; overflow: hidden; border-radius: 50%; }
-.pf-lens__mos img { position: static; border-radius: 0; }
-.pf-lens::after { content: ''; position: absolute; inset: -11px; pointer-events: none; opacity: 0; scale: 1.25; --c: var(--accent);
-  background: linear-gradient(var(--c),var(--c)) 0 0 / 9px 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px 9px, linear-gradient(var(--c),var(--c)) 100% 0 / 9px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px 9px,
-    linear-gradient(var(--c),var(--c)) 0 100% / 9px 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px 9px, linear-gradient(var(--c),var(--c)) 100% 100% / 9px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px 9px; background-repeat: no-repeat;
-  transition: opacity .35s, scale .5s var(--ease); }
-.pf-filter__chips button:hover .pf-lens { translate: 0 -4px; opacity: 1; filter: none; }
+.pf-filter__pill { position: absolute; left: 0; top: 0; height: 100%; width: 0; z-index: -1; background: var(--ink); pointer-events: none; border-radius: var(--r-pill); }
+.pf-filter__pill::after { content: ''; position: absolute; inset: -4px; --c: var(--accent); background:
+    linear-gradient(var(--c),var(--c)) 0 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 100% 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 0 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 100% 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px 7px;
+  background-repeat: no-repeat; }
+.pf-filter__chips button { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); transition: color .3s; border-radius: var(--r-pill); }
+.pf-filter__chips button sup { font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--label); top: 0; }
 .pf-filter__chips button:hover { color: var(--ink); }
-.pf-filter__chips button.is-on { color: var(--ink); }
-.pf-filter__chips button.is-on .pf-lens { opacity: 1; filter: none; outline-color: var(--accent); }
-.pf-filter__chips button.is-on .pf-lens::after { opacity: 1; scale: 1; }
-.pf-chip__t { white-space: nowrap; line-height: 1.2; }
-.pf-filter__chips button sup { position: static; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .08em; color: var(--label); }
-.pf-filter__count { position: absolute; right: var(--pad-x); top: 44px; margin: 0; font-size: var(--fs-label); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); transition: opacity .3s; }
+.pf-filter__chips button.is-on { color: #1d1610; }
+.pf-filter__chips button.is-on sup { color: #7f4a0e; }
+.pf-filter__count { margin-left: auto; flex: none; font-size: var(--fs-label); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .pf-filter__count b { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent); letter-spacing: .04em; }
-/* thu gọn khi dính trên đầu: viên kính, ống kính nhỏ, chữ nằm ngang bên phải */
-.pf-filter.is-stuck .pf-filter__count { opacity: 0; }
-.pf-filter.is-stuck .pf-filter__chips { gap: 4px; padding: 6px; border-radius: var(--r-pill); background: rgba(20,14,10,.74); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(244,235,220,.14), 0 18px 40px -16px rgba(0,0,0,.75); }
-.pf-filter.is-stuck .pf-filter__chips button { flex-direction: row; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 14px 0 5px; border-radius: var(--r-pill); }
-.pf-filter.is-stuck .pf-filter__chips button.is-on { background: rgba(244,235,220,.12); }
-.pf-filter.is-stuck .pf-lens { width: 34px; height: 34px; box-shadow: none; outline-offset: 2px; outline-width: 1.5px; }
-.pf-filter.is-stuck .pf-lens::after { display: none; }
-.pf-filter.is-stuck .pf-filter__chips button:hover .pf-lens { translate: 0 0; }
 
 /* ---------- 3. Lưới ảnh khít (vị trí do JS tính, giữ đúng tỉ lệ ảnh gốc) ---------- */
 .pf-grid { position: relative; margin-top: clamp(28px, 4vw, 48px); }
@@ -122,11 +107,9 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
   .pf-hero__lead { font-size: var(--fs-small); }
   .pf-hero__exif { right: var(--pad-x); bottom: 40px; font-size: 9px; letter-spacing: .06em; }
   .pf-ambient i { filter: blur(60px) saturate(1.4); }
-  .pf-filter { --pf-fh: 112px; padding: 10px 12px 0; }
+  .pf-filter { gap: 12px; padding: 10px var(--pad-x); }
   .pf-filter__count { display: none; }
-  .pf-filter__chips button { width: 76px; gap: 8px; }
-  .pf-lens { width: 52px; height: 52px; }
-  .pf-filter.is-stuck .pf-lens { width: 32px; height: 32px; }
+  .pf-filter__chips button { padding: 8px 12px; font-size: var(--fs-small); }
   .pf-item__af { inset: 8px; }
   .pf-item__af i { width: 14px; height: 14px; }
   .pf-item__cap { display: none; }

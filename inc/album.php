@@ -165,21 +165,13 @@ function xh_pf_cards(): array {
 
 function xh_pf_chips(): void {
   $cards = xh_pf_cards();
-  $count = []; $cover = [];
-  foreach ($cards as $c) {
-    if (!$c['cat']) continue;
-    $sl = $c['cat']->slug;
-    $count[$sl] = ($count[$sl] ?? 0) + 1;
-    if (!isset($cover[$sl])) $cover[$sl] = $c['cover']['src']; // ảnh bìa album đầu tiên của thể loại → hiện trong "ống kính"
-  }
+  $count = [];
+  foreach ($cards as $c) if ($c['cat']) $count[$c['cat']->slug] = ($count[$c['cat']->slug] ?? 0) + 1;
   $pad = fn($n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
-  // "Tất cả": ghép 4 ảnh bìa đầu thành một ống kính
-  $mos = '';
-  foreach (array_slice($cards, 0, 4) as $c) $mos .= '<img src="' . esc_url($c['cover']['src']) . '" alt="" loading="lazy" decoding="async">';
-  echo '<button type="button" data-cat="all" aria-pressed="true" class="is-on"><span class="pf-lens"><span class="pf-lens__mos">' . $mos . '</span></span><span class="pf-chip__t">Tất cả <sup>' . $pad(count($cards)) . '</sup></span></button>';
+  echo '<button type="button" data-cat="all" aria-pressed="true" class="is-on">Tất cả<sup>' . $pad(count($cards)) . '</sup></button>';
   foreach (xh_pf_cats() as $t) {
     if (empty($count[$t->slug])) continue;
-    printf('<button type="button" data-cat="%s" aria-pressed="false"><span class="pf-lens"><img src="%s" alt="" loading="lazy" decoding="async"></span><span class="pf-chip__t">%s <sup>%s</sup></span></button>', esc_attr($t->slug), esc_url($cover[$t->slug] ?? ''), xh_text(xh_pf_cat_name($t)), $pad($count[$t->slug]));
+    printf('<button type="button" data-cat="%s" aria-pressed="false">%s<sup>%s</sup></button>', esc_attr($t->slug), xh_text(xh_pf_cat_name($t)), $pad($count[$t->slug]));
   }
 }
 
