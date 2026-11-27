@@ -1,11 +1,10 @@
 /* ---------- Về Xuân Hào: nền tối kiểu phòng dựng, ảnh trong màn hình monitor máy quay ---------- */
 .about {
-  --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --glass: rgba(244,235,220,.06); --line: rgba(244,235,220,.14); /* chữ sáng trên nền tối */
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 120px); align-items: center;
   isolation: isolate; overflow: hidden; color: var(--ink);
-  /* nền tối tan dần ở mép trên/dưới (không còn cạnh bo gắt), giữa đặc để che vòng tròn phía sau */
-  background: linear-gradient(180deg, rgba(18,13,8,0) 0, #120d08 clamp(140px, 22vh, 240px), #120d08 calc(100% - clamp(140px, 22vh, 240px)), rgba(18,13,8,0) 100%);
+  /* nền sáng tĩnh nằm ở sections/bg.css (đã bỏ nền tối + quầng sáng/hạt phim chạy liên tục: nặng máy) */
 }
+.about__aurora, .about__leak, .about__grain { display: none; }
 
 /* nền động: đèn rọi theo chuột + code mờ chạy dọc mép trái + vạch quét */
 .about__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
@@ -24,7 +23,7 @@
 @keyframes about-grain { 20% { translate: -3% 2%; } 40% { translate: 2% -4%; } 60% { translate: -4% -2%; } 80% { translate: 3% 3%; } }
 .about__bg > i { position: absolute; display: block; }
 .about__code { position: absolute; inset: -10% auto -10% 0; width: 34%; display: flex; gap: 32px; padding-left: 2vw; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
-.about__col { flex: none; font: 500 12px/2.2 ui-monospace, Consolas, 'Courier New', monospace; color: #f4ebdc; opacity: .07; white-space: pre; animation: about-code var(--d, 40s) linear infinite; }
+.about__col { flex: none; font: 500 12px/2.2 ui-monospace, Consolas, 'Courier New', monospace; color: var(--ink); opacity: .07; white-space: pre; animation: about-code var(--d, 40s) linear infinite; }
 .about__col:nth-child(even) { animation-direction: reverse; }
 .about__col b { font-weight: 500; color: var(--accent); }
 .about__col em { font-style: normal; color: #e8a948; }
@@ -58,7 +57,7 @@
 .about__af i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 
 .about__text { display: flex; flex-direction: column; gap: 24px; }
-.about .body { color: rgba(244,235,220,.72); }
+.about .body { color: var(--ink-2); }
 .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; margin-top: 8px; }
 .stats li { display: grid; grid-template-columns: max-content 1fr; align-items: start; justify-content: start; padding: 4px clamp(20px, 3vw, 44px); border-left: 1px solid var(--line); } /* cột số vừa khít, dấu + nằm sát số */
 .stats li:first-child { padding-left: 0; border-left: 0; }
