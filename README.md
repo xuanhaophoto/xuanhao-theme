@@ -1,5 +1,13 @@
 # Theme WordPress "Xuân Hào"
 
+**CẬP NHẬT 2026-11-27 tối — GIT + MAIKA TỰ UP LÊN HOST (đọc trước):**
+- Theme có **git** (thư mục `xuanhao-theme`, nhánh `main`). Xong mỗi việc: `git add -A && git commit -m "<ghi chú tiếng Việt>"`. Bỏ qua: node_modules, dist, hot.
+- **Up lên host:** khi anh bảo "up lên host": commit → `python -X utf8 tools/deploy.py --dry` (xem trước) → `python -X utf8 tools/deploy.py` (build + FTP bảo mật, chỉ up file đổi, xoá file thừa, lưu `.xh-deploy.json` trên host, tự gắn tag `host-<ngày-giờ>`) → kiểm curl. Git chưa sạch thì script không chạy.
+- **Quay lại bản cũ:** `git tag` / `git log --oneline` tìm bản → `python -X utf8 tools/deploy.py --version <tag hoặc mã>` (build trong thư mục tạm rồi up).
+- **Up tay (dự phòng):** `python -X utf8 tools/deploy.py --zip` → `deploy/xuanhao-theme-<ngày>.zip`.
+- Tài khoản FTP: `../deploy/ftp.env` (NGOÀI git, anh tự điền; Maika không đọc/in mật khẩu). Tài khoản `deploy@xuanhaophoto.com` mở vào `public_html` → `FTP_DIR=/wp-content/themes/xuanhao`. Host hay ngắt kết nối sau ~150–200 file → script tự nối lại. Lần đầu (27.11 14:28) up đủ 596 file, kiểm curl các trang 200.
+- Script chỉ lo **code**. Nội dung (gói giá, podcast, album…) vẫn ở DB: bấm nút nhập (Bảng giá → Nhập gói bảng giá) hoặc sửa trong wp-admin host. KHÔNG chép DB lên host.
+
 **CẬP NHẬT 2026-11-27 chiều — BẢNG GIÁ CHỐT ĐÃ LÊN TRANG (ĐÃ LÊN HOST 27.11 chiều: anh thay theme bằng `deploy/xuanhao-theme-bang-gia.zip` + bấm Nhập gói bảng giá; Maika kiểm curl: /bang-gia/ VI/EN/JA 200, 22 gói, 5 nhóm, trang chủ 5 tab + nút Xem tất cả các gói; about/portfolio/podcast/tai-nguyen 200. Cách cập nhật lần sau: `deploy/HUONG-DAN-CAP-NHAT-WEB.md`). Phiên mới đọc mục này trước.**
 - Nội dung giá: `docs/bang-gia-de-xuat.md` (bản chốt + mục "Thay đổi khi lên trang" ở cuối). Dữ liệu gói nhập bằng `docs/nhap-goi-bang-gia.php` (WP-CLI `wp eval-file`, chạy lại được: trùng tên + nhóm thì cập nhật). Đã chạy trên LOCAL: 22 gói (ID 299, 301–320, 321); gói cũ 5–13 và 300 nằm Thùng rác. **Đổi tên gói trong file nhập = tạo gói mới** → nhớ cho gói tên cũ vào Thùng rác.
 - 5 nhóm/tab: Gói Tết · Cá nhân · Tiệc & Cưới · Doanh nghiệp · Website (`XH_PLAN_GROUPS` trong `inc/pricing.php`; bỏ nhóm Quay phim). Mỗi gói có thêm ô Đơn vị (vd. /món), Bạn nhận, Không gồm, Giao/thời gian (VI/EN/JP); giá trống = "Báo giá riêng"; trong 1 ý gõ `|` = xuống dòng. Tên "Chính – biến thể" tự tách 2 dòng (biến thể chữ mảnh, "trọn gói" màu cam).
