@@ -1,5 +1,14 @@
 # Theme WordPress "Xuân Hào"
 
+**CẬP NHẬT 2026-11-27 tối — LÀM LẠI TRANG CHỦ (CHƯA lên host; bản cũ an toàn ở tag `ban-luu-truoc-doi-nen-sang` = bản đang chạy trên host `host-2026-11-27-1653`). Phiên mới đọc mục này trước + skill `lam-web-xuan-hao` (Sổ tay) + Bộ não 02/03.**
+- Anh duyệt "tạm ổn" phần About (commit `0d97a24`). Các phần khác đã đổi, anh xem trên dev chưa nói gì thêm.
+- **Bỏ mọi hiệu ứng gắn vào cuộn** (giật trên điện thoại): xoá `core/bgshift.js` (nền đổi sáng↔tối) → cả trang MỘT phông kem liền mạch (`.backdrop`), không nền riêng từng section. Video (`sections/video.js`): cuộn tới là tự phát lặp, playhead theo video (bỏ ghim + tua). Nhiếp ảnh (`sections/photo.js`, desktop): tự chuyển ảnh mỗi 4,2s, bấm tên thể loại để nhảy (bỏ ghim). Điện thoại phần Nhiếp ảnh vẫn kiểu cũ (ảnh xếp dọc).
+- **Thứ tự mới:** Hero → Về Xuân Hào → Podcast → Câu chốt → Nhiếp ảnh → Album → Quay dựng → Front-end → Bảng giá → Liên hệ. Đã XOÁ 4 thẻ dịch vụ quay dựng và phần Cảm nhận (mục quản trị Cảm nhận vẫn giữ). Menu: Về mình · Podcast · Dịch vụ ▾ · Portfolio · Bảng giá · Tài nguyên (điện thoại đánh số 01–08 theo thứ tự này).
+- **About trang chủ** (`templates/home.php` section `.about`, `src/styles/sections/about.css`, `src/sections/about.js`): ảnh gimbal + khung AF ôm mặt (ảnh 800×1200, mặt x205–372 y440–630; khung 4:5 object-position 50% 60%), chữ lấy từ trang /about/ (có sẵn EN/JA): "Xin chào, mình là Hào." / "Một người viết code. cầm máy. kể chuyện." / "9 năm viết code… lệch một pixel 1px… soát từng chi tiết", 4 số (9/7/117/500, cột chữ <560px thì 2×2 bằng container query), thẻ Nhiếp ảnh/Quay dựng/Front-end/Claude AI, nút `.afbtn` gọn 48px. QUY TẮC CHỮ ghi ở đầu about.css (thang chung tokens.css). Đã đo 1746/1566/1440/1281/1100/920/520/390.
+- **Front-end** (`sections/frontend.js|css`): "ống kính soi" trên ảnh chụp trang Portfolio (`/img/web/fe-live-1440.webp`, âm bản `fe-xray-1440.webp`), khung/nhãn code thật, thanh AF. Anh CHƯA nhận xét bản này.
+- Lỗi album rớt hình trên iPhone: ĐÃ LÊN HOST, anh xác nhận hết (lưới CSS ≤900px trong `photo.css` + `photo.js`).
+- Chưa làm/để ý: chữ Câu chốt "3 cách khác nhau" (sau Podcast hơi lửng); con trỏ — code giống host, anh thấy nhạt hơn (có thể do nền giờ sáng hết / con trỏ thành vạch khi rê lên chữ), chưa sửa; Podcast trên nền kem anh từng chê màu → chưa làm lại; chưa thử iPhone thật mọi thay đổi hôm nay.
+
 **TRẠNG THÁI HOST (kiểm 27.11 khuya):** mọi mục bên dưới ghi "CHƯA lên host" của podcast (video tự lưu, tự phát tập kế, YouTube) và sửa lỗi iPhone đều ĐÃ LÊN HOST (anh xác nhận). Tag `host-2026-11-27-1625` = commit `e41d2e1` = commit cuối, git sạch; /podcast/ và `/video/podcast/tap-1.mp4` trên host đều chạy. Chưa kiểm: đủ 16 video trên host; chế độ nghe tắt màn hình trên iPhone thật. Còn tạm dừng: bán hàng (WooCommerce + VietQR/SePay), Tin tức.
 
 **CẬP NHẬT 2026-11-27 chiều — PODCAST: VIDEO TỰ LƯU TRÊN WEB + TRÌNH PHÁT "RẠP ĐÊM" (anh chọn hướng B, giao diện A + chế độ nghe C):**
