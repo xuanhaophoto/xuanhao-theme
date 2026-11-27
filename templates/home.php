@@ -98,18 +98,13 @@
           <p class="ab2__pixel"><span>Ở đó, lệch</span> <span class="st-px"><span>một pixel</span><em aria-hidden="true">1px</em></span> <span>cũng là lỗi.</span></p>
           <p class="ab2__habit">Thói quen ấy theo mình đến hôm nay: soát từng chi tiết trước khi giao.</p>
         </div>
-        <div class="ab2__quote">
-          <p>Kỹ tính với từng chi tiết.</p>
-          <p class="st-acc">Nhẹ nhàng với từng con người.</p>
-          <p class="ab2__sign">Đó là mình.<i aria-hidden="true"></i></p>
-        </div>
         <ul class="stats ab2__stats">
           <li><b data-count="9">9</b><sup>+</sup><span>năm front-end</span></li>
           <li><b data-count="7">7</b><sup>+</sup><span>năm cầm máy</span></li>
           <li><b data-count="117">117</b><sup>+</sup><span>khách hàng &amp; đối tác</span></li>
           <li><b data-count="500">500</b><sup>+</sup><span>dự án website</span></li>
         </ul>
-        <a class="btn btn--solid ab2__more" data-l href="/about/"><span data-icon="arrow"></span>Xem thêm về mình</a>
+        <a class="afbtn" data-l href="/about/"><span class="afbtn__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="afbtn__t">Xem thêm về mình</span><span class="afbtn__go" aria-hidden="true"><span data-icon="arrow"></span></span></a>
       </div>
     </section>
 
