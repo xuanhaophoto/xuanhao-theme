@@ -231,28 +231,37 @@
 
     <!-- 05 FRONT-END -->
     <section class="fe" id="front-end" data-scene="05" data-name="FRONT-END" data-hud="100|1/60|4|24mm">
-      <div class="fe__text">
-        <div class="sec-head sec-head--left">
-          <span class="sec-icon" data-icon="code"></span>
-          <p class="label">FRONT-END</p>
-          <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
-        </div>
+      <div class="sec-head">
+        <span class="sec-icon" data-icon="code"></span>
+        <p class="label">FRONT-END</p>
+        <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
         <p class="fe__note" data-rise>Chính trang bạn đang xem là một sản phẩm.</p>
-        <ul class="skills">
-          <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
-        </ul>
-        <p class="fe__hint" data-rise><span class="fe__hint-ico" aria-hidden="true"></span>Rê hoặc chạm ống kính lên trang để soi lớp code bên dưới.</p>
       </div>
-      <!-- Ống kính soi: ảnh chụp trang Portfolio; trong vòng ống kính là âm bản phim + khung/nhãn code thật của từng phần tử (src/sections/frontend.js) -->
-      <div class="fx" data-vf>
+      <!-- Thanh trượt Thiết kế ↔ Trang thật: cùng một ảnh chụp trang Portfolio, lớp trên là bản "thiết kế" (xám, lưới, nhãn đo) bị cắt theo --p (src/sections/frontend.js). Số đo lấy từ CSS thật của trang Portfolio ở 1440px. -->
+      <div class="fx">
         <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">xuanhaophoto.com/portfolio</span></div>
-        <div class="fx__view">
+        <div class="fx__view" style="--p:50">
           <img class="fx__live" src="/img/web/fe-live-1440.webp" alt="Trang Portfolio của Xuân Hào: chân dung cô gái trong nắng, tiêu đề Những khung hình mình giữ lại" loading="lazy" width="1440" height="900" />
-          <div class="fx__xray" aria-hidden="true"><img src="/img/web/fe-xray-1440.webp" alt="" loading="lazy" width="1440" height="900" /><i class="fx__box" style="left:0%;top:0%;width:99%;height:9.8%" data-tag="&lt;header class=&quot;header&quot;&gt;"><b>header</b></i><i class="fx__box" style="left:4.9%;top:2%;width:2.6%;height:5.8%" data-tag="&lt;a class=&quot;header__logo&quot;&gt;"><b>a.logo</b></i><i class="fx__box" style="left:21.5%;top:3.6%;width:39.4%;height:2.5%" data-tag="&lt;nav class=&quot;nav&quot;&gt;"><b>nav</b></i><i class="fx__box" style="left:86%;top:2.4%;width:8%;height:4.9%" data-tag="&lt;a class=&quot;btn btn--book&quot;&gt;"><b>a.btn--book</b></i><i class="fx__box" style="left:5%;top:35.4%;width:6.3%;height:1.9%" data-tag="&lt;p class=&quot;label&quot;&gt;"><b>p.label</b></i><i class="fx__box" style="left:5%;top:38.9%;width:44.4%;height:19%" data-tag="&lt;h1 class=&quot;pf-hero__title&quot;&gt;"><b>h1</b></i><i class="fx__box" style="left:5%;top:62.6%;width:35.4%;height:9.9%" data-tag="&lt;p class=&quot;pf-hero__lead&quot;&gt;"><b>p.lead</b></i><i class="fx__box" style="left:56.5%;top:17%;width:10.5%;height:38%" data-tag="&lt;img srcset=&quot;… 2560w&quot;&gt; · AF eye"><b>AF · eye</b></i><i class="fx__box" style="left:71.9%;top:94.3%;width:22%;height:2%" data-tag="&lt;p class=&quot;pf-hero__exif&quot;&gt;"><b>p.exif</b></i><i class="fx__box" style="left:5%;top:91.8%;width:3.2%;height:5.1%" data-tag="&lt;a class=&quot;pf-hero__down&quot;&gt;"><b>a.down</b></i></div>
-          <div class="fx__lens" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle class="fx__ticks" r="47" pathLength="360" /><circle class="fx__rim" r="49.5" /><path class="fx__cross" d="M-5 0H5M0-5V5" /></svg></div>
-          <p class="fx__hud" aria-hidden="true"><b>AF</b><code>&lt;body&gt;</code></p>
+          <div class="fx__design" aria-hidden="true">
+            <img src="/img/web/fe-live-1440.webp" alt="" loading="lazy" width="1440" height="900" />
+            <span class="fx__grid"></span>
+            <i class="fx__dim" style="left:0;top:0;width:99%;height:9.8%"><b>header · 72px</b></i>
+            <i class="fx__dim fx__dim--sm fx__dim--b" style="left:86%;top:2.4%;width:8%;height:4.9%"><b>h 40</b></i>
+            <i class="fx__dim fx__dim--x" style="left:5%;top:35.4%;width:6.3%;height:1.9%"><b>ls .24em</b></i>
+            <i class="fx__dim fx__dim--sm fx__dim--r" style="left:5%;top:38.9%;width:44.4%;height:19%"><b>h1 · 78px / 1.04</b></i>
+            <i class="fx__dim fx__dim--sm fx__dim--r" style="left:5%;top:62.6%;width:35.4%;height:9.9%"><b>30em · 1.75</b></i>
+            <i class="fx__dim fx__dim--x" style="left:56.5%;top:17%;width:10.5%;height:38%"><b>AF · eye</b></i>
+            <i class="fx__rule" style="left:0;top:48.4%;width:5%"><b>72px</b></i>
+          </div>
+          <span class="fx__tag fx__tag--l" aria-hidden="true">THIẾT KẾ · PSD</span>
+          <span class="fx__tag fx__tag--r" aria-hidden="true">TRANG THẬT · HTML</span>
+          <div class="fx__handle" role="slider" tabindex="0" aria-label="Kéo để so sánh bản thiết kế với trang thật" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="fx__knob"><i></i><i></i><i></i><i></i></span></div>
         </div>
       </div>
+      <ul class="skills">
+        <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
+      </ul>
+      <p class="fe__hint" data-rise><span class="fe__hint-ico" aria-hidden="true"></span>Kéo thanh để so bản thiết kế với trang thật.</p>
     </section>
 
     <!-- 07 BẢNG GIÁ -->

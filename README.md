@@ -1,5 +1,11 @@
 # Theme WordPress "Xuân Hào"
 
+**CẬP NHẬT 2026-11-27 khuya — FRONT-END TRANG CHỦ LÀM LẠI (CHƯA lên host).**
+- Bỏ "ống kính soi". Thay bằng thanh trượt **Thiết kế ↔ Trang thật** (anh chọn hướng B): cùng ảnh `fe-live-1440.webp` hai lớp; lớp trên (`.fx__design`) xám + lưới + nhãn đo (số lấy từ CSS thật `portfolio.css` ở 1440px), cắt theo biến `--p`. Tay cầm = ô lấy nét vàng. Kéo chuột/ngón tay/phím ←→; cuộn tới lần đầu tự chạy một vòng rồi đứng giữa (reduced-motion thì đứng yên). Không gắn vào cuộn.
+- File: `templates/home.php` (section `.fe`), `src/sections/frontend.js`, `src/styles/sections/frontend.css`, `i18n/en.json|ja.json` (4 câu mới). Thiết kế + kế hoạch: `docs/superpowers/specs|plans/2026-11-27-frontend-slider*.md`.
+- Đã đo 1746/1440/1180/920/520/390: không tràn ngang, không chồng nhãn (≤1100px ẩn nhãn "h 40", ≤900 ẩn nhãn phụ + thước, ≤600 ẩn thêm nhãn nhỏ), /en/ /ja/ không sót chữ Việt trong phần này. Chưa thử iPhone thật.
+- Ảnh `public/img/web/fe-xray-1440.webp` không còn dùng (chưa xoá, chờ anh).
+
 **CẬP NHẬT 2026-11-27 tối — LÀM LẠI TRANG CHỦ (CHƯA lên host; bản cũ an toàn ở tag `ban-luu-truoc-doi-nen-sang` = bản đang chạy trên host `host-2026-11-27-1653`). Phiên mới đọc mục này trước + skill `lam-web-xuan-hao` (Sổ tay) + Bộ não 02/03.**
 - Anh duyệt "tạm ổn" phần About (commit `0d97a24`). Các phần khác đã đổi, anh xem trên dev chưa nói gì thêm.
 - **Bỏ mọi hiệu ứng gắn vào cuộn** (giật trên điện thoại): xoá `core/bgshift.js` (nền đổi sáng↔tối) → cả trang MỘT phông kem liền mạch (`.backdrop`), không nền riêng từng section. Video (`sections/video.js`): cuộn tới là tự phát lặp, playhead theo video (bỏ ghim + tua). Nhiếp ảnh (`sections/photo.js`, desktop): tự chuyển ảnh mỗi 4,2s, bấm tên thể loại để nhảy (bỏ ghim). Điện thoại phần Nhiếp ảnh vẫn kiểu cũ (ảnh xếp dọc).
