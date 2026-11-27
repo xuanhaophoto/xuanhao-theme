@@ -17,6 +17,12 @@ html:has(body.pc-page), body.pc-page { background-color: #120d08; }
 .pc-hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding: 110px var(--pad-x) 0; overflow: hidden; }
 .pc-hero__wave { position: absolute; left: 0; top: 50%; width: 100%; height: min(44vh, 380px); translate: 0 -62%; z-index: 0; pointer-events: none; }
 .pc-hero__in { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding-bottom: 40px; }
+/* ánh sáng vàng thở sau cụm chữ "Lời tự sự": gradient từ tâm, phồng nhẹ + sáng dần rồi dịu lại */
+.pc-hero__in::before { content: ''; position: absolute; left: 50%; top: 46%; z-index: -1; width: min(1180px, 96vw); height: min(76vh, 640px); translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(247,207,125,.44) 0%, rgba(232,169,72,.27) 34%, rgba(228,156,35,.1) 62%, transparent 100%);
+  animation: pc-breathe 6s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes pc-breathe { 0%, 100% { scale: .9; opacity: .55; } 50% { scale: 1.08; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pc-hero__in::before { animation: none; opacity: .8; } }
 .pc-hero__label { margin: 0; display: inline-flex; align-items: center; gap: 12px; color: var(--accent); font-family: var(--font); font-weight: 600; font-size: var(--fs-label); letter-spacing: .28em; white-space: nowrap; }
 .pc-rec { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2553a; box-shadow: 0 0 0 4px rgba(226,85,58,.2); animation: pc-rec 1.6s ease-in-out infinite; }
 @keyframes pc-rec { 50% { opacity: .35; } }

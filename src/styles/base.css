@@ -216,6 +216,7 @@ html.xh-in .loader__state b { --p: 1; }
   background-repeat: no-repeat; opacity: 0; scale: 1.06; transition: opacity .3s .1s, scale .5s .1s var(--ease); }
 .nav__drop:hover .nav__menu, .nav__drop.is-open .nav__menu, .nav__drop:focus-within .nav__menu { opacity: 1; visibility: visible; translate: -50% 0; }
 .nav__drop:hover .nav__menu::after, .nav__drop.is-open .nav__menu::after, .nav__drop:focus-within .nav__menu::after { opacity: 1; scale: 1; }
+.nav__menu::after { display: none; } /* bỏ 4 góc khung ngắm quanh submenu: hộp đã bo tròn, góc ló ra ngoài viền */
 .nav__menu a { counter-increment: svc; position: relative; display: grid; grid-template-columns: 22px 1fr 18px; align-items: center; column-gap: 14px; padding: 13px 14px 13px 12px; border-radius: var(--r-sm); transition: background .3s; opacity: 0; translate: 0 6px; }
 .nav__menu a + a::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: rgba(42,33,24,.08); }
 .nav__drop:hover .nav__menu a, .nav__drop.is-open .nav__menu a, .nav__drop:focus-within .nav__menu a { opacity: 1; translate: 0 0; transition: background .3s, opacity .35s, translate .5s var(--ease); }
