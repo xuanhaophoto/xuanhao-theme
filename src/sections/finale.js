@@ -30,6 +30,7 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
     gsap.set([frame, big, lock], { opacity: 0 });
 
     // KHÔNG ghim, KHÔNG gắn vào cuộn: mục này đúng 1 màn hình; vào tới nơi (core/snap.js dừng hẳn ở đây khi lăn 1 nhịp) là tự chạy một lần
+    const H = 0.36;
     const tl = gsap.timeline({ paused: true });
     ScrollTrigger.create({ trigger: sec, start: 'top 30%', once: true, onEnter: () => tl.play() });
     addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
@@ -40,20 +41,21 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
         { x: (i) => [-1, 0, 1][i] * spread(), y: (i) => [-1, 0, 1][i] * spreadY(), rotation: (i) => [-4, 0, 4][i], opacity: 1, duration: 0.2, stagger: 0.04, ease: 'power3.out' }, 0.05)
       .to(vig, { opacity: 1, duration: 0.2 }, 0.2)
       // trượt vào giữa, chồng khít làm một
-      .to(cards, { x: 0, y: (i) => [-6, 0, 6][i], rotation: 0, scale: 0.96, duration: 0.18, ease: 'power2.inOut', stagger: 0.02 }, 0.38)
-      .to(cards, { y: 0, scale: 1, duration: 0.06 }, 0.58)
+      // (H = khoảng dừng để khách kịp đọc 3 thẻ khi đã dàn hàng: 0,36 đơn vị ≈ 1 giây thật)
+      .to(cards, { x: 0, y: (i) => [-6, 0, 6][i], rotation: 0, scale: 0.96, duration: 0.18, ease: 'power2.inOut', stagger: 0.02 }, 0.38 + H)
+      .to(cards, { y: 0, scale: 1, duration: 0.06 }, 0.58 + H)
       // khung AF nở ra từ cỡ thẻ, thẻ tan đi
-      .fromTo(frame, { opacity: 1, scaleX: () => fromScale('x'), scaleY: () => fromScale('y') }, { scaleX: 1, scaleY: 1, duration: 0.16, ease: 'power3.inOut', immediateRender: false }, 0.64)
-      .to(cards, { opacity: 0, scale: 1.25, duration: 0.12 }, 0.64)
+      .fromTo(frame, { opacity: 1, scaleX: () => fromScale('x'), scaleY: () => fromScale('y') }, { scaleX: 1, scaleY: 1, duration: 0.16, ease: 'power3.inOut', immediateRender: false }, 0.64 + H)
+      .to(cards, { opacity: 0, scale: 1.25, duration: 0.12 }, 0.64 + H)
       // câu chốt lấy nét từng chữ
-      .set(big, { opacity: 1 }, 0.72)
-      .from(chars, { opacity: 0, y: 24, filter: 'blur(14px)', duration: 0.1, stagger: 0.006 }, 0.72)
+      .set(big, { opacity: 1 }, 0.72 + H)
+      .from(chars, { opacity: 0, y: 24, filter: 'blur(14px)', duration: 0.1, stagger: 0.006 }, 0.72 + H)
       // khoá nét: góc khung chuyển cam, hiện AF LOCKED, gạch chân
-      .to(corners, { borderColor: '#e49c23', duration: 0.03 }, 0.9)
-      .to(lock, { opacity: 1, duration: 0.04 }, 0.9)
-      .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92)
-      .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
+      .to(corners, { borderColor: '#e49c23', duration: 0.03 }, 0.9 + H)
+      .to(lock, { opacity: 1, duration: 0.04 }, 0.9 + H)
+      .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92 + H)
+      .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02 + H) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
       .to({}, { duration: 0.06 });
-    tl.duration(3.0);
+    tl.duration(4.0); // 1,08 đơn vị cũ = 3,0s → thêm H = 0,36 đơn vị ≈ +1,0s
   });
 }
