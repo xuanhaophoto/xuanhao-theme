@@ -93,6 +93,11 @@
         <p class="label ab2__label"><span class="sec-icon" data-icon="aperture"></span>VỀ XUÂN HÀO</p>
         <p class="ab2__hello">Xin chào, mình là Hào.</p>
         <h2 class="ab2__title"><span>Một người</span> <span>viết code.</span> <span>cầm máy.</span> <span>kể chuyện.</span></h2>
+        <div class="ab2__code">
+          <p class="ab2__code-t"><span>9 năm viết code</span> <span class="st-acc">cho các công ty Nhật.</span></p>
+          <p class="ab2__pixel"><span>Ở đó, lệch</span> <span class="st-px"><span>một pixel</span><em aria-hidden="true">1px</em></span> <span>cũng là lỗi.</span></p>
+          <p class="ab2__habit">Thói quen ấy theo mình đến hôm nay: soát từng chi tiết trước khi giao.</p>
+        </div>
         <div class="ab2__quote">
           <p>Kỹ tính với từng chi tiết.</p>
           <p class="st-acc">Nhẹ nhàng với từng con người.</p>

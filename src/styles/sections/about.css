@@ -18,13 +18,21 @@
 .ab2__hud b { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.4s steps(2) infinite; }
 
 .ab2__text { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; max-width: 600px; }
-.ab2__label { display: inline-flex; align-items: center; gap: 12px; margin: 0; }
-.ab2__label .sec-icon { width: 26px; height: 26px; }
+.ab2__label { display: inline-flex; align-items: center; gap: 12px; margin: 0; line-height: 1; }
+.ab2__label .sec-icon { flex: none; display: grid; place-items: center; }
+.ab2__label .sec-icon .ico { width: 24px; height: 24px; display: block; } /* .sec-icon gốc 40px làm lệch dòng nhãn */
 .ab2__hello { margin: 0; font-size: var(--fs-sub, 20px); color: var(--ink-2); }
-.ab2__title { margin: 0; font-family: var(--font-display); font-size: clamp(44px, 5.4vw, 86px); font-weight: 600; line-height: .98; letter-spacing: -0.045em; }
-.ab2__title span { display: block; }
-.ab2__title span:first-child { font-size: .42em; font-weight: 300; letter-spacing: -0.01em; color: var(--ink-2); margin-bottom: .35em; }
+/* tiêu đề chạy tự nhiên theo bề ngang (không ép mỗi cụm một dòng); giãn dòng đủ cho dấu tiếng Việt không chạm dòng trên */
+.ab2__title { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 3.9vw, 64px); font-weight: 600; line-height: 1.34; letter-spacing: -0.025em; text-wrap: balance; } /* đo bằng canvas: dấu chồng (ệ, ể) cao 1.031em + chân chữ (g, y) 0.266em → cần ≥1.32 để không chạm */
 .ab2__title span:last-child { color: var(--accent); }
+
+/* "9 năm viết code…" — lấy nguyên từ trang /about/ */
+.ab2__code { display: flex; flex-direction: column; gap: 10px; }
+.ab2__code-t { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+.ab2__pixel { margin: 0; font-family: var(--font-display); font-size: clamp(18px, 1.45vw, 22px); font-weight: 600; line-height: 1.5; color: var(--ink-2); }
+.ab2__pixel .st-px { position: relative; display: inline-block; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.ab2__pixel .st-px em { position: absolute; right: -6px; top: -12px; font: 600 10px/1 var(--font-mono); font-style: normal; letter-spacing: .1em; color: #c8102e; }
+.ab2__habit { margin: 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.65; color: var(--ink-2); }
 .ab2__quote { display: flex; flex-direction: column; gap: 4px; padding-left: 20px; border-left: 1.5px solid var(--accent); }
 .ab2__quote p { margin: 0; font-size: clamp(17px, 1.4vw, 21px); font-weight: 300; line-height: 1.5; }
 .ab2__sign { position: relative; align-self: flex-start; margin-top: 6px !important; font-weight: 600 !important; }

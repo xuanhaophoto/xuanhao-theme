@@ -9,7 +9,7 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
   const frame = sec.querySelector('.ab2__frame');
   const img = frame.querySelector('img');
   const vf = frame.querySelectorAll('.ab2__vf i');
-  const lines = sec.querySelectorAll('.ab2__label, .ab2__hello, .ab2__title span, .ab2__quote p, .ab2__stats, .ab2__more, .ab2__hud');
+  const lines = sec.querySelectorAll('.ab2__label, .ab2__hello, .ab2__title, .ab2__code > p, .ab2__quote p, .ab2__stats, .ab2__more, .ab2__hud');
   const under = sec.querySelector('.ab2__sign i');
   const nums = sec.querySelectorAll('[data-count]');
   const count = () => nums.forEach((n, i) => gsap.delayedCall(i * 0.12, () => countUp(gsap, n)));
