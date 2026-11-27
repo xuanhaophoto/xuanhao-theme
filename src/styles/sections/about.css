@@ -1,7 +1,7 @@
 /* ---------- Về Xuân Hào (bản gọn, trang chủ): chân dung trong khung ngắm + những câu hay nhất của trang /about/ ----------
    Chuyển động chỉ chạy MỘT lần khi cuộn tới (about.js), không gắn vào cuộn. Nền dùng chung phông giấy (.backdrop). */
 /* lề hai bên: không nhỏ hơn --pad-x của .section, màn rộng thì nội dung giữ tối đa 1280px ở giữa (KHÔNG đặt max-width cho cả section: sẽ cộng dồn với padding) */
-.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 3.6vw, 64px); align-items: start; padding-inline: max(var(--pad-x), calc((100% - 1280px) / 2)); color: var(--ink); }
+.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(44px, 4.6vw, 88px); align-items: start; padding-inline: max(var(--pad-x), calc((100% - 1280px) / 2)); color: var(--ink); }
 
 .ab2__photo { position: relative; margin: 0; justify-self: end; width: min(100%, 460px); }
 .ab2__frame { position: relative; aspect-ratio: 4 / 5; }
@@ -24,14 +24,14 @@
    4. Câu dẫn   --fs-h3  (24) 500  màu ink; nhấn mạnh CHỈ bằng màu cam, không đổi độ đậm/cỡ
    5. Thân      --fs-body(17) 400  màu ink-2
    Số liệu: kiểu cũ anh khen — clamp(44–68px) 400, dấu + cam 24px, nhãn 12px HOA luôn MỘT dòng; thẻ Nhiếp ảnh/Quay dựng/Front-end/Claude AI: --fs-small 600.
-   Khoảng cách theo nhịp 8: nhãn→câu phụ 16 · câu phụ→tiêu đề 8 · tiêu đề→câu dẫn 24 · câu dẫn→thân 12 · thân→số 40 · số→thẻ 32 · thẻ→nút 32 */
+   Khoảng cách theo nhịp 8: nhãn→câu phụ 20 · câu phụ→tiêu đề 12 · tiêu đề→câu dẫn 32 · câu dẫn→thân 16 · thân→số 56 · số→thẻ 48 · thẻ→nút 48 (anh muốn thoáng) */
 .ab2__text { display: flex; flex-direction: column; align-items: flex-start; max-width: 720px; container: abtext / inline-size; } /* đo theo bề ngang cột chữ: hẹp thì số liệu 2×2 */
-.ab2__label { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 16px; line-height: 1; }
+.ab2__label { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 20px; line-height: 1; }
 .ab2__label .sec-icon { flex: none; display: grid; place-items: center; }
 .ab2__label .sec-icon .ico { width: 24px; height: 24px; display: block; } /* .sec-icon gốc 40px làm lệch dòng nhãn */
-.ab2__hello { margin: 0 0 8px; font-size: var(--fs-sub); font-weight: 300; line-height: 1.5; color: var(--ink-2); }
+.ab2__hello { margin: 0 0 12px; font-size: var(--fs-sub); font-weight: 300; line-height: 1.5; color: var(--ink-2); }
 /* giãn dòng 1.34: đo bằng canvas, dấu chồng (ệ, ể) cao 1.031em + chân chữ (g, y) 0.266em → cần ≥1.32 để không chạm dòng trên */
-.ab2__title { margin: 0 0 24px; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; line-height: 1.34; letter-spacing: -0.03em; text-wrap: balance; }
+.ab2__title { margin: 0 0 32px; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; line-height: 1.34; letter-spacing: -0.03em; text-wrap: balance; }
 .ab2__title span:last-child { color: var(--accent); }
 
 /* "9 năm viết code…" — lấy nguyên từ trang /about/ */
@@ -39,9 +39,9 @@
 .ab2__code-t, .ab2__pixel { text-wrap: balance; margin: 0; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; color: var(--ink); }
 .ab2__pixel .st-px { position: relative; display: inline-block; box-shadow: inset 0 -2px 0 var(--accent); }
 .ab2__pixel .st-px em { position: relative; top: -.9em; margin-left: 3px; font: 600 10px/1 var(--font-mono); font-style: normal; letter-spacing: .1em; color: #c8102e; }
-.ab2__habit { margin: 12px 0 0; font-size: var(--fs-body); font-weight: 400; line-height: 1.7; color: var(--ink-2); }
+.ab2__habit { margin: 16px 0 0; font-size: var(--fs-body); font-weight: 400; line-height: 1.7; color: var(--ink-2); }
 
-.stats { display: grid; grid-template-columns: repeat(4, max-content); justify-content: start; gap: 0; margin: 40px 0 0; padding: 0; list-style: none; }
+.stats { display: grid; grid-template-columns: repeat(4, max-content); justify-content: start; gap: 0; margin: 56px 0 0; padding: 0; list-style: none; }
 .stats li { display: grid; grid-template-columns: max-content 1fr; align-items: start; padding: 4px 20px; border-left: 1px solid var(--line); }
 .stats li:first-child { padding-left: 0; border-left: 0; }
 .stats li:last-child { padding-right: 0; }
@@ -56,14 +56,14 @@
 }
 
 /* Thẻ Nhiếp ảnh · Quay dựng · Front-end · Claude AI (kiểu cũ) */
-.ab2__chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.ab2__chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 48px; }
 .chip { position: relative; top: 0; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; background: var(--glass); border: 1px solid rgba(228,156,35,.3); font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: none; transition: top .35s var(--ease), border-color .3s, background .3s; }
 a.chip:hover { top: -3px; border-color: var(--accent); background: rgba(228,156,35,.12); }
 .chip .ico { width: 18px; height: 18px; color: var(--label); }
 
 /* Nút "Xem thêm về mình" — gọn, cùng chiều cao với thẻ (48px), không ô cam/vệt sáng.
    Rê chuột: 4 góc khung ngắm hiện ra khép vào nút (khoá nét), mũi tên trượt tới. */
-.afbtn { position: relative; display: inline-flex; align-items: center; gap: 12px; height: 48px; margin-top: 32px; padding: 0 22px; background: var(--ink); color: var(--paper-1); font-size: var(--fs-small); font-weight: 600; letter-spacing: .02em; text-decoration: none; transition: background .3s; }
+.afbtn { position: relative; display: inline-flex; align-items: center; gap: 12px; height: 48px; margin-top: 48px; padding: 0 22px; background: var(--ink); color: var(--paper-1); font-size: var(--fs-small); font-weight: 600; letter-spacing: .02em; text-decoration: none; transition: background .3s; }
 .afbtn__t { white-space: nowrap; }
 .afbtn__go { display: grid; place-items: center; color: var(--accent); }
 .afbtn__go .ico { width: 18px; height: 18px; transition: transform .4s var(--ease); }
