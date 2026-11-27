@@ -71,6 +71,10 @@ chips.addEventListener('click', (e) => {
   if (grid.getBoundingClientRect().top < 0) lenis ? lenis.scrollTo(grid, { offset: -140, duration: 0.9 }) : grid.scrollIntoView();
 });
 setFilter(location.hash.slice(1) || 'all', false);
+// thanh lọc dính trên đầu: khi dính thì thu gọn thành viên kính nhỏ (CSS .is-stuck)
+const filterEl = document.querySelector('.pf-filter');
+const stuckCheck = () => { const t = parseFloat(getComputedStyle(filterEl).top) || 0; filterEl.classList.toggle('is-stuck', scrollY > 10 && filterEl.getBoundingClientRect().top <= t + 1); };
+addEventListener('scroll', stuckCheck, { passive: true }); stuckCheck();
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { movePill(false); masonry(); ScrollTrigger.refresh(); }, 150); });
 document.fonts?.ready.then(() => { movePill(false); masonry(); ScrollTrigger.refresh(); });
