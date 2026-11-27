@@ -1,0 +1,55 @@
+// Câu chốt: ghim lại, cuộn tới đâu tua tới đó
+// 1) "Ba cách khác nhau," hiện ra  2) 3 thẻ ảnh · phim · web bay vào, dàn hàng ngang
+// 3) 3 thẻ trượt vào giữa, chồng khít làm một  4) khung AF nở ra từ cỡ thẻ, câu "một câu chuyện." lấy nét từng chữ  5) khung khoá cam, AF LOCKED
+export function initFinale(gsap, ScrollTrigger, { mm }) {
+  const sec = document.querySelector('.finale');
+  const pin = sec.querySelector('.finale__pin');
+  const stage = sec.querySelector('.finale__stage');
+  const cards = [...sec.querySelectorAll('.finale__card')];
+  const frame = sec.querySelector('.finale__frame');
+  const corners = frame.querySelectorAll('i');
+  const num = sec.querySelector('.finale__num');
+  const leadT = sec.querySelector('.finale__lead-t');
+  const big = sec.querySelector('.finale__big');
+  const under = sec.querySelector('.finale__under');
+  const lock = sec.querySelector('.finale__lock');
+  const vig = sec.querySelector('.finale__vignette');
+
+  // tách câu chốt thành từng chữ (giữ nguyên .finale__under ở cuối)
+  const text = big.firstChild;
+  const chars = [...text.textContent].map((ch) => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch === ' ' ? ' ' : ch; return s; });
+  text.replaceWith(...chars);
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    // dàn 3 thẻ: máy tính xếp hàng ngang; điện thoại (màn hẹp) xếp hàng dọc cho khỏi chồng chữ
+    const narrow = () => stage.clientWidth < 600;
+    const spread = () => (narrow() ? 0 : Math.min(stage.clientWidth * 0.33, cards[0].offsetWidth + 60));
+    const spreadY = () => (narrow() ? cards[0].offsetHeight + 14 : 0);
+    const fromScale = (axis) => (axis === 'x' ? cards[0].offsetWidth / stage.clientWidth : cards[0].offsetHeight / stage.clientHeight);
+    gsap.set(cards, { opacity: 0 });
+    gsap.set([frame, big, lock], { opacity: 0 });
+
+    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, pin, start: 'top top', end: '+=220%', scrub: 0.6, invalidateOnRefresh: true } });
+    tl.from(leadT, { opacity: 0, x: 30, filter: 'blur(8px)', duration: 0.12 }, 0)
+      .from(num, { opacity: 0, scale: 0.6, duration: 0.08 }, 0.03)
+      // 3 thẻ bay vào từ trái · trên · phải, dàn hàng ngang, hơi nghiêng
+      .fromTo(cards, { x: (i) => (narrow() ? [-1, 0, 1][i] * stage.clientWidth : [-1.8, 0, 1.8][i] * spread()), y: (i) => (narrow() ? 0 : [0, -260, 0][i]), rotation: (i) => [-14, 0, 14][i], opacity: 0 },
+        { x: (i) => [-1, 0, 1][i] * spread(), y: (i) => [-1, 0, 1][i] * spreadY(), rotation: (i) => [-4, 0, 4][i], opacity: 1, duration: 0.2, stagger: 0.04, ease: 'power3.out' }, 0.05)
+      .to(vig, { opacity: 1, duration: 0.2 }, 0.2)
+      // trượt vào giữa, chồng khít làm một
+      .to(cards, { x: 0, y: (i) => [-6, 0, 6][i], rotation: 0, scale: 0.96, duration: 0.18, ease: 'power2.inOut', stagger: 0.02 }, 0.38)
+      .to(cards, { y: 0, scale: 1, duration: 0.06 }, 0.58)
+      // khung AF nở ra từ cỡ thẻ, thẻ tan đi
+      .fromTo(frame, { opacity: 1, scaleX: () => fromScale('x'), scaleY: () => fromScale('y') }, { scaleX: 1, scaleY: 1, duration: 0.16, ease: 'power3.inOut', immediateRender: false }, 0.64)
+      .to(cards, { opacity: 0, scale: 1.25, duration: 0.12 }, 0.64)
+      // câu chốt lấy nét từng chữ
+      .set(big, { opacity: 1 }, 0.72)
+      .from(chars, { opacity: 0, y: 24, filter: 'blur(14px)', duration: 0.1, stagger: 0.006 }, 0.72)
+      // khoá nét: góc khung chuyển cam, hiện AF LOCKED, gạch chân
+      .to(corners, { borderColor: '#e49c23', duration: 0.03 }, 0.9)
+      .to(lock, { opacity: 1, duration: 0.04 }, 0.9)
+      .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92)
+      .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
+      .to({}, { duration: 0.06 });
+  });
+}

@@ -1,0 +1,98 @@
+{
+  "kids": {
+    "iso": 250,
+    "shutter": "1/160",
+    "f": 4,
+    "mm": 145,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "food2": {
+    "iso": 160,
+    "shutter": "1/60",
+    "f": 10,
+    "mm": 70,
+    "model": "Canon EOS R6m2",
+    "lens": "70mm F2.8 DG MACRO | Art 018"
+  },
+  "food": {
+    "iso": 200,
+    "shutter": "1/125",
+    "f": 11,
+    "mm": 70,
+    "model": "Canon EOS 6D Mark II",
+    "lens": "70mm F2.8 DG MACRO | Art 018"
+  },
+  "a0416": {
+    "iso": 250,
+    "shutter": "1/160",
+    "f": 4,
+    "mm": 105,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "a0467": {
+    "iso": 250,
+    "shutter": "1/160",
+    "f": 4,
+    "mm": 145,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "a0471": {
+    "iso": 250,
+    "shutter": "1/160",
+    "f": 4,
+    "mm": 130,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "event": {
+    "iso": 400,
+    "shutter": "1/125",
+    "f": 1.6,
+    "mm": 35,
+    "model": "Canon EOS 6D Mark II",
+    "lens": "35mm F1.4 DG HSM | Art 012"
+  },
+  "b9163": {
+    "iso": 400,
+    "shutter": "1/125",
+    "f": 4,
+    "mm": 115,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "b0672": {
+    "iso": 400,
+    "shutter": "1/125",
+    "f": 4,
+    "mm": 120,
+    "model": "Canon EOS R6m2",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "i8460": {
+    "iso": 100,
+    "shutter": "1/125",
+    "f": 5.6,
+    "mm": 175,
+    "model": "Canon EOS 6D Mark II",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "i8530": {
+    "iso": 100,
+    "shutter": "1/125",
+    "f": 5.6,
+    "mm": 90,
+    "model": "Canon EOS 6D Mark II",
+    "lens": "EF70-200mm f/2.8L USM"
+  },
+  "i8276": {
+    "iso": 200,
+    "shutter": "1/125",
+    "f": 2.8,
+    "mm": 70,
+    "model": "Canon EOS 6D Mark II",
+    "lens": "70mm F2.8 DG MACRO | Art 018"
+  }
+}

@@ -1,0 +1,48 @@
+/* Khung xem podcast kiểu album (src/core/epplayer.js): video giữa, ‹ › hai bên, thanh dưới = tập đang phát + nút lặp */
+.epp { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: rgba(10,7,4,.92); backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity .35s; touch-action: pan-y; color: #f4ebdc; font-family: var(--font, system-ui); }
+.epp.is-open { opacity: 1; }
+.epp__stage { display: grid; place-items: center; min-height: 0; padding: 70px 90px 12px; container-type: size; } /* khung video co theo đúng chỗ trống, không đè lên thanh dưới */
+.epp__frame { position: relative; aspect-ratio: var(--r, 16/9); width: min(100cqw, 1280px, 100cqh * 16 / 9); background: #000; border-radius: 4px; overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(244,235,220,.1); scale: .96; transition: scale .5s cubic-bezier(.2,.8,.2,1), opacity .22s; }
+.epp--v .epp__frame { width: min(100cqw, 100cqh * 9 / 16); height: auto; }
+.epp.is-open .epp__frame { scale: 1; }
+.epp.is-swap .epp__frame { opacity: 0; scale: .97; }
+.epp__frame iframe, .epp__frame .fb-video, .epp__frame .fb-video > span { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
+/* nút đóng + ‹ › */
+.epp button { font: inherit; color: inherit; cursor: pointer; }
+.epp__x, .epp__nav { position: absolute; z-index: 2; display: grid; place-items: center; border: 1px solid rgba(244,235,220,.28); border-radius: 50%; background: rgba(29,22,16,.5); transition: background .25s, color .25s, border-color .25s; }
+.epp__x { top: 16px; right: 20px; width: 44px; height: 44px; padding: 0; }
+.epp__nav { top: calc(50% - 60px); width: 54px; height: 54px; padding: 0; }
+/* mũi tên / dấu × vẽ bằng SVG cho đúng tâm (ký tự chữ bị lệch trên điện thoại) */
+.epp__x svg, .epp__nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.epp__nav--prev { left: 22px; }
+.epp__nav--next { right: 22px; }
+.epp__x:hover, .epp__x:focus-visible, .epp__nav:hover, .epp__nav:focus-visible { background: #f4ebdc; color: #1d1610; border-color: #f4ebdc; }
+/* thanh dưới: tập đang phát + nút lặp */
+.epp__bar { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 12px 20px 26px; }
+.epp__info { margin: 0; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.epp__info small { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #e8a948; font-variant-numeric: tabular-nums; }
+.epp__info b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.epp__rep { flex: none; position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid rgba(244,235,220,.28); border-radius: 99px; background: transparent;
+  font-size: 12px !important; font-weight: 600; letter-spacing: .04em; white-space: nowrap; opacity: .7; transition: opacity .25s, border-color .25s, color .25s; }
+.epp__rep svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.epp__rep i { position: absolute; left: 25px; top: 9px; font-style: normal; font-size: 8px; font-weight: 800; display: none; }
+.epp__rep:hover { opacity: 1; }
+.epp__rep[data-mode="one"], .epp__rep[data-mode="all"] { opacity: 1; color: #e8a948; border-color: rgba(232,169,72,.6); }
+.epp__rep[data-mode="one"] i { display: block; }
+.epp-lock, .epp-lock body { overflow: hidden; }
+@media (max-width: 767px) {
+  .epp__stage { padding: 64px 12px 8px; }
+  .epp__nav { top: auto; bottom: 22px; width: 42px; height: 42px; }
+  .epp__nav svg { width: 18px; height: 18px; }
+  .epp__nav--prev { left: 12px; }
+  .epp__nav--next { right: 12px; }
+  .epp__bar { flex-direction: column; gap: 10px; padding: 8px 64px 20px; }
+  .epp__info b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .epp__rep { height: 34px; padding: 0 12px; }
+}
+/* trong khung xem dùng con trỏ thường của máy (con trỏ AF của trang không đi theo được khi chuột nằm trên video nhúng) */
+html.has-cursor .epp, html.has-cursor .epp * { cursor: auto; }
+html.has-cursor .epp button, html.has-cursor .epp button * { cursor: pointer; }
+.epp-lock .cursor { display: none !important; }

@@ -1,0 +1,46 @@
+import { countUp } from '../core/motion.js';
+
+const vnd = (v) => Math.round(v / 1000) * 1000 === 0 ? '0' : (Math.round(v / 1000) * 1000).toLocaleString('vi-VN');
+
+export function initPricing(gsap, ScrollTrigger) {
+  const sec = document.querySelector('.pricing');
+  const tabs = [...sec.querySelectorAll('.ptabs__btn')];
+  const panels = [...sec.querySelectorAll('.pricing__panels .plans')];
+  const pill = sec.querySelector('.ptabs__pill');
+  const count = (panel) => panel.querySelectorAll('[data-price]').forEach((el, i) => gsap.delayedCall(0.15 + i * 0.12, () => countUp(gsap, el, { format: vnd, duration: 1.2 })));
+
+  // viên cam trượt tới tab đang chọn
+  const movePill = (btn, instant) => gsap.to(pill, { x: btn.offsetLeft, width: btn.offsetWidth, duration: instant ? 0 : 0.5, ease: 'power3.out' });
+  let cur = 0;
+  const select = (i) => {
+    if (i === cur) return;
+    const out = panels[cur], inn = panels[i];
+    tabs[cur].setAttribute('aria-selected', 'false'); tabs[i].setAttribute('aria-selected', 'true');
+    movePill(tabs[i]);
+    cur = i;
+    gsap.killTweensOf([out, inn]);
+    gsap.to(out.children, { y: -16, opacity: 0, duration: 0.2, stagger: 0.04, ease: 'power2.in', onComplete: () => {
+      out.hidden = true; gsap.set(out.children, { clearProps: 'y,opacity' });
+      inn.hidden = false;
+      gsap.fromTo(inn.children, { y: 30, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, stagger: 0.08, ease: 'power3.out' });
+      count(inn);
+      ScrollTrigger.refresh();
+    } });
+  };
+  tabs.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  // phím mũi tên trái/phải giữa các tab
+  sec.querySelector('.ptabs').addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    const n = (cur + d + tabs.length) % tabs.length; select(n); tabs[n].focus();
+  });
+  movePill(tabs[0], true);
+  addEventListener('resize', () => movePill(tabs[cur], true));
+  document.fonts?.ready.then(() => movePill(tabs[cur], true));
+
+  gsap.from(panels[0].children, {
+    y: 60, opacity: 0, filter: 'blur(6px)', duration: 0.8, stagger: 0.12, ease: 'power3.out',
+    scrollTrigger: { trigger: sec.querySelector('.pricing__panels'), start: 'top 80%', once: true },
+    onStart: () => count(panels[0]),
+  });
+}

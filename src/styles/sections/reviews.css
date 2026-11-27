@@ -1,0 +1,28 @@
+/* Cảm nhận khách hàng: mỗi lời là một "tấm ảnh in" có dòng EXIF, dấu ngoặc kép lớn màu cam, góc khung ngắm */
+.reviews { display: flex; flex-direction: column; align-items: center; }
+.reviews__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(16px, 2vw, 24px); width: 100%; max-width: 1200px; }
+.rv {
+  position: relative; display: flex; flex-direction: column; gap: 18px; padding: 30px 26px 26px;
+  background: color-mix(in srgb, var(--paper-1) 72%, transparent); border: 1px solid var(--line);
+  box-shadow: 0 24px 50px -36px rgba(42, 33, 24, .45); transition: translate .5s cubic-bezier(.2, .7, .2, 1), border-color .4s;
+}
+.rv::before, .rv::after { /* 2 góc khung ngắm */
+  content: ''; position: absolute; width: 16px; height: 16px; border: 1.5px solid var(--accent); opacity: .7;
+}
+.rv::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.rv::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+@media (hover: hover) { .rv:hover { translate: 0 -6px; border-color: color-mix(in srgb, var(--accent) 50%, transparent); } }
+.rv__exif { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 var(--fs-hud, 11px)/1 var(--font-mono); letter-spacing: .18em; color: var(--label); }
+.rv__exif b { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.rv__quote { position: relative; margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.65; color: var(--ink); text-wrap: pretty; }
+.rv__quote::before { content: '“'; display: block; height: .5em; margin-bottom: .1em; font: 700 3.4rem/1 var(--font-display); color: var(--accent); }
+.rv__who { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.rv__name { font-weight: 700; color: var(--ink); }
+.rv__svc { font-size: .88rem; color: var(--ink-2); }
+
+/* Điện thoại: vuốt ngang từng thẻ */
+@media (max-width: 640px) {
+  .reviews__list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin: 0 calc(var(--gutter, 20px) * -1); padding: 6px var(--gutter, 20px) 12px; scrollbar-width: none; }
+  .reviews__list::-webkit-scrollbar { display: none; }
+  .rv { flex: 0 0 84%; scroll-snap-align: center; }
+}

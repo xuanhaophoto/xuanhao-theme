@@ -1,0 +1,32 @@
+.podcast { overflow: hidden; }
+.podcast__wave { position: absolute; left: 0; top: 30%; width: 100%; height: 240px; pointer-events: none; }
+.episodes { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); }
+.ep { display: flex; flex-direction: column; gap: 0; }
+.ep__cover { margin-bottom: 16px; }
+.ep__no { margin-bottom: 8px; }
+.ep__cover { position: relative; aspect-ratio: 9 / 16; border-radius: 2px; overflow: hidden; display: grid; place-items: center; background: #120d08; } /* bìa dọc nguyên khung như trang Podcast */
+.ep__cover b { font-family: var(--font-display); font-size: clamp(80px, 8vw, 132px); font-weight: 700; color: transparent; -webkit-text-stroke: 1.5px rgba(244,235,220,.8); letter-spacing: -0.04em; transition: transform .8s var(--ease); }
+.ep__cover--1 { background: radial-gradient(circle at 30% 20%, #e49c23, #7a4510 70%); }
+.ep__cover--2 { background: radial-gradient(circle at 70% 30%, #8a6a48, #2a2118 75%); }
+.ep__cover--3 { background: radial-gradient(circle at 40% 70%, #cfb895, #5a4128 80%); }
+.ep__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.ep:hover .ep__cover img { transform: scale(1.06); }
+.ep__cover [data-icon] { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: var(--paper-1); color: var(--ink); display: grid; place-items: center; opacity: 0; scale: .7; transition: opacity .35s, scale .45s var(--ease); }
+.ep:hover .ep__cover b { transform: scale(1.1); }
+.ep:hover [data-icon] { opacity: 1; scale: 1; }
+.ep__no { font-size: 11px; letter-spacing: .14em; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
+.ep h3 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+.podcast__links { position: relative; display: flex; justify-content: center; gap: 14px; margin-top: 56px; flex-wrap: wrap; }
+/* máy cảm ứng: nút play luôn hiện vì không có hover */
+@media (hover: none) { .ep__cover [data-icon] { opacity: .92; scale: .8; } }
+/* iPad: 2 cột */
+@media (max-width: 900px) {
+  .episodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ep__cover [data-icon] { width: 44px; height: 44px; }
+}
+/* điện thoại: vuốt ngang, mỗi tập một thẻ ảnh lớn, ló thẻ sau để gợi ý vuốt */
+@media (max-width: 600px) {
+  .episodes { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .episodes::-webkit-scrollbar { display: none; }
+  .ep { flex: 0 0 62%; scroll-snap-align: start; }
+}

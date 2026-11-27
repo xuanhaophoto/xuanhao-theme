@@ -1,0 +1,145 @@
+/* Trang Portfolio — "Phòng tối": nền tối cho ảnh nổi, trình chiếu ảnh nổi bật, thanh lọc thể loại, lưới ảnh khít giữ tỉ lệ gốc, xem ảnh lớn kiểu phòng chiếu */
+.pf-hero, .pf { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --line: rgba(244,235,220,.12); --paper-1: #1d1610; --glass: rgba(17,12,8,.72); color: var(--ink); }
+/* con trỏ AF sáng trên vùng tối */
+/* cả trang tối → con trỏ AF sáng */
+.pf-page .cursor__box i { border-color: #f4ebdc; }
+
+/* ---------- Nền động: ánh màu từ ảnh + hạt phim ---------- */
+/* iOS 26 Safari: lớp fixed không phủ xuống dưới thanh công cụ trong suốt → tô nền html/body tối (Portfolio + album) */
+html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-color: #120d09; }
+.pf-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #120d09; pointer-events: none; }
+.pf-ambient i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; background-size: cover; background-position: center; filter: blur(90px) saturate(1.5); opacity: .55; transition: background-image 1.2s; will-change: transform; }
+.pf-ambient i:nth-child(1) { left: -20vmax; top: -25vmax; }
+.pf-ambient i:nth-child(2) { right: -25vmax; top: 10vmax; opacity: .45; }
+.pf-ambient i:nth-child(3) { left: 10vmax; bottom: -35vmax; opacity: .4; }
+.pf-ambient::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(18,13,9,.15), rgba(18,13,9,.75)); } /* tối dần ra mép cho ảnh nổi */
+.pf-ambient__grain { position: absolute; inset: -50%; opacity: .09; mix-blend-mode: overlay; animation: pf-grain .9s steps(4) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes pf-grain { 25% { translate: -4% 3%; } 50% { translate: 3% -5%; } 75% { translate: -2% -3%; } 100% { translate: 0 0; } }
+.pf-page .backdrop { display: none; }
+/* ánh đèn studio: vệt sáng mềm như đèn softbox chiếu chéo, lướt chậm qua nền (JS điều khiển) */
+.pf-beams { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
+.pf-beam { position: absolute; top: -40vh; left: var(--l); width: var(--w); height: 180vh; rotate: var(--a); transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(255,236,205,var(--o)) 35%, rgba(255,246,228,calc(var(--o) * 1.6)) 50%, rgba(255,236,205,var(--o)) 65%, transparent);
+  filter: blur(22px); -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 92%); mask-image: linear-gradient(180deg, #000 10%, transparent 92%); will-change: transform, opacity; }
+.pf-beam:nth-child(1) { --l: 8vw; --w: 22vw; --a: 24deg; --o: .15; }
+.pf-beam:nth-child(2) { --l: 42vw; --w: 12vw; --a: 18deg; --o: .10; }
+.pf-beam:nth-child(3) { --l: 66vw; --w: 30vw; --a: 30deg; --o: .12; }
+.pf-beams::before { content: ''; position: absolute; left: -10vw; top: -20vh; width: 60vw; height: 60vh; background: radial-gradient(closest-side, rgba(255,240,215,.10), transparent); } /* đốm sáng gốc đèn */
+
+/* ---------- 1. Hero: 1 ảnh tiêu biểu + chữ chuyển động ---------- */
+.pf-hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #0d0906; }
+.pf-hero__media { position: absolute; inset: 0; overflow: hidden; } /* ảnh đang zoom chậm không lòi ra ngoài */
+.pf-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 66% 40%; transform-origin: 62% 40%; }
+.pf-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(90deg, rgba(13,9,6,.62) 0%, rgba(13,9,6,.25) 38%, rgba(13,9,6,0) 60%),
+    linear-gradient(0deg, rgba(13,9,6,.7) 0%, rgba(13,9,6,0) 30%),
+    linear-gradient(180deg, rgba(13,9,6,.45) 0%, rgba(13,9,6,0) 20%); }
+.pf-hero__text { position: absolute; z-index: 2; left: var(--pad-x); top: 54%; translate: 0 -50%; /* PC: cụm chữ hơi thấp hơn giữa màn hình cho cân với ảnh */ width: min(640px, 46vw); display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.pf-hero__label { color: var(--accent); letter-spacing: .24em; }
+.pf-hero__title { font-family: var(--font-display); font-size: clamp(44px, 5.4vw, 92px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+.pf-hero__title .w { display: inline-block; overflow: hidden; padding: .1em 0 .16em; margin: -.1em 0 -.16em; vertical-align: top; } /* khung che chữ, nới cho dấu tiếng Việt */
+.pf-hero__title .w > span { display: inline-block; }
+.pf-hero__title.is-done .w { overflow: visible; } /* chữ hiện xong thì bỏ khung che để bóng chữ không bị cắt */
+.pf-hero__line { display: block; width: 72px; height: 2px; background: var(--accent); transform-origin: left; }
+.pf-hero__lead { max-width: 30em; color: rgba(244,235,220,.85); line-height: 1.75; text-shadow: 0 2px 16px rgba(0,0,0,.4); }
+.pf-hero__exif { position: absolute; z-index: 2; right: var(--pad-x); bottom: 34px; margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; color: rgba(244,235,220,.7); }
+.pf-hero__down { position: absolute; z-index: 2; left: var(--pad-x); bottom: 28px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--accent); color: #fff8ec; }
+.pf-hero__down .ico { width: 18px; height: 18px; animation: pf-bob 1.8s var(--ease) infinite; }
+@keyframes pf-bob { 50% { translate: 0 5px; } }
+
+/* ---------- 2. Thanh lọc thể loại ---------- */
+.pf { position: relative; padding: 0 var(--pad-x) 140px; }
+.pf-filter { position: sticky; top: 64px; z-index: 50; display: flex; align-items: center; gap: 24px; margin: 0 calc(-1 * var(--pad-x)); padding: 14px var(--pad-x); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); transition: top .45s var(--ease); }
+.pf-page:has(.header.is-hidden) .pf-filter { top: 0; }
+.pf-filter__chips { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; isolation: isolate; }
+.pf-filter__chips::-webkit-scrollbar { display: none; }
+.pf-filter__pill { position: absolute; left: 0; top: 0; height: 100%; width: 0; z-index: -1; background: var(--ink); pointer-events: none; }
+.pf-filter__pill::after { content: ''; position: absolute; inset: -4px; --c: var(--accent); background:
+    linear-gradient(var(--c),var(--c)) 0 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 100% 0 / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 0 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px 7px,
+    linear-gradient(var(--c),var(--c)) 100% 100% / 7px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px 7px;
+  background-repeat: no-repeat; }
+.pf-filter__chips button { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: color .3s; }
+.pf-filter__chips button sup { font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--label); top: 0; }
+.pf-filter__chips button:hover { color: var(--ink); }
+.pf-filter__chips button.is-on { color: #1d1610; }
+.pf-filter__chips button.is-on sup { color: #7f4a0e; }
+.pf-filter__count { margin-left: auto; flex: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.pf-filter__count b { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: .04em; }
+
+/* ---------- 3. Lưới ảnh khít (vị trí do JS tính, giữ đúng tỉ lệ ảnh gốc) ---------- */
+.pf-grid { position: relative; margin-top: clamp(28px, 4vw, 48px); }
+/* ánh màu loang sau ảnh đang rê chuột */
+.pf-glow { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; background: center / cover no-repeat; filter: blur(34px) saturate(1.7); transition: opacity .5s; }
+.pf-glow.is-on { opacity: .9; }
+.pf-item { position: absolute; z-index: 1; left: 0; top: 0; display: block; overflow: hidden; background: rgba(29,22,16,.6); cursor: zoom-in; box-shadow: 0 18px 40px -24px rgba(0,0,0,.8); }
+.pf-item.is-out { pointer-events: none; }
+.pf-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), filter .5s; }
+.pf-item::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(13,9,6,.75)); opacity: 0; transition: opacity .4s; }
+.pf-item:hover img { transform: scale(1.045); }
+.pf-item:hover::after, .pf-item:focus-visible::after { opacity: 1; }
+.pf-item__af { position: absolute; inset: 12px; z-index: 1; pointer-events: none; opacity: 0; scale: 1.08; transition: opacity .3s, scale .45s var(--ease); }
+.pf-item__af i { position: absolute; width: 20px; height: 20px; border: 0 solid var(--accent); }
+.pf-item__af i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.pf-item__af i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.pf-item__af i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.pf-item__af i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.pf-item:hover .pf-item__af, .pf-item:focus-visible .pf-item__af { opacity: 1; scale: 1; }
+.pf-item__cap { position: absolute; left: 24px; right: 24px; bottom: 20px; z-index: 1; display: grid; gap: 2px; text-align: left; color: #fff8ec; opacity: 0; translate: 0 8px; transition: opacity .35s, translate .4s var(--ease); }
+.pf-item__cap b { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.pf-item__cap small { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; opacity: .8; }
+.pf-item:hover .pf-item__cap, .pf-item:focus-visible .pf-item__cap { opacity: 1; translate: 0 0; }
+
+.pf-cta { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: 120px; text-align: center; }
+.pf-cta .sub { color: var(--ink-2); }
+.pf-page .footer { background: var(--paper-1); }
+
+
+@media (max-width: 900px) {
+  /* điện thoại: ảnh chiếm phần trên, chữ nằm phần dưới trên nền tối → chữ không bao giờ che gương mặt */
+  .pf-hero__media { bottom: auto; height: 60%; }
+  .pf-hero__media img { object-position: 72% 30%; }
+  .pf-hero__media { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); } /* mép dưới ảnh tan vào nền, không lộ đường ranh */
+  .pf-hero::after { background: linear-gradient(180deg, rgba(13,9,6,.45) 0%, rgba(13,9,6,0) 16%); }
+  .pf-hero__text { top: auto; bottom: 92px; translate: none; right: var(--pad-x); width: auto; gap: 14px; } /* chữ nằm dưới, không che gương mặt */
+  .pf-hero__lead { font-size: 14px; }
+  .pf-hero__exif { right: var(--pad-x); bottom: 40px; font-size: 9px; letter-spacing: .06em; }
+  .pf-ambient i { filter: blur(60px) saturate(1.4); }
+  .pf-filter { gap: 12px; padding: 10px var(--pad-x); }
+  .pf-filter__count { display: none; }
+  .pf-filter__chips button { padding: 8px 12px; font-size: 13px; }
+  .pf-item__af { inset: 8px; }
+  .pf-item__af i { width: 14px; height: 14px; }
+  .pf-item__cap { display: none; }
+}
+
+/* ---------- lưới album: masonry 3 cột — cột rộng bằng nhau, ảnh bìa giữ đúng tỉ lệ (--r = rộng/cao, PHP), không cắt ----------
+   Chưa chạy JS: lưới thường. JS (portfolio.js) thêm .is-masonry rồi đặt số dòng 4px mỗi thẻ chiếm → thẻ so le khít nhau. */
+.al-cards { --gap-y: clamp(28px, 3vw, 44px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-y) clamp(16px, 2vw, 28px); align-items: start; margin-top: clamp(28px, 4vw, 48px); }
+.al-cards.is-masonry { grid-auto-rows: 4px; row-gap: 0; }
+.al-card { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; color: var(--ink); }
+.al-card[hidden] { display: none; }
+.al-card__media { position: relative; display: block; aspect-ratio: var(--r); overflow: hidden; background: rgba(29,22,16,.6); box-shadow: 0 22px 50px -28px rgba(0,0,0,.85); }
+.al-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .5s; }
+.al-card__media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 60%, rgba(13,9,6,.55)); opacity: .6; transition: opacity .4s; pointer-events: none; }
+.al-card:hover .al-card__media > img:first-child { transform: scale(1.04); }
+.al-card:hover .al-card__media::after { opacity: 1; }
+.al-card:hover .pf-item__af, .al-card:focus-visible .pf-item__af { opacity: 1; scale: 1; }
+.al-card .pf-item__af { z-index: 2; }
+.al-card__text { display: grid; gap: 6px; }
+.al-card__title { font-family: var(--font-display); font-size: clamp(18px, 1.4vw, 22px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; transition: color .3s; }
+.al-card:hover .al-card__title { color: var(--accent); }
+/* máy có chuột: dưới ảnh không có chữ (kiểu Pinterest); rê chuột → tên + thể loại hiện đè lên đáy ảnh. Điện thoại: chữ nằm dưới ảnh như cũ */
+@media (hover: hover) and (pointer: fine) {
+  .al-card__text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 44px 42px 40px; /* nằm trong khung AF (cách 12px + góc 20px), không chạm góc */ opacity: 0; translate: 0 10px; transition: opacity .4s var(--ease), translate .5s var(--ease); pointer-events: none; }
+  .al-card:hover .al-card__text, .al-card:focus-visible .al-card__text { opacity: 1; translate: 0 0; }
+  .al-card__media::after { background: linear-gradient(180deg, transparent 45%, rgba(13,9,6,.82)); opacity: 0; }
+  .al-card .al-card__title, .al-card:hover .al-card__title { color: #fff8ec; }
+}
+.al-hero__meta em { font-style: normal; }
+.al-empty { grid-column: 1 / -1; text-align: center; color: var(--ink-2); padding: 40px 0; }
+
+@media (max-width: 1023px) { .al-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479px) { .al-cards { grid-template-columns: 1fr; } }

@@ -1,0 +1,51 @@
+:root {
+  --paper-1: #f4ebdc;
+  --paper-2: #e6d6bd;
+  --paper-3: #cfb895;
+  --paper-edge: #b79d78;
+  --ink: #2a2118;
+  --ink-2: #5a4128;
+  --label: #7f4a0e;
+  --accent: #e49c23;
+  --glass: rgba(244, 235, 220, 0.6);
+  --line: rgba(42, 33, 24, 0.12);
+  --bg-1: #f4ebdc; --bg-2: #e6d6bd; --bg-3: #cfb895; /* nền, đổi theo phần khi cuộn */
+
+  --font: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-serif: 'Manrope Variable', 'Manrope', system-ui, sans-serif; /* hết dùng chữ có chân nghiêng: câu dẫn giờ là Manrope mảnh */
+  --font-mono: 'Geist Mono', ui-monospace, monospace; /* thông số kiểu màn hình máy ảnh */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* chữ (desktop) */
+  /* Thang chữ: Darker Grotesque (tiêu đề) · Playfair nghiêng (câu dẫn) · Montserrat (thân, nhãn, số) */
+  --fs-label: 12px;
+  --fs-display: clamp(44px, 5.2vw, 88px); /* câu lớn: Hero, câu chốt */
+  --fs-h2: clamp(34px, 3.6vw, 58px);       /* tiêu đề phần */
+  --fs-h3: clamp(20px, 1.6vw, 24px);       /* tiêu đề thẻ */
+  --fs-lead: clamp(20px, 1.9vw, 30px);     /* câu dẫn nghiêng lớn */
+  --fs-sub: clamp(17px, 1.4vw, 21px);      /* câu phụ nghiêng */
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-hud: 12px;
+
+  --gutter: clamp(20px, 5vw, 80px);
+  /* nội dung tối đa 1200px: lề hai bên tự nở ra trên màn hình lớn */
+  --container: 1280px; /* chuẩn phổ biến hiện nay (Tailwind max-w-7xl, nhiều site agency): 1200–1320px */
+  --pad-x: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  --header-h: 88px;
+}
+@media (max-width: 900px) {
+  :root {
+    --fs-label: 11px;
+    --fs-display: 9.6vw;
+    --fs-h2: 34px;
+    --fs-h3: 21px;
+    --fs-lead: 20px;
+    --fs-sub: 17px;
+    --fs-body: 16px;
+    --fs-small: 14px;
+    --fs-hud: 10px;
+    --header-h: 64px;
+  }
+}

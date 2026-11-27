@@ -1,0 +1,35 @@
+.hero { position: relative; }
+.hero__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(var(--header-h) + 16px) var(--gutter) 40px; text-align: center; }
+/* ô chừa chỗ cho ống kính 3D (canvas phủ cả nền, ống kính tự căn vào ô này) */
+.hero__lensbox { flex: none; width: 1px; height: clamp(170px, 30vh, 300px); margin-bottom: 64px; }
+.hero__stage { position: absolute; inset: 0; }
+.hero__canvas { width: 100%; height: 100%; }
+html.js .hero__canvas { filter: blur(12px); }
+.hero__fallback { position: absolute; left: 50%; top: 0; width: 30vh; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; display: none;
+  background: radial-gradient(circle at 42% 38%, rgba(255,214,150,.35), transparent 22%), radial-gradient(circle, #3a2d22 0 30%, #19130e 31% 46%, #4a3a2c 47% 52%, #1f1812 53% 70%, #5a4632 71% 73%, #2a2118 74% 100%);
+  box-shadow: 0 40px 80px rgba(42,33,24,.35); }
+html.no-webgl .hero__fallback { display: block; }
+html.no-webgl .hero__canvas { display: none; }
+.hero__af { position: absolute; left: 50%; top: 0; width: 140px; height: 100px; translate: -50% -50%; opacity: 0; }
+.hero__af i { border-color: var(--paper-1); width: 20px; height: 20px; }
+.hero__af.is-ok i { border-color: var(--accent); }
+/* Typography: nhãn Montserrat in hoa → câu dẫn Playfair nghiêng → tiêu đề Darker Grotesque thật lớn */
+.hero__label { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-size: 12px; letter-spacing: 0.32em; }
+.hero__label::before, .hero__label::after { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: 0.7; }
+.hero__title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hero__l1 { font-family: var(--font-serif); font-size: var(--fs-lead); font-weight: 400; font-style: italic; color: var(--ink-2); line-height: 1.25; }
+.hero__l2 { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; color: var(--ink); }
+.hero__foot { position: relative; margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hero__foot strong { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; color: var(--ink); }
+.hero__scroll { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 6px; overflow: hidden; }
+.hero__scroll .ico { width: 16px; height: 16px; }
+.hero__scroll i { position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); animation: scrollLine 2.2s var(--ease) infinite; }
+@keyframes scrollLine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+.hero__whiteout { position: absolute; inset: 0; background: radial-gradient(140% 110% at 50% 40%, transparent 55%, rgba(120, 88, 50, 0.22) 100%) fixed, radial-gradient(120% 90% at 50% 0%, var(--bg-1) 0%, var(--bg-1) 30%, var(--bg-2) 62%, var(--bg-3) 100%) fixed; /* trùng khít nền phông (.backdrop) để chuyển sang About tối không lộ đường cắt */ opacity: 0; pointer-events: none; }
+@media (max-width: 600px) {
+  .hero__label { font-size: 10px; letter-spacing: 0.2em; gap: 0; }
+  .hero__label::before, .hero__label::after { display: none; }
+  .hero__l2 { white-space: nowrap; }
+  .hero__lensbox { height: 26vh; margin-bottom: 32px; }
+  .hero__foot { margin-top: 32px; }
+}

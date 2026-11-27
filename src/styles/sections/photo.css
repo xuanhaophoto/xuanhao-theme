@@ -1,0 +1,131 @@
+/* ---------- Nhiếp ảnh: 6 thể loại, khung ngang 3:2 như màn LCD máy ảnh ---------- */
+.photo { position: relative; }
+.photo__pin { position: relative; height: 100vh; height: 100svh; display: grid; grid-template-columns: auto minmax(260px, 340px); grid-template-rows: auto auto; align-content: center; justify-content: center; column-gap: clamp(40px, 5vw, 96px); row-gap: clamp(28px, 4vh, 44px); padding: calc(var(--header-h) + 8px) var(--pad-x) 40px; overflow: hidden; }
+.photo__head { grid-column: 1 / -1; grid-row: 1; justify-self: center; align-items: center; text-align: center; } /* tiêu đề giữa bố cục */
+.photo__stage { grid-column: 1; grid-row: 2; align-self: center; }
+.photo__info { grid-column: 2; grid-row: 2; align-self: center; }
+.photo__head { display: flex; flex-direction: column; gap: 14px; }
+.photo__meta { display: flex; gap: 12px; align-items: center; white-space: nowrap; }
+.photo__title { font-size: clamp(32px, 3vw, 50px); max-width: 26em; text-wrap: balance; }
+.photo__head .sec-icon .ico { width: 28px; height: 28px; }
+.photo__count { font-size: 13px; font-weight: 600; letter-spacing: .1em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+/* sân khấu: khung ảnh + viền cam lệch phía sau + số lớn ló ra góc dưới trái */
+.photo__stage { position: relative; z-index: 0; }
+.photo__stage::before { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--accent); border-radius: 0; translate: 18px 18px; pointer-events: none; }
+/* bộ đếm: số lớn lăn + vạch tiến độ cam + tổng số ảnh (thay cho số chìm sau khung) */
+.photo__counter { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+.photo__num { height: 1em; overflow: hidden; font-size: clamp(44px, 3.6vw, 60px); }
+.photo__numtrack span { display: block; height: 1em; font-family: var(--font-display); font-size: 1em; line-height: 1; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); }
+.photo__rule { position: relative; flex: 1; height: 1px; background: var(--line); overflow: hidden; }
+.photo__rule::after { content: ''; position: absolute; inset: -0.5px 0; background: var(--accent); transform: scaleX(var(--p, .1667)); transform-origin: left; transition: transform .6s var(--ease); }
+.photo__of { font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--ink-2); }
+.photo__of::before { content: '/ '; color: var(--accent); }
+.photo__frame { position: relative; width: min(calc((100svh - var(--header-h) - 230px) * 1.5), calc(100vw - 2 * var(--pad-x) - 440px)); aspect-ratio: 3 / 2; overflow: hidden; border-radius: 0; background: #1d1610; box-shadow: 0 50px 90px -40px rgba(42,33,24,.55); }
+.slide { position: absolute; inset: 0; margin: 0; overflow: hidden; isolation: isolate; } /* mỗi slide một lớp riêng, ảnh dọc không đè slide sau */
+.slide img { width: 100%; height: 100%; object-fit: cover; }
+/* ảnh dọc trong khung ngang: ảnh trọn + nền mờ của chính nó */
+.slide--tall img:first-child { position: relative; z-index: 1; object-fit: contain; }
+.slide--tall { background: #1d1610; }
+.slide__bg { position: absolute; inset: 0; object-fit: cover; scale: 1.25; filter: blur(28px) brightness(.75) saturate(1.1); }
+
+/* màn LCD: chế độ, số ảnh, pin, máy + ống kính + thông số, lưới 1/3 */
+.photo__lcd { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #fff8ec; font-size: 11px; font-weight: 600; letter-spacing: .14em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.photo__lcd::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,13,8,.4), transparent 18%, transparent 72%, rgba(18,13,8,.6)); }
+.photo__lcd p { position: absolute; display: flex; align-items: center; gap: 12px; }
+.lcd__tl { top: 18px; left: 22px; }
+.lcd__tl b { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 4px; font-size: 12px; letter-spacing: 0; }
+.lcd__tr { top: 18px; right: 22px; }
+.lcd__bat { position: relative; width: 24px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px; }
+.lcd__bat::before { content: ''; position: absolute; inset: 1.5px; right: 5px; background: currentColor; border-radius: 1px; }
+.lcd__bat::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: currentColor; }
+.lcd__bl { left: 22px; right: 22px; bottom: 18px; justify-content: space-between; }
+.lcd__cam { opacity: .85; text-transform: uppercase; }
+.lcd__exp { color: var(--accent); white-space: pre; }
+.lcd__grid { position: absolute; inset: 0; opacity: .14; background: linear-gradient(90deg, transparent calc(33.33% - .5px), #fff calc(33.33% - .5px), #fff calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), #fff calc(66.66% - .5px), #fff calc(66.66% + .5px), transparent calc(66.66% + .5px)), linear-gradient(180deg, transparent calc(33.33% - .5px), #fff calc(33.33% - .5px), #fff calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), #fff calc(66.66% - .5px), #fff calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+
+.photo__fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.fx-blade { position: absolute; left: -10%; width: 120%; height: 51%; background: #1d1610; transform: scaleY(0); }
+.fx-blade--t { top: 0; transform-origin: top; }
+.fx-blade--b { bottom: 0; transform-origin: bottom; }
+.fx-sweep { position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; rotate: 25deg; background: linear-gradient(90deg, transparent, rgba(255,246,226,.85), transparent); opacity: 0; }
+.af-point { position: absolute; z-index: 5; width: 76px; height: 76px; translate: -50% -50%; left: 50%; top: 50%; opacity: 0; }
+.af-point i { width: 14px; height: 14px; border-color: #fff8ec; }
+.af-point.is-ok i { border-color: var(--accent); }
+
+/* cột phải: mục lục 6 thể loại + tên lớn + tiến độ */
+.photo__info { position: relative; display: flex; flex-direction: column; gap: 26px; }
+.photo__index { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 22px; padding: 0 0 22px; margin: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.photo__index li { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); opacity: .45; transition: opacity .4s, color .4s, translate .4s var(--ease); }
+.photo__index li span { font-size: 10px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.photo__index li.is-on { opacity: 1; color: var(--ink); translate: 6px 0; }
+.photo__index li.is-on span { color: var(--accent); }
+.photo__genres { position: relative; min-height: 210px; }
+.genre { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: 6px; }
+.genre h3 { font-family: var(--font-display); font-size: clamp(48px, 4.8vw, 80px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+.genre em { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: var(--fs-lead); color: var(--ink-2); }
+.genre p { font-size: var(--fs-body); line-height: 1.6; color: var(--ink-2); margin-top: 14px; max-width: 16em; }
+.progress5 { display: flex; gap: 6px; }
+.progress5 i { flex: 1; max-width: 40px; height: 3px; border-radius: 2px; background: rgba(42,33,24,.15); overflow: hidden; position: relative; }
+.progress5 i::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+@media (min-width: 901px) { html.js .genre:not(:first-child) { opacity: 0; } }
+
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .photo__pin { height: auto; display: block; padding: 96px var(--gutter) 40px; }
+  .photo__head { margin-bottom: 28px; }
+  .photo__title { font-size: 34px; }
+  .photo__fx, .af-point, .photo__info, .photo__lcd, .photo__stage::before { display: none; }
+  .photo__head { align-items: flex-start; text-align: left; }
+  .photo__title { white-space: normal; }
+  .photo__frame { width: auto; height: auto; aspect-ratio: auto; background: none; overflow: visible; box-shadow: none; display: flex; flex-direction: column; gap: 56px; }
+  .slide { position: relative; }
+  .slide img { aspect-ratio: 3/2; border-radius: 0; }
+  .slide--tall img:first-child { aspect-ratio: 4/5; object-fit: cover; }
+  .slide__bg { display: none; }
+  .slide--tall { background: none; } /* điện thoại: bỏ nền tối của ảnh dọc, không thì chữ dưới ảnh nằm trên nền đen */
+  .slide figcaption { margin-top: 14px; }
+  .slide figcaption b { display: block; font-family: var(--font-display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .slide figcaption em { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 18px; color: var(--ink-2); }
+  .slide figcaption span { display: block; color: var(--ink-2); font-size: 15px; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .photo__frame { max-width: 760px; margin: 0 auto; }
+}
+
+/* ---------- Album: lưới bento + lọc thể loại ---------- */
+
+.shot { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 0; background: var(--paper-3); isolation: isolate; }
+.shot[hidden] { display: none; }
+.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.shot:hover img, .shot:focus-visible img { transform: scale(1.05); }
+.shot::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 55%, rgba(18,13,8,.6)); opacity: .7; transition: opacity .4s; pointer-events: none; }
+.shot:hover::after { opacity: 1; }
+/* khung AF thu vào khi rê chuột */
+.shot__af { position: absolute; inset: 14px; z-index: 2; pointer-events: none; opacity: 0; scale: 1.12; transition: opacity .3s, scale .5s var(--ease); }
+.shot__af i { position: absolute; width: 20px; height: 20px; border: 0 solid var(--accent); }
+.shot__af i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.shot__af i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.shot__af i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.shot__af i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.shot:hover .shot__af, .shot:focus-visible .shot__af { opacity: 1; scale: 1; }
+.album__more { display: flex; justify-content: center; margin-top: 56px; }
+
+/* ---------- Album nổi bật (trang chủ): 12 ảnh xếp khít kiểu masonry, giữ đúng tỉ lệ gốc; chú thích hiện khi rê chuột; xem đủ ở /portfolio/ ---------- */
+.album__feat { column-count: 4; column-gap: 8px; }
+.feat { position: relative; margin: 0 0 8px; break-inside: avoid; }
+.feat .shot { height: auto; }
+.feat .shot img { height: auto; aspect-ratio: 3/2; display: block; } /* ép đúng 2 tỉ lệ để các cột cao bằng nhau */
+.feat .shot img[height="1200"] { aspect-ratio: 2/3; }
+.feat .shot::after { opacity: 0; }
+.feat:hover .shot::after { opacity: 1; }
+.feat figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; padding: 14px 16px; color: #f4ebdc; pointer-events: none; opacity: 0; translate: 0 8px; transition: opacity .4s, translate .4s var(--ease); }
+.feat:hover figcaption, .feat:focus-within figcaption { opacity: 1; translate: 0 0; }
+.feat figcaption b { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--accent); }
+.feat figcaption span { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.feat figcaption small { grid-column: 2; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; opacity: .8; }
+@media (max-width: 900px) {
+  .album__feat { column-count: 2; column-gap: 6px; }
+  .feat { margin-bottom: 6px; }
+  .shot img { filter: none; transform: none; }
+}
+

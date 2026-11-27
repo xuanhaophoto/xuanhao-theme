@@ -1,0 +1,63 @@
+/* Trang 404: màn LCD máy ảnh, số 404 lấy nét chập chờn, điểm AF tìm nét rồi báo ✕ */
+.nf {
+  min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 96px);
+  padding: clamp(110px, 14vh, 160px) var(--gutter, 24px) clamp(60px, 10vh, 120px); max-width: 1280px; margin: 0 auto;
+}
+.nf__lcd {
+  position: relative; margin: 0; aspect-ratio: 4 / 3; background: #15100b; color: #f4ebdc; overflow: hidden;
+  box-shadow: 0 40px 80px -40px rgba(42, 33, 24, .55), inset 0 0 0 1px rgba(244, 235, 220, .08);
+  display: grid; place-items: center; font-family: var(--font-mono, 'Geist Mono', monospace);
+}
+.nf__lcd::after { /* vignette + quét dòng LCD */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 50%, rgba(0, 0, 0, .55)), repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
+}
+.nf__num {
+  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(96px, 17vw, 230px); letter-spacing: -.06em; line-height: 1;
+  color: #f4ebdc; filter: blur(14px); opacity: .85;
+}
+.nf-go .nf__num { animation: nf-hunt 3.2s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes nf-hunt { /* lấy nét tới lui như AF đi tìm, cuối cùng vẫn hơi mờ */
+  0% { filter: blur(14px); } 22% { filter: blur(1px); } 38% { filter: blur(9px); } 55% { filter: blur(.5px); } 70% { filter: blur(5px); } 100% { filter: blur(2.5px); }
+}
+.nf__hud { position: absolute; left: 4.5%; right: 4.5%; display: flex; justify-content: space-between; font-size: clamp(10px, 1.1vw, 13px); letter-spacing: .14em; opacity: .75; z-index: 1; }
+.nf__hud--top { top: 5%; } .nf__hud--bot { bottom: 5%; }
+.nf__hud span { display: inline-flex; align-items: center; gap: 8px; }
+.nf__rec { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.nf__err { color: #ff5a3c; opacity: 0; }
+.nf-go .nf__err { animation: nf-err .9s steps(2) 3.2s 3 forwards; }
+@keyframes nf-err { to { opacity: 1; } }
+/* điểm AF: ô vuông 4 góc chạy tìm nét rồi chuyển đỏ */
+.nf__af { position: absolute; left: 50%; top: 50%; width: 18%; aspect-ratio: 1; translate: -50% -50%; z-index: 1; }
+.nf__af i, .nf__vf i { position: absolute; width: 14px; height: 14px; border: 2px solid currentColor; }
+.nf__af { color: #f4ebdc; }
+.nf__af i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.nf__af i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.nf__af i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.nf__af i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.nf-go .nf__af { animation: nf-af 3.2s ease-in-out forwards; }
+@keyframes nf-af {
+  0% { translate: -50% -50%; scale: 1.3; } 20% { translate: -140% -80%; scale: 1; } 40% { translate: 40% -10%; } 60% { translate: -90% 20%; }
+  80% { translate: -50% -50%; scale: 1; color: #f4ebdc; } 100% { translate: -50% -50%; scale: .9; color: #ff5a3c; }
+}
+/* 4 góc khung ngắm */
+.nf__vf { position: absolute; inset: 4%; color: rgba(244, 235, 220, .35); }
+.nf__vf i { width: 22px; height: 22px; border-width: 1px; }
+.nf__vf i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.nf__vf i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.nf__vf i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.nf__vf i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+
+.nf__title { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; margin: .4em 0 .5em; }
+.nf__sub { color: var(--ink-2); max-width: 44ch; margin: 0 0 28px; }
+.nf__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.nf__book { display: inline-flex; }
+.nf__other { margin-top: 36px; font-size: 13px; color: var(--ink-2); }
+.nf__other a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .nf { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf__num { filter: blur(2.5px); } .nf__err { opacity: 1; } .nf__af { color: #ff5a3c; }
+}
