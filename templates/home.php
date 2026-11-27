@@ -84,7 +84,9 @@
       <!-- Về Xuân Hào (bản gọn): chân dung + những câu hay nhất của trang /about/, nút dẫn sang trang About. Chữ dùng lại câu của trang About → có sẵn bản dịch EN/JA -->
       <figure class="ab2__photo">
         <div class="ab2__frame">
-          <img src="/img/about/img-4874-800.webp" srcset="/img/about/img-4874-800.webp 800w, /img/about/img-4874-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 38vw" alt="Chân dung Xuân Hào" width="800" height="1200" loading="lazy" />
+          <img src="/img/about/anh-goc-xuan-hao-800.webp" srcset="/img/about/anh-goc-xuan-hao-800.webp 800w, /img/about/anh-goc-xuan-hao-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 38vw" alt="Chân dung Xuân Hào cầm máy quay" width="800" height="1200" loading="lazy" />
+          <!-- khung AF ôm khuôn mặt: ảnh 800×1200, mặt ở x 205–372, y 440–630; khung 4:5 hiện y 120–1120 (object-position 50% 60%) -->
+          <span class="ab2__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="ab2__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
         <figcaption class="ab2__hud" aria-hidden="true"><span><b></b>AF LOCKED</span><span>XH STUDIO · SINCE 2017</span></figcaption>

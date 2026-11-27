@@ -6,8 +6,15 @@
 .ab2__photo { position: relative; margin: 0; justify-self: end; width: min(100%, 460px); }
 .ab2__frame { position: relative; aspect-ratio: 4 / 5; }
 .ab2__frame::before { content: ''; position: absolute; inset: 0; translate: 18px 18px; border: 1px solid var(--accent); opacity: .7; pointer-events: none; } /* viền vàng lệch phía sau */
-.ab2__frame img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; box-shadow: 0 50px 90px -40px rgba(42,33,24,.55); }
+.ab2__frame img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; box-shadow: 0 50px 90px -40px rgba(42,33,24,.55); }
 .ab2__vf { position: absolute; inset: 16px; pointer-events: none; }
+/* khung lấy nét ôm mặt (như bản cũ): % theo khung 4:5 — ảnh luôn phủ theo chiều ngang nên % đúng ở mọi cỡ màn */
+.ab2__af { position: absolute; z-index: 2; left: 25.5%; top: 31.5%; width: 21%; height: 19.5%; pointer-events: none; }
+.ab2__af i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--accent); }
+.ab2__af i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.ab2__af i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.ab2__af i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.ab2__af i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 .ab2__vf i { position: absolute; width: 22px; height: 22px; border: 0 solid #fff; opacity: .9; }
 .ab2__vf i:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
 .ab2__vf i:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
