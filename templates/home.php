@@ -81,7 +81,7 @@
 
     <!-- 02 GIỚI THIỆU -->
     <section class="about section" id="gioi-thieu" data-scene="02" data-name="GIỚI THIỆU" data-hud="200|1/125|2.8|85mm">
-      <div class="about__bg" aria-hidden="true"><i class="about__aurora"></i><div class="about__code"></div><i class="about__leak"></i><i class="about__light"></i><i class="about__grain"></i></div>
+      <div class="about__bg" aria-hidden="true"><i class="about__light"></i></div>
       <figure class="about__visual">
         <div class="about__bar"><p class="about__rec" aria-hidden="true"><b></b>REC <span class="about__tc">00:00:00:00</span></p><span aria-hidden="true">4K · 25P · 10-BIT</span></div>
         <div class="about__media">
@@ -95,9 +95,9 @@
         <div class="sec-head sec-head--left">
           <span class="sec-icon" data-icon="aperture"></span>
           <p class="label">VỀ XUÂN HÀO</p>
-          <h2 class="h2 reveal">Từ dòng code đến khung hình.</h2>
+          <h2 class="h2 reveal">Kể chuyện bằng code, hình ảnh và giọng nói.</h2>
         </div>
-        <p class="body reveal">Hơn chín năm viết code cho các công ty Nhật, nơi lệch một pixel cũng là lỗi, dạy mình kỹ tính với từng chi tiết. Rồi mình cầm máy ảnh và mang nguyên sự chỉn chu ấy vào từng khung hình: sản phẩm cho các thương hiệu trên Amazon, nhà hàng Thái, trang sức đá phong thuỷ, những đám cưới và khoảnh khắc gia đình. Từ ghi hình, hậu kỳ đến website giới thiệu, một người lo trọn, để câu chuyện của bạn liền mạch từ khung hình đầu tiên đến dòng code cuối cùng. Mình làm việc trên trọn bộ Adobe và ứng dụng AI, trong đó có Claude Code, vào hậu kỳ ảnh, dựng phim lẫn lập trình: nhanh hơn, mà vẫn kỹ như cũ.</p>
+        <p class="body reveal">Hơn chín năm viết code cho các công ty Nhật, nơi lệch một pixel cũng là lỗi, đã dạy mình sự kỹ tính trong từng chi tiết. Rồi mình cầm máy ảnh, mang nguyên sự chỉn chu ấy vào từng khung hình: sản phẩm cho các thương hiệu trên Amazon, nhà hàng Thái, trang sức đá phong thuỷ, những đám cưới và khoảnh khắc gia đình. Từ ghi hình, hậu kỳ đến website, mình lo trọn một mạch, để câu chuyện của bạn liền từ khung hình đầu tiên đến dòng code cuối cùng. Và khi có điều khó nói thành lời, mình kể bằng giọng thật qua podcast Lời tự sự. Trong công việc, mình dùng trọn bộ Adobe cùng AI, trong đó có Claude Code: nhanh hơn, mà vẫn kỹ như cũ.</p>
         <ul class="stats">
           <li><b data-count="9">9</b><sup>+</sup><span>năm front-end</span></li>
           <li><b data-count="117">117</b><sup>+</sup><span>khách hàng &amp; đối tác</span></li>

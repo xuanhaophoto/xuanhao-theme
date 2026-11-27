@@ -28,12 +28,6 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
   const img = media.querySelector('img');
 
   // ---- nền động ----
-  const code = sec.querySelector('.about__code');
-  const cols = 3;
-  code.innerHTML = Array.from({ length: cols }, (_, c) => {
-    const lines = Array.from({ length: 26 }, (_, k) => CODE[(k * 5 + c * 7) % CODE.length]).join('\n');
-    return `<div class="about__col" style="--d:${46 + c * 14}s">${lines}\n${lines}</div>`; // nhân đôi để chạy vòng liền mạch
-  }).join('');
   const setH = () => sec.style.setProperty('--about-h', sec.offsetHeight + 'px');
   setH(); addEventListener('resize', setH);
 
