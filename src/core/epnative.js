@@ -113,6 +113,8 @@ export function createNative({ box, T, getList, getIndex, go, onEnded }) {
   // bấm vào video: chuột = phát/dừng; cảm ứng: chạm lần đầu hiện nút, chạm nữa = phát/dừng
   let lastPtr = 'mouse';
   ui.addEventListener('pointerdown', (e) => { lastPtr = e.pointerType; });
+  // chạm bất kỳ chỗ nào trong khung (kể cả nút hẹn giờ / chế độ nghe / danh sách ở thanh dưới) → thanh sáng lại, hẹn giờ ẩn tính lại
+  box.addEventListener('pointerdown', () => wake());
   ui.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') wake(); });
   ui.addEventListener('click', (e) => {
     if (e.target.closest('.epp__ctl, .epp__big')) return;
@@ -141,18 +143,22 @@ export function createNative({ box, T, getList, getIndex, go, onEnded }) {
   const sleepBtn = extra.querySelector('.epp__sleep');
   const setSleep = (s) => {
     sleep = s; clearTimeout(sleepT);
+    stopFade(); // đang giảm tiếng dở mà anh đổi/tắt hẹn giờ → trả âm lượng về như cũ
     sleepBtn.classList.toggle('is-on', s !== 'off');
     sleepBtn.querySelector('span').textContent = s === 'off' ? '' : s === 'ep' ? T.endEp : fmt(s * 60);
     sleepBtn.setAttribute('aria-label', `${T.sleep}: ${s === 'off' ? T.sleepOff : s === 'ep' ? T.endEp : s + "'"}`);
     if (typeof s === 'number') {
       sleepEnd = Date.now() + s * 60000;
-      sleepT = setTimeout(() => { fadeOut(); setSleep('off'); }, s * 60000);
+      sleepT = setTimeout(() => { setSleep('off'); fadeOut(); }, s * 60000);
     }
   };
   // giảm dần tiếng rồi dừng (iPhone không cho chỉnh âm lượng bằng code → dừng luôn)
+  let fadeT = 0, fadeM = null, fadeV = 1;
+  const stopFade = () => { if (!fadeT) return; clearInterval(fadeT); fadeT = 0; try { fadeM.volume = fadeV; } catch {} };
   const fadeOut = () => {
-    const m = media, v0 = m.volume; let k = 0;
-    const t = setInterval(() => { k++; try { m.volume = Math.max(0, v0 * (1 - k / 20)); } catch {} if (k >= 20) { clearInterval(t); m.pause(); m.volume = v0; } }, 300);
+    stopFade();
+    const m = media; fadeM = m; fadeV = m.volume; let k = 0;
+    fadeT = setInterval(() => { k++; try { m.volume = Math.max(0, fadeV * (1 - k / 20)); } catch {} if (k >= 20) { const v = fadeV; stopFade(); m.pause(); try { m.volume = v; } catch {} } }, 300);
   };
   sleepBtn.addEventListener('click', () => setSleep(SLEEP[(SLEEP.indexOf(sleep) + 1) % SLEEP.length]));
 
