@@ -35,7 +35,7 @@ function loadFb() {
 }
 
 export function initEpPlayer() {
-  let box = null, list = [], i = 0, last = null, token = 0, fbPlayer = null, ytFrame = null;
+  let box = null, list = [], i = 0, last = null, token = 0, fbPlayer = null, ytFrame = null, ytState = -1;
   let mode = MODES.includes(localStorage.getItem('xh-ep-repeat')) ? localStorage.getItem('xh-ep-repeat') : 'off';
 
   // danh sách tập: ưu tiên <script id="ep-list"> (đủ mọi tập, xh_ep_playlist); không có thì gom thẻ trên trang, bỏ trùng, mới nhất trước
@@ -62,7 +62,9 @@ export function initEpPlayer() {
     if (!ytFrame || e.source !== ytFrame.contentWindow || typeof e.data !== 'string') return;
     let d; try { d = JSON.parse(e.data); } catch { return; }
     const st = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' ? d.info?.playerState : undefined;
-    if (st === 0) ended();
+    if (st === undefined) return;
+    // YouTube báo "hết" (0) nhiều lần liên tiếp → chỉ tính lần chuyển sang 0
+    if (st === 0 && ytState !== 0) { ytState = 0; ended(); } else ytState = st;
   });
 
   const iframe = (src) => {
@@ -77,13 +79,19 @@ export function initEpPlayer() {
   const render = () => {
     const it = list[i], my = ++token;
     const frame = box.querySelector('.epp__frame');
-    fbPlayer = null; ytFrame = null;
-    frame.innerHTML = '';
     box.classList.toggle('epp--v', it.ratio === '9/16');
     frame.style.setProperty('--r', it.ratio || '16/9');
     box.querySelector('.epp__info small').textContent = `${it.label || ''}${it.label ? ' · ' : ''}${String(i + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`;
     box.querySelector('.epp__info b').textContent = it.title || '';
     box.setAttribute('aria-label', it.title || 'Video');
+
+    // YouTube → YouTube: giữ NGUYÊN trình phát, chỉ nạp video mới bên trong (như playlist)
+    // → trình duyệt không chặn tiếng, đang toàn màn hình (nút của YouTube) vẫn giữ, nghe tắt màn hình vẫn nối tập
+    const ytId = it.kind === 'yt' && (String(it.play).match(/embed\/([\w-]{11})/) || [])[1];
+    if (ytId && ytFrame && frame.contains(ytFrame)) { ytCmd('loadVideoById', [ytId]); return; }
+
+    fbPlayer = null; ytFrame = null; ytState = -1;
+    frame.innerHTML = '';
 
     if (it.kind === 'fb' && it.fb) {
       // trình phát Facebook chính thức: báo được lúc hết video
