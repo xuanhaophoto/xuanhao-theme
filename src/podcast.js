@@ -59,6 +59,9 @@ if (reduced) title.classList.add('is-done');
 else {
   energy = 0;
   gsap.timeline()
+    // mic hiện đầu tiên: nảy nhẹ từ nhỏ + mờ → rõ, icon bên trong hiện trễ một nhịp; sóng lan (CSS) bắt đầu sau đó
+    .fromTo('.pc-hero__mic', { opacity: 0, scale: 0.55, y: 16, filter: 'blur(8px)' }, { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'back.out(1.7)', clearProps: 'filter' }, 0)
+    .fromTo('.pc-hero__mic .ico', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 0.35)
     .fromTo('.pc-hero__label', { opacity: 0, letterSpacing: '0.5em' }, { opacity: 1, letterSpacing: '0.28em', duration: 1.2, ease: 'power3.out' }, 0.2)
     .fromTo(wordEls, { yPercent: 110, opacity: 0, filter: 'blur(14px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1.2, stagger: 0.1, ease: 'expo.out', clearProps: 'filter', onComplete: () => title.classList.add('is-done') }, 0.3)
     .fromTo('.pc-hero__slogan, .pc-hero__lead, .pc-hero__bar', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, 0.9)
