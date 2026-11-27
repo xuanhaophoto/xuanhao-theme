@@ -33,12 +33,12 @@ document.querySelectorAll('.sv-lo__row').forEach((row) => {
   const mask = () => { qw.forEach((s) => s.parentNode.classList.remove('is-done')); hw.forEach((s) => s.parentNode.classList.remove('is-done')); };
   const tl = gsap.timeline({ paused: true })
     .set(q, { '--strike': '0%', color: 'rgb(42, 33, 24)' })
-    .fromTo(qw, { yPercent: 120 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, onComplete: () => unmask(qw) }, 0)
-    .to(q, { '--strike': '100%', duration: 0.7, ease: 'power3.inOut' }, '+=0.35')
-    .to(q, { color: 'rgba(90, 65, 40, 0.5)', duration: 0.6, ease: 'power2.out' }, '<0.2')
-    .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'back.out(1.8)' }, '<0.25')
-    .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.05, onComplete: () => unmask(hw) }, '<0.05')
-    .fromTo(d, { opacity: 0, y: 18, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'power3.out', clearProps: 'filter' }, '-=0.4');
+    .fromTo(qw, { yPercent: 120 }, { yPercent: 0, duration: 0.5, ease: 'expo.out', stagger: 0.035, onComplete: () => unmask(qw) }, 0)
+    .to(q, { '--strike': '100%', duration: 0.38, ease: 'power3.inOut' }, 0.3)
+    .to(q, { color: 'rgba(90, 65, 40, 0.5)', duration: 0.35, ease: 'power2.out' }, '<0.1')
+    .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(1.8)' }, '<0.1')
+    .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', stagger: 0.035, onComplete: () => unmask(hw) }, '<0.02')
+    .fromTo(d, { opacity: 0, y: 14, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out', clearProps: 'filter' }, '-=0.35');
   const reset = () => { tl.pause(0); mask(); };
   reset();
   ScrollTrigger.create({ trigger: row, start: 'top 72%', end: 'bottom 8%', onEnter: () => { mask(); tl.restart(); }, onEnterBack: () => { mask(); tl.restart(); }, onLeave: reset, onLeaveBack: reset });
