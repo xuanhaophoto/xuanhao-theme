@@ -45,6 +45,7 @@ export function createNative({ box, T, getList, getIndex, go, onEnded }) {
   // danh sách tập (PC: cột phải; điện thoại: tấm trượt lên)
   const aside = document.createElement('aside');
   aside.className = 'epp__list';
+  aside.setAttribute('data-lenis-prevent', ''); // Lenis (cuộn mượt của trang) chặn con lăn → cho danh sách tự cuộn
   aside.innerHTML = `<header><b>${T.list}</b><button type="button" class="epp__list-x" aria-label="${T.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><ol></ol>`;
   const ol = aside.querySelector('ol');
   const drawList = () => {
