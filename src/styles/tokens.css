@@ -17,6 +17,20 @@
   --font-mono: 'Geist Mono', ui-monospace, monospace; /* thông số kiểu màn hình máy ảnh */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* bo góc — hướng B "ống kính tròn" (spec 2026-11-28-dong-bo-style-design.md) */
+  --r-pill: 999px; /* nút, chip, tab, tag */
+  --r-lg: 20px;    /* thẻ lớn: thẻ giá, form, khung trình phát, ô album */
+  --r-md: 14px;    /* ảnh, video, thẻ nhỏ, menu thả */
+  --r-sm: 10px;    /* ô nhập, ô chọn, thumbnail nhỏ */
+  --r-xs: 4px;     /* chi tiết HUD (thanh pin, vạch playhead) */
+  /* nút: cao 48 (nhỏ 40) */
+  --btn-h: 48px;
+  --btn-h-sm: 40px;
+  --btn-px: 24px;
+  /* màu chữ tiêu đề dùng chung */
+  --title: var(--ink);
+  --title-on-dark: #f4ebdc;
+
   /* chữ (desktop) */
   /* Thang chữ: Darker Grotesque (tiêu đề) · Playfair nghiêng (câu dẫn) · Montserrat (thân, nhãn, số) */
   --fs-label: 12px;
