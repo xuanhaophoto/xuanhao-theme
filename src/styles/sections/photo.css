@@ -124,8 +124,10 @@
 .feat figcaption span { font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
 .feat figcaption small { grid-column: 2; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; opacity: .8; }
 @media (max-width: 900px) {
-  .album__feat { column-count: 2; column-gap: 6px; }
-  .feat { margin-bottom: 6px; }
+  /* điện thoại: lưới CSS thay column-count (Safari iPhone xếp cột lệch, ảnh rớt dọc không lấp chỗ trống). JS (photo.js masonry) thêm .is-masonry + số dòng 4px mỗi ảnh chiếm → so le khít */
+  .album__feat { column-count: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; }
+  .album__feat.is-masonry { grid-auto-rows: 4px; row-gap: 0; }
+  .feat { margin: 0; min-width: 0; }
   .shot img { filter: none; transform: none; }
 }
 

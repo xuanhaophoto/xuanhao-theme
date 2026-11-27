@@ -161,6 +161,18 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
 function initAlbum(gsap, mm, ScrollTrigger) {
   const album = document.querySelector('.album');
   const all = [...album.querySelectorAll('.shot')];
+  // masonry: mỗi ảnh chiếm đủ số dòng 4px theo chiều cao thật (ảnh có aspect-ratio nên biết trước khi tải)
+  const featEl = album.querySelector('.album__feat');
+  const masonry = () => {
+    if (!featEl) return;
+    const gap = parseFloat(getComputedStyle(featEl).columnGap) || 8;
+    featEl.classList.add('is-masonry');
+    featEl.querySelectorAll('.feat').forEach((f) => { f.style.gridRowEnd = `span ${Math.ceil((f.offsetHeight + gap) / 4)}`; });
+  };
+  masonry();
+  let mz; addEventListener('resize', () => { clearTimeout(mz); mz = setTimeout(() => { masonry(); ScrollTrigger.refresh(); }, 150); });
+  addEventListener('load', masonry);
+  document.fonts?.ready.then(masonry);
   // ảnh hiện dần: mờ → nét, từ dưới lên
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.set(all, { opacity: 0, y: 40 });
