@@ -5,8 +5,8 @@
 
 .ab2__photo { position: relative; margin: 0; justify-self: end; width: min(100%, 460px); }
 .ab2__frame { position: relative; aspect-ratio: 4 / 5; }
-.ab2__frame::before { content: ''; position: absolute; inset: 0; translate: 18px 18px; border: 1px solid var(--accent); opacity: .7; pointer-events: none; } /* viền vàng lệch phía sau * border-radius: var(--r-lg); }
-.ab2__frame img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; box-shadow: 0 50px 90px -40px rgba(42,33,24,.55); border-radius: var(--r-lg); }
+.ab2__frame::before { content: ''; position: absolute; inset: 0; translate: 18px 18px; border-radius: var(--r-lg); border: 1px solid var(--accent); opacity: .7; pointer-events: none; } /* viền vàng lệch phía sau */
+.ab2__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; box-shadow: 0 50px 90px -40px rgba(42,33,24,.55); border-radius: var(--r-lg); }
 .ab2__vf { position: absolute; inset: 16px; pointer-events: none; }
 /* khung lấy nét ôm mặt (như bản cũ): % theo khung 4:5 — ảnh luôn phủ theo chiều ngang nên % đúng ở mọi cỡ màn */
 .ab2__af { position: absolute; z-index: 2; left: 25.5%; top: 31.5%; width: 21%; height: 19.5%; pointer-events: none; }
@@ -76,7 +76,7 @@ a.chip:hover { top: -3px; border-color: var(--accent); background: rgba(228,156,
 .afbtn:hover .afbtn__go, .afbtn:focus-visible .afbtn__go { color: var(--ink); }
 .afbtn__go .ico { width: 18px; height: 18px; transition: transform .4s var(--ease); }
 .afbtn:hover .afbtn__go .ico, .afbtn:focus-visible .afbtn__go .ico { transform: translateX(4px); }
-.about__media::after, .photo__frame::after, .shot::after { content: ''; position: absolute; inset: 0; background: #c9984f; opacity: .06; mix-blend-mode: multiply; pointer-events: none; z-index: 2; }
+.about__media::after, .photo__frame::after, .shot::after { border-radius: inherit; content: ''; position: absolute; inset: 0; background: #c9984f; opacity: .06; mix-blend-mode: multiply; pointer-events: none; z-index: 2; }
 
 @media (max-width: 900px) {
   .about { grid-template-columns: 1fr; gap: 56px; }

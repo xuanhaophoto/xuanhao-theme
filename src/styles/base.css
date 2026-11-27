@@ -211,7 +211,7 @@ html.xh-in .loader__state b { --p: 1; }
 .nav__menu { position: absolute; left: 50%; top: calc(100% + 20px); translate: -50% 10px; min-width: 292px; padding: 8px; display: flex; flex-direction: column; counter-reset: svc; border-radius: var(--r-md); background: color-mix(in srgb, var(--paper-1) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -28px rgba(42,33,24,.45), 0 0 0 1px rgba(42,33,24,.10); opacity: 0; visibility: hidden; transition: opacity .3s, translate .45s var(--ease), visibility .3s; }
 .nav__menu::before { content: ''; position: absolute; left: 0; right: 0; top: -22px; height: 22px; } /* cầu nối để rê chuột xuống không bị đóng */
 /* 4 góc khung ngắm */
-.nav__menu::after { content: ''; position: absolute; inset: -5px; pointer-events: none; --c: var(--accent); --l: 12px;
+.nav__menu::after { border-radius: inherit; content: ''; position: absolute; inset: -5px; pointer-events: none; --c: var(--accent); --l: 12px;
   background: linear-gradient(var(--c),var(--c)) 0 0 / var(--l) 1.5px, linear-gradient(var(--c),var(--c)) 0 0 / 1.5px var(--l), linear-gradient(var(--c),var(--c)) 100% 0 / var(--l) 1.5px, linear-gradient(var(--c),var(--c)) 100% 0 / 1.5px var(--l), linear-gradient(var(--c),var(--c)) 0 100% / var(--l) 1.5px, linear-gradient(var(--c),var(--c)) 0 100% / 1.5px var(--l), linear-gradient(var(--c),var(--c)) 100% 100% / var(--l) 1.5px, linear-gradient(var(--c),var(--c)) 100% 100% / 1.5px var(--l);
   background-repeat: no-repeat; opacity: 0; scale: 1.06; transition: opacity .3s .1s, scale .5s .1s var(--ease); }
 .nav__drop:hover .nav__menu, .nav__drop.is-open .nav__menu, .nav__drop:focus-within .nav__menu { opacity: 1; visibility: visible; translate: -50% 0; }

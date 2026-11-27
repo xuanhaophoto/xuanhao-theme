@@ -65,7 +65,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
 .bg-nav__it { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 18px 18px 18px 16px; text-align: left; overflow: hidden;
   background: rgba(250,244,234,.62); border: 1px solid rgba(42,33,24,.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   transition: translate .5s var(--ease), box-shadow .5s var(--ease), border-color .4s, background .4s; border-radius: var(--r-lg); }
-.bg-nav__it::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,246,228,.9) 50%, transparent 65%); translate: -110% 0; pointer-events: none; }
+.bg-nav__it::after { border-radius: inherit; content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,246,228,.9) 50%, transparent 65%); translate: -110% 0; pointer-events: none; }
 .bg-nav__ico { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); transition: background .4s, rotate .6s var(--ease); }
 .bg-nav__ico .ico { width: 21px; height: 21px; color: var(--accent); transition: color .4s; }
 .bg-nav__w { grid-column: 2; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .24em; color: var(--label); }
@@ -101,14 +101,14 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
 /* thẻ gói: nghiêng 3D theo chuột + vệt sáng chạy theo con trỏ */
 .bg-group .plans { perspective: 1200px; }
 .bg-group .plan { --mx: 50%; --my: 0%; background: rgba(244,235,220,.8); transform-style: preserve-3d; overflow: visible; }
-.bg-group .plan::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255,236,200,.75), rgba(228,156,35,.1) 40%, transparent 65%); mix-blend-mode: soft-light; }
+.bg-group .plan::after { border-radius: inherit; content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255,236,200,.75), rgba(228,156,35,.1) 40%, transparent 65%); mix-blend-mode: soft-light; }
 .bg-group .plan:hover::after { opacity: 1; }
 .bg-group .plan:hover { box-shadow: 0 34px 70px -20px rgba(42,33,24,.32); }
 .bg-group .plan > * { position: relative; z-index: 1; }
 .bg-group .plan__tag { position: absolute; }
 /* thẻ nổi bật: viền sáng chạy vòng quanh */
 .bg-group .plan--hot { background: var(--paper-2); border-color: transparent; }
-.bg-group .plan--hot::before { content: ''; position: absolute; inset: -1px; height: auto; z-index: 0; padding: 1.5px; background: conic-gradient(from var(--bg-a, 0deg), rgba(228,156,35,.15), var(--accent) 12%, rgba(228,156,35,.15) 30%, rgba(228,156,35,.15) 60%, #fff3da 72%, rgba(228,156,35,.15) 85%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: bg-spin 5s linear infinite; }
+.bg-group .plan--hot::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; height: auto; z-index: 0; padding: 1.5px; background: conic-gradient(from var(--bg-a, 0deg), rgba(228,156,35,.15), var(--accent) 12%, rgba(228,156,35,.15) 30%, rgba(228,156,35,.15) 60%, #fff3da 72%, rgba(228,156,35,.15) 85%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: bg-spin 5s linear infinite; }
 @property --bg-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes bg-spin { to { --bg-a: 360deg; } }
 .bg-group .plan--hot { box-shadow: 0 30px 70px -30px rgba(228,156,35,.55); }
@@ -129,7 +129,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
     linear-gradient(160deg, rgba(255,250,240,.9), rgba(239,226,204,.75));
   box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 40px -28px rgba(42,33,24,.35); transition: border-color .5s, box-shadow .5s; border-radius: var(--r-lg); }
 /* vệt sáng theo chuột */
-.bg-tile::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .5s; pointer-events: none; background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,244,222,.9), rgba(228,156,35,.12) 45%, transparent 70%); mix-blend-mode: soft-light; }
+.bg-tile::before { border-radius: inherit; content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .5s; pointer-events: none; background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,244,222,.9), rgba(228,156,35,.12) 45%, transparent 70%); mix-blend-mode: soft-light; }
 .bg-tile:hover { border-color: rgba(228,156,35,.5); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 34px 60px -30px rgba(42,33,24,.45); }
 .bg-tile:hover::before { opacity: 1; }
 .bg-tile > * { position: relative; z-index: 1; }

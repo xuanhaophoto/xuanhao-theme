@@ -15,8 +15,8 @@
 .plan li { padding-left: 22px; position: relative; }
 .plan li::before { content: ''; position: absolute; left: 0; top: .72em; width: 10px; height: 1.5px; background: var(--accent); }
 .plan .btn { margin-top: auto; align-self: center; justify-content: center; min-width: min(100%, 190px); padding: 0 36px; }
-.plan--hot { background: var(--paper-2); border-color: rgba(228,156,35,.55); }
-.plan--hot::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--accent); } /* vạch cam trên đầu thẻ nổi bật */
+.plan--hot { background: var(--paper-2); border-color: rgba(228,156,35,.55); box-shadow: inset 0 3px 0 0 var(--accent); } /* vạch cam trên đầu thẻ nổi bật: bóng trong theo đúng góc bo */
+/* (đã bỏ ::before vạch cam — thay bằng inset shadow ở .plan--hot) */
 .plan h3 { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; } /* tên đậm, biến thể (tự chuẩn bị / trọn gói) xuống dòng, cùng cỡ nhưng chữ mảnh */
 .plan__variant { display: block; font-weight: 300; letter-spacing: -0.015em; color: rgba(42,33,24,.55); }
 .plan__variant--full { font-weight: 400; color: #c27a12; }
@@ -24,7 +24,7 @@
 /* nhãn "Được chọn nhiều": khối mực, viền vàng chạy vòng, chữ ánh vàng, ngôi sao toả sáng */
 @property --tag-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .plan__tag { position: absolute; top: -17px; left: 28px; z-index: 2; display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 13px; background: linear-gradient(135deg, #2a2118, #463626); font-family: var(--font-display); font-size: var(--fs-small); font-weight: 800; letter-spacing: -0.01em; line-height: 1; text-transform: none; border-radius: var(--r-pill); box-shadow: 0 14px 30px -12px rgba(200,120,15,.75), 0 0 0 1px rgba(228,156,35,.25); animation: tag-float 3.2s ease-in-out infinite; }
-.plan__tag::after { content: ''; position: absolute; inset: 0; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--tag-a), transparent 0 55%, #fff1cf 70%, var(--accent) 80%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: tag-spin 3s linear infinite; }
+.plan__tag::after { border-radius: inherit; content: ''; position: absolute; inset: 0; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--tag-a), transparent 0 55%, #fff1cf 70%, var(--accent) 80%, transparent 95%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: tag-spin 3s linear infinite; }
 .plan__tag::before { content: ''; flex: none; width: 13px; height: 13px; background: linear-gradient(135deg, #fff1cf, var(--accent)); clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%); filter: drop-shadow(0 0 4px rgba(247,207,125,.9)); animation: tag-star 2.4s ease-in-out infinite; }
 .plan__tag { color: #f7d58e; text-shadow: 0 0 12px rgba(247,207,125,.35); }
 @keyframes tag-spin { to { --tag-a: 360deg; } }
@@ -64,7 +64,7 @@
 @media (max-width: 560px) { .ptabs__btn { padding: 0 14px; font-size: var(--fs-small); } .ptabs__btn .ico { display: none; } }
 
 /* tab vuông kiểu khung ngắm: khối đang chọn có 4 góc cam như AF đã khoá nét */
-.ptabs__pill::after { content: ''; position: absolute; inset: -4px; pointer-events: none; background:
+.ptabs__pill::after { border-radius: inherit; content: ''; position: absolute; inset: -4px; pointer-events: none; background:
     linear-gradient(var(--accent),var(--accent)) 0 0 / 7px 1.5px, linear-gradient(var(--accent),var(--accent)) 0 0 / 1.5px 7px,
     linear-gradient(var(--accent),var(--accent)) 100% 0 / 7px 1.5px, linear-gradient(var(--accent),var(--accent)) 100% 0 / 1.5px 7px,
     linear-gradient(var(--accent),var(--accent)) 0 100% / 7px 1.5px, linear-gradient(var(--accent),var(--accent)) 0 100% / 1.5px 7px,
