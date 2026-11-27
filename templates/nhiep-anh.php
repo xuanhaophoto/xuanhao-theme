@@ -86,7 +86,7 @@ $worries = [
     <!-- 3. Ảnh mẫu: tiêu đề + nút canh giữa, dưới là khung chat mô phỏng (ví dụ minh hoạ, không phải khách thật) -->
     <section class="sv-ref bg-block" id="anh-mau">
       <div class="sec-head sv-ref__head"><p class="label">ẢNH MẪU</p><h2 class="h2">Thích kiểu nào, cứ gửi ảnh mẫu.</h2>
-        <p class="sv-ref__p">Nhiều bạn nhắn mình: "Mình muốn chụp kiểu này", rồi gửi ảnh cho mình xem. Rất tốt, vì đó là cách nhanh nhất để mình hiểu bạn thích gì.</p>
+        <p class="sv-ref__p">Nhiều bạn nhắn mình: "Mình muốn chụp kiểu này", rồi gửi ảnh cho mình xem.<br />Rất tốt, vì đó là cách nhanh nhất để mình hiểu bạn thích gì.</p>
         <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Gửi ảnh mẫu qua Zalo</a>
       </div>
       <div class="sv-chat" aria-label="Ví dụ trò chuyện minh hoạ">

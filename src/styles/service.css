@@ -23,7 +23,7 @@
 
 /* ---------- Ảnh mẫu: đầu khối canh giữa + khung chat mô phỏng ---------- */
 .sv-ref__head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-.sv-ref__p { max-width: 34em; font-size: var(--fs-body); line-height: 1.75; color: var(--ink-2); text-wrap: pretty; }
+.sv-ref__p { max-width: 42em; font-size: var(--fs-body); line-height: 1.75; color: var(--ink-2); text-wrap: pretty; }
 .sv-chat { max-width: 440px; margin: 0 auto; overflow: hidden; border: 1px solid rgba(42,33,24,.14); border-radius: var(--r-lg); background: linear-gradient(170deg, rgba(255,250,240,.95), rgba(239,226,204,.8)); box-shadow: 0 40px 70px -40px rgba(42,33,24,.5); }
 .sv-chat__bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--ink); color: var(--title-on-dark); }
 .sv-chat__av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
