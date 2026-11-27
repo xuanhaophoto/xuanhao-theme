@@ -55,10 +55,13 @@ const flash = document.querySelector('.flash');
 
 // ---------- chữ: tách từng từ (tiếng Nhật: từng chữ) để trồi lên từ khe ----------
 const splitWords = (el, accentLast = 0) => {
-  const text = el.textContent.trim();
-  const parts = lang === 'ja' ? [...text] : text.split(/\s+/);
+  // giữ chỗ xuống dòng <br> do anh đặt: tách từng dòng rồi ghép lại bằng <br>
+  const lines = el.innerHTML.split(/<br\s*\/?>/i).map((l) => l.replace(/<[^>]+>/g, '').trim());
+  const text = lines.join(' ');
+  const total = lines.reduce((n, l) => n + (lang === 'ja' ? [...l].length : l.split(/\s+/).length), 0);
+  let k = 0;
   el.setAttribute('aria-label', text);
-  el.innerHTML = parts.map((w, i) => `<span class="w${i >= parts.length - accentLast ? ' w--acc' : ''}" aria-hidden="true"><span>${w}</span></span>`).join(lang === 'ja' ? '' : ' ');
+  el.innerHTML = lines.map((l) => (lang === 'ja' ? [...l] : l.split(/\s+/)).map((w) => `<span class="w${k++ >= total - accentLast ? ' w--acc' : ''}" aria-hidden="true"><span>${w}</span></span>`).join(lang === 'ja' ? '' : ' ')).join('<br />');
   return el.querySelectorAll('.w > span');
 };
 

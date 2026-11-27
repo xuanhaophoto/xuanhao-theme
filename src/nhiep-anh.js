@@ -11,7 +11,7 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 gsap.registerPlugin(ScrollTrigger);
 
 // khung ngắm (4 góc VUÔNG) bay theo thẻ đang rê chuột
-if (fine) document.querySelectorAll('.sv-worry, .sv-genre, .sv-ref__steps li').forEach((t) => {
+if (fine) document.querySelectorAll('.sv-worry, .sv-genre, .sv-pick, .sv-ref__steps li').forEach((t) => {
   t.addEventListener('mouseenter', () => viewfinder.hover(t));
   t.addEventListener('mouseleave', () => viewfinder.unhover(t));
 });
@@ -29,5 +29,6 @@ if (!reduced) {
   };
   bind('.sv-worries__grid', '.sv-worry');
   bind('.sv-genres__grid', '.sv-genre');
+  bind('.sv-picks', '.sv-pick');
   bind('.sv-ref__steps', 'li');
 }

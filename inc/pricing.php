@@ -261,11 +261,10 @@ function xh_pricing_li(array $items): string {
 
 // Trang /bang-gia/: mỗi nhóm một khối + khung Lưu ý; nút "Đặt lịch" mở form trang chủ chọn sẵn dịch vụ + gói
 // (?dv=…&goi=thứ tự gói trong dịch vụ đó, đếm nối qua các nhóm giống thứ tự ở trang chủ)
-function xh_pricing_groups(?string $only = null): void { // $only = 'photo' | 'web': chỉ in nhóm của dịch vụ đó (vẫn đếm thứ tự gói như trang chủ)
+function xh_pricing_groups(): void {
   $n = [];
   foreach (xh_plan_groups() as $g => $list) {
     [$id, $ico, $word, $svc] = XH_PRICING_GROUP_META[$g];
-    if ($only !== null && $svc !== $only) { foreach ($list as $_) $n[$svc] = ($n[$svc] ?? 0) + 1; continue; }
     printf("    <section class=\"bg-group\" id=\"%s\">\n      <p class=\"bg-group__word\" aria-hidden=\"true\">%s</p>\n      <header class=\"bg-group__head\"><span class=\"bg-group__ico\" data-icon=\"%s\"></span><h2 class=\"bg-group__title\">%s</h2><i class=\"bg-group__rule\" aria-hidden=\"true\"></i></header>\n      <div class=\"plans\">\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
     foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '        ' . xh_plan_card($p, 'data-l href="/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '#lien-he"') . "\n"; }
     echo "      </div>\n";

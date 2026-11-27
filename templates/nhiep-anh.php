@@ -50,7 +50,7 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
       </div>
       <div class="bg-hero__in">
         <p class="label bg-hero__label">NHIẾP ẢNH</p>
-        <h1 class="bg-hero__title">Không biết tạo dáng? Không sao.</h1>
+        <h1 class="bg-hero__title">Không biết tạo dáng?<br />Không sao.</h1>
         <p class="sub bg-hero__lead">Cứ đứng đó, mình lo phần còn lại.<br />Chân dung · Áo dài Tết · Gia đình · Tiệc &amp; cưới.</p>
         <div class="sv-hero__btns">
           <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhận tư vấn miễn phí</a>
@@ -62,7 +62,7 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
 
     <!-- 2. Nỗi lo của khách -->
     <section class="sv-worries bg-block" id="lo">
-      <div class="sec-head"><p class="label">BẠN ĐANG LO ĐIỀU NÀY?</p><h2 class="h2">Ai cũng từng lo như vậy. Mình lo hết.</h2></div>
+      <div class="sec-head"><p class="label">BẠN ĐANG LO ĐIỀU NÀY?</p><h2 class="h2">Ai cũng từng lo như vậy.<br />Mình lo hết.</h2></div>
       <div class="sv-worries__grid">
         <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-outdoor"></span><h3>Chụp ở đâu?</h3><p>Mình gợi ý địa điểm hợp với concept và trang phục của bạn, trong nội thành TP.HCM. Gói trong nhà thì chụp tại nhà bạn, quán cà phê hoặc studio thuê giờ.</p></article>
         <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-portrait"></span><h3>Mình không biết tạo dáng.</h3><p>Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.</p></article>
@@ -92,12 +92,12 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
     <section class="sv-genres bg-block" id="the-loai">
       <div class="sec-head"><p class="label">THỂ LOẠI MÌNH CHỤP</p><h2 class="h2">Chụp nhiều kiểu, một cách nhìn.</h2></div>
       <div class="sv-genres__grid">
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/portrait-800.webp" alt="Ảnh chân dung cô gái trong nắng chiều" loading="lazy" width="800" height="533" /><h3>Chân dung</h3><p>Ánh sáng tìm đúng gương mặt.</p></a>
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/kids-800.webp" alt="Bé gái đội vòng hoa, váy trắng" loading="lazy" width="800" height="1200" /><h3>Trẻ em</h3><p>Hồn nhiên không cần tạo dáng.</p></a>
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/wedding-800.webp" alt="Cô dâu chú rể nằm trên sân cỏ cùng đội bóng chày" loading="lazy" width="800" height="533" /><h3>Cưới</h3><p>Ngày đẹp nhất, giữ lại trọn vẹn.</p></a>
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/product-800.webp" alt="Chai vang trên giá sắt, bàn tiệc phản chiếu" loading="lazy" width="800" height="470" /><h3>Sản phẩm</h3><p>Để sản phẩm tự kể giá trị.</p></a>
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/food2-800.webp" alt="Tô mì tôm tempura nhìn từ trên xuống" loading="lazy" width="800" height="533" /><h3>Ẩm thực</h3><p>Ngon từ ánh nhìn đầu tiên.</p></a>
-        <a class="sv-genre" data-l href="/portfolio/"><img src="/img/photo/event-800.webp" alt="Nhóm vũ công tại sự kiện My Hồng Fitness" loading="lazy" width="800" height="534" /><h3>Sự kiện</h3><p>Khoảnh khắc chung, năng lượng thật.</p></a>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#portrait" tabindex="-1" aria-hidden="true"><img src="/img/photo/portrait-800.webp" alt="Ảnh chân dung cô gái trong nắng chiều" loading="lazy" width="800" height="533" /></a><div class="sv-genre__body"><h3>Chân dung</h3><p>Ánh sáng tìm đúng gương mặt.</p><a class="btn btn--sm" data-l href="/portfolio/#portrait"><span data-icon="camera"></span>Xem album</a></div></article>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#kids" tabindex="-1" aria-hidden="true"><img src="/img/photo/kids-800.webp" alt="Bé gái đội vòng hoa, váy trắng" loading="lazy" width="800" height="1200" /></a><div class="sv-genre__body"><h3>Trẻ em</h3><p>Hồn nhiên không cần tạo dáng.</p><a class="btn btn--sm" data-l href="/portfolio/#kids"><span data-icon="camera"></span>Xem album</a></div></article>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#wedding" tabindex="-1" aria-hidden="true"><img src="/img/photo/wedding-800.webp" alt="Cô dâu chú rể nằm trên sân cỏ cùng đội bóng chày" loading="lazy" width="800" height="533" /></a><div class="sv-genre__body"><h3>Cưới</h3><p>Ngày đẹp nhất, giữ lại trọn vẹn.</p><a class="btn btn--sm" data-l href="/portfolio/#wedding"><span data-icon="camera"></span>Xem album</a></div></article>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#product" tabindex="-1" aria-hidden="true"><img src="/img/photo/product-800.webp" alt="Chai vang trên giá sắt, bàn tiệc phản chiếu" loading="lazy" width="800" height="470" /></a><div class="sv-genre__body"><h3>Sản phẩm</h3><p>Để sản phẩm tự kể giá trị.</p><a class="btn btn--sm" data-l href="/portfolio/#product"><span data-icon="camera"></span>Xem album</a></div></article>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#food" tabindex="-1" aria-hidden="true"><img src="/img/photo/food2-800.webp" alt="Tô mì tôm tempura nhìn từ trên xuống" loading="lazy" width="800" height="533" /></a><div class="sv-genre__body"><h3>Ẩm thực</h3><p>Ngon từ ánh nhìn đầu tiên.</p><a class="btn btn--sm" data-l href="/portfolio/#food"><span data-icon="camera"></span>Xem album</a></div></article>
+        <article class="sv-genre" data-vf-hover><a class="sv-genre__img" data-l href="/portfolio/#event" tabindex="-1" aria-hidden="true"><img src="/img/photo/event-800.webp" alt="Nhóm vũ công tại sự kiện My Hồng Fitness" loading="lazy" width="800" height="534" /></a><div class="sv-genre__body"><h3>Sự kiện</h3><p>Khoảnh khắc chung, năng lượng thật.</p><a class="btn btn--sm" data-l href="/portfolio/#event"><span data-icon="camera"></span>Xem album</a></div></article>
       </div>
       <div class="sv-more"><a class="btn" data-l href="/portfolio/"><span data-icon="camera"></span>Xem toàn bộ album</a></div>
     </section>
@@ -113,25 +113,22 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
       </ol>
     </section>
 
-    <!-- 6. Gói và giá: lấy từ "Bảng giá" (nhóm chụp ảnh) -->
+    <!-- 6. Chọn dịp -> sang trang Bảng giá đúng mục (không lặp nội dung Bảng giá; "Giá từ" tự lấy từ gói rẻ nhất của nhóm) -->
     <section class="sv-price bg-block" id="gia">
-      <div class="sec-head"><p class="label">GÓI &amp; GIÁ</p><h2 class="h2">Giá ghi rõ, bạn nhận gì ghi rõ.</h2></div>
-    </section>
-    <div class="bg-groups">
-<?php xh_pricing_groups('photo'); ?>
-    </div>
-    <div class="sv-more"><a class="btn" data-l href="/bang-gia/#bg-extra"><span data-icon="calendar"></span>Xem phụ phí và cọc</a></div>
-
-    <!-- 7. Hỏi đáp -->
-    <section class="bg-faq bg-block">
-      <div class="sec-head"><p class="label">HỎI ĐÁP</p><h2 class="h2">Câu hỏi thường gặp.</h2></div>
-      <div class="bg-faq__list">
-        <details class="bg-faq__item"><summary>Bao lâu mình nhận được ảnh?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Gói cá nhân: ảnh chỉnh màu sau 5 ngày, ảnh sửa kỹ sau 7 ngày kể từ lúc bạn chọn ảnh. Gói Tết giao nhanh hơn (3 và 5 ngày). Tiệc 5 ngày, cưới từ 10 đến 21 ngày tuỳ gói.</p></div></details>
-        <details class="bg-faq__item"><summary>Mình có phải tự mang trang phục không?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Có, bạn mang trang phục của mình. Mình tư vấn chọn đồ hợp phông và địa điểm. Giá gói không gồm thuê trang phục, vé vào địa điểm và tiền thuê studio.</p></div></details>
-        <details class="bg-faq__item"><summary>Mình dẫn người đi cùng được không?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Thoải mái. Bạn thân hay người nhà đi cùng cho đỡ ngại thì càng tốt. Muốn chụp chung thì thêm 200.000₫ mỗi người (xem chi tiết ở từng gói).</p></div></details>
-        <details class="bg-faq__item"><summary>Make up và làm tóc thì sao?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Gói "trọn gói" đã gồm. Gói tự chuẩn bị thì bạn tự make up, hoặc thêm 500.000₫ mỗi người, mình nhờ cộng tác viên quen làm.</p></div></details>
-        <details class="bg-faq__item"><summary>Đặt cọc và đổi lịch như thế nào?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Mình ghi rõ cọc và đổi lịch ở trang Bảng giá, mục "Cọc và đổi lịch". Bạn đọc trước, chỗ nào chưa rõ cứ nhắn mình.</p></div></details>
-        <details class="bg-faq__item"><summary>Mình chưa biết chọn gói nào?<i aria-hidden="true"></i></summary><div class="bg-faq__a"><p>Nhắn mình qua Zalo, nói dịp chụp và số người. Mình gợi ý gói vừa nhất, tư vấn hoàn toàn miễn phí.</p></div></details>
+      <div class="sec-head"><p class="label">GIÁ</p><h2 class="h2">Chụp dịp nào?<br />Bấm vào để xem giá.</h2></div>
+      <div class="sv-picks">
+<?php
+$pickDesc = ['tet' => 'Áo dài, gia đình, quà Tết cho shop. Giao nhanh trước Tết.', 'canhan' => 'Chân dung và beauty, chụp trong nhà hoặc ngoại cảnh.', 'tiec' => 'Sinh nhật, thôi nôi, lễ gia tiên, ngày cưới.', 'dn' => 'Món ăn, sản phẩm, profile nhân viên.'];
+foreach (xh_plan_groups() as $g => $list) {
+  [$gid, $gico, , $gsvc] = XH_PRICING_GROUP_META[$g];
+  if ($gsvc !== 'photo') continue;
+  $prices = array_filter(array_map(fn($p) => trim(xh_meta_lang($p->ID, 'unit')) === '' ? (int) get_post_meta($p->ID, 'price', true) : 0, $list)); // bỏ gói tính theo đơn vị (vd. 300.000/món) để "Giá từ" không gây hiểu lầm
+  printf('        <a class="sv-pick" data-l href="/bang-gia/#%s" data-vf-hover><span class="sv-pick__ico" data-icon="%s"></span><h3>%s</h3><p class="sv-pick__d">%s</p>%s<span class="sv-pick__go">Xem bảng giá<span data-icon="arrow"></span></span></a>' . "
+",
+    esc_attr($gid), esc_attr($gico), xh_text(XH_PLAN_GROUPS[$g]), xh_text($pickDesc[$g] ?? ''),
+    $prices ? '<p class="sv-pick__price"><span>Giá từ</span> <b>' . number_format(min($prices), 0, ',', '.') . '</b><sup>₫</sup></p>' : '<p class="sv-pick__price"><b>Báo giá riêng</b></p>');
+}
+?>
       </div>
     </section>
 
@@ -139,7 +136,7 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
     <section class="bg-cta bg-block">
       <div class="bg-cta__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="label">CÙNG CHỤP NHÉ</p>
-      <h2 class="bg-cta__title">Chưa chắc chụp gì? Cứ nhắn mình.</h2>
+      <h2 class="bg-cta__title">Chưa chắc chụp gì?<br />Cứ nhắn mình.</h2>
       <p class="sub">Tư vấn trước buổi chụp hoàn toàn miễn phí.</p>
       <div class="bg-cta__btns">
         <a class="btn btn--solid" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
