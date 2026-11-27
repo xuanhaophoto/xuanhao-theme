@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Xuân Hào · Nhiếp ảnh, Quay dựng, Front-end</title>
+  <title>Xuân Hào · Nhiếp ảnh, Quay dựng, Website</title>
   <meta name="description" content="Xuân Hào kể chuyện bằng khung hình: chụp ảnh chân dung, trẻ em, cưới, sản phẩm, ẩm thực; quay dựng phóng sự cưới, gia tiên; và hơn 9 năm làm front-end." />
   <meta name="theme-color" content="#f4ebdc" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Xuân Hào · Người kể chuyện bằng khung hình" />
-  <meta property="og:description" content="Nhiếp ảnh · Quay dựng · Front-end. Giữ trọn khoảnh khắc, kể trọn câu chuyện." />
+  <meta property="og:description" content="Nhiếp ảnh · Quay dựng · Website. Giữ trọn khoảnh khắc, kể trọn câu chuyện." />
   <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/" />
   <meta property="og:locale" content="vi_VN" />
@@ -66,7 +66,7 @@
           <div class="hero__af" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="hero__lensbox" aria-hidden="true"></div>
-        <p class="label hero__label">NHIẾP ẢNH · QUAY DỰNG · FRONT-END</p>
+        <p class="label hero__label">NHIẾP ẢNH · QUAY DỰNG · WEBSITE</p>
         <h1 class="hero__title">
           <span class="hero__l1">Có những khoảnh khắc…</span>
           <span class="hero__l2">…chỉ đến một lần.</span>
@@ -109,7 +109,7 @@
         <div class="chips ab2__chips">
           <a class="chip" href="#nhiep-anh"><span data-icon="camera"></span>Nhiếp ảnh</a>
           <a class="chip" href="#quay-dung"><span data-icon="film"></span>Quay dựng</a>
-          <a class="chip" href="#front-end"><span data-icon="code"></span>Front-end</a>
+          <a class="chip" href="#front-end"><span data-icon="code"></span>Website</a>
           <span class="chip"><span data-icon="spark"></span>Claude AI</span>
         </div>
         <a class="btn btn--solid afbtn" data-l href="/about/"><span class="afbtn__t">Xem thêm về mình</span><span class="afbtn__go" aria-hidden="true"><span data-icon="arrow"></span></span></a>
@@ -139,7 +139,7 @@
         <div class="finale__stage">
           <div class="finale__card"><span class="finale__card-ico" data-icon="camera"></span><span class="label">NHIẾP ẢNH</span><small>PHOTO · ISO 100</small><i class="finale__card-vf" aria-hidden="true"></i></div>
           <div class="finale__card"><span class="finale__card-ico" data-icon="film"></span><span class="label">QUAY DỰNG</span><small>FILM · 4K 25P</small><i class="finale__card-vf" aria-hidden="true"></i></div>
-          <div class="finale__card"><span class="finale__card-ico" data-icon="code"></span><span class="label">FRONT-END</span><small>WEB · HTML/CSS/JS</small><i class="finale__card-vf" aria-hidden="true"></i></div>
+          <div class="finale__card"><span class="finale__card-ico" data-icon="code"></span><span class="label">WEBSITE</span><small>WEB · HTML/CSS/JS</small><i class="finale__card-vf" aria-hidden="true"></i></div>
           <span class="finale__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <p class="finale__big">một câu chuyện.<i class="finale__under"></i></p>
           <p class="finale__lock" aria-hidden="true"><b></b>AF LOCKED</p>
@@ -230,10 +230,10 @@
     </section>
 
     <!-- 05 FRONT-END -->
-    <section class="fe" id="front-end" data-scene="05" data-name="FRONT-END" data-hud="100|1/60|4|24mm">
+    <section class="fe" id="front-end" data-scene="05" data-name="WEBSITE" data-hud="100|1/60|4|24mm">
       <div class="sec-head">
         <span class="sec-icon" data-icon="code"></span>
-        <p class="label">FRONT-END</p>
+        <p class="label">THIẾT KẾ WEBSITE</p>
         <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
         <p class="fe__note" data-rise>Chính trang bạn đang xem là một sản phẩm.</p>
       </div>

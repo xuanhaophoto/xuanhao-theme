@@ -40,7 +40,7 @@
       <div class="ab-hero__text">
         <p class="label ab-hero__label">VỀ MÌNH</p>
         <h1 class="ab-hero__name"><span>Xuân</span> <span>Hào</span></h1>
-        <p class="ab-hero__roles">Nhiếp ảnh · Quay dựng · Front-end</p>
+        <p class="ab-hero__roles">Nhiếp ảnh · Quay dựng · Website</p>
         <p class="sub ab-hero__line">Từ dòng code đến khung hình.</p>
         <a class="ab-hero__down" href="#cau-chuyen" aria-label="Cuộn xuống"><span data-icon="arrow-down"></span></a>
       </div>
