@@ -12,7 +12,7 @@ Tài khoản FTP đọc từ ../deploy/ftp.env (NGOÀI git, anh tự điền):
   FTP_TLS=1      (1 = FTP bảo mật; chỉ đặt 0 nếu host không hỗ trợ)
 Trên host lưu danh sách file + mã băm ở .xh-deploy.json để lần sau chỉ up file đổi và xoá file cũ thừa.
 """
-import argparse, datetime, ftplib, hashlib, io, json, os, shutil, ssl, subprocess, sys, tempfile, zipfile
+import argparse, datetime, ftplib, hashlib, io, json, os, shutil, ssl, subprocess, sys, tempfile, time, zipfile
 
 THEME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(THEME)
@@ -160,20 +160,44 @@ def main():
         ftp.quit(); return
 
     made = set()
+    conn = [ftp]
+
+    def do(fn):
+        # Host hay ngắt kết nối giữa chừng → kết nối lại và thử lại (tối đa 5 lần).
+        for t in range(5):
+            try:
+                return fn(conn[0])
+            except (EOFError, OSError, ftplib.error_temp) as x:
+                print(f'  (mất kết nối: {type(x).__name__}, nối lại lần {t + 1})')
+                try:
+                    conn[0].close()
+                except Exception:
+                    pass
+                time.sleep(2 + t * 3)
+                conn[0] = connect(env)
+        sys.exit('Không up được sau 5 lần thử.')
+
     for i, r in enumerate(up, 1):
-        ensure_dirs(ftp, r, made)
-        with open(os.path.join(src, r), 'rb') as fh:
-            ftp.storbinary('STOR ' + r, fh)
+        def put(f, r=r):
+            ensure_dirs(f, r, made)
+            with open(os.path.join(src, r), 'rb') as fh:
+                f.storbinary('STOR ' + r, fh)
+        do(put)
         if i % 50 == 0 or i == len(up):
             print(f'  đã up {i}/{len(up)}')
     for r in rm:
-        try:
-            ftp.delete(r)
-        except ftplib.error_perm:
-            pass
+        def dele(f, r=r):
+            try:
+                f.delete(r)
+            except ftplib.error_perm:
+                pass
+        do(dele)
     state = {'version': ver, 'time': datetime.datetime.now().isoformat(timespec='seconds'), 'files': files}
-    ftp.storbinary('STOR ' + STATE, io.BytesIO(json.dumps(state).encode('utf8')))
-    ftp.quit()
+    do(lambda f: f.storbinary('STOR ' + STATE, io.BytesIO(json.dumps(state).encode('utf8'))))
+    try:
+        conn[0].quit()
+    except Exception:
+        pass
 
     tag = 'host-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M')
     subprocess.run(['git', 'tag', '-f', tag, ver if a.version else 'HEAD'], cwd=THEME, capture_output=True)
