@@ -64,3 +64,4 @@
   .fx__knob { width: 44px; height: 44px; } .fx__knob::after { inset: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .fe__hint-ico::after { animation: none; } }
+.fe__more { display: flex; justify-content: center; margin-top: 28px; }

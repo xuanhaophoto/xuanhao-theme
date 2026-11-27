@@ -1,5 +1,5 @@
 .video { position: relative; }
-.video__pin { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: calc(var(--header-h) + 16px) var(--pad-x) 48px; overflow: hidden; }
+.video__pin { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: calc(var(--header-h) + 16px) var(--pad-x) 48px; overflow: hidden; }
 .video__head.sec-head { margin-bottom: 32px; }
 .video__head .h2 { max-width: none; } /* phần ghim: gọn hơn để đủ chỗ cho màn xem trước */
 .video__monitor { position: relative; width: min(56vw, 66vh, 860px); aspect-ratio: 16/9; background: #120d08; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 30px 70px rgba(42,33,24,.28); flex: none; }
@@ -43,3 +43,4 @@
 .card p { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.65; }
 @media (max-width: 900px) { .cards4 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .cards4 { grid-template-columns: 1fr; } }
+.video__more { display: flex; justify-content: center; margin-top: 24px; flex: none; }

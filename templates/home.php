@@ -200,7 +200,7 @@
         <figure class="feat"><button class="shot" data-cat="food" data-full="/img/photo/food-1600.webp" data-meta="ISO 200 · 1/125 · f/11 · 70mm"><img src="/img/photo/food-800.webp" alt="Đĩa rau thơm và giá đỗ" loading="lazy" width="800" height="533"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>12</b><span>Food</span><small>ISO 200 · 1/125 · f/11 · 70mm</small></figcaption></figure>
         <figure class="feat"><button class="shot" data-cat="product" data-full="/img/photo/product-1600.webp" data-meta="Product · 24mm"><img src="/img/photo/product-800.webp" alt="Bàn tiệc và chai vang" loading="lazy" width="800" height="470"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>11</b><span>Product</span><small>Product · 24mm</small></figcaption></figure>
       </div>
-      <div class="album__more" data-rise><a class="btn" data-l href="/portfolio/"><span data-icon="camera"></span>Xem toàn bộ album</a></div>
+      <div class="album__more" data-rise><a class="btn btn--solid" data-l href="/nhiep-anh/"><span data-icon="camera"></span>Xem dịch vụ chụp ảnh</a><a class="btn" data-l href="/portfolio/"><span data-icon="camera"></span>Xem toàn bộ album</a></div>
     </section>
 
     <!-- 04 QUAY DỰNG -->
@@ -226,6 +226,7 @@
           <div class="tl__track tl__track--a1"><span class="tl__name">A1</span><div class="tl__lane"><svg class="tl__wave" preserveAspectRatio="none"></svg></div></div>
           <i class="tl__playhead"></i>
         </div>
+        <div class="video__more" data-rise><a class="btn btn--solid" data-l href="/quay-dung/"><span data-icon="film"></span>Xem dịch vụ quay dựng</a></div>
       </div>
     </section>
 
@@ -262,6 +263,7 @@
         <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
       </ul>
       <p class="fe__hint" data-rise><span class="fe__hint-ico" aria-hidden="true"></span>Kéo thanh để so bản thiết kế với trang thật.</p>
+      <div class="fe__more" data-rise><a class="btn btn--solid" data-l href="/thiet-ke-website/"><span data-icon="browser"></span>Xem dịch vụ thiết kế website</a></div>
     </section>
 
     <!-- 07 BẢNG GIÁ -->
