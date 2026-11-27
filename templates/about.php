@@ -70,7 +70,7 @@
           <figcaption class="st-ch__exif" aria-hidden="true"><b></b>ISO 160 · 1/125 · f/5 · 73mm</figcaption>
         </figure>
         <div class="st-ch__body">
-          <p class="st-ch__tag"><span class="st-ch__num" aria-hidden="true">01</span>FRONT-END · 2017</p>
+          <p class="st-ch__tag">FRONT-END · 2017</p>
           <h3 class="st-ch__title"><span>9 năm viết code</span> <span class="st-acc">cho các công ty Nhật.</span></h3>
           <p class="st-ch__pixel"><span>Ở đó, lệch</span> <span class="st-px"><span>một pixel</span><em aria-hidden="true">1px</em></span> <span>cũng là lỗi.</span></p>
           <p class="st-ch__text">Thói quen ấy theo mình đến hôm nay: soát từng chi tiết trước khi giao.</p>
@@ -85,7 +85,7 @@
           <figcaption class="st-ch__exif" aria-hidden="true"><b></b>ISO 800 · 1/60 · f/2.8 · 70mm</figcaption>
         </figure>
         <div class="st-ch__body">
-          <p class="st-ch__tag"><span class="st-ch__num" aria-hidden="true">02</span>PHOTO · FILM · 2019</p>
+          <p class="st-ch__tag">PHOTO · FILM · 2019</p>
           <h3 class="st-ch__title"><span>Rồi mình cầm máy ảnh,</span> <span>để giữ lại</span> <span class="st-acc">khoảnh khắc.</span></h3>
           <p class="st-ch__text">Cùng một sự chỉn chu, giờ đặt vào từng khung hình.</p>
           <ul class="st-ch__skills"><li>Chân dung.</li><li>Đám cưới.</li><li>Sự kiện.</li><li>Sản phẩm cho thương hiệu Amazon.</li></ul>
@@ -99,7 +99,7 @@
           <figcaption class="st-ch__exif" aria-hidden="true"><b></b>XH STUDIO · PRODUCT</figcaption>
         </figure>
         <div class="st-ch__body">
-          <p class="st-ch__tag"><span class="st-ch__num" aria-hidden="true">03</span>ALL-IN-ONE · TODAY</p>
+          <p class="st-ch__tag">ALL-IN-ONE · TODAY</p>
           <h3 class="st-ch__title"><span>Một người.</span> <span class="st-acc">Lo trọn.</span></h3>
           <p class="st-ch__text">Có AI, trong đó có Claude Code, giúp mình làm nhanh hơn mà vẫn kỹ như cũ.</p>
           <ul class="st-ch__skills"><li>Ghi hình.</li><li>Hậu kỳ.</li><li>Website.</li><li>Claude Code</li></ul>
