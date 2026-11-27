@@ -21,9 +21,9 @@ const cards = [...document.querySelectorAll('.al-card')];
 const gridEl = document.querySelector('.al-cards');
 function masonry() {
   if (!gridEl) return;
-  const gap = parseFloat(getComputedStyle(gridEl).getPropertyValue('--gap-y')) || 32;
+  const gap = parseFloat(getComputedStyle(gridEl).columnGap) || 16; // khoảng cách dọc = khoảng cách ngang (--gap-y là clamp() nên không đọc trực tiếp được)
   gridEl.classList.add('is-masonry');
-  cards.forEach((c) => { if (!c.hidden) c.style.gridRowEnd = `span ${Math.ceil((c.offsetHeight + gap) / 4)}`; });
+  cards.forEach((c) => { if (!c.hidden) c.style.gridRowEnd = `span ${Math.ceil(c.getBoundingClientRect().height + gap)}`; });
 }
 masonry();
 const covers = cards.map((c) => ({ src: c.querySelector('img').currentSrc || c.querySelector('img').src }));
