@@ -81,15 +81,19 @@
 
     <!-- 02 GIỚI THIỆU -->
     <section class="about section" id="gioi-thieu" data-scene="02" data-name="GIỚI THIỆU" data-hud="200|1/125|2.8|85mm">
-      <div class="about__bg" aria-hidden="true"><i class="about__light"></i></div>
       <figure class="about__visual">
-        <div class="about__bar"><p class="about__rec" aria-hidden="true"><b></b>REC <span class="about__tc">00:00:00:00</span></p><span aria-hidden="true">4K · 25P · 10-BIT</span></div>
+        <div class="about__bar"><p class="about__rec" aria-hidden="true"><b></b>REC <span class="about__tc">01 / 06</span></p><span class="about__role" aria-hidden="true">NHIẾP ẢNH</span></div>
         <div class="about__media">
-          <img src="/img/avatar-800.webp" srcset="/img/avatar-800.webp 800w, /img/avatar-1600.webp 1600w" sizes="(max-width: 900px) 90vw, 40vw" alt="Chân dung Xuân Hào cầm máy quay" loading="lazy" width="800" height="1000" />
+          <img class="is-on" src="/img/about/img-9933-800.webp" alt="Xuân Hào quỳ một gối chụp ảnh tại sự kiện" style="object-position:50% 40%" />
+          <img src="/img/about/anh-goc-xuan-hao-800.webp" alt="Xuân Hào cầm gimbal quay phim bên khung cửa" style="object-position:50% 20%" loading="lazy" />
+          <img src="/img/web/website-light-1920.webp" alt="Trang web do Xuân Hào thiết kế và viết code" style="object-position:0% 0%" loading="lazy" />
+          <img src="/img/podcast/ep1-full.webp" alt="Xuân Hào thu podcast Lời tự sự" style="object-position:50% 30%" loading="lazy" />
+          <img src="/img/about/z7320185126304-4bc68976f-800.webp" alt="Xuân Hào chụp sản phẩm trong studio" style="object-position:50% 50%" loading="lazy" />
+          <img src="/img/about/img-4874-800.webp" alt="Chân dung Xuân Hào" style="object-position:50% 25%" loading="lazy" />
           <span class="about__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <i class="about__guides" aria-hidden="true"></i>
         </div>
-        <div class="about__bar about__bar--b" aria-hidden="true"><span class="about__meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>XH STUDIO</span><i class="about__bat"></i></div>
+        <div class="about__strip" role="group" aria-label="Một người, nhiều vai"><button type="button" aria-pressed="true" class="is-on"><img src="/img/about/img-9933-800.webp" alt="" loading="lazy" style="object-position:50% 40%" /><span class="about__cap" data-n="01">NHIẾP ẢNH</span></button><button type="button" aria-pressed="false"><img src="/img/about/anh-goc-xuan-hao-800.webp" alt="" loading="lazy" style="object-position:50% 20%" /><span class="about__cap" data-n="02">QUAY DỰNG</span></button><button type="button" aria-pressed="false"><img src="/img/web/website-light-1920.webp" alt="" loading="lazy" style="object-position:0% 0%" /><span class="about__cap" data-n="03">FRONT-END</span></button><button type="button" aria-pressed="false"><img src="/img/podcast/ep1-full.webp" alt="" loading="lazy" style="object-position:50% 30%" /><span class="about__cap" data-n="04">PODCAST</span></button><button type="button" aria-pressed="false"><img src="/img/about/z7320185126304-4bc68976f-800.webp" alt="" loading="lazy" style="object-position:50% 50%" /><span class="about__cap" data-n="05">STUDIO</span></button><button type="button" aria-pressed="false"><img src="/img/about/img-4874-800.webp" alt="" loading="lazy" style="object-position:50% 25%" /><span class="about__cap" data-n="06">XUÂN HÀO</span></button></div>
       </figure>
       <div class="about__text">
         <div class="sec-head sec-head--left">
