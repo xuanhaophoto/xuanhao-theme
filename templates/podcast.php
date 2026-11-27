@@ -41,6 +41,7 @@ $desc = 'Những góc khuất trong tình yêu và các mối quan hệ, kể b�
     <section class="pc-hero">
       <canvas class="pc-hero__wave" aria-hidden="true"></canvas>
       <div class="pc-hero__in">
+        <span class="pc-hero__mic" aria-hidden="true"><span data-icon="mic"></span></span>
         <p class="pc-hero__label"><span class="pc-rec" aria-hidden="true"></span>PODCAST · XH STUDIO</p>
         <h1 class="pc-hero__title">Lời tự sự</h1>
         <p class="pc-hero__slogan">Lắng nghe, để thấy mình không cô đơn.</p>

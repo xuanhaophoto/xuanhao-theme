@@ -1,4 +1,4 @@
-// Câu chốt: một màn hình, tự chạy một lần khi hiện ra (không ghim, không tua theo cuộn)
+// Câu chốt: một màn hình, tự chạy mỗi lần hiện ra (cuộn xuống hoặc cuộn ngược lên) (không ghim, không tua theo cuộn)
 // 1) "Ba cách khác nhau," hiện ra  2) 3 thẻ ảnh · phim · web bay vào, dàn hàng ngang
 // 3) 3 thẻ trượt vào giữa, chồng khít làm một  4) khung AF nở ra từ cỡ thẻ, câu "một câu chuyện." lấy nét từng chữ  5) khung khoá cam, AF LOCKED
 export function initFinale(gsap, ScrollTrigger, { mm }) {
@@ -32,7 +32,11 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
     // KHÔNG ghim, KHÔNG gắn vào cuộn: mục này đúng 1 màn hình; vào tới nơi (core/snap.js dừng hẳn ở đây khi lăn 1 nhịp) là tự chạy một lần
     const H = 0.18;
     const tl = gsap.timeline({ paused: true });
-    ScrollTrigger.create({ trigger: sec, start: 'top 30%', once: true, onEnter: () => tl.play() });
+    // chạy LẠI mỗi lần mục hiện ra (cuộn xuống hay cuộn ngược lên); rời khỏi hẳn thì trả về trạng thái đầu (sau ~1s để không mất hình khi đang trượt đi)
+    let rt = null;
+    const play = () => { if (rt) rt.kill(); tl.restart(); };
+    const reset = () => { if (rt) rt.kill(); rt = gsap.delayedCall(1.1, () => { if (!st.isActive) tl.pause(0); }); };
+    const st = ScrollTrigger.create({ trigger: sec, start: 'top 30%', end: 'bottom 60%', onEnter: play, onEnterBack: play, onLeave: reset, onLeaveBack: reset });
     addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
     tl.from(leadT, { opacity: 0, x: 30, filter: 'blur(8px)', duration: 0.12 }, 0)
       .from(num, { opacity: 0, scale: 0.6, duration: 0.08 }, 0.03)
