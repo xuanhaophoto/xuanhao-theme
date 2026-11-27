@@ -8,16 +8,17 @@
 .al-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(13,9,6,.55) 0%, rgba(13,9,6,0) 26%, rgba(13,9,6,0) 48%, rgba(13,9,6,.82) 100%); }
 .al-hero__back { position: absolute; z-index: 2; left: var(--pad-x); top: 96px; display: inline-flex; align-items: center; gap: 10px;
-  font-family: var(--font); font-weight: 600; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(244,235,220,.85); }
+  font-family: var(--font); font-weight: 600; font-size: var(--fs-label); letter-spacing: .16em; text-transform: uppercase; color: rgba(244,235,220,.85); }
 .al-hero__back .ico { width: 16px; height: 16px; rotate: 180deg; }
+.al-hero__back { padding: 10px 18px 10px 14px; border-radius: var(--r-pill); background: rgba(13,9,6,.38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(244,235,220,.22); }
 .al-hero__back:hover { color: var(--accent); }
 .al-hero__text { position: absolute; z-index: 2; left: var(--pad-x); right: var(--pad-x); bottom: clamp(64px, 11vh, 120px); display: flex; flex-direction: column; gap: 18px; max-width: 1100px; }
-.al-hero__label { margin: 0; color: var(--accent); font-family: var(--font); font-weight: 600; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
+.al-hero__label { margin: 0; color: var(--accent); font-family: var(--font); font-weight: 600; font-size: var(--fs-label); letter-spacing: .22em; text-transform: uppercase; }
 .al-hero__title { margin: 0; font-family: var(--font-display); font-size: clamp(40px, 6.4vw, 108px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
 .al-hero__title .w { display: inline-block; overflow: hidden; padding: .1em 0 .16em; margin: -.1em 0 -.16em; vertical-align: top; }
 .al-hero__title .w > span { display: inline-block; }
 .al-hero__title.is-done .w { overflow: visible; }
-.al-hero__meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 0; font-family: var(--font); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(244,235,220,.78); }
+.al-hero__meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 0; font-family: var(--font); font-weight: 500; font-variant-numeric: tabular-nums; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: rgba(244,235,220,.78); }
 .al-hero__meta span + span::before { content: '·'; margin: 0 .8em; color: var(--accent); }
 .al-hero__meta b { font-weight: 700; color: var(--ink); }
 .al-hero__down { position: absolute; z-index: 2; right: var(--pad-x); bottom: clamp(64px, 11vh, 120px); width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--accent); color: #fff8ec; }
@@ -32,7 +33,7 @@
 
 /* 3. lưới ảnh: không JS → hàng ảnh cao bằng nhau tự xuống dòng; có JS → xếp khít như Flickr */
 .al-grid { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
-.al-grid .pf-item { position: relative; height: 240px; width: auto; flex: 1 1 auto; }
+.al-grid .pf-item { position: relative; height: 240px; width: auto; flex: 1 1 auto; border-radius: var(--r-sm); overflow: hidden; }
 .al-grid.is-js { display: block; }
 .al-grid.is-js .pf-item { position: absolute; height: auto; }
 
