@@ -14,7 +14,7 @@
 .plan ul { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 24px; font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); }
 .plan li { padding-left: 22px; position: relative; }
 .plan li::before { content: ''; position: absolute; left: 0; top: .72em; width: 10px; height: 1.5px; background: var(--accent); }
-.plan .btn { margin-top: auto; align-self: flex-start; }
+.plan .btn { margin-top: auto; align-self: center; justify-content: center; min-width: min(100%, 190px); padding: 0 36px; }
 .plan--hot { background: var(--paper-2); border-color: rgba(228,156,35,.55); }
 .plan--hot::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--accent); } /* vạch cam trên đầu thẻ nổi bật */
 .plan h3 { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; } /* tên đậm, biến thể (tự chuẩn bị / trọn gói) xuống dòng, cùng cỡ nhưng chữ mảnh */
