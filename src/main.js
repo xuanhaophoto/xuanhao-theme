@@ -14,7 +14,6 @@ import './styles/sections/video.css';
 import './styles/sections/frontend.css';
 import './styles/sections/podcast.css';
 import './styles/sections/pricing.css';
-import './styles/sections/reviews.css';
 import './styles/sections/finale.css';
 import './styles/sections/contact.css';
 import './styles/pfbox.css';

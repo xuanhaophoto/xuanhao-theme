@@ -270,9 +270,6 @@
       </div>
     </section>
 
-    <!-- CẢM NHẬN KHÁCH HÀNG — sửa trong trang quản trị: mục "Cảm nhận" (inc/reviews.php) -->
-<?php xh_reviews_section(); ?>
-
     <!-- 08 LIÊN HỆ -->
     <section class="contact section" id="lien-he" data-scene="08" data-name="LIÊN HỆ" data-hud="100|1/250|1.8|85mm">
       <div class="contact__id">
