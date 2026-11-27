@@ -264,38 +264,26 @@
 
     <!-- 05 FRONT-END -->
     <section class="fe" id="front-end" data-scene="05" data-name="FRONT-END" data-hud="100|1/60|4|24mm">
-      <div class="fe__pin">
-        <div class="fe__text">
-          <div class="sec-head sec-head--left">
-            <span class="sec-icon" data-icon="code"></span>
-            <p class="label">FRONT-END</p>
-            <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
-          </div>
-          <ul class="skills">
-            <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
-          </ul>
-          <p class="fe__note" data-rise>Kéo để so sánh: từ bản thiết kế đến trang chạy thật.</p>
+      <div class="fe__text">
+        <div class="sec-head sec-head--left">
+          <span class="sec-icon" data-icon="code"></span>
+          <p class="label">FRONT-END</p>
+          <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
         </div>
-        <div class="browser" data-vf>
-          <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">1920 × 1080</span></div>
-          <div class="cmp" style="--p:100%">
-            <div class="cmp__after"><img src="/img/web/website-light-1920.webp" alt="Trang web hoàn thiện do Xuân Hào viết code" decoding="async" loading="lazy" width="1904" height="1060" /></div>
-            <div class="cmp__before" aria-hidden="true">
-              <i class="w w--guide" style="left:18.4%"></i><i class="w w--guide" style="left:81%"></i>
-              <i class="w w--img w--round" style="left:47.5%;top:5.5%;width:5%"></i><b class="w__t" style="left:53%;top:6%">logo · 40px</b>
-              <i class="w w--line" style="left:38.6%;top:16%;width:22.7%;height:2.6%"></i><b class="w__t" style="left:62%;top:16.4%">H1 · 48/56</b>
-              <i class="w w--line" style="left:47.1%;top:21.8%;width:5.9%;height:1.2%"></i>
-              <i class="w w--line" style="left:18.4%;top:39%;width:22.4%;height:2.2%"></i>
-              <i class="w w--line w--thin" style="left:18.4%;top:44.7%;width:27%"></i><i class="w w--line w--thin" style="left:18.4%;top:47.5%;width:36%"></i><i class="w w--line w--thin" style="left:18.4%;top:50.2%;width:16%"></i>
-              <i class="w w--line w--thin" style="left:18.4%;top:54.8%;width:37%"></i><i class="w w--line w--thin" style="left:18.4%;top:57.6%;width:34%"></i><i class="w w--line w--thin" style="left:18.4%;top:60.4%;width:22%"></i>
-              <i class="w w--img" style="left:57.1%;top:27.2%;width:23.9%;height:44.1%"></i><b class="w__t" style="left:57.4%;top:22.6%">hero img · 1:1</b>
-              <i class="w w--img" style="left:0;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:20%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:40%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:60%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:80%;top:77.9%;width:20%;height:22.1%"></i>
-              <b class="w__t" style="left:1%;top:73.8%">grid · 5 col · gap 0</b>
-              <span class="cmp__tag cmp__tag--l">BẢN THIẾT KẾ</span>
-            </div>
-            <span class="cmp__tag cmp__tag--r">TRANG CHẠY THẬT</span>
-            <button class="cmp__knob" type="button" role="slider" aria-label="Kéo để so sánh bản thiết kế và trang chạy thật" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
+        <p class="fe__note" data-rise>Chính trang bạn đang xem là một sản phẩm.</p>
+        <ul class="skills">
+          <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
+        </ul>
+        <p class="fe__hint" data-rise><span class="fe__hint-ico" aria-hidden="true"></span>Rê hoặc chạm ống kính lên trang để soi lớp code bên dưới.</p>
+      </div>
+      <!-- Ống kính soi: ảnh chụp trang Portfolio; trong vòng ống kính là âm bản phim + khung/nhãn code thật của từng phần tử (src/sections/frontend.js) -->
+      <div class="fx" data-vf>
+        <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">xuanhaophoto.com/portfolio</span></div>
+        <div class="fx__view">
+          <img class="fx__live" src="/img/web/fe-live-1440.webp" alt="Trang Portfolio của Xuân Hào: chân dung cô gái trong nắng, tiêu đề Những khung hình mình giữ lại" loading="lazy" width="1440" height="900" />
+          <div class="fx__xray" aria-hidden="true"><img src="/img/web/fe-xray-1440.webp" alt="" loading="lazy" width="1440" height="900" /><i class="fx__box" style="left:0%;top:0%;width:99%;height:9.8%" data-tag="&lt;header class=&quot;header&quot;&gt;"><b>header</b></i><i class="fx__box" style="left:4.9%;top:2%;width:2.6%;height:5.8%" data-tag="&lt;a class=&quot;header__logo&quot;&gt;"><b>a.logo</b></i><i class="fx__box" style="left:21.5%;top:3.6%;width:39.4%;height:2.5%" data-tag="&lt;nav class=&quot;nav&quot;&gt;"><b>nav</b></i><i class="fx__box" style="left:86%;top:2.4%;width:8%;height:4.9%" data-tag="&lt;a class=&quot;btn btn--book&quot;&gt;"><b>a.btn--book</b></i><i class="fx__box" style="left:5%;top:35.4%;width:6.3%;height:1.9%" data-tag="&lt;p class=&quot;label&quot;&gt;"><b>p.label</b></i><i class="fx__box" style="left:5%;top:38.9%;width:44.4%;height:19%" data-tag="&lt;h1 class=&quot;pf-hero__title&quot;&gt;"><b>h1</b></i><i class="fx__box" style="left:5%;top:62.6%;width:35.4%;height:9.9%" data-tag="&lt;p class=&quot;pf-hero__lead&quot;&gt;"><b>p.lead</b></i><i class="fx__box" style="left:56.5%;top:17%;width:10.5%;height:38%" data-tag="&lt;img srcset=&quot;… 2560w&quot;&gt; · AF eye"><b>AF · eye</b></i><i class="fx__box" style="left:71.9%;top:94.3%;width:22%;height:2%" data-tag="&lt;p class=&quot;pf-hero__exif&quot;&gt;"><b>p.exif</b></i><i class="fx__box" style="left:5%;top:91.8%;width:3.2%;height:5.1%" data-tag="&lt;a class=&quot;pf-hero__down&quot;&gt;"><b>a.down</b></i></div>
+          <div class="fx__lens" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle class="fx__ticks" r="47" pathLength="360" /><circle class="fx__rim" r="49.5" /><path class="fx__cross" d="M-5 0H5M0-5V5" /></svg></div>
+          <p class="fx__hud" aria-hidden="true"><b>AF</b><code>&lt;body&gt;</code></p>
         </div>
       </div>
     </section>
