@@ -60,27 +60,27 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
       </div>
     </header>
 
-    <!-- 2. Nỗi lo: chọn nỗi lo (trái) → lời đáp + ảnh (phải); khung ngắm VUÔNG khoá vào câu đang chọn. Điện thoại: xổ lời đáp ngay dưới câu hỏi (src/nhiep-anh.js) -->
+    <!-- 2. Nỗi lo → hết lo: cả 6 hàng mở sẵn, chữ lớn; cuộn tới hàng nào hàng đó chạy: nỗi lo hiện, nét cam gạch bỏ, lời đáp trồi lên (src/nhiep-anh.js) -->
     <section class="sv-worries bg-block" id="lo">
       <div class="sec-head"><p class="label">BẠN ĐANG LO ĐIỀU NÀY?</p><h2 class="h2">Ai cũng từng lo như vậy.<br />Mình lo hết.</h2></div>
 <?php
 $worries = [
-  ['p-outdoor', 'Chụp ở đâu?', 'Mình gợi ý địa điểm hợp với concept và trang phục của bạn, trong nội thành TP.HCM. Gói trong nhà thì chụp tại nhà bạn, quán cà phê hoặc studio thuê giờ.', 'wedding-800.webp', 'Cô dâu chú rể nằm trên sân cỏ cùng đội bóng chày'],
-  ['p-portrait', 'Mình không biết tạo dáng.', 'Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.', 'portrait-800.webp', 'Ảnh chân dung cô gái trong nắng chiều'],
-  ['spark', 'Mình ngại, bị đơ.', 'Mình có cách xoá khoảng cách ngay từ đầu, bạn không cần lo gì cả. Mình nói chuyện trước, bấm máy sau. Rủ bạn thân hay người nhà đi cùng cho đỡ ngại cũng thoải mái.', 'b9163-800.webp', 'Bé gái váy trắng bên bóng bay hồng'],
-  ['p-family', 'Mình không biết diễn.', 'Không cần diễn. Mình chụp lúc bạn cười thật, lúc đi, lúc chỉnh tóc, lúc nhìn ra xa.', 'a0416-800.webp', 'Bé gái đứng tạo dáng váy trắng'],
-  ['p-catalog', 'Chụp style nào cho đẹp?', 'Mình tư vấn trước phông, địa điểm và trang phục, hoàn toàn miễn phí. Bạn chỉ cần gửi vài tấm bạn thích.', 'i8530-800.webp', 'Bé gái áo dài đỏ cầm máy ảnh đồ chơi'],
-  ['p-blossom', 'Có make up không?', 'Có. Gói "trọn gói" đã gồm make up và làm tóc do cộng tác viên quen của mình làm. Chụp riêng thì bạn tự chuẩn bị, hoặc thêm 500.000₫ mỗi người.', 'i8460-800.webp', 'Bé gái áo đỏ ngày Tết'],
+  ['Chụp ở đâu?', 'Mình gợi ý địa điểm cho bạn.', 'Hợp với concept và trang phục của bạn, trong nội thành TP.HCM. Gói trong nhà thì chụp tại nhà bạn, quán cà phê hoặc studio thuê giờ.'],
+  ['Mình không biết tạo dáng.', 'Mình chỉ từng dáng một.', 'Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.'],
+  ['Mình ngại, bị đơ.', 'Mình xoá khoảng cách ngay từ đầu.', 'Bạn không cần lo gì cả. Mình nói chuyện trước, bấm máy sau. Rủ bạn thân hay người nhà đi cùng cho đỡ ngại cũng thoải mái.'],
+  ['Mình không biết diễn.', 'Không cần diễn.', 'Mình chụp lúc bạn cười thật, lúc đi, lúc chỉnh tóc, lúc nhìn ra xa.'],
+  ['Chụp style nào cho đẹp?', 'Mình tư vấn trước, miễn phí.', 'Phông, địa điểm và trang phục. Bạn chỉ cần gửi vài tấm bạn thích.'],
+  ['Có make up không?', 'Có.', 'Gói "trọn gói" đã gồm make up và làm tóc do cộng tác viên quen của mình làm. Chụp riêng thì bạn tự chuẩn bị, hoặc thêm 500.000₫ mỗi người.'],
 ];
 ?>
-      <ul class="sv-wa" role="list">
-<?php foreach ($worries as $i => [$ico, $q, $a, $img, $alt]): ?>
-        <li class="sv-wa__item<?php echo $i === 0 ? ' is-on' : ''; ?>">
-          <button class="sv-wa__q" type="button" aria-expanded="<?php echo $i === 0 ? 'true' : 'false'; ?>"><span class="sv-wa__ico" data-icon="<?php echo $ico; ?>"></span><span class="sv-wa__t"><?php echo $q; ?></span><i class="sv-wa__chev" aria-hidden="true"></i></button>
-          <div class="sv-wa__pane"><figure class="sv-wa__fig"><img src="/img/photo/<?php echo $img; ?>" alt="<?php echo esc_attr($alt); ?>" loading="lazy" width="800" height="600" /><span class="sv-wa__hud" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figure><p class="sv-wa__a"><?php echo $a; ?></p></div>
+      <ol class="sv-lo" role="list">
+<?php foreach ($worries as [$q, $h, $d]): ?>
+        <li class="sv-lo__row">
+          <p class="sv-lo__q"><span><?php echo $q; ?></span></p>
+          <div class="sv-lo__a"><p class="sv-lo__h"><span class="sv-lo__ar" data-icon="arrow"></span><span class="sv-lo__ht"><?php echo $h; ?></span></p><p class="sv-lo__d"><?php echo $d; ?></p></div>
         </li>
 <?php endforeach; ?>
-      </ul>
+      </ol>
     </section>
 
     <!-- 3. Ảnh mẫu: tiêu đề + nút canh giữa, dưới là khung chat mô phỏng (ví dụ minh hoạ, không phải khách thật) -->

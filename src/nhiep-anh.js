@@ -17,29 +17,32 @@ if (fine) document.querySelectorAll('.sv-genre, .sv-pick').forEach((t) => {
   t.addEventListener('mouseleave', () => viewfinder.unhover(t));
 });
 
-// ---------- Nỗi lo: chọn câu hỏi → hiện lời đáp + ảnh; khung ngắm khoá vào câu đang chọn ----------
-const wa = document.querySelector('.sv-wa');
-if (wa) {
-  const items = [...wa.querySelectorAll('.sv-wa__item')];
-  let cur = 0, inside = false;
-  const set = (i) => {
-    if (i === cur) return;
-    if (fine && inside) viewfinder.unhover(items[cur].querySelector('.sv-wa__q'));
-    cur = i;
-    items.forEach((it, k) => { const on = k === i; it.classList.toggle('is-on', on); it.querySelector('.sv-wa__q').setAttribute('aria-expanded', String(on)); });
-    if (fine && inside) viewfinder.hover(items[cur].querySelector('.sv-wa__q'));
-  };
-  items.forEach((it, i) => {
-    const q = it.querySelector('.sv-wa__q');
-    q.addEventListener('click', () => set(i));
-    q.addEventListener('focus', () => set(i));
-    if (fine) q.addEventListener('mouseenter', () => set(i));
-  });
-  if (fine) {
-    wa.addEventListener('mouseenter', () => { inside = true; viewfinder.hover(items[cur].querySelector('.sv-wa__q')); });
-    wa.addEventListener('mouseleave', () => { inside = false; viewfinder.unhover(items[cur].querySelector('.sv-wa__q')); });
-  }
-}
+// ---------- Nỗi lo → hết lo: cuộn tới hàng nào hàng đó chạy (chạy lại mỗi lần cuộn tới) ----------
+// nỗi lo hiện từng chữ → nét cam quét gạch bỏ, chữ mờ đi → lời đáp trồi lên → câu giải thích hiện nhẹ
+const splitInto = (el) => {
+  const words = el.textContent.trim().split(/\s+/);
+  el.setAttribute('aria-label', el.textContent.trim());
+  el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+  return el.querySelectorAll('.w > span');
+};
+document.querySelectorAll('.sv-lo__row').forEach((row) => {
+  if (reduced) return; // chữ tĩnh: nỗi lo đã gạch, lời đáp hiện sẵn
+  const q = row.querySelector('.sv-lo__q > span'), ht = row.querySelector('.sv-lo__ht'), d = row.querySelector('.sv-lo__d'), ar = row.querySelector('.sv-lo__ar');
+  const qw = splitInto(q), hw = splitInto(ht);
+  const unmask = (ws) => ws.forEach((s) => s.parentNode.classList.add('is-done'));
+  const mask = () => { qw.forEach((s) => s.parentNode.classList.remove('is-done')); hw.forEach((s) => s.parentNode.classList.remove('is-done')); };
+  const tl = gsap.timeline({ paused: true })
+    .set(q, { '--strike': '0%', color: 'rgb(42, 33, 24)' })
+    .fromTo(qw, { yPercent: 120 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, onComplete: () => unmask(qw) }, 0)
+    .to(q, { '--strike': '100%', duration: 0.7, ease: 'power3.inOut' }, '+=0.35')
+    .to(q, { color: 'rgba(90, 65, 40, 0.5)', duration: 0.6, ease: 'power2.out' }, '<0.2')
+    .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'back.out(1.8)' }, '<0.25')
+    .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.05, onComplete: () => unmask(hw) }, '<0.05')
+    .fromTo(d, { opacity: 0, y: 18, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'power3.out', clearProps: 'filter' }, '-=0.4');
+  const reset = () => { tl.pause(0); mask(); };
+  reset();
+  ScrollTrigger.create({ trigger: row, start: 'top 72%', end: 'bottom 8%', onEnter: () => { mask(); tl.restart(); }, onEnterBack: () => { mask(); tl.restart(); }, onLeave: reset, onLeaveBack: reset });
+});
 
 // ---------- Ảnh mẫu: khung chat mô phỏng, tin nhắn hiện dần mỗi lần cuộn tới ----------
 const chat = document.querySelector('.sv-chat');
@@ -84,12 +87,4 @@ if (!reduced) {
   };
   bind('.sv-genres__grid', '.sv-genre');
   bind('.sv-picks', '.sv-pick');
-  // danh sách nỗi lo: từng hàng trượt vào lần lượt
-  const list = document.querySelector('.sv-wa');
-  if (list) {
-    const rows = list.querySelectorAll('.sv-wa__q');
-    const tw = gsap.fromTo(rows, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity', paused: true });
-    ScrollTrigger.create({ trigger: list, start: 'top 82%', end: 'bottom 5%', onEnter: () => tw.restart(), onEnterBack: () => tw.restart(), onLeave: () => tw.pause(0), onLeaveBack: () => tw.pause(0) });
-    gsap.set(rows, { opacity: 0 });
-  }
 }
