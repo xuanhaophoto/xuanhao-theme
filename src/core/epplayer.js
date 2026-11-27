@@ -8,11 +8,13 @@ import '../styles/epplayer.css';
 import { lang } from './i18n.js';
 
 const T = {
-  vi: { off: 'Không lặp', one: 'Lặp 1 tập', all: 'Lặp cả album', close: 'Đóng', prev: 'Tập trước', next: 'Tập sau' },
-  en: { off: 'No repeat', one: 'Repeat episode', all: 'Repeat all', close: 'Close', prev: 'Previous', next: 'Next' },
-  ja: { off: 'リピートなし', one: '1話リピート', all: '全話リピート', close: '閉じる', prev: '前の話', next: '次の話' },
+  vi: { off: 'Không lặp', one: 'Lặp 1 tập', all: 'Lặp cả album', close: 'Đóng', prev: 'Tập trước', next: 'Tập sau', fs: 'Toàn màn hình', unmute: 'Bật tiếng' },
+  en: { off: 'No repeat', one: 'Repeat episode', all: 'Repeat all', close: 'Close', prev: 'Previous', next: 'Next', fs: 'Full screen', unmute: 'Tap to unmute' },
+  ja: { off: 'リピートなし', one: '1話リピート', all: '全話リピート', close: '閉じる', prev: '前の話', next: '次の話', fs: '全画面', unmute: 'タップで音声オン' },
 }[lang] || {};
 const MODES = ['off', 'one', 'all'];
+const FS = !!document.fullscreenEnabled; // iPhone không có → giữ nút toàn màn hình của Facebook
+const ICON_FS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const ICON_REP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
 
 let fbSdk = null; // Promise<FB> | null
@@ -87,15 +89,42 @@ export function initEpPlayer() {
       // trình phát Facebook chính thức: báo được lúc hết video
       const id = `epp-fb-${my}`;
       const w = Math.round(frame.getBoundingClientRect().width) || 360;
-      frame.insertAdjacentHTML('afterbegin', `<div class="fb-video" id="${id}" data-href="${it.fb.replace(/"/g, '&quot;')}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false"></div>`);
+      // có nút toàn màn hình riêng (cả khung xem) thì tắt nút của Facebook: sang tập mới vẫn giữ toàn màn hình
+      frame.insertAdjacentHTML('afterbegin', `<div class="fb-video" id="${id}" data-href="${it.fb.replace(/"/g, '&quot;')}" data-width="${w}" data-autoplay="true" data-allowfullscreen="${FS ? 'false' : 'true'}" data-show-text="false"></div>`);
       const fallback = () => { if (my === token) { frame.innerHTML = ''; frame.append(iframe(it.play)); } };
+      // khung SDK Facebook tạo chỉ có allow="encrypted-media" → trình duyệt chặn tự phát tập kế; cấp thêm quyền rồi nạp lại khung
+      const mo = new MutationObserver(() => {
+        const f = frame.querySelector('iframe');
+        if (!f || /autoplay/.test(f.getAttribute('allow') || '')) return;
+        mo.disconnect();
+        f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+        if (f.src) f.src = f.src;
+      });
+      mo.observe(frame, { childList: true, subtree: true });
+      setTimeout(() => mo.disconnect(), 8000);
       loadFb().then((FB) => {
         if (my !== token) return;
         const onReady = (msg) => {
           if (msg.type !== 'video' || msg.id !== id || my !== token) return;
-          fbPlayer = msg.instance;
-          fbPlayer.subscribe('finishedPlaying', () => { if (my === token) ended(); });
-          fbPlayer.play();
+          const p = fbPlayer = msg.instance;
+          let playing = false;
+          p.subscribe('startedPlaying', () => { playing = true; frame.querySelector('.epp__unmute') && !p.isMuted() && frame.querySelector('.epp__unmute').remove(); });
+          p.subscribe('paused', () => { playing = false; });
+          p.subscribe('finishedPlaying', () => { playing = false; if (my === token) ended(); });
+          // Facebook tự phát luôn ở chế độ tắt tiếng → thử bật tiếng; trình duyệt chặn (dừng video) thì phát tắt tiếng + nút Bật tiếng
+          p.play();
+          setTimeout(() => { if (my === token) p.unmute(); }, 900);
+          setTimeout(() => {
+            if (my !== token) return;
+            if (playing && !p.isMuted()) return;
+            if (!playing) { p.mute(); p.play(); }
+            if (frame.querySelector('.epp__unmute')) return;
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'epp__unmute';
+            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>${T.unmute}</span>`;
+            b.addEventListener('click', () => { p.unmute(); p.play(); b.remove(); });
+            frame.append(b);
+          }, 2400);
         };
         FB.Event.subscribe('xfbml.ready', onReady);
         FB.XFBML.parse(frame);
@@ -135,6 +164,7 @@ export function initEpPlayer() {
     if (!box) return;
     token++;
     box.classList.remove('is-open');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     const b = box; box = null; fbPlayer = null; ytFrame = null;
     setTimeout(() => b.remove(), 350); // đợi mờ dần rồi bỏ khung phát → video dừng
     document.documentElement.classList.remove('epp-lock');
@@ -153,13 +183,17 @@ export function initEpPlayer() {
     box.innerHTML = `<button type="button" class="epp__x" aria-label="${T.close || 'Close'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
       + (list.length > 1 ? `<button type="button" class="epp__nav epp__nav--prev" aria-label="${T.prev}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="epp__nav epp__nav--next" aria-label="${T.next}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : '')
       + '<div class="epp__stage"><div class="epp__frame"></div></div>'
-      + `<div class="epp__bar"><p class="epp__info"><small></small><b></b></p><button type="button" class="epp__rep">${ICON_REP}<i>1</i><span></span></button></div>`;
+      + `<div class="epp__bar"><p class="epp__info"><small></small><b></b></p><span class="epp__btns"><button type="button" class="epp__rep">${ICON_REP}<i>1</i><span></span></button>${FS ? `<button type="button" class="epp__fs" aria-label="${T.fs}" title="${T.fs}">${ICON_FS}</button>` : ''}</span></div>`;
     document.body.append(box);
     setMode(mode);
     box.querySelector('.epp__x').addEventListener('click', close);
     box.querySelector('.epp__nav--prev')?.addEventListener('click', () => go(i - 1));
     box.querySelector('.epp__nav--next')?.addEventListener('click', () => go(i + 1));
     box.querySelector('.epp__rep').addEventListener('click', () => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]));
+    box.querySelector('.epp__fs')?.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else box.requestFullscreen?.().catch(() => {});
+    });
     box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('epp__stage')) close(); });
     // vuốt trái/phải (trên khung video thì trình duyệt không cho bắt → vuốt ở vùng quanh video / thanh dưới)
     let sx = null, sy = 0;
