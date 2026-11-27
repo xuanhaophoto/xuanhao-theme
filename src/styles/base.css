@@ -190,8 +190,6 @@ html.xh-in .loader__state b { --p: 1; }
 .header.on-dark { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --glass: rgba(29,22,16,0.6); --dark: 1; } /* trang con: menu nằm trên vùng nền tối */
 .header.menu-open { background-color: var(--paper-1); } /* cuộn menu: chữ không trôi dưới logo */
 .header.on-dark.menu-open { --ink: #2a2118; --ink-2: #5a4128; --label: #7f4a0e; --dark: 0; } /* menu điện thoại (nền kem) đang mở */
-.nav__menu { color: #f4ebdc; --paper-1: #1d1610; --menu-bg: #1d1610; --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; } /* dropdown Dịch vụ: luôn nền tối + chữ sáng (nổi trên cả nền kem lẫn nền tối) */
-.nav__menu a + a::before { background: rgba(244,235,220,.1); }
 .header__logo img { height: 52px; width: auto; transition: height 0.4s var(--ease); }
 .header.is-scrolled .header__logo img { height: 40px; }
 .header__logo { position: relative; display: block; }
@@ -228,6 +226,17 @@ html.xh-in .loader__state b { --p: 1; }
 .nav__menu a > span .ico { width: 20px; height: 20px; }
 .nav__menu b { font-weight: 600; font-size: 14px; line-height: 1.25; color: var(--ink); }
 .nav__menu em { font-family: var(--font-serif); font-style: italic; font-size: 12.5px; font-weight: 400; color: var(--ink-2); line-height: 1.3; }
+/* Submenu "Dịch vụ" — kính mờ kem (hướng A, anh duyệt 28.11): nhẹ, dịu mắt, nổi nhờ viền + bóng; nền tối tự đổi sang kính tối */
+.nav__menu { min-width: 316px; padding: 10px; border-radius: var(--r-lg); background: color-mix(in srgb, #fbf5ea 78%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 1px rgba(255,255,255,.55), 0 0 0 2px rgba(42,33,24,.05), 0 26px 50px -18px rgba(80,55,25,.3), 0 6px 16px -6px rgba(80,55,25,.16); }
+.header.on-dark .nav__menu { background: rgba(29,22,16,.72); box-shadow: inset 0 1px 0 rgba(244,235,220,.1), 0 0 0 1px rgba(244,235,220,.13), 0 30px 56px -18px rgba(0,0,0,.75); }
+.nav__menu a { grid-template-columns: 40px 1fr 18px; column-gap: 14px; padding: 10px 14px 10px 10px; border-radius: var(--r-md); }
+.nav__menu a + a::before { display: none; }
+.nav__menu a > span { width: 40px; height: 40px; border-radius: 50%; background: rgba(228,156,35,.14); color: var(--label); transition: background .3s, color .3s; }
+.nav__menu a:hover > span, .nav__menu a.is-active > span { background: var(--accent); color: #2a2118; }
+.nav__menu a:hover, .nav__menu a.is-active { background: rgba(228,156,35,.1); }
+.nav__menu b { font-size: var(--fs-small); }
+.nav__menu em { font-family: var(--font); font-style: normal; font-size: var(--fs-label); letter-spacing: .02em; }
 .nav__bar { position: absolute; left: 0; bottom: -8px; height: 2px; width: 0; background: var(--accent); border-radius: 1px; opacity: 0; }
 .header__right { display: flex; align-items: center; gap: 14px; }
 .sound-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--ink-2); }
