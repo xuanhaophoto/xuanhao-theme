@@ -6,11 +6,12 @@
 // Thuộc tính thẻ (inc/podcast.php xh_ep_play_attr): data-play, data-ratio, data-kind (yt|fb|tt), data-fb, data-ep, data-label, data-title.
 import '../styles/epplayer.css';
 import { lang } from './i18n.js';
+import { createNative } from './epnative.js';
 
 const T = {
-  vi: { off: 'Không lặp', one: 'Lặp 1 tập', all: 'Lặp cả album', close: 'Đóng', prev: 'Tập trước', next: 'Tập sau', fs: 'Toàn màn hình', unmute: 'Bật tiếng' },
-  en: { off: 'No repeat', one: 'Repeat episode', all: 'Repeat all', close: 'Close', prev: 'Previous', next: 'Next', fs: 'Full screen', unmute: 'Tap to unmute' },
-  ja: { off: 'リピートなし', one: '1話リピート', all: '全話リピート', close: '閉じる', prev: '前の話', next: '次の話', fs: '全画面', unmute: 'タップで音声オン' },
+  vi: { off: 'Không lặp', one: 'Lặp 1 tập', all: 'Lặp cả album', close: 'Đóng', prev: 'Tập trước', next: 'Tập sau', fs: 'Toàn màn hình', unmute: 'Bật tiếng', play: 'Phát', pause: 'Tạm dừng', seek: 'Thời gian', list: 'Danh sách tập', listen: 'Chế độ nghe', watch: 'Xem video', sleep: 'Hẹn giờ tắt', sleepOff: 'Tắt', endEp: 'Hết tập' },
+  en: { off: 'No repeat', one: 'Repeat episode', all: 'Repeat all', close: 'Close', prev: 'Previous', next: 'Next', fs: 'Full screen', unmute: 'Tap to unmute', play: 'Play', pause: 'Pause', seek: 'Seek', list: 'Episodes', listen: 'Listen mode', watch: 'Watch video', sleep: 'Sleep timer', sleepOff: 'Off', endEp: 'End of episode' },
+  ja: { off: 'リピートなし', one: '1話リピート', all: '全話リピート', close: '閉じる', prev: '前の話', next: '次の話', fs: '全画面', unmute: 'タップで音声オン', play: '再生', pause: '一時停止', seek: '再生位置', list: 'エピソード一覧', listen: '聴くモード', watch: '動画で見る', sleep: 'スリープタイマー', sleepOff: 'オフ', endEp: 'この話の終わり' },
 }[lang] || {};
 const MODES = ['off', 'one', 'all'];
 const FS = !!document.fullscreenEnabled; // iPhone không có → giữ nút toàn màn hình của Facebook
@@ -35,7 +36,7 @@ function loadFb() {
 }
 
 export function initEpPlayer() {
-  let box = null, list = [], i = 0, last = null, token = 0, fbPlayer = null, ytFrame = null, ytState = -1;
+  let box = null, list = [], i = 0, last = null, token = 0, fbPlayer = null, ytFrame = null, ytState = -1, nat = null;
   let mode = MODES.includes(localStorage.getItem('xh-ep-repeat')) ? localStorage.getItem('xh-ep-repeat') : 'off';
 
   // danh sách tập: ưu tiên <script id="ep-list"> (đủ mọi tập, xh_ep_playlist); không có thì gom thẻ trên trang, bỏ trùng, mới nhất trước
@@ -53,6 +54,7 @@ export function initEpPlayer() {
   };
   // lặp 1 tập: Facebook không chịu phát lại sau khi đã hết (seek về 0 rồi đứng yên) → dựng lại trình phát, tự phát như lúc mở
   const replay = () => {
+    if (nat && box?.classList.contains('epp--native')) return nat.replay();
     if (ytFrame) { ytCmd('seekTo', [0, true]); ytCmd('playVideo'); }
     else if (box) { box.classList.add('is-swap'); setTimeout(() => { if (!box) return; render(); box.classList.remove('is-swap'); }, 220); }
   };
@@ -84,6 +86,17 @@ export function initEpPlayer() {
     box.querySelector('.epp__info small').textContent = `${it.label || ''}${it.label ? ' · ' : ''}${String(i + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`;
     box.querySelector('.epp__info b').textContent = it.title || '';
     box.setAttribute('aria-label', it.title || 'Video');
+
+    // video tự lưu trên web → trình phát riêng (một thẻ <video> cho cả album)
+    if (it.kind === 'mp4') {
+      nat ||= createNative({ box, T, getList: () => list, getIndex: () => i, go, onEnded: () => ended() });
+      if (!box.querySelector('.epp__xtra')) box.querySelector('.epp__btns').prepend(nat.extra);
+      box.classList.add('epp--native');
+      fbPlayer = null; ytFrame = null;
+      nat.mount(frame); nat.load(it);
+      return;
+    }
+    if (nat) { nat.pause(); box.classList.remove('epp--native', 'is-listen', 'is-list', 'is-playing', 'is-idle'); }
 
     // YouTube → YouTube: giữ NGUYÊN trình phát, chỉ nạp video mới bên trong (như playlist)
     // → trình duyệt không chặn tiếng, đang toàn màn hình (nút của YouTube) vẫn giữ, nghe tắt màn hình vẫn nối tập
@@ -173,6 +186,7 @@ export function initEpPlayer() {
     token++;
     box.classList.remove('is-open');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    nat?.stop(); nat = null;
     const b = box; box = null; fbPlayer = null; ytFrame = null;
     setTimeout(() => b.remove(), 350); // đợi mờ dần rồi bỏ khung phát → video dừng
     document.documentElement.classList.remove('epp-lock');
@@ -185,13 +199,13 @@ export function initEpPlayer() {
     list = collect();
     i = Math.max(0, list.findIndex((x) => (x.ep || x.play) === (a.dataset.ep || a.dataset.play)));
     box = document.createElement('div');
-    box.className = 'epp';
+    box.className = FS ? 'epp' : 'epp no-fs';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<button type="button" class="epp__x" aria-label="${T.close || 'Close'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
       + (list.length > 1 ? `<button type="button" class="epp__nav epp__nav--prev" aria-label="${T.prev}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="epp__nav epp__nav--next" aria-label="${T.next}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : '')
       + '<div class="epp__stage"><div class="epp__frame"></div></div>'
-      + `<div class="epp__bar"><p class="epp__info"><small></small><b></b></p><span class="epp__btns"><button type="button" class="epp__rep">${ICON_REP}<i>1</i><span></span></button>${FS ? `<button type="button" class="epp__fs" aria-label="${T.fs}" title="${T.fs}">${ICON_FS}</button>` : ''}</span></div>`;
+      + `<div class="epp__bar"><p class="epp__info"><small></small><b></b></p><span class="epp__btns"><button type="button" class="epp__rep">${ICON_REP}<i>1</i><span></span></button><button type="button" class="epp__fs" aria-label="${T.fs}" title="${T.fs}">${ICON_FS}</button></span></div>`;
     document.body.append(box);
     setMode(mode);
     box.querySelector('.epp__x').addEventListener('click', close);
@@ -199,13 +213,14 @@ export function initEpPlayer() {
     box.querySelector('.epp__nav--next')?.addEventListener('click', () => go(i + 1));
     box.querySelector('.epp__rep').addEventListener('click', () => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]));
     box.querySelector('.epp__fs')?.addEventListener('click', () => {
+      if (!FS) return nat?.fullscreen();
       if (document.fullscreenElement) document.exitFullscreen();
       else box.requestFullscreen?.().catch(() => {});
     });
     box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('epp__stage')) close(); });
     // vuốt trái/phải (trên khung video thì trình duyệt không cho bắt → vuốt ở vùng quanh video / thanh dưới)
     let sx = null, sy = 0;
-    box.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { sx = e.clientX; sy = e.clientY; } });
+    box.addEventListener('pointerdown', (e) => { if (!e.target.closest('button, .epp__seek, .epp__list')) { sx = e.clientX; sy = e.clientY; } });
     box.addEventListener('pointerup', (e) => {
       if (sx === null) return;
       const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
@@ -213,7 +228,8 @@ export function initEpPlayer() {
     });
     document.documentElement.classList.add('epp-lock');
     window.__lenis?.stop();
-    requestAnimationFrame(() => { box.classList.add('is-open'); render(); });
+    if (list[i]?.kind === 'mp4') { render(); requestAnimationFrame(() => box?.classList.add('is-open')); } // phát ngay trong lúc bấm → điện thoại cho phát có tiếng
+    else requestAnimationFrame(() => { box.classList.add('is-open'); render(); });
     box.querySelector('.epp__x').focus({ preventScroll: true });
   };
 
@@ -225,7 +241,8 @@ export function initEpPlayer() {
   });
   addEventListener('keydown', (e) => {
     if (!box) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { if (box.classList.contains('is-list')) box.classList.remove('is-list'); else close(); return; }
+    if (e.key === ' ' && box.classList.contains('epp--native') && !e.target.closest('button')) { e.preventDefault(); nat?.toggle(); return; }
     if (e.key === 'ArrowRight') go(i + 1);
     if (e.key === 'ArrowLeft') go(i - 1);
   });

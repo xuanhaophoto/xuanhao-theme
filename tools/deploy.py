@@ -134,12 +134,63 @@ def order(r):
     return 1
 
 
+def media(dry):
+    """Up video podcast (public/video/podcast/tap-N.mp4|m4a) lên /video/podcast của host — chỉ file chưa có hoặc khác dung lượng."""
+    src = os.path.join(THEME, 'public', 'video', 'podcast')
+    files = sorted(f for f in os.listdir(src) if f.startswith('tap-') and f.endswith(('.mp4', '.m4a')))
+    env = read_env()
+    env['FTP_DIR'] = '/'
+    ftp = connect(env)
+    for d in ('video', 'video/podcast'):
+        try:
+            ftp.mkd(d)
+        except ftplib.error_perm:
+            pass
+    ftp.cwd('/video/podcast')
+    ftp.voidcmd('TYPE I')
+    todo = []
+    for f in files:
+        size = os.path.getsize(os.path.join(src, f))
+        try:
+            same = ftp.size(f) == size
+        except ftplib.error_perm:
+            same = False
+        if not same:
+            todo.append((f, size))
+    print(f'{len(files)} file trên máy, cần up {len(todo)} file ({sum(s for _, s in todo) // 1048576} MB).')
+    if dry:
+        for f, s in todo: print('  up', f, s // 1048576, 'MB')
+        ftp.quit(); return
+    for k, (f, s) in enumerate(todo, 1):
+        for t in range(5):
+            try:
+                with open(os.path.join(src, f), 'rb') as fh:
+                    ftp.storbinary('STOR ' + f, fh, blocksize=1 << 20)
+                break
+            except (EOFError, OSError, ftplib.error_temp) as x:
+                print(f'  (mất kết nối {type(x).__name__}, nối lại)')
+                time.sleep(3)
+                try:
+                    ftp.close()
+                except Exception:
+                    pass
+                ftp = connect(env); ftp.cwd('/video/podcast')
+        else:
+            sys.exit('Không up được ' + f)
+        print(f'  [{k}/{len(todo)}] {f} {s // 1048576} MB')
+    ftp.quit()
+    print('XONG video.')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--zip', action='store_true')
+    ap.add_argument('--media', action='store_true', help='up video podcast')
     ap.add_argument('--version')
     a = ap.parse_args()
+    if a.media:
+        media(a.dry); return
 
     src, ver = prepare(a.version)
     files = collect(src)

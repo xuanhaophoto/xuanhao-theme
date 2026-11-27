@@ -1,5 +1,13 @@
 # Theme WordPress "Xuân Hào"
 
+**CẬP NHẬT 2026-11-27 chiều — PODCAST: VIDEO TỰ LƯU TRÊN WEB + TRÌNH PHÁT "RẠP ĐÊM" (anh chọn hướng B, giao diện A + chế độ nghe C):**
+- Lý do: điện thoại chặn tiếng khi sang khung Facebook/YouTube mới (anh test iPhone: hiện nút Bật tiếng). Giải pháp: MỘT thẻ `<video>` cho cả album → tự nối tập có tiếng.
+- Video: `Source/podcast-video/nen-video.py` (đọc `Source/podcast-bia/danh-sach.csv`, gốc `D:\Canon\Podcast\All` 4K) → `tap-N.mp4` 1080×1920 H.264 CRF 21, âm lượng chuẩn -16 LUFS, faststart (~2–4 Mbps, cả bộ ~1GB) + `tap-N.m4a` (chỉ tiếng, cho chế độ nghe). `public/video/podcast` = junction tới thư mục đó (git bỏ qua).
+- `inc/podcast.php xh_ep_player()`: có file `ABSPATH/video/podcast/tap-N.mp4` → kind `mp4` (ưu tiên trên YouTube/Facebook; không có file thì vẫn dùng YT/FB). Không cần nhập gì trong wp-admin. ep-list có thêm `audio`, `cover`, `quote`.
+- `src/core/epnative.js` (gắn vào `epplayer.js`): thanh thời gian cam + tua, nút giữa, tự ẩn nút 2,6s, ánh màu video toả nền (canvas nhoè), danh sách tập (PC ngăn phải, điện thoại tấm trượt lên), hẹn giờ tắt (Tắt→15'→30'→60'→Hết tập), chế độ nghe (ảnh bìa + sóng âm + câu trích, phát bằng `<audio>` để tắt màn hình vẫn nghe — CHƯA thử iPhone thật), Media Session (màn hình khoá), phím cách = phát/dừng, iPhone toàn màn hình = trình phát của máy. CSS cuối `src/styles/epplayer.css`.
+- Đã thử dev (khung điện thoại): phát ngay có tiếng, chế độ nghe chuyển đúng chỗ, hẹn giờ đếm, danh sách, hết tập 2 → tập 1 cùng thẻ video, có tiếng.
+- Lên host: `python -X utf8 tools/deploy.py --media` (up video lên `public_html/video/podcast`, chỉ file thiếu) + `tools/deploy.py` (code).
+
 **CẬP NHẬT 2026-11-27 tối — GIT + MAIKA TỰ UP LÊN HOST (đọc trước):**
 - Theme có **git** (thư mục `xuanhao-theme`, nhánh `main`). Xong mỗi việc: `git add -A && git commit -m "<ghi chú tiếng Việt>"`. Bỏ qua: node_modules, dist, hot.
 - **Up lên host:** khi anh bảo "up lên host": commit → `python -X utf8 tools/deploy.py --dry` (xem trước) → `python -X utf8 tools/deploy.py` (build + FTP bảo mật, chỉ up file đổi, xoá file thừa, lưu `.xh-deploy.json` trên host, tự gắn tag `host-<ngày-giờ>`) → kiểm curl. Git chưa sạch thì script không chạy.

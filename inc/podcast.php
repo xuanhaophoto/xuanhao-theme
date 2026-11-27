@@ -58,6 +58,13 @@ function xh_ep_links(int $id): array {
 
 // trình phát nhúng: ['src', 'ratio'] hoặc null — ưu tiên YouTube (kể cả Không công khai) → Facebook → TikTok
 function xh_ep_player(int $id): ?array {
+  // video tự lưu trên web (/video/podcast/tap-N.mp4, + tap-N.m4a cho chế độ nghe): có file là dùng trình phát riêng, khỏi nhập gì
+  $n = xh_ep_no($id);
+  if ($n && file_exists(ABSPATH . "video/podcast/tap-$n.mp4")) {
+    $v = (string) filemtime(ABSPATH . "video/podcast/tap-$n.mp4");
+    return ['kind' => 'mp4', 'src' => site_url("/video/podcast/tap-$n.mp4?v=$v"), 'ratio' => '9/16',
+      'audio' => file_exists(ABSPATH . "video/podcast/tap-$n.m4a") ? site_url("/video/podcast/tap-$n.m4a?v=$v") : ''];
+  }
   $yt = (string) get_post_meta($id, 'yt', true);
   if ($yt !== '' && preg_match('~(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})~', $yt, $m))
     return ['kind' => 'yt', 'src' => 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1',
@@ -86,7 +93,8 @@ function xh_ep_playlist(): string {
     $pl = xh_ep_player($p->ID);
     if (!$pl) continue;
     $out[] = ['play' => $pl['src'], 'ratio' => $pl['ratio'], 'kind' => $pl['kind'], 'fb' => $pl['kind'] === 'fb' ? (string) get_post_meta($p->ID, 'fb', true) : '',
-      'ep' => (string) xh_ep_no($p->ID), 'label' => xh_ep_label($p->ID), 'title' => xh_ep_title($p->ID)];
+      'ep' => (string) xh_ep_no($p->ID), 'label' => xh_ep_label($p->ID), 'title' => xh_ep_title($p->ID),
+      'audio' => $pl['audio'] ?? '', 'cover' => xh_ep_cover($p->ID)['src'] ?? '', 'quote' => xh_ep_text($p->ID, 'quote')];
   }
   return '<script id="ep-list" type="application/json">' . wp_json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';
 }
