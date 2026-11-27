@@ -137,9 +137,9 @@
         <div class="finale__vignette" aria-hidden="true"></div>
         <p class="finale__lead"><span class="finale__num">3</span><span class="finale__lead-t">cách khác nhau,</span></p>
         <div class="finale__stage">
-          <div class="finale__card"><span class="finale__card-ico" data-icon="camera"></span><span class="label">NHIẾP ẢNH</span><small>PHOTO · ISO 100</small><i class="finale__card-vf" aria-hidden="true"></i></div>
-          <div class="finale__card"><span class="finale__card-ico" data-icon="film"></span><span class="label">QUAY DỰNG</span><small>FILM · 4K 25P</small><i class="finale__card-vf" aria-hidden="true"></i></div>
-          <div class="finale__card"><span class="finale__card-ico" data-icon="code"></span><span class="label">WEBSITE</span><small>WEB · HTML/CSS/JS</small><i class="finale__card-vf" aria-hidden="true"></i></div>
+          <div class="finale__card"><img class="finale__card-img" src="/img/finale/photo.webp" alt="" width="540" height="720" loading="lazy" style="object-position:50% 20%"><span class="finale__card-chip"><span data-icon="camera"></span>PHOTO</span><span class="finale__card-txt"><span class="label">NHIẾP ẢNH</span><small>PHOTO · ISO 100</small></span></div>
+          <div class="finale__card"><img class="finale__card-img" src="/img/finale/film.webp" alt="" width="540" height="720" loading="lazy" style="object-position:50% 50%"><span class="finale__card-chip"><span data-icon="film"></span>FILM</span><span class="finale__card-txt"><span class="label">QUAY DỰNG</span><small>FILM · 4K 25P</small></span></div>
+          <div class="finale__card"><img class="finale__card-img" src="/img/finale/web.webp" alt="" width="540" height="720" loading="lazy" style="object-position:0% 0%"><span class="finale__card-chip"><span data-icon="code"></span>WEB</span><span class="finale__card-txt"><span class="label">WEBSITE</span><small>WEB · HTML/CSS/JS</small></span></div>
           <span class="finale__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <p class="finale__big">một câu chuyện.<i class="finale__under"></i></p>
           <p class="finale__lock" aria-hidden="true"><b></b>AF LOCKED</p>
