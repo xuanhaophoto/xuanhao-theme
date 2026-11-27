@@ -190,8 +190,8 @@ html.xh-in .loader__state b { --p: 1; }
 .header.on-dark { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --glass: rgba(29,22,16,0.6); --dark: 1; } /* trang con: menu nằm trên vùng nền tối */
 .header.menu-open { background-color: var(--paper-1); } /* cuộn menu: chữ không trôi dưới logo */
 .header.on-dark.menu-open { --ink: #2a2118; --ink-2: #5a4128; --label: #7f4a0e; --dark: 0; } /* menu điện thoại (nền kem) đang mở */
-.header.on-dark .nav__menu { --paper-1: #1d1610; --menu-bg: #1d1610; } /* dropdown Dịch vụ: nền tối đi cùng chữ sáng */
-.header.on-dark .nav__menu a + a::before { background: rgba(244,235,220,.1); }
+.nav__menu { color: #f4ebdc; --paper-1: #1d1610; --menu-bg: #1d1610; --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; } /* dropdown Dịch vụ: luôn nền tối + chữ sáng (nổi trên cả nền kem lẫn nền tối) */
+.nav__menu a + a::before { background: rgba(244,235,220,.1); }
 .header__logo img { height: 52px; width: auto; transition: height 0.4s var(--ease); }
 .header.is-scrolled .header__logo img { height: 40px; }
 .header__logo { position: relative; display: block; }
