@@ -60,31 +60,45 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
       </div>
     </header>
 
-    <!-- 2. Nỗi lo của khách -->
+    <!-- 2. Nỗi lo: chọn nỗi lo (trái) → lời đáp + ảnh (phải); khung ngắm VUÔNG khoá vào câu đang chọn. Điện thoại: xổ lời đáp ngay dưới câu hỏi (src/nhiep-anh.js) -->
     <section class="sv-worries bg-block" id="lo">
       <div class="sec-head"><p class="label">BẠN ĐANG LO ĐIỀU NÀY?</p><h2 class="h2">Ai cũng từng lo như vậy.<br />Mình lo hết.</h2></div>
-      <div class="sv-worries__grid">
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-outdoor"></span><h3>Chụp ở đâu?</h3><p>Mình gợi ý địa điểm hợp với concept và trang phục của bạn, trong nội thành TP.HCM. Gói trong nhà thì chụp tại nhà bạn, quán cà phê hoặc studio thuê giờ.</p></article>
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-portrait"></span><h3>Mình không biết tạo dáng.</h3><p>Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.</p></article>
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="spark"></span><h3>Mình ngại, bị đơ.</h3><p>Mình có cách xoá khoảng cách ngay từ đầu, bạn không cần lo gì cả. Mình nói chuyện trước, bấm máy sau. Rủ bạn thân hay người nhà đi cùng cho đỡ ngại cũng thoải mái.</p></article>
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-family"></span><h3>Mình không biết diễn.</h3><p>Không cần diễn. Mình chụp lúc bạn cười thật, lúc đi, lúc chỉnh tóc, lúc nhìn ra xa.</p></article>
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-catalog"></span><h3>Chụp style nào cho đẹp?</h3><p>Mình tư vấn trước phông, địa điểm và trang phục, hoàn toàn miễn phí. Bạn chỉ cần gửi vài tấm bạn thích.</p></article>
-        <article class="sv-worry"><span class="sv-worry__ico" data-icon="p-blossom"></span><h3>Có make up không?</h3><p>Có. Gói "trọn gói" đã gồm make up và làm tóc do cộng tác viên quen của mình làm. Chụp riêng thì bạn tự chuẩn bị, hoặc thêm 500.000₫ mỗi người.</p></article>
-      </div>
+<?php
+$worries = [
+  ['p-outdoor', 'Chụp ở đâu?', 'Mình gợi ý địa điểm hợp với concept và trang phục của bạn, trong nội thành TP.HCM. Gói trong nhà thì chụp tại nhà bạn, quán cà phê hoặc studio thuê giờ.', 'wedding-800.webp', 'Cô dâu chú rể nằm trên sân cỏ cùng đội bóng chày'],
+  ['p-portrait', 'Mình không biết tạo dáng.', 'Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.', 'portrait-800.webp', 'Ảnh chân dung cô gái trong nắng chiều'],
+  ['spark', 'Mình ngại, bị đơ.', 'Mình có cách xoá khoảng cách ngay từ đầu, bạn không cần lo gì cả. Mình nói chuyện trước, bấm máy sau. Rủ bạn thân hay người nhà đi cùng cho đỡ ngại cũng thoải mái.', 'b9163-800.webp', 'Bé gái váy trắng bên bóng bay hồng'],
+  ['p-family', 'Mình không biết diễn.', 'Không cần diễn. Mình chụp lúc bạn cười thật, lúc đi, lúc chỉnh tóc, lúc nhìn ra xa.', 'a0416-800.webp', 'Bé gái đứng tạo dáng váy trắng'],
+  ['p-catalog', 'Chụp style nào cho đẹp?', 'Mình tư vấn trước phông, địa điểm và trang phục, hoàn toàn miễn phí. Bạn chỉ cần gửi vài tấm bạn thích.', 'i8530-800.webp', 'Bé gái áo dài đỏ cầm máy ảnh đồ chơi'],
+  ['p-blossom', 'Có make up không?', 'Có. Gói "trọn gói" đã gồm make up và làm tóc do cộng tác viên quen của mình làm. Chụp riêng thì bạn tự chuẩn bị, hoặc thêm 500.000₫ mỗi người.', 'i8460-800.webp', 'Bé gái áo đỏ ngày Tết'],
+];
+?>
+      <ul class="sv-wa" role="list">
+<?php foreach ($worries as $i => [$ico, $q, $a, $img, $alt]): ?>
+        <li class="sv-wa__item<?php echo $i === 0 ? ' is-on' : ''; ?>">
+          <button class="sv-wa__q" type="button" aria-expanded="<?php echo $i === 0 ? 'true' : 'false'; ?>"><span class="sv-wa__ico" data-icon="<?php echo $ico; ?>"></span><span class="sv-wa__t"><?php echo $q; ?></span><i class="sv-wa__chev" aria-hidden="true"></i></button>
+          <div class="sv-wa__pane"><figure class="sv-wa__fig"><img src="/img/photo/<?php echo $img; ?>" alt="<?php echo esc_attr($alt); ?>" loading="lazy" width="800" height="600" /><span class="sv-wa__hud" aria-hidden="true"><i></i><i></i><i></i><i></i></span></figure><p class="sv-wa__a"><?php echo $a; ?></p></div>
+        </li>
+<?php endforeach; ?>
+      </ul>
     </section>
 
-    <!-- 3. Ảnh mẫu -->
+    <!-- 3. Ảnh mẫu: tiêu đề + nút canh giữa, dưới là khung chat mô phỏng (ví dụ minh hoạ, không phải khách thật) -->
     <section class="sv-ref bg-block" id="anh-mau">
-      <div class="sv-ref__in">
-        <div class="sec-head"><p class="label">ẢNH MẪU</p><h2 class="h2">Thích kiểu nào, cứ gửi ảnh mẫu.</h2>
-          <p class="sv-ref__p">Nhiều bạn nhắn mình: "Mình muốn chụp kiểu này", rồi gửi ảnh cho mình xem. Rất tốt, vì đó là cách nhanh nhất để mình hiểu bạn thích gì.</p>
-          <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Gửi ảnh mẫu qua Zalo</a>
+      <div class="sec-head sv-ref__head"><p class="label">ẢNH MẪU</p><h2 class="h2">Thích kiểu nào, cứ gửi ảnh mẫu.</h2>
+        <p class="sv-ref__p">Nhiều bạn nhắn mình: "Mình muốn chụp kiểu này", rồi gửi ảnh cho mình xem. Rất tốt, vì đó là cách nhanh nhất để mình hiểu bạn thích gì.</p>
+        <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Gửi ảnh mẫu qua Zalo</a>
+      </div>
+      <div class="sv-chat" aria-label="Ví dụ trò chuyện minh hoạ">
+        <div class="sv-chat__bar"><span class="sv-chat__av">XH</span><div><b>Xuân Hào</b><small>Ví dụ trò chuyện minh hoạ</small></div></div>
+        <div class="sv-chat__body">
+          <div class="sv-msg sv-msg--you"><img src="/img/photo/portrait-800.webp" alt="Ảnh mẫu khách gửi: cô gái trong nắng chiều" loading="lazy" width="800" height="533" /><p>Mình muốn chụp kiểu này ạ.</p></div>
+          <div class="sv-msg sv-msg--you"><p>Mà mình hơi ngại, không biết tạo dáng nữa.</p></div>
+          <div class="sv-msg sv-msg--me"><p>Dạ được nè. Kiểu này hợp chụp ngoại cảnh lúc nắng chiều.</p></div>
+          <div class="sv-msg sv-msg--me"><p>Mình gửi ảnh mẫu dáng trước buổi chụp, bạn cứ thoải mái nha.</p></div>
+          <div class="sv-msg sv-msg--you"><p>Vậy mình chụp khi nào được ạ?</p></div>
+          <div class="sv-msg sv-msg--me"><p>Bạn nhắn mình ngày rảnh, mình xếp lịch liền.</p></div>
         </div>
-        <ol class="sv-ref__steps">
-          <li><span class="sv-ref__no">01</span><b>Gửi vài tấm bạn thích</b><span>Qua Zalo. Không cần giống y hệt, chỉ cần cùng cảm giác.</span></li>
-          <li><span class="sv-ref__no">02</span><b>Mình xem và nói thật</b><span>Cái nào làm được ngay, cái nào cần đổi ánh sáng, địa điểm hay trang phục, mình nói rõ trước buổi chụp.</span></li>
-          <li><span class="sv-ref__no">03</span><b>Chốt concept</b><span>Mình gợi ý địa điểm, dáng và trang phục hợp với bạn. Bạn gật đầu rồi mới chụp.</span></li>
-        </ol>
       </div>
     </section>
 
