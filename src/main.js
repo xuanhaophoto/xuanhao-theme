@@ -42,6 +42,7 @@ import { initPodcast } from './sections/podcast.js';
 import { initEpPlayer } from './core/epplayer.js';
 import { initPricing } from './sections/pricing.js';
 import { initFinale } from './sections/finale.js';
+import { initSnap } from './core/snap.js';
 import { initContact } from './sections/contact.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -90,6 +91,7 @@ const ctx = { reduced, mobile, mm, lenis, viewfinder };
   initViewfinder(gsap, ScrollTrigger);
   initCursor(gsap);
   initSoundButton();
+  initSnap(gsap, ctx, { hero }); // lăn 1 nhịp = sang thẳng mục kế ở Hero + Câu chốt (máy tính)
 
   await curtainOpened;
   header.intro();

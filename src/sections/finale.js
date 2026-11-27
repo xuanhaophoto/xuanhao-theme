@@ -1,4 +1,4 @@
-// Câu chốt: ghim lại, cuộn tới đâu tua tới đó
+// Câu chốt: một màn hình, tự chạy một lần khi hiện ra (không ghim, không tua theo cuộn)
 // 1) "Ba cách khác nhau," hiện ra  2) 3 thẻ ảnh · phim · web bay vào, dàn hàng ngang
 // 3) 3 thẻ trượt vào giữa, chồng khít làm một  4) khung AF nở ra từ cỡ thẻ, câu "một câu chuyện." lấy nét từng chữ  5) khung khoá cam, AF LOCKED
 export function initFinale(gsap, ScrollTrigger, { mm }) {
@@ -29,7 +29,10 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
     gsap.set(cards, { opacity: 0 });
     gsap.set([frame, big, lock], { opacity: 0 });
 
-    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, pin, start: 'top top', end: '+=220%', scrub: 0.6, invalidateOnRefresh: true } });
+    // KHÔNG ghim, KHÔNG gắn vào cuộn: mục này đúng 1 màn hình; vào tới nơi (core/snap.js dừng hẳn ở đây khi lăn 1 nhịp) là tự chạy một lần
+    const tl = gsap.timeline({ paused: true });
+    ScrollTrigger.create({ trigger: sec, start: 'top 55%', once: true, onEnter: () => tl.play() });
+    addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
     tl.from(leadT, { opacity: 0, x: 30, filter: 'blur(8px)', duration: 0.12 }, 0)
       .from(num, { opacity: 0, scale: 0.6, duration: 0.08 }, 0.03)
       // 3 thẻ bay vào từ trái · trên · phải, dàn hàng ngang, hơi nghiêng
@@ -51,5 +54,6 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
       .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92)
       .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
       .to({}, { duration: 0.06 });
+    tl.duration(3.8);
   });
 }

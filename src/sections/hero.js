@@ -91,8 +91,10 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
     return tl;
   }
 
-  // Cuộn: ghim 200vh, lấy nét → chui vào ống kính → nền giấy
-  if (!reduced) {
+  // Chuyển cảnh: KHÔNG ghim, KHÔNG gắn vào cuộn. Một nhịp lăn chuột → bộ chuyển cảnh (core/snap.js) chạy `dive` (~1,1s)
+  // đồng thời cuộn trang sang mục kế: lấy nét → chui vào ống kính → nền giấy. Lăn ngược lại thì `dive` chạy lùi. Điện thoại: không có, cuộn tự nhiên.
+  let dive = null;
+  if (!reduced && !mobile) {
     const texts = [label, l1, l2, foot];
     const fadeP = { v: 0 };
     const applyFade = () => {
@@ -103,13 +105,11 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
         gsap.set(el, { opacity: 1 - e, y: -40 * e, filter: `blur(${(6 * e).toFixed(2)}px)` });
       });
     };
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sec, pin, start: 'top top', end: '+=200%', scrub: 0.6,
-        // cuộn khi phần mở đầu chưa chạy xong: cho nó xong ngay để không giành chữ với hiệu ứng cuộn
-        onUpdate: (self) => { if (self.progress > 0.01 && introTl?.isActive()) { introTl.progress(1); applyFade(); } },
-      },
-    });
+    const tl = gsap.timeline({ paused: true });
+    dive = tl;
+    // lăn khi phần mở đầu chưa chạy xong: cho nó xong ngay để không giành chữ với chuyển cảnh
+    tl.eventCallback('onStart', () => { if (introTl?.isActive()) introTl.progress(1); });
+    tl.eventCallback('onReverseComplete', () => applyFade());
     const p = { focus: (40 * Math.PI) / 180, dive: 0, f: 1.8 };
     tl.to(p, { focus: p.focus + Math.PI * 0.9, duration: 0.4, ease: 'none', onUpdate: () => lens?.setFocus(p.focus) }, 0)
       // chữ mờ dần mượt theo cuộn; cuộn ngược lên (kể cả về sát đỉnh) thì hiện lại đầy đủ
@@ -120,7 +120,8 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
       // cuối cảnh: ống kính mờ dần, lộ nền đang chuyển tối sang mục Về Xuân Hào (không phủ lớp kem → không lộ đường cắt)
       .to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78)
       .to({}, { duration: 0.02 });
+    tl.duration(1.15);
   }
 
-  return { intro };
+  return { intro, dive };
 }

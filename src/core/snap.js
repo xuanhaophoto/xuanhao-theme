@@ -1,0 +1,72 @@
+// Dừng hẳn ở các "màn hình đứng" (Hero, Câu chốt): lăn chuột 1 nhịp → sang thẳng mục kế (khoảng 1 giây), lăn ngược lại → về đúng màn đó.
+// Không ghim, không tua theo cuộn. Chỉ máy tính (điện thoại / giảm chuyển động: cuộn tự nhiên, không chặn ngón tay).
+// Nhịp lăn thừa (touchpad còn quán tính) bị nuốt trong lúc chuyển cảnh và cho tới khi người dùng ngừng lăn một chút.
+export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
+  if (!lenis || reduced || mobile) return;
+
+  const DUR = 1.15;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
+  const stages = [
+    { el: document.querySelector('.hero'), dive: hero?.dive },
+    { el: document.querySelector('.finale') },
+  ].filter((s) => s.el);
+
+  const geo = (s) => { const top = s.el.getBoundingClientRect().top + lenis.scroll; return { top, bottom: top + s.el.offsetHeight }; };
+
+  let locked = false, needFresh = false, lastWheel = 0, unlockT = 0;
+  const done = () => { locked = false; needFresh = true; clearTimeout(unlockT); };
+  const go = (y, s, dir) => {
+    locked = true;
+    if (s?.dive) { dir > 0 ? s.dive.play() : s.dive.reverse(); }
+    lenis.scrollTo(y, { duration: DUR, easing: ease, force: true, lock: true, onComplete: done });
+    unlockT = setTimeout(done, DUR * 1000 + 500); // phòng khi onComplete không chạy
+  };
+
+  // quyết định cho 1 nhịp lăn theo hướng dir (+1 xuống, -1 lên); trả true nếu đã xử lý
+  const step = (dir) => {
+    const y = lenis.scroll, vh = innerHeight, eps = 6;
+    for (const s of stages) {
+      const { top, bottom } = geo(s);
+      if (dir > 0) {
+        if (Math.abs(y - top) <= eps) { go(bottom, s, 1); return true; }              // đang ở màn này → sang mục kế
+        if (y < top - eps && top - y <= vh * 0.6) { go(top, s, 1); return true; }      // sắp tới màn này → dừng hẳn ở đó
+      } else if (y > top + eps && y <= bottom + vh * 0.25) { go(top, s, -1); return true; } // vừa qua màn này → về lại
+    }
+    return false;
+  };
+
+  const skip = (e) => lenis.isStopped || e.target.closest?.('[data-lenis-prevent], input, textarea, select, [contenteditable]');
+
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY) || skip(e)) return;
+    const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+    if (locked) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (needFresh) {                                   // đuôi quán tính của lần lăn trước: nuốt cho tới khi ngừng lăn ~150ms
+      if (gap < 150) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      needFresh = false;
+    }
+    if (Math.abs(e.deltaY) < 2) return;
+    if (step(Math.sign(e.deltaY))) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, { passive: false, capture: true });
+
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || skip(e)) return;
+    if (e.target !== document.body && e.target !== document.documentElement) return;
+    let dir = 0;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') dir = 1;
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') dir = -1;
+    else if (e.key === ' ') dir = e.shiftKey ? -1 : 1;
+    if (!dir) return;
+    if (locked) { e.preventDefault(); return; }
+    if (step(dir)) e.preventDefault();
+  }, { capture: true });
+
+  // về đầu trang bằng cách khác (bấm logo, mục menu…) khi Hero còn đang "chui vào ống kính" → trả Hero về nguyên vẹn
+  const hd = hero?.dive;
+  if (hd) {
+    lenis.on('scroll', () => {
+      if (locked || hd.isActive() || hd.progress() === 0) return;
+      if (lenis.scroll < innerHeight * 0.4) hd.reverse();
+    });
+  }
+}

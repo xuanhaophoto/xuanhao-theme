@@ -1,5 +1,11 @@
 # Theme WordPress "Xuân Hào"
 
+**CẬP NHẬT 2026-11-28 — HERO + CÂU CHỐT: LĂN 1 NHỊP LÀ SANG MỤC KẾ (CHƯA lên host; host đang chạy `host-2026-11-27-1827`).**
+- Bỏ ghim + tua theo cuộn của Hero (200vh) và Câu chốt "3 cách khác nhau" (220vh). Hai mục giờ đúng 1 màn hình. Giữ ống kính 3D (anh bảo giữ; hướng "ảnh sống + tách" để sau).
+- `src/core/snap.js` (mới, gọi ở `main.js` sau `initSoundButton`): máy tính, lăn chuột/phím ↓ ↑ Space PageDown/Up 1 nhịp → Lenis cuộn 1,15s sang mục kế; lăn ngược → về lại. Nuốt nhịp lăn thừa (touchpad quán tính). Hero: `hero.dive` (timeline paused 1,15s: lấy nét → chui vào ống kính) chạy xuôi/ngược cùng lúc. Câu chốt: timeline paused 3,8s tự chạy 1 lần khi mục hiện (ScrollTrigger `once`, top 55%). Điện thoại + giảm chuyển động: KHÔNG chặn cuộn, hero chỉ là 1 màn hình, câu chốt vẫn tự chạy.
+- Đã thử dev 1440×900 bằng lăn chuột thật: hero→About 0→900px đúng 1 nhịp, lăn lên về 0 hero nguyên vẹn; lăn 5 nhịp liền chỉ đi 1 bước (3169→4069); câu chốt tự chạy xong (AF LOCKED). Điện thoại 375: không tràn ngang, không lỗi console. CHƯA thử touchpad/iPhone thật, chưa đo cỡ 1180/920.
+- Báo anh 28.11: trang host có lúc "treo ở loading, thấy vòng đơ" — em không tái hiện được (desktop + mobile giả lập đều ổn). Điểm yếu đã biết: `main.js` IIFE khởi động tuần tự không try/catch → 1 phần ném lỗi là hero không hiện + khoá cuộn. Anh bảo "để anh thử lại trước", chưa thêm lớp bảo vệ.
+
 **CẬP NHẬT 2026-11-27 khuya — FRONT-END TRANG CHỦ LÀM LẠI (CHƯA lên host).**
 - Bỏ "ống kính soi". Thay bằng thanh trượt **Thiết kế ↔ Trang thật** (anh chọn hướng B): cùng ảnh `fe-live-1440.webp` hai lớp; lớp trên (`.fx__design`) xám + lưới + nhãn đo (số lấy từ CSS thật `portfolio.css` ở 1440px), cắt theo biến `--p`. Tay cầm = ô lấy nét vàng. Kéo chuột/ngón tay/phím ←→; cuộn tới lần đầu tự chạy một vòng rồi đứng giữa (reduced-motion thì đứng yên). Không gắn vào cuộn.
 - File: `templates/home.php` (section `.fe`), `src/sections/frontend.js`, `src/styles/sections/frontend.css`, `i18n/en.json|ja.json` (4 câu mới). Thiết kế + kế hoạch: `docs/superpowers/specs|plans/2026-11-27-frontend-slider*.md`.
