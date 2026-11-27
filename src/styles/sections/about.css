@@ -2,7 +2,7 @@
 .about {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 120px); align-items: center;
   isolation: isolate; overflow: hidden; color: var(--ink);
-  /* nền sáng tĩnh nằm ở sections/bg.css (đã bỏ nền tối + quầng sáng/hạt phim chạy liên tục: nặng máy) */
+  /* không có nền riêng: dùng chung phông giấy liền mạch (.backdrop). Đã bỏ nền tối + quầng sáng/hạt phim chạy liên tục: nặng máy */
 }
 .about__aurora, .about__leak, .about__grain { display: none; }
 

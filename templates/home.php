@@ -113,6 +113,20 @@
       </div>
     </section>
 
+    <!-- PODCAST "Lời tự sự" — đặt ngay sau Về Xuân Hào (mạch: anh là ai → tiếng nói của anh → 3 cách kể chuyện) -->
+    <section class="podcast section" id="podcast" data-scene="06" data-name="PODCAST" data-hud="1600|1/50|2.8|50mm">
+      <canvas class="podcast__wave" aria-hidden="true"></canvas>
+      <div class="sec-head podcast__head">
+        <span class="sec-icon" data-icon="mic"></span>
+        <p class="label">PODCAST</p>
+        <h2 class="h2 reveal">Lời tự sự</h2>
+        <p class="sub reveal">Những góc khuất trong tình yêu và các mối quan hệ, kể bằng giọng thật.</p>
+      </div>
+      <div class="episodes">
+<?php echo xh_ep_home_cards(); ?><?php echo xh_ep_playlist(); ?>      </div>
+      <div class="podcast__links" data-rise="children"><a class="btn btn--solid" data-l href="/podcast/"><span data-icon="arrow"></span>Xem tất cả tập</a></div>
+    </section>
+
     <!-- CÂU CHỐT -->
     <section class="finale" id="cau-chot" data-scene="02" data-name="CÂU CHUYỆN" data-hud="100|1/250|1.8|85mm">
       <!-- 3 thẻ (ảnh · phim · web) bay vào, xếp thẳng hàng rồi gộp làm một → khung AF nở ra, khoá nét vào câu "một câu chuyện." (src/sections/finale.js) -->
@@ -236,20 +250,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- 06 PODCAST -->
-    <section class="podcast section" id="podcast" data-scene="06" data-name="PODCAST" data-hud="1600|1/50|2.8|50mm">
-      <canvas class="podcast__wave" aria-hidden="true"></canvas>
-      <div class="sec-head podcast__head">
-        <span class="sec-icon" data-icon="mic"></span>
-        <p class="label">PODCAST</p>
-        <h2 class="h2 reveal">Lời tự sự</h2>
-        <p class="sub reveal">Những góc khuất trong tình yêu và các mối quan hệ, kể bằng giọng thật.</p>
-      </div>
-      <div class="episodes">
-<?php echo xh_ep_home_cards(); ?><?php echo xh_ep_playlist(); ?>      </div>
-      <div class="podcast__links" data-rise="children"><a class="btn btn--solid" data-l href="/podcast/"><span data-icon="arrow"></span>Xem tất cả tập</a></div>
     </section>
 
     <!-- 07 BẢNG GIÁ -->

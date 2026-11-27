@@ -30,7 +30,6 @@ ul { margin: 0; padding: 0; list-style: none; }
     radial-gradient(120% 90% at 50% 0%, var(--bg-1) 0%, var(--bg-1) 30%, var(--bg-2) 62%, var(--bg-3) 100%);
 }
 .st-acc { color: var(--accent); } /* chữ tô nổi màu cam trong tiêu đề (dùng chung mọi trang) */
-.backdrop__fade { position: absolute; inset: 0; opacity: 0; will-change: opacity; pointer-events: none; } /* lớp màu nền kế tiếp, mờ dần vào (core/bgshift.js) */
 .backdrop::after { /* vignette */
   content: ''; position: absolute; inset: 0;
   background: radial-gradient(140% 110% at 50% 40%, transparent 55%, rgba(120, 88, 50, 0.22) 100%);

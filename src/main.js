@@ -17,7 +17,6 @@ import './styles/sections/pricing.css';
 import './styles/sections/reviews.css';
 import './styles/sections/finale.css';
 import './styles/sections/contact.css';
-import './styles/sections/bg.css';
 import './styles/pfbox.css';
 
 import { gsap } from 'gsap';
