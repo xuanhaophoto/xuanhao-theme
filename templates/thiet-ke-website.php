@@ -75,9 +75,9 @@ $wires = [
   '<svg class="ws-wire" viewBox="0 0 200 380" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ws-draw" d="M10 250h90v110H10z"/><path class="ws-draw" d="M10 266h90M20 282h50M20 294h66M20 316h32v28H20z"/><path class="ws-draw" d="M40 190h90v110H40z" transform="translate(0 -20)"/><path class="ws-draw" d="M40 186h90M50 202h46M50 214h64"/><path class="ws-draw" d="M70 110h90v110H70z"/><path class="ws-draw" d="M70 126h90M80 142h46M80 154h64"/><path class="ws-draw ws-acc" d="M100 20h90v110h-90z"/><path class="ws-draw" d="M100 36h90M110 52h40M110 64h64M110 86h30v30h-30z"/><path class="ws-draw ws-acc" d="M170 150c18 20 18 60 0 84"/><circle class="ws-draw ws-acc" cx="170" cy="150" r="4"/><circle class="ws-draw" cx="160" cy="330" r="22"/><path class="ws-draw" d="M138 330h44M160 308c-12 14-12 30 0 44M160 308c12 14 12 30 0 44"/><path class="ws-draw" d="M120 372h22M150 372h14M172 372h18"/></svg>',
 ];
 $tiers = [
-  ['Landing page', 'Giới thiệu nhanh một việc, một dịch vụ.'],
-  ['Website + ảnh thật', 'Có website đầy đủ, ảnh thật, để người ta tin.'],
-  ['Website cao cấp', 'Thương hiệu riêng, hiệu ứng, nhiều ngôn ngữ.'],
+  ['Landing page', 'Giới thiệu nhanh một việc,<br />một dịch vụ.'],
+  ['Website + ảnh thật', 'Có website đầy đủ,<br />ảnh thật, để người ta tin.'],
+  ['Website cao cấp', 'Thương hiệu riêng,<br />hiệu ứng, nhiều ngôn ngữ.'],
 ];
 ?>
       <div class="ws-tiers__grid">
