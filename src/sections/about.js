@@ -1,34 +1,50 @@
 import { countUp } from '../core/motion.js';
-
 import { sound } from '../core/sound.js';
 
+// Về Xuân Hào — dòng thời gian 5 cảnh.
+// • Line cam tự vẽ theo cuộn: chỉ đổi transform (scaleY của vạch, y của chấm sáng) → card đồ hoạ lo, không vẽ lại trang.
+// • Mỗi cảnh hiện MỘT lần khi line chạm tới: chấm sáng lên, ảnh mở từ giữa + khung AF khép vào + mờ→nét (như lấy nét), chữ trồi lên.
 export function initAbout(gsap, ScrollTrigger, { reduced }) {
   const sec = document.querySelector('.about');
-  const media = sec.querySelector('.about__media');
+  if (!sec) return;
+  const tl = sec.querySelector('.atl');
+  const fill = tl.querySelector('.atl__fill');
+  const tip = tl.querySelector('.atl__tip');
+  const chs = [...tl.querySelectorAll('.atl__ch')];
+  const LINE = '60%'; // đầu line luôn nằm ở 60% chiều cao màn hình
 
-  // ---- contact sheet: khung xem lớn + dải phim 6 khung; chạm khung nào xem khung đó, chưa ai chạm thì tự chạy khi đang nhìn thấy ----
-  const imgs = [...media.querySelectorAll('img')];
-  const btns = [...sec.querySelectorAll('.about__strip button')];
-  const role = sec.querySelector('.about__role'), tc = sec.querySelector('.about__tc');
-  const p2 = (n) => String(n).padStart(2, '0');
-  let cur = 0, timer = 0, picked = false;
-  const show = (i) => {
-    cur = i;
-    imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
-    btns.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i); });
-    role.textContent = btns[i].querySelector('.about__cap').textContent;
-    tc.textContent = `${p2(i + 1)} / ${p2(btns.length)}`;
-  };
-  const stop = () => { clearInterval(timer); timer = 0; };
-  const play = () => { if (!timer && !picked && !reduced) timer = setInterval(() => show((cur + 1) % btns.length), 3800); };
-  btns.forEach((b, i) => b.addEventListener('click', () => { picked = true; stop(); if (i !== cur) { show(i); sound.shutter(); } }));
-  ScrollTrigger.create({ trigger: sec, start: 'top 70%', end: 'bottom 30%', onToggle: (s) => (s.isActive ? play() : stop()) });
+  if (reduced) {
+    gsap.set(fill, { scaleY: 1 }); gsap.set(tip, { autoAlpha: 0 });
+    chs.forEach((c) => c.classList.add('is-on'));
+  } else {
+    const st = { trigger: tl, start: `top ${LINE}`, end: `bottom ${LINE}`, scrub: 0.5, invalidateOnRefresh: true };
+    gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: st });
+    gsap.fromTo(tip, { y: 0 }, { y: () => tl.offsetHeight, ease: 'none', scrollTrigger: { ...st } });
 
-  if (!reduced) {
-    // mặt nạ mở từ giữa (một lần, không gắn vào cuộn)
-    gsap.fromTo(media, { clipPath: 'inset(50% 50% 50% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: media, start: 'top 80%', once: true } });
-    // thanh monitor + khung lấy nét + dải phim hiện sau ảnh
-    gsap.from(sec.querySelectorAll('.about__bar, .about__af, .about__strip'), { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, delay: 1, ease: 'power2.out', scrollTrigger: { trigger: media, start: 'top 80%', once: true } });
+    chs.forEach((c) => {
+      const media = c.querySelector('.atl__media');
+      const pic = media.querySelector('img, .atl__code');
+      const af = media.querySelectorAll('.atl__af i');
+      const small = c.querySelectorAll('.atl__meta, .atl__d, .atl__media figcaption');
+      gsap.set(media, { clipPath: 'inset(50% 50% 50% 50%)' });
+      gsap.set(small, { opacity: 0, y: 16 });
+      ScrollTrigger.create({
+        trigger: c.querySelector('.atl__dot'), start: `center ${LINE}`,
+        onEnter: () => c.classList.add('is-on'),
+        onLeaveBack: () => c.classList.remove('is-on'),
+      });
+      ScrollTrigger.create({
+        trigger: c, start: 'top 72%', once: true,
+        onEnter: () => {
+          gsap.timeline()
+            .to(media, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut' })
+            .fromTo(pic, { scale: 1.18, filter: 'blur(10px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.3, ease: 'power3.out', clearProps: 'filter' }, 0.15)
+            .fromTo(af, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.6)
+            .add(() => sound.beep(), 1.1)
+            .to(small, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.2);
+        },
+      });
+    });
   }
 
   const nums = sec.querySelectorAll('[data-count]');
@@ -36,6 +52,4 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
     trigger: sec.querySelector('.stats'), start: 'top 85%', once: true,
     onEnter: () => nums.forEach((n, i) => gsap.delayedCall(i * 0.12, () => countUp(gsap, n))),
   });
-
-  gsap.from(sec.querySelectorAll('.chip'), { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out', scrollTrigger: { trigger: sec.querySelector('.chips'), start: 'top 90%', once: true } });
 }

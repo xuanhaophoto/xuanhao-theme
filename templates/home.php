@@ -81,38 +81,70 @@
 
     <!-- 02 GIỚI THIỆU -->
     <section class="about section" id="gioi-thieu" data-scene="02" data-name="GIỚI THIỆU" data-hud="200|1/125|2.8|85mm">
-      <figure class="about__visual">
-        <div class="about__bar"><p class="about__rec" aria-hidden="true"><b></b>REC <span class="about__tc">01 / 06</span></p><span class="about__role" aria-hidden="true">NHIẾP ẢNH</span></div>
-        <div class="about__media">
-          <img class="is-on" src="/img/about/img-9933-800.webp" alt="Xuân Hào quỳ một gối chụp ảnh tại sự kiện" style="object-position:50% 40%" />
-          <img src="/img/about/anh-goc-xuan-hao-800.webp" alt="Xuân Hào cầm gimbal quay phim bên khung cửa" style="object-position:50% 20%" loading="lazy" />
-          <img src="/img/web/website-light-1920.webp" alt="Trang web do Xuân Hào thiết kế và viết code" style="object-position:0% 0%" loading="lazy" />
-          <img src="/img/podcast/ep1-full.webp" alt="Xuân Hào thu podcast Lời tự sự" style="object-position:50% 30%" loading="lazy" />
-          <img src="/img/about/z7320185126304-4bc68976f-800.webp" alt="Xuân Hào chụp sản phẩm trong studio" style="object-position:50% 50%" loading="lazy" />
-          <img src="/img/about/img-4874-800.webp" alt="Chân dung Xuân Hào" style="object-position:50% 25%" loading="lazy" />
-          <span class="about__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <i class="about__guides" aria-hidden="true"></i>
-        </div>
-        <div class="about__strip" role="group" aria-label="Một người, nhiều vai"><button type="button" aria-pressed="true" class="is-on"><img src="/img/about/img-9933-800.webp" alt="" loading="lazy" style="object-position:50% 40%" /><span class="about__cap" data-n="01">NHIẾP ẢNH</span></button><button type="button" aria-pressed="false"><img src="/img/about/anh-goc-xuan-hao-800.webp" alt="" loading="lazy" style="object-position:50% 20%" /><span class="about__cap" data-n="02">QUAY DỰNG</span></button><button type="button" aria-pressed="false"><img src="/img/web/website-light-1920.webp" alt="" loading="lazy" style="object-position:0% 0%" /><span class="about__cap" data-n="03">FRONT-END</span></button><button type="button" aria-pressed="false"><img src="/img/podcast/ep1-full.webp" alt="" loading="lazy" style="object-position:50% 30%" /><span class="about__cap" data-n="04">PODCAST</span></button><button type="button" aria-pressed="false"><img src="/img/about/z7320185126304-4bc68976f-800.webp" alt="" loading="lazy" style="object-position:50% 50%" /><span class="about__cap" data-n="05">STUDIO</span></button><button type="button" aria-pressed="false"><img src="/img/about/img-4874-800.webp" alt="" loading="lazy" style="object-position:50% 25%" /><span class="about__cap" data-n="06">XUÂN HÀO</span></button></div>
-      </figure>
-      <div class="about__text">
-        <div class="sec-head sec-head--left">
-          <span class="sec-icon" data-icon="aperture"></span>
-          <p class="label">VỀ XUÂN HÀO</p>
-          <h2 class="h2 reveal">Kể chuyện bằng code, hình ảnh và giọng nói.</h2>
-        </div>
-        <p class="body reveal">Hơn chín năm viết code cho các công ty Nhật, nơi lệch một pixel cũng là lỗi, đã dạy mình sự kỹ tính trong từng chi tiết. Rồi mình cầm máy ảnh, mang nguyên sự chỉn chu ấy vào từng khung hình: sản phẩm cho các thương hiệu trên Amazon, nhà hàng Thái, trang sức đá phong thuỷ, những đám cưới và khoảnh khắc gia đình. Từ ghi hình, hậu kỳ đến website, mình lo trọn một mạch, để câu chuyện của bạn liền từ khung hình đầu tiên đến dòng code cuối cùng. Và khi có điều khó nói thành lời, mình kể bằng giọng thật qua podcast Lời tự sự. Trong công việc, mình dùng trọn bộ Adobe cùng AI, trong đó có Claude Code: nhanh hơn, mà vẫn kỹ như cũ.</p>
+      <div class="sec-head about__head">
+        <span class="sec-icon" data-icon="aperture"></span>
+        <p class="label">VỀ XUÂN HÀO</p>
+        <h2 class="h2 reveal">Kể chuyện bằng code, hình ảnh và giọng nói.</h2>
+      </div>
+      <!-- Dòng thời gian: line cam tự vẽ theo cuộn (chỉ scaleY → nhẹ máy); tới cảnh nào cảnh đó lấy nét hiện ra (src/sections/about.js) -->
+      <ol class="atl">
+        <li class="atl__track" aria-hidden="true"><i class="atl__fill"></i><i class="atl__tip"></i></li>
+        <li class="atl__ch">
+          <span class="atl__dot" aria-hidden="true"><i></i></span>
+          <div class="atl__txt">
+            <p class="atl__meta" aria-hidden="true">SCENE 01 · CODE</p>
+            <h3 class="atl__t reveal">Hơn 9 năm viết code cho công ty Nhật.</h3>
+            <p class="atl__d">Nơi lệch một pixel cũng là lỗi. Mình học sự kỹ tính từ đó.</p>
+          </div>
+          <figure class="atl__media"><pre class="atl__code" aria-label="Đoạn code mẫu"><code><span class="p">&lt;</span><span class="t">section</span> <span class="a">class</span>=<span class="s">"story"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="t">h1</span><span class="p">&gt;</span>Xuân Hào<span class="p">&lt;/</span><span class="t">h1</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="t">p</span><span class="p">&gt;</span>pixel-perfect<span class="p">&lt;/</span><span class="t">p</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="t">section</span><span class="p">&gt;</span></code><i class="code__caret"></i></pre><span class="atl__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption aria-hidden="true">CODE · 01/05</figcaption></figure>
+        </li>
+        <li class="atl__ch">
+          <span class="atl__dot" aria-hidden="true"><i></i></span>
+          <div class="atl__txt">
+            <p class="atl__meta" aria-hidden="true">SCENE 02 · PHOTO</p>
+            <h3 class="atl__t reveal">Cầm máy, mang sự chỉn chu vào từng khung hình.</h3>
+            <p class="atl__d">Sản phẩm cho thương hiệu trên Amazon, nhà hàng Thái, trang sức đá phong thuỷ, đám cưới và khoảnh khắc gia đình.</p>
+          </div>
+          <figure class="atl__media"><img src="/img/about/img-9933-800.webp" alt="Xuân Hào quỳ một gối chụp ảnh tại sự kiện" loading="lazy" style="object-position:50% 40%" /><span class="atl__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption aria-hidden="true">PHOTO · 02/05</figcaption></figure>
+        </li>
+        <li class="atl__ch">
+          <span class="atl__dot" aria-hidden="true"><i></i></span>
+          <div class="atl__txt">
+            <p class="atl__meta" aria-hidden="true">SCENE 03 · FILM</p>
+            <h3 class="atl__t reveal">Ghi hình, hậu kỳ: một người lo trọn.</h3>
+            <p class="atl__d">Từ lúc bấm máy đến bản dựng cuối, câu chuyện không bị đứt đoạn.</p>
+          </div>
+          <figure class="atl__media"><img src="/img/about/anh-goc-xuan-hao-800.webp" alt="Xuân Hào cầm gimbal quay phim bên khung cửa" loading="lazy" style="object-position:50% 20%" /><span class="atl__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption aria-hidden="true">FILM · 03/05</figcaption></figure>
+        </li>
+        <li class="atl__ch">
+          <span class="atl__dot" aria-hidden="true"><i></i></span>
+          <div class="atl__txt">
+            <p class="atl__meta" aria-hidden="true">SCENE 04 · WEB</p>
+            <h3 class="atl__t reveal">Website kể nốt câu chuyện.</h3>
+            <p class="atl__d">Từ khung hình đầu tiên đến dòng code cuối cùng, liền một mạch.</p>
+          </div>
+          <figure class="atl__media"><img src="/img/web/website-light-1920.webp" alt="Trang web do Xuân Hào thiết kế và viết code" loading="lazy" style="object-position:0% 0%" /><span class="atl__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption aria-hidden="true">WEB · 04/05</figcaption></figure>
+        </li>
+        <li class="atl__ch">
+          <span class="atl__dot" aria-hidden="true"><i></i></span>
+          <div class="atl__txt">
+            <p class="atl__meta" aria-hidden="true">SCENE 05 · PODCAST</p>
+            <h3 class="atl__t reveal">Và khi có điều khó nói thành lời…</h3>
+            <p class="atl__d">Mình kể bằng giọng thật, qua podcast Lời tự sự.</p>
+          </div>
+          <figure class="atl__media"><img src="/img/podcast/ep1-full.webp" alt="Xuân Hào thu podcast Lời tự sự" loading="lazy" style="object-position:50% 30%" /><span class="atl__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span><figcaption aria-hidden="true">PODCAST · 05/05</figcaption></figure>
+        </li>
+      </ol>
+      <div class="about__end" data-rise="children">
+        <p class="about__ai">Trọn bộ Adobe cùng AI, trong đó có Claude Code: nhanh hơn, mà vẫn kỹ như cũ.</p>
         <ul class="stats">
           <li><b data-count="9">9</b><sup>+</sup><span>năm front-end</span></li>
           <li><b data-count="117">117</b><sup>+</sup><span>khách hàng &amp; đối tác</span></li>
           <li><b data-count="500">500</b><sup>+</sup><span>dự án website</span></li>
         </ul>
-        <div class="chips">
-          <a class="chip" href="#nhiep-anh"><span data-icon="camera"></span>Nhiếp ảnh</a>
-          <a class="chip" href="#quay-dung"><span data-icon="film"></span>Quay dựng</a>
-          <a class="chip" href="#front-end"><span data-icon="code"></span>Front-end</a>
-          <span class="chip"><span data-icon="spark"></span>Claude AI</span>
-        </div>
         <a class="link-arrow about__more" data-l href="/about/">Xem thêm về mình<span data-icon="arrow"></span></a>
       </div>
     </section>
