@@ -40,7 +40,8 @@ document.querySelectorAll('.sv-lo__row').forEach((row) => {
     .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.8)' }, '<0.15')
     .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.045, onComplete: () => unmask(hw) }, '<0.05')
     .fromTo(d, { opacity: 0, y: 16, filter: 'blur(7px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.65, ease: 'power3.out', clearProps: 'filter' }, '-=0.4');
-  const reset = () => { tl.pause(0); mask(); };
+  // trạng thái "chưa chạy": nét gạch 0% (không có dòng này thì nét vàng lộ ra trước khi cuộn tới)
+  const reset = () => { tl.pause(0); mask(); gsap.set(q, { '--strike': '0%', color: 'rgb(42, 33, 24)' }); };
   reset();
   ScrollTrigger.create({ trigger: row, start: 'top 72%', end: 'bottom 8%', onEnter: () => { mask(); tl.restart(); }, onEnterBack: () => { mask(); tl.restart(); }, onLeave: reset, onLeaveBack: reset });
 });
