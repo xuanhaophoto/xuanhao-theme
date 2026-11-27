@@ -41,21 +41,22 @@
 .sv-typing--you { align-self: flex-start; background: #fff; border: 1px solid rgba(42,33,24,.1); }
 @keyframes sv-dot { 0%, 60%, 100% { opacity: .3; translate: 0 0; } 30% { opacity: 1; translate: 0 -4px; } }
 
-/* ---------- Thể loại: thẻ ảnh thật + tên + một câu + nút sang đúng mục Portfolio ---------- */
-.sv-genres__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
-.sv-genre { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(42,33,24,.12); border-radius: var(--r-lg); background: linear-gradient(160deg, rgba(255,250,240,.9), rgba(239,226,204,.75)); box-shadow: 0 18px 40px -28px rgba(42,33,24,.35); transition: border-color .5s, box-shadow .5s; }
-.sv-genre:hover { border-color: rgba(228,156,35,.5); box-shadow: 0 34px 60px -30px rgba(42,33,24,.45); }
-.sv-genre__img { display: block; overflow: hidden; aspect-ratio: 4 / 3; }
-.sv-genre__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-.sv-genre:hover .sv-genre__img img { transform: scale(1.04); }
-.sv-genre__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px 26px 26px; flex: 1; }
-.sv-genre h3 { font-family: var(--font-display); font-size: clamp(22px, 1.8vw, 28px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
-.sv-genre p { font-size: var(--fs-small); line-height: 1.6; color: var(--ink-2); margin-bottom: 14px; }
-.sv-genre .btn { margin-top: auto; }
+/* ---------- Thể loại: lưới so le (rộng/hẹp xen kẽ), ảnh tràn thẻ, tên + câu + nút canh giữa ở đáy ---------- */
+.sv-genres__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+.sv-genre { position: relative; grid-column: span 6; min-height: clamp(360px, 34vw, 520px); overflow: hidden; border-radius: var(--r-lg); isolation: isolate; box-shadow: 0 24px 50px -32px rgba(42,33,24,.55); }
+.sv-genre--portrait { grid-column: span 7; } .sv-genre--kids { grid-column: span 5; }
+.sv-genre--wedding { grid-column: span 5; } .sv-genre--product { grid-column: span 7; }
+.sv-genre--food { grid-column: span 7; } .sv-genre--event { grid-column: span 5; }
+.sv-genre img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.sv-genre:hover img { transform: scale(1.05); }
+.sv-genre::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(24,17,10,.78) 0%, rgba(24,17,10,.38) 34%, rgba(24,17,10,0) 62%); pointer-events: none; }
+.sv-genre__body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 24px clamp(22px, 2.4vw, 34px); text-align: center; }
+.sv-genre h3 { font-family: var(--font-display); font-size: clamp(30px, 3.2vw, 52px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; color: #fff8eb; text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+.sv-genre p { margin-bottom: 14px; font-size: var(--fs-small); line-height: 1.55; color: rgba(255,248,235,.88); }
 
 /* ---------- Chọn dịp -> sang Bảng giá đúng mục ---------- */
 .sv-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
-.sv-pick { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: clamp(26px, 2.4vw, 36px); border: 1px solid rgba(42,33,24,.12); border-radius: var(--r-lg); background: linear-gradient(160deg, rgba(255,250,240,.9), rgba(239,226,204,.75)); box-shadow: 0 18px 40px -28px rgba(42,33,24,.35); transition: border-color .5s, box-shadow .5s, transform .6s var(--ease); }
+.sv-pick { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: clamp(26px, 2.4vw, 36px); border: 1px solid rgba(42,33,24,.12); border-radius: var(--r-lg); background: linear-gradient(160deg, rgba(255,250,240,.9), rgba(239,226,204,.75)); box-shadow: 0 18px 40px -28px rgba(42,33,24,.35); transition: border-color .5s, box-shadow .5s, transform .6s var(--ease); }
 .sv-pick:hover { border-color: rgba(228,156,35,.55); box-shadow: 0 34px 60px -30px rgba(42,33,24,.45); transform: translateY(-4px); }
 .sv-pick__ico { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; background: var(--ink); border-radius: 50%; color: var(--accent); }
 .sv-pick__ico svg { width: 26px; height: 26px; }
@@ -69,7 +70,8 @@
 .sv-pick:hover .sv-pick__go svg { transform: translateX(5px); }
 
 @media (max-width: 1000px) {
-  .sv-genres__grid, .sv-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sv-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sv-genre, .sv-genre--portrait, .sv-genre--kids, .sv-genre--wedding, .sv-genre--product, .sv-genre--food, .sv-genre--event { grid-column: span 12; min-height: clamp(300px, 56vw, 420px); }
 }
 @media (max-width: 900px) {
   .sv-lo__row { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
@@ -77,5 +79,5 @@
   .sv-chat__body { min-height: 400px; }
 }
 @media (max-width: 620px) {
-  .sv-genres__grid, .sv-picks { grid-template-columns: minmax(0, 1fr); }
+  .sv-picks { grid-template-columns: minmax(0, 1fr); }
 }
