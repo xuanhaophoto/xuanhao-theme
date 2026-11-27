@@ -27,7 +27,8 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
     // Hero: chuyển cảnh ống kính chạy ĐỨNG YÊN tại chỗ (lấy nét → đi thẳng vào tâm ống kính → ống kính tắt hẳn). Hero lúc này trống nên
     // NHẢY thẳng sang mục kế (không trượt → không lộ đường cắt nền), mục kế hiện dần. Lăn ngược: mục hiện tại mờ đi → nhảy về hero (trống) → ống kính chạy lùi.
     const main = document.querySelector('main');
-    const left = (d.duration() / d.timeScale()) * (dir > 0 ? 1 - d.progress() : d.progress()) * 1000 + 60; // duration() là thời gian nội bộ; thời gian thật = duration / timeScale
+    // Math.abs: sau khi chạy lùi (reverse) timeScale() trả số ÂM → left âm → trang nhảy ngay, mất cảnh zoom
+    const left = (d.duration() / Math.abs(d.timeScale() || 1)) * (dir > 0 ? 1 - d.progress() : d.progress()) * 1000 + 60; // duration() là thời gian nội bộ; thời gian thật = duration / timeScale
     if (dir > 0) {
       d.play();
       setTimeout(() => {
@@ -55,13 +56,14 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
     for (const s of stages) {
       const { top, bottom } = geo(s);
       if (dir > 0) {
-        if (Math.abs(y - top) <= eps) { go(bottom, s, 1); return true; }              // đang ở màn này → sang mục kế
+        if (y >= top - eps && y <= top + vh * 0.4) { go(bottom, s, 1); return true; } // đang ở (hoặc lệch nhẹ khỏi) màn này → sang mục kế
         if (y < top - eps && top - y <= vh * 0.6) { go(top, s, 1); return true; }      // sắp tới màn này → dừng hẳn ở đó
       } else if (y > top + eps && y <= bottom + vh * 0.25) { go(top, s, -1); return true; } // vừa qua màn này → về lại
     }
     return false;
   };
 
+  if (import.meta.env.DEV) window.__snap = () => ({ locked, needFresh });
   const skip = (e) => lenis.isStopped || e.target.closest?.('[data-lenis-prevent], input, textarea, select, [contenteditable]');
 
   addEventListener('wheel', (e) => {
