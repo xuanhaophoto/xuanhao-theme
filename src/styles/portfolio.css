@@ -117,9 +117,9 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
 
 /* ---------- lưới album: masonry 3 cột — cột rộng bằng nhau, ảnh bìa giữ đúng tỉ lệ (--r = rộng/cao, PHP), không cắt ----------
    Chưa chạy JS: lưới thường. JS (portfolio.js) thêm .is-masonry rồi đặt số dòng 4px mỗi thẻ chiếm → thẻ so le khít nhau. */
-.al-cards { --gap-y: clamp(28px, 3vw, 44px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-y) clamp(16px, 2vw, 28px); align-items: start; margin-top: clamp(28px, 4vw, 48px); }
+.al-cards { --gap-y: clamp(14px, 1.6vw, 22px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-y) clamp(10px, 1.2vw, 18px); align-items: start; margin-top: clamp(28px, 4vw, 48px); }
 .al-cards.is-masonry { grid-auto-rows: 4px; row-gap: 0; }
-.al-card { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; color: var(--ink); }
+.al-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; color: var(--ink); }
 .al-card[hidden] { display: none; }
 .al-card__media { position: relative; display: block; aspect-ratio: var(--r); overflow: hidden; background: rgba(29,22,16,.6); box-shadow: 0 22px 50px -28px rgba(0,0,0,.85); border-radius: var(--r-md); }
 .al-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .5s; }
