@@ -54,7 +54,7 @@ $desc = 'Chụp ảnh chân dung, áo dài Tết, gia đình, tiệc và cưới
         <p class="sub bg-hero__lead">Cứ đứng đó, mình lo phần còn lại.<br />Chân dung · Áo dài Tết · Gia đình · Tiệc &amp; cưới.</p>
         <div class="sv-hero__btns">
           <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhận tư vấn miễn phí</a>
-          <a class="btn" href="#gia"><span data-icon="camera"></span>Xem bảng giá</a>
+          <a class="btn" data-l href="/bang-gia/"><span data-icon="camera"></span>Xem bảng giá</a>
         </div>
         <a class="bg-hero__cue" href="#lo" aria-label="Cuộn xuống"><span data-icon="arrow-down"></span></a>
       </div>

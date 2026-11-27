@@ -89,6 +89,9 @@ if (!reduced) {
     .fromTo(hero.querySelectorAll('.bg-nav__it'), { clipPath: 'inset(50% 0% 50% 0%)', y: 24 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 0.9, ease: 'expo.inOut', stagger: 0.1, clearProps: 'clipPath,transform' }, 1.15)
     .from(hero.querySelectorAll('.bg-nav__ico'), { scale: 0, rotate: -90, duration: 0.6, ease: 'back.out(1.8)', stagger: 0.1 }, 1.45)
     .from(hero.querySelector('.bg-hero__cue'), { opacity: 0, y: -10, duration: 0.6 }, 1.7);
+  // nút ở đầu trang dịch vụ (.sv-hero__btns): hiện SAU khi chữ đầu trang đã hiện, mở như màn trập lần lượt từng nút
+  const heroBtns = hero.querySelectorAll('.sv-hero__btns .btn');
+  if (heroBtns.length) tl.fromTo(heroBtns, { clipPath: 'inset(50% 0% 50% 0% round 999px)', y: 22, opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 999px)', y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.12, clearProps: 'clipPath,transform,opacity' }, 1.55);
   Promise.resolve(curtainOpened).then(() => tl.play());
   // cuộn qua: chữ lớn trôi nhẹ, khung ngắm nở ra
   gsap.to(hero.querySelector('.bg-hero__in'), { yPercent: -18, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
