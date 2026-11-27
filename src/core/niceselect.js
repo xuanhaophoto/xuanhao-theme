@@ -22,6 +22,7 @@ export function niceSelect(sel) {
   list.className = 'nsel__list';
   list.id = `${sel.id}-list`;
   list.setAttribute('role', 'listbox');
+  list.setAttribute('data-lenis-prevent', ''); // cuộn mượt (Lenis) của trang chặn con lăn → cho danh sách tự cuộn
   list.hidden = true;
   btn.setAttribute('aria-controls', list.id);
   sel.after(btn, list);
