@@ -30,7 +30,7 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
     gsap.set([frame, big, lock], { opacity: 0 });
 
     // KHÔNG ghim, KHÔNG gắn vào cuộn: mục này đúng 1 màn hình; vào tới nơi (core/snap.js dừng hẳn ở đây khi lăn 1 nhịp) là tự chạy một lần
-    const H = 0.36;
+    const H = 0.18;
     const tl = gsap.timeline({ paused: true });
     ScrollTrigger.create({ trigger: sec, start: 'top 30%', once: true, onEnter: () => tl.play() });
     addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
@@ -41,7 +41,7 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
         { x: (i) => [-1, 0, 1][i] * spread(), y: (i) => [-1, 0, 1][i] * spreadY(), rotation: (i) => [-4, 0, 4][i], opacity: 1, duration: 0.2, stagger: 0.04, ease: 'power3.out' }, 0.05)
       .to(vig, { opacity: 1, duration: 0.2 }, 0.2)
       // trượt vào giữa, chồng khít làm một
-      // (H = khoảng dừng để khách kịp đọc 3 thẻ khi đã dàn hàng: 0,36 đơn vị ≈ 1 giây thật)
+      // (H = khoảng dừng để khách kịp đọc 3 thẻ khi đã dàn hàng: 0,18 đơn vị ≈ 0,5 giây thật)
       .to(cards, { x: 0, y: (i) => [-6, 0, 6][i], rotation: 0, scale: 0.96, duration: 0.18, ease: 'power2.inOut', stagger: 0.02 }, 0.38 + H)
       .to(cards, { y: 0, scale: 1, duration: 0.06 }, 0.58 + H)
       // khung AF nở ra từ cỡ thẻ, thẻ tan đi
@@ -56,6 +56,6 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
       .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92 + H)
       .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02 + H) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
       .to({}, { duration: 0.06 });
-    tl.duration(4.0); // 1,08 đơn vị cũ = 3,0s → thêm H = 0,36 đơn vị ≈ +1,0s
+    tl.duration(3.5); // 1,08 đơn vị cũ = 3,0s → thêm H = 0,18 đơn vị ≈ +0,5s (giữ 2,78s/đơn vị)
   });
 }
