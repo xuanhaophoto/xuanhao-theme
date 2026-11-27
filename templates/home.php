@@ -242,15 +242,27 @@
           <ul class="skills">
             <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
           </ul>
-          <p class="fe__note" data-rise>Chính trang bạn đang xem là một sản phẩm.</p>
+          <p class="fe__note" data-rise>Kéo để so sánh: từ bản thiết kế đến trang chạy thật.</p>
         </div>
         <div class="browser" data-vf>
-          <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">xuanhaophoto.com</span></div>
-          <div class="browser__view">
-            <pre class="code" aria-label="Đoạn code mẫu"><code></code><i class="code__caret"></i></pre>
-            <div class="code__blocks" aria-hidden="true"></div>
-            <div class="site site--light"><img src="/img/web/website-light-1920.webp" alt="Giao diện website sáng" decoding="async" width="1904" height="1060" /></div>
-            <div class="site site--dark"><img src="/img/web/website-dark-1920.webp" alt="Giao diện website tối" decoding="async" width="1902" height="1064" /></div>
+          <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">1920 × 1080</span></div>
+          <div class="cmp" style="--p:100%">
+            <div class="cmp__after"><img src="/img/web/website-light-1920.webp" alt="Trang web hoàn thiện do Xuân Hào viết code" decoding="async" loading="lazy" width="1904" height="1060" /></div>
+            <div class="cmp__before" aria-hidden="true">
+              <i class="w w--guide" style="left:18.4%"></i><i class="w w--guide" style="left:81%"></i>
+              <i class="w w--img w--round" style="left:47.5%;top:5.5%;width:5%"></i><b class="w__t" style="left:53%;top:6%">logo · 40px</b>
+              <i class="w w--line" style="left:38.6%;top:16%;width:22.7%;height:2.6%"></i><b class="w__t" style="left:62%;top:16.4%">H1 · 48/56</b>
+              <i class="w w--line" style="left:47.1%;top:21.8%;width:5.9%;height:1.2%"></i>
+              <i class="w w--line" style="left:18.4%;top:39%;width:22.4%;height:2.2%"></i>
+              <i class="w w--line w--thin" style="left:18.4%;top:44.7%;width:27%"></i><i class="w w--line w--thin" style="left:18.4%;top:47.5%;width:36%"></i><i class="w w--line w--thin" style="left:18.4%;top:50.2%;width:16%"></i>
+              <i class="w w--line w--thin" style="left:18.4%;top:54.8%;width:37%"></i><i class="w w--line w--thin" style="left:18.4%;top:57.6%;width:34%"></i><i class="w w--line w--thin" style="left:18.4%;top:60.4%;width:22%"></i>
+              <i class="w w--img" style="left:57.1%;top:27.2%;width:23.9%;height:44.1%"></i><b class="w__t" style="left:57.4%;top:22.6%">hero img · 1:1</b>
+              <i class="w w--img" style="left:0;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:20%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:40%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:60%;top:77.9%;width:19.8%;height:22.1%"></i><i class="w w--img" style="left:80%;top:77.9%;width:20%;height:22.1%"></i>
+              <b class="w__t" style="left:1%;top:73.8%">grid · 5 col · gap 0</b>
+              <span class="cmp__tag cmp__tag--l">BẢN THIẾT KẾ</span>
+            </div>
+            <span class="cmp__tag cmp__tag--r">TRANG CHẠY THẬT</span>
+            <button class="cmp__knob" type="button" role="slider" aria-label="Kéo để so sánh bản thiết kế và trang chạy thật" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
       </div>
