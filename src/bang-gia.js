@@ -194,7 +194,7 @@ if (!reduced) {
       },
     });
   }
-  gsap.from('.bg-faq__item', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: '.bg-faq__list', start: 'top 82%', once: true } });
+  if (document.querySelector('.bg-faq__list')) gsap.from('.bg-faq__item', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: '.bg-faq__list', start: 'top 82%', once: true } });
   // Đặt lịch: 4 góc từ xa khép vào theo cuộn, chữ trồi lên, chớp sáng như bấm máy
   const cta = document.querySelector('.bg-cta');
   const ctw = splitWords(cta.querySelector('.bg-cta__title'));

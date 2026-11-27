@@ -20,9 +20,10 @@ if (fine) document.querySelectorAll('.sv-genre, .sv-pick').forEach((t) => {
 // ---------- Nỗi lo → hết lo: cuộn tới hàng nào hàng đó chạy (chạy lại mỗi lần cuộn tới) ----------
 // nỗi lo hiện từng chữ → nét cam quét gạch bỏ, chữ mờ đi → lời đáp trồi lên → câu giải thích hiện nhẹ
 const splitInto = (el) => {
-  const words = el.textContent.trim().split(/\s+/);
-  el.setAttribute('aria-label', el.textContent.trim());
-  el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+  // giữ chỗ xuống dòng <br> do anh đặt (sau dấu phẩy/chấm)
+  const lines = el.innerHTML.split(/<br\s*\/?>/i).map((l) => l.replace(/<[^>]+>/g, '').trim());
+  el.setAttribute('aria-label', lines.join(' '));
+  el.innerHTML = lines.map((l) => l.split(/\s+/).map((w) => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ')).join('<br />');
   return el.querySelectorAll('.w > span');
 };
 document.querySelectorAll('.sv-lo__row').forEach((row) => {
@@ -33,12 +34,12 @@ document.querySelectorAll('.sv-lo__row').forEach((row) => {
   const mask = () => { qw.forEach((s) => s.parentNode.classList.remove('is-done')); hw.forEach((s) => s.parentNode.classList.remove('is-done')); };
   const tl = gsap.timeline({ paused: true })
     .set(q, { '--strike': '0%', color: 'rgb(42, 33, 24)' })
-    .fromTo(qw, { yPercent: 120 }, { yPercent: 0, duration: 0.5, ease: 'expo.out', stagger: 0.035, onComplete: () => unmask(qw) }, 0)
-    .to(q, { '--strike': '100%', duration: 0.38, ease: 'power3.inOut' }, 0.3)
-    .to(q, { color: 'rgba(90, 65, 40, 0.5)', duration: 0.35, ease: 'power2.out' }, '<0.1')
-    .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(1.8)' }, '<0.1')
-    .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', stagger: 0.035, onComplete: () => unmask(hw) }, '<0.02')
-    .fromTo(d, { opacity: 0, y: 14, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out', clearProps: 'filter' }, '-=0.35');
+    .fromTo(qw, { yPercent: 120 }, { yPercent: 0, duration: 0.65, ease: 'expo.out', stagger: 0.05, onComplete: () => unmask(qw) }, 0)
+    .to(q, { '--strike': '100%', duration: 0.55, ease: 'power3.inOut' }, 0.55)
+    .to(q, { color: 'rgba(90, 65, 40, 0.5)', duration: 0.5, ease: 'power2.out' }, '<0.15')
+    .fromTo(ar, { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.8)' }, '<0.15')
+    .fromTo(hw, { yPercent: 120 }, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.045, onComplete: () => unmask(hw) }, '<0.05')
+    .fromTo(d, { opacity: 0, y: 16, filter: 'blur(7px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.65, ease: 'power3.out', clearProps: 'filter' }, '-=0.4');
   const reset = () => { tl.pause(0); mask(); };
   reset();
   ScrollTrigger.create({ trigger: row, start: 'top 72%', end: 'bottom 8%', onEnter: () => { mask(); tl.restart(); }, onEnterBack: () => { mask(); tl.restart(); }, onLeave: reset, onLeaveBack: reset });

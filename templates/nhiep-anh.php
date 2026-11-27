@@ -69,7 +69,7 @@ $worries = [
   ['Mình không biết tạo dáng.', 'Mình chỉ từng dáng một.', 'Trước buổi chụp mình gửi ảnh mẫu dáng. Trong buổi chụp mình hướng dẫn từng chút, từ tay để đâu đến nhìn về đâu.'],
   ['Mình ngại, bị đơ.', 'Mình xoá khoảng cách ngay từ đầu.', 'Bạn không cần lo gì cả. Mình nói chuyện trước, bấm máy sau. Rủ bạn thân hay người nhà đi cùng cho đỡ ngại cũng thoải mái.'],
   ['Mình không biết diễn.', 'Không cần diễn.', 'Mình chụp lúc bạn cười thật, lúc đi, lúc chỉnh tóc, lúc nhìn ra xa.'],
-  ['Chụp style nào cho đẹp?', 'Mình tư vấn trước, miễn phí.', 'Phông, địa điểm và trang phục. Bạn chỉ cần gửi vài tấm bạn thích.'],
+  ['Chụp style nào cho đẹp?', 'Mình tư vấn trước,<br />miễn phí.', 'Phông, địa điểm và trang phục. Bạn chỉ cần gửi vài tấm bạn thích.'],
   ['Có make up không?', 'Có.', 'Gói "trọn gói" đã gồm make up và làm tóc do cộng tác viên quen của mình làm. Chụp riêng thì bạn tự chuẩn bị, hoặc thêm 500.000₫ mỗi người.'],
 ];
 ?>
