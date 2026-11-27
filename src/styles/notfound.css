@@ -4,11 +4,11 @@
   padding: clamp(110px, 14vh, 160px) var(--gutter, 24px) clamp(60px, 10vh, 120px); max-width: 1280px; margin: 0 auto;
 }
 .nf__lcd {
-  position: relative; margin: 0; aspect-ratio: 4 / 3; background: #15100b; color: #f4ebdc; overflow: hidden;
+  position: relative; margin: 0; aspect-ratio: 4 / 3; background: #15100b; color: #f4ebdc; overflow: hidden; border-radius: var(--r-lg);
   box-shadow: 0 40px 80px -40px rgba(42, 33, 24, .55), inset 0 0 0 1px rgba(244, 235, 220, .08);
   display: grid; place-items: center; font-family: var(--font-mono, 'Geist Mono', monospace);
 }
-.nf__lcd::after { /* vignette + quét dòng LCD */
+.nf__lcd::after { border-radius: inherit; /* vignette + quét dòng LCD */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 50%, transparent 50%, rgba(0, 0, 0, .55)), repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
 }
@@ -52,7 +52,7 @@
 .nf__sub { color: var(--ink-2); max-width: 44ch; margin: 0 0 28px; }
 .nf__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
 .nf__book { display: inline-flex; }
-.nf__other { margin-top: 36px; font-size: 13px; color: var(--ink-2); }
+.nf__other { margin-top: 36px; font-size: var(--fs-small); color: var(--ink-2); }
 .nf__other a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 860px) {
