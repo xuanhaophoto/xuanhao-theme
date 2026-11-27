@@ -1,7 +1,7 @@
 /* ---------- Về Xuân Hào (bản gọn, trang chủ): chân dung trong khung ngắm + những câu hay nhất của trang /about/ ----------
    Chuyển động chỉ chạy MỘT lần khi cuộn tới (about.js), không gắn vào cuộn. Nền dùng chung phông giấy (.backdrop). */
 /* lề hai bên: không nhỏ hơn --pad-x của .section, màn rộng thì nội dung giữ tối đa 1280px ở giữa (KHÔNG đặt max-width cho cả section: sẽ cộng dồn với padding) */
-.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(48px, 7vw, 128px); align-items: center; padding-inline: max(var(--pad-x), calc((100% - 1280px) / 2)); color: var(--ink); }
+.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 3.6vw, 64px); align-items: center; padding-inline: max(var(--pad-x), calc((100% - 1280px) / 2)); color: var(--ink); }
 
 .ab2__photo { position: relative; margin: 0; justify-self: end; width: min(100%, 460px); }
 .ab2__frame { position: relative; aspect-ratio: 4 / 5; }
@@ -23,9 +23,9 @@
    3. Tiêu đề   --fs-h2  (58) 700  như mọi tiêu đề phần khác của trang
    4. Câu dẫn   --fs-h3  (24) 500  màu ink; nhấn mạnh CHỈ bằng màu cam, không đổi độ đậm/cỡ
    5. Thân      --fs-body(17) 400  màu ink-2
-   Số liệu: cỡ tiêu đề (--fs-h2) nhưng mảnh 300 để không tranh với tiêu đề.
-   Khoảng cách theo nhịp 8: nhãn→câu phụ 16 · câu phụ→tiêu đề 8 · tiêu đề→câu dẫn 24 · câu dẫn→thân 12 · thân→số 40 · số→nút 40 */
-.ab2__text { display: flex; flex-direction: column; align-items: flex-start; max-width: 600px; }
+   Số liệu: kiểu cũ anh khen — clamp(44–68px) 400, dấu + cam 24px, nhãn 12px HOA luôn MỘT dòng; thẻ Nhiếp ảnh/Quay dựng/Front-end/Claude AI: --fs-small 600.
+   Khoảng cách theo nhịp 8: nhãn→câu phụ 16 · câu phụ→tiêu đề 8 · tiêu đề→câu dẫn 24 · câu dẫn→thân 12 · thân→số 40 · số→thẻ 32 · thẻ→nút 32 */
+.ab2__text { display: flex; flex-direction: column; align-items: flex-start; max-width: 680px; }
 .ab2__label { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 16px; line-height: 1; }
 .ab2__label .sec-icon { flex: none; display: grid; place-items: center; }
 .ab2__label .sec-icon .ico { width: 24px; height: 24px; display: block; } /* .sec-icon gốc 40px làm lệch dòng nhãn */
@@ -41,17 +41,23 @@
 .ab2__pixel .st-px em { position: relative; top: -.9em; margin-left: 3px; font: 600 10px/1 var(--font-mono); font-style: normal; letter-spacing: .1em; color: #c8102e; }
 .ab2__habit { margin: 12px 0 0; font-size: var(--fs-body); font-weight: 400; line-height: 1.7; color: var(--ink-2); }
 
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 0; margin: 40px 0 0; padding: 0; list-style: none; }
-.stats li { display: grid; grid-template-columns: max-content 1fr; align-items: start; padding: 4px clamp(14px, 2vw, 32px); border-left: 1px solid var(--line); }
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 40px 0 0; padding: 0; list-style: none; }
+.stats li { display: grid; grid-template-columns: max-content 1fr; align-items: start; padding: 4px clamp(16px, 1.8vw, 28px); border-left: 1px solid var(--line); }
 .stats li:first-child { padding-left: 0; border-left: 0; }
-:root .stats b { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; }
-.stats sup { font-size: calc(var(--fs-h2) * .4); color: var(--accent); font-weight: 500; top: 0; line-height: 1; }
-.stats span { grid-column: 1 / -1; margin-top: 10px; font-size: var(--fs-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.4; color: var(--ink-2); }
-@media (max-width: 1180px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } .stats li:nth-child(3) { padding-left: 0; border-left: 0; } }
+:root .stats b { font-family: var(--font-display); font-size: clamp(44px, 4vw, 68px); font-weight: 400; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; }
+.stats sup { font-size: 24px; color: var(--accent); font-weight: 600; top: 0; line-height: 1; }
+.stats span { grid-column: 1 / -1; margin-top: 10px; font-size: var(--fs-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.4; white-space: nowrap; color: var(--ink-2); } /* nhãn luôn một dòng (kiểu cũ anh thích) */
+@media (max-width: 1180px) { .stats { grid-template-columns: repeat(2, auto); column-gap: 0; row-gap: 24px; } .stats li:nth-child(3) { padding-left: 0; border-left: 0; } }
+
+/* Thẻ Nhiếp ảnh · Quay dựng · Front-end · Claude AI (kiểu cũ) */
+.ab2__chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.chip { position: relative; top: 0; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--glass); border: 1px solid rgba(228,156,35,.3); font-size: var(--fs-small); font-weight: 600; color: var(--ink); text-decoration: none; transition: top .35s var(--ease), border-color .3s, background .3s; }
+a.chip:hover { top: -3px; border-color: var(--accent); background: rgba(228,156,35,.12); }
+.chip .ico { width: 18px; height: 18px; color: var(--label); }
 
 /* Nút "Xem thêm về mình" — kiểu lấy nét AF: 4 góc khung ngắm chờ bên ngoài, rê chuột thì khép vào "khoá nét",
    ô cam bên phải tràn sang trái như màn trập, mũi tên lướt đi rồi quay lại; có vệt sáng lướt qua định kỳ. */
-.afbtn { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; height: 60px; margin-top: 40px; background: var(--ink); color: var(--paper-1); text-decoration: none; box-shadow: 0 18px 36px -18px rgba(42,33,24,.7); }
+.afbtn { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; height: 60px; margin-top: 32px; background: var(--ink); color: var(--paper-1); text-decoration: none; box-shadow: 0 18px 36px -18px rgba(42,33,24,.7); }
 .afbtn__t { position: relative; z-index: 1; display: flex; align-items: center; padding: 0 28px; font-size: var(--fs-small); font-weight: 600; letter-spacing: .06em; white-space: nowrap; transition: color .45s var(--ease); }
 .afbtn__go { position: relative; z-index: 1; flex: none; width: 60px; display: grid; place-items: center; background: var(--accent); color: var(--ink); overflow: hidden; }
 .afbtn__go .ico { width: 20px; height: 20px; transition: transform .45s var(--ease); }

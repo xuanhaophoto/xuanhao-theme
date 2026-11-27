@@ -104,6 +104,12 @@
           <li><b data-count="117">117</b><sup>+</sup><span>khách hàng &amp; đối tác</span></li>
           <li><b data-count="500">500</b><sup>+</sup><span>dự án website</span></li>
         </ul>
+        <div class="chips ab2__chips">
+          <a class="chip" href="#nhiep-anh"><span data-icon="camera"></span>Nhiếp ảnh</a>
+          <a class="chip" href="#quay-dung"><span data-icon="film"></span>Quay dựng</a>
+          <a class="chip" href="#front-end"><span data-icon="code"></span>Front-end</a>
+          <span class="chip"><span data-icon="spark"></span>Claude AI</span>
+        </div>
         <a class="afbtn" data-l href="/about/"><span class="afbtn__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="afbtn__t">Xem thêm về mình</span><span class="afbtn__go" aria-hidden="true"><span data-icon="arrow"></span></span></a>
       </div>
     </section>
