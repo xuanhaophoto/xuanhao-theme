@@ -8,6 +8,7 @@ Anh gửi ảnh cho khách qua Zalo, khách nhắn lại "lấy tấm này, tấ
 ## Mục tiêu
 - Khách mở link riêng, xem ảnh nhỏ, bấm chọn ảnh mình thích, (tuỳ chọn) ghi chú từng ảnh, bấm Gửi.
 - Anh nhận danh sách ĐÚNG TÊN FILE (vd IMG_1234, IMG_1250) + ghi chú, copy 1 lần dán vào Lightroom/tìm file là xong.
+- Khách tải NGAY từng ảnh (bản web ~1920px, JPG) để khoe/đăng; ảnh gốc chất lượng cao giao riêng qua Google Drive.
 - Giao ảnh gốc cho khách tải mà không để ảnh gốc nặng trên host.
 - 0 đồng: dùng host hiện tại + Google Drive của anh.
 
@@ -29,9 +30,11 @@ Anh gửi ảnh cho khách qua Zalo, khách nhắn lại "lấy tấm này, tấ
 
 **Anh tạo bộ ảnh:** mục wp-admin "Giao ảnh" (loại nội dung `xh_gallery`, giống cách `xh_lead`/`xh_album` đang làm): tên khách, ngày chụp, số ảnh khách được chọn (để trống = không giới hạn), link tải ảnh gốc (dán link Google Drive; để trống thì nút Tải ẩn — anh dán sau khi khách chốt/thanh toán), hạn xem. Link riêng gồm mã ngẫu nhiên ~12 ký tự, không đoán được.
 
-**Đưa ảnh lên:** công cụ giống `them-anh-album.py`: anh bỏ JPG vào `Source/giao-anh/<tên khách>/` → script làm bản xem WebP cạnh dài 1600 (~200KB) + ảnh nhỏ 600 cho lưới, GIỮ NGUYÊN TÊN FILE → up FTP vào `/giao-anh/<mã>/` (ngoài Thư viện WordPress cho DB nhẹ). Ảnh gốc ở lại máy anh/Drive.
+**Đưa ảnh lên:** công cụ giống `them-anh-album.py`: anh bỏ JPG vào `Source/giao-anh/<tên khách>/` → script làm bản xem WebP cạnh dài 1600 (~200KB) + ảnh nhỏ 600 cho lưới, GIỮ NGUYÊN TÊN FILE. (Cập nhật theo ý anh: bản xem/tải là JPG cạnh dài 1920 q82, ~350KB — JPG vì Zalo/Facebook/Instagram nhận chắc hơn WebP; ~105MB/bộ 300 ảnh.) → up FTP vào `/giao-anh/<mã>/` (ngoài Thư viện WordPress cho DB nhẹ). Ảnh gốc ở lại máy anh/Drive.
 
-**Khách thấy gì:** lưới ảnh, bấm tim để chọn, bấm ảnh để xem lớn (dùng lại khung xem `pfbox`), tên file nhỏ dưới ảnh, bộ đếm "đã chọn 23/30", ô ghi chú ngắn cho từng ảnh (vd "làm da mịn hơn"), nút Gửi cho Hào. Tự lưu nháp (khách đóng điện thoại mở lại không mất). Sau khi Gửi vẫn sửa được đến hạn. Giao diện theo gu: ống kính tròn, nút canh giữa, tiếng Việt (EN/JA nếu anh muốn sau), điện thoại là ưu tiên vì khách mở từ Zalo.
+**Khách thấy gì:** lưới ảnh, bấm tim để chọn, bấm ảnh để xem lớn (dùng lại khung xem `pfbox`), tên file nhỏ dưới ảnh, nút **Tải ảnh** trên từng ảnh (cả trong khung xem lớn; tải đúng tên file gốc, vd `IMG_1234.jpg`), bộ đếm "đã chọn 23/30", ô ghi chú ngắn cho từng ảnh (vd "làm da mịn hơn"), nút Gửi cho Hào. Tự lưu nháp (khách đóng điện thoại mở lại không mất). Sau khi Gửi vẫn sửa được đến hạn. Giao diện theo gu: ống kính tròn, nút canh giữa, tiếng Việt (EN/JA nếu anh muốn sau), điện thoại là ưu tiên vì khách mở từ Zalo.
+
+**Tải bản web:** mỗi bộ có công tắc "Cho khách tải bản web" (mặc định BẬT, theo ý anh); tắt được nếu muốn chốt tiền trước khi khách tải. Tuỳ chọn watermark mờ cho bản tải: để sau, mặc định tắt. Nút "tải tất cả ảnh đã chọn" (zip): KHÔNG làm đợt đầu vì tốn tài nguyên host; chỉ tải từng ảnh.
 
 **Anh nhận gì:** email báo (dùng đường gửi mail sẵn có của `send.php`) + số "mới" cạnh tên mục như Khách đặt lịch. Trang chi tiết bộ ảnh trong wp-admin: danh sách ảnh đã chọn kèm ghi chú, nút "Copy tên file" (dạng `IMG_1234, IMG_1250`, dán được vào ô lọc tên file của Lightroom) và nút tải CSV.
 
@@ -39,7 +42,7 @@ Anh gửi ảnh cho khách qua Zalo, khách nhắn lại "lấy tấm này, tấ
 
 **An toàn:** trang gắn noindex, không vào sitemap; thư mục ảnh tên ngẫu nhiên; giới hạn thử mã/lưu chọn (chống spam); không đưa ảnh khách vào Thư viện WP. Chặn chuột phải/kéo ảnh chỉ để cản bớt, không phải bảo mật tuyệt đối (bản xem nhỏ nên chấp nhận được).
 
-**Dung lượng ước tính:** ~80MB/bộ 300 ảnh; 10 bộ cùng lúc ~0,8GB; xoá sau 1–2 tuần nên không đầy host. Số này em tính từ dung lượng ảnh album đã làm; chưa đo lại trên host.
+**Dung lượng ước tính:** ~105MB/bộ 300 ảnh (bản 1920 + ảnh nhỏ); 10 bộ cùng lúc ~1GB; xoá sau 1–2 tuần nên không đầy host. Số này em tính từ dung lượng ảnh album đã làm; chưa đo lại trên host.
 
 **Kiểm:** thử vòng đầy đủ trên LocalWP bằng bộ ảnh mẫu (không khách thật): tạo bộ ảnh → up → khách chọn trên điện thoại giả lập 390 và máy tính → anh nhận danh sách đúng tên → dọn. Đo 6 cỡ màn như các trang trước. Chưa thử iPhone thật cho tới khi anh thử.
 
@@ -50,4 +53,4 @@ Hướng đề xuất (chưa chốt): mở rộng form `xh_lead` hiện có thê
 Tên mục menu quản trị, màu/chi tiết giao diện trong khung gu đã có, cách giới hạn thử mã, định dạng email.
 
 ## Các điều Maika tự quyết (anh kiểm)
-1. Làm trong web chính, không lập web thứ hai. 2. Link riêng ngẫu nhiên, không dùng mật khẩu. 3. Không watermark mặc định. 4. Chỉ tiếng Việt lúc đầu. 5. Báo bằng email, không Zalo tự động. 6. Nút Tải ảnh gốc chỉ hiện khi anh dán link.
+1. Làm trong web chính, không lập web thứ hai. 2. Link riêng ngẫu nhiên, không dùng mật khẩu. 3. Không watermark mặc định. 4. Chỉ tiếng Việt lúc đầu. 5. Báo bằng email, không Zalo tự động. 6. Có nút Tải ảnh từng tấm (bản web 1920, anh yêu cầu, có công tắc tắt). Nút "Tải ảnh gốc" (Drive) riêng, chỉ hiện khi anh dán link.
