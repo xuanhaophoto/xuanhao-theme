@@ -1,5 +1,4 @@
 import { countUp } from '../core/motion.js';
-import { sound } from '../core/sound.js';
 
 // Về Xuân Hào (bản gọn) — cuộn tới là chạy MỘT lần, không gắn vào cuộn:
 // ảnh mở từ dưới lên + khung ngắm khép vào (bíp lấy nét) → chữ trồi lên từng dòng → câu ký tên gạch chân → số đếm.
@@ -30,7 +29,6 @@ export function initAbout(gsap, ScrollTrigger, { reduced }) {
         // khung AF tìm mặt: co 140→100%, nháy rồi khoá nét (bíp)
         .fromTo(af, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }, 1.0)
         .to(af, { opacity: 0.25, duration: 0.06, repeat: 3, yoyo: true }, 1.35)
-        .add(() => sound.beep(), 1.6)
         .to(lines, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out' }, 0.3)
         .add(count, 1.1);
     },

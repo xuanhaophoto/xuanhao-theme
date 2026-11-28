@@ -20,7 +20,6 @@ import { initCursor } from './core/cursor.js';
 import { initSubpage } from './core/subpage.js';
 import { initCurtain } from './core/curtain.js';
 import { initLightBg } from './core/lightbg.js';
-import { sound } from './core/sound.js';
 import { datepick } from './core/datepick.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -187,7 +186,6 @@ form.addEventListener('submit', async (e) => {
     const res = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), headers: { Accept: 'application/json' } });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || t('Gửi chưa được'));
-    sound.shutter();
     gsap.fromTo(document.querySelector('.flash'), { autoAlpha: 0.7 }, { autoAlpha: 0, duration: 0.5 });
     const name = form.elements.name.value.trim(), via = form.querySelector('[name="via"]:checked')?.value || 'Zalo';
     const p = pkgInput();

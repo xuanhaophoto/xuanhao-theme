@@ -2,7 +2,6 @@
 export const lang = document.documentElement.lang || 'vi';
 const DICT = {
   en: {
-    'Tắt âm thanh': 'Turn sound off', 'Bật âm thanh': 'Turn sound on',
     'Đóng menu': 'Close menu', 'Mở menu': 'Open menu',
     'Anh/chị kiểm tra lại họ tên và số điện thoại giúp mình nhé.': 'Please check your name and phone number.',
     'Đang gửi…': 'Sending…', 'Gửi chưa được': 'Could not send',
@@ -13,7 +12,6 @@ const DICT = {
     'Chọn giúp mình dịch vụ bạn cần nhé.': 'Please choose a service.', 'Cảm ơn {n}! Mình sẽ liên hệ {v} trong 24 giờ.': 'Thank you, {n}! I will contact you {v} within 24 hours.', 'qua Zalo': 'via Zalo', 'bằng điện thoại': 'by phone', 'qua email': 'by email',
   },
   ja: {
-    'Tắt âm thanh': 'サウンドをオフ', 'Bật âm thanh': 'サウンドをオン',
     'Đóng menu': 'メニューを閉じる', 'Mở menu': 'メニューを開く',
     'Anh/chị kiểm tra lại họ tên và số điện thoại giúp mình nhé.': 'お名前と電話番号をご確認ください。',
     'Đang gửi…': '送信中…', 'Gửi chưa được': '送信できませんでした',

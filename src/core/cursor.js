@@ -1,5 +1,4 @@
 // Con trỏ AF (chỉ desktop có chuột)
-import { sound } from './sound.js';
 
 export function initCursor(gsap) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -49,7 +48,7 @@ export function initCursor(gsap) {
       gsap.timeline()
         .fromTo(box, { scale: 1.3 }, { scale: 1, duration: 0.3, ease: 'power3.out' })
         .to(box, { opacity: 0.2, duration: 0.06, repeat: 3, yoyo: true })
-        .add(() => { cur.classList.add('is-focus'); sound.beep(); });
+        .add(() => { cur.classList.add('is-focus'); });
     } else if (text) {
       hoverEl = null;
       cur.classList.remove('is-btn', 'is-focus');

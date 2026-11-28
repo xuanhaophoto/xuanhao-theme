@@ -1,5 +1,4 @@
 import { hud } from '../core/hud.js';
-import { sound } from '../core/sound.js';
 import { createPfbox } from '../core/pfbox.js';
 import exif from '../data/exif.json';
 
@@ -61,7 +60,6 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
     if (cur) cur.textContent = pad(i + 1);
     counter?.style.setProperty('--p', (i + 1) / slides.length); // vạch tiến độ trong bộ đếm
     lcd(i);
-    if (fromScroll) sound.shutter();
     // điểm AF nhảy tới chủ thể
     const [x, y] = slides[i].dataset.af.split(',').map(Number);
     af.classList.remove('is-ok');
@@ -70,7 +68,7 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
       .set(af, { left: `${x * 100}%`, top: `${y * 100}%`, opacity: 1 })
       .fromTo(af, { scale: 1.3 }, { scale: 1, duration: 0.3, ease: 'power3.out' })
       .to(af, { opacity: 0.2, duration: 0.06, repeat: 3, yoyo: true })
-      .add(() => { af.classList.add('is-ok'); sound.beep(); })
+      .add(() => { af.classList.add('is-ok'); })
       .to(af, { opacity: 0, duration: 0.5, delay: 0.9 });
   }
 
@@ -182,5 +180,5 @@ function initAlbum(gsap, mm, ScrollTrigger) {
   const LABEL = { portrait: 'Portrait', kids: 'Kids', wedding: 'Wedding', event: 'Event', product: 'Product', food: 'Food' };
   const box = createPfbox(gsap, { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, lenis: window.__lenis });
   const toItem = (s) => ({ src: s.querySelector('img').currentSrc || s.querySelector('img').src, full: s.dataset.full, zoom: s.dataset.zoom || '', alt: s.querySelector('img').alt, cat: LABEL[s.dataset.cat] || '', meta: s.dataset.meta || '' });
-  all.forEach((s) => s.addEventListener('click', () => { const v = all.filter((x) => !x.hidden); box.open(v.map(toItem), v.indexOf(s)); sound.shutter(); }));
+  all.forEach((s) => s.addEventListener('click', () => { const v = all.filter((x) => !x.hidden); box.open(v.map(toItem), v.indexOf(s)); }));
 }

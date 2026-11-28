@@ -29,7 +29,6 @@ import { initCurtain } from './core/curtain.js';
 import { initHud } from './core/hud.js';
 import { initCursor } from './core/cursor.js';
 import { initViewfinder, viewfinder } from './core/viewfinder.js';
-import { initSoundButton } from './core/sound.js';
 import { initReveals } from './core/motion.js';
 import { initBackdrop } from './core/backdrop.js';
 import { initHeader } from './sections/header.js';
@@ -90,7 +89,6 @@ const ctx = { reduced, mobile, mm, lenis, viewfinder };
   initHud(gsap, ScrollTrigger);
   initViewfinder(gsap, ScrollTrigger);
   initCursor(gsap);
-  initSoundButton();
   initSnap(gsap, ctx, { hero }); // lăn 1 nhịp = sang thẳng mục kế ở Hero + Câu chốt (máy tính)
 
   await curtainOpened;

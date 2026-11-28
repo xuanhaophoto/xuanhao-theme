@@ -66,6 +66,16 @@ export function initHeader(gsap, ScrollTrigger, lenis) {
     });
   });
 
+  // Chọn ngôn ngữ (điện thoại): bấm viên thuốc mở bảng 3 ngôn ngữ, bấm ra ngoài / Esc để đóng
+  const lp = header.querySelector('.lang-pick');
+  if (lp) {
+    const lb = lp.querySelector('.lang-pick__btn');
+    const setLp = (v) => { lp.classList.toggle('is-open', v); lb.setAttribute('aria-expanded', String(v)); };
+    lb.addEventListener('click', (e) => { e.stopPropagation(); setLp(!lp.classList.contains('is-open')); });
+    document.addEventListener('click', (e) => { if (!lp.contains(e.target)) setLp(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') setLp(false); });
+  }
+
   // Menu điện thoại: 6 lá khẩu khép kín rồi hiện chữ
   const btn = header.querySelector('.menu-btn');
   const menu = document.getElementById('mobile-menu');

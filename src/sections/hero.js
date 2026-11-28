@@ -1,6 +1,5 @@
 import { hud } from '../core/hud.js';
 import { REVEAL_FROM, REVEAL_TO } from '../core/motion.js';
-import { sound } from '../core/sound.js';
 
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
@@ -81,7 +80,7 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
       .set(af, { opacity: 1 }, 1.2)
       .fromTo(af, { scale: 1.3 }, { scale: 1, duration: 0.3, ease: 'power3.out' }, 1.2)
       .to(af, { opacity: 0.15, duration: 0.07, repeat: 3, yoyo: true }, 1.5)
-      .add(() => { af.classList.add('is-ok'); sound.beep(); }, 1.8)
+      .add(() => { af.classList.add('is-ok'); }, 1.8)
       .to(af, { opacity: 0, duration: 0.6, delay: 0.6 }, 1.8)
       // 4. chữ: nhãn, dòng 1, nghỉ 0.4s, dòng 2
       .to(label, REVEAL_TO, 1.3)
