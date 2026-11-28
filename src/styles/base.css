@@ -318,7 +318,7 @@ html.xh-in .loader__state b { --p: 1; }
 
 /* ---------- Footer ---------- */
 /* ---------- Footer (parts/footer.html, mọi trang): khối thương hiệu + 3 cột link, thanh dưới có mã thời gian "END" dừng khi cuộn tới ---------- */
-.footer { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --ft-line: rgba(244,235,220,.16); position: relative; z-index: 1; overflow: hidden; padding: clamp(64px, 7vw, 112px) var(--pad-x) 40px; background: linear-gradient(180deg, #36271b 0%, #2a1d13 55%, #21170f 100%); color: var(--ink-2); font-size: 14px; }
+.footer { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --ft-line: rgba(244,235,220,.16); position: relative; z-index: 1; overflow: hidden; padding: clamp(64px, 7vw, 112px) var(--pad-x) 40px; background: linear-gradient(180deg, #2f2217 0%, #241910 55%, #1c130c 100%); /* đậm hơn 1 nấc (anh chỉnh 2.12) */ color: var(--ink-2); font-size: 14px; }
 /* footer nâu cà phê mọi trang (anh chọn màu dịu mắt thay đen): vạch vàng chạy ngang ở mép trên khi cuộn tới (.is-in do core/totop.js), HUD 2 góc */
 .footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent); transform: scaleX(0); transition: transform 1.6s var(--ease); }
 .footer.is-in::before { transform: scaleX(1); }
@@ -329,10 +329,7 @@ html.xh-in .loader__state b { --p: 1; }
 .footer__flare::after { content: ''; position: absolute; left: 50%; top: 50%; width: 260px; height: 46px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,222,170,.32), transparent); }
 .footer.is-in .footer__flare { animation: ft-flare 2.2s .5s var(--ease) both; }
 @keyframes ft-flare { 0% { opacity: 0; translate: -110% 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 310% 0; } }
-/* đường kẻ ngang mảnh chìm ở nửa dưới (anh chọn 2.12): vạch kem 1px cách 14px, mờ dần lên trên, vệt sáng lướt ngang chậm theo các vạch */
-.footer__lines { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; height: 72%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(244,235,220,.22) 50%, transparent) 0 0 / 38% 100% no-repeat, rgba(244,235,220,.07); -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 14px), linear-gradient(to top, #000 10%, transparent); -webkit-mask-composite: source-in; mask-image: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 14px), linear-gradient(to top, #000 10%, transparent); mask-composite: intersect; animation: ft-scan 11s linear infinite; }
-@keyframes ft-scan { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .footer__lines { animation: none; } .footer.is-in .footer__flare { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .footer.is-in .footer__flare { animation: none; } }
 .footer__l img { content: url(/img/logo-light.svg); }
 .footer__hud { position: absolute; top: 22px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .14em; color: rgba(244,235,220,.5); white-space: nowrap; }
 .footer__hud--l { left: var(--pad-x); } .footer__hud--r { right: var(--pad-x); }
