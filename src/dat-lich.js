@@ -64,7 +64,14 @@ datepick(form.querySelector('#f-date'), form.elements.date, { lang }); // lịch
 
 const scrollTop = () => {
   const top = document.querySelector('.dl-wrap');
-  if (lenis) lenis.scrollTo(top, { offset: -100, duration: 1 }); else top.scrollIntoView({ behavior: 'smooth' });
+  if (!lenis) { top.scrollIntoView({ behavior: 'smooth' }); return; }
+  // đổi bước làm trang ngắn lại đột ngột → Lenis còn nhớ vị trí cũ, tính sai đích (dừng gần cuối trang). Đồng bộ lại vị trí thật rồi mới cuộn lên đầu khung nhập.
+  lenis.resize();
+  lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+  // điện thoại: thẻ tóm tắt nằm trên → cuộn thẳng tới tiêu đề bước đang nhập; máy tính: tới đầu khung (thanh 1-2-3)
+  const phone = matchMedia('(max-width: 900px)').matches;
+  const el = (phone && document.querySelector('.dl-step:not([hidden]) .dl-step__title, .dl-done:not([hidden])')) || top;
+  lenis.scrollTo(Math.max(0, el.getBoundingClientRect().top + window.scrollY - (phone ? 90 : 100)), { duration: 1, force: true });
 };
 
 function go(n, { scroll = true } = {}) {

@@ -34,6 +34,7 @@
 .dl-step { display: flex; flex-direction: column; gap: 22px; }
 .dl-step[hidden], .dl-done[hidden], .dl-plans[hidden] { display: none; }
 .dl-step__title { font-family: var(--font-display); font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; text-align: center; outline: none; text-wrap: balance; } /* 2 dòng thì chia đều, không để chữ lẻ ("nào?") rớt xuống */
+html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-break: auto-phrase; } /* tiếng Nhật: ngắt theo cụm (không tách ご/連絡) */
 .dl-step__hint { margin: -10px 0 0; text-align: center; color: var(--ink-2); font-size: var(--fs-small); }
 .dl-svc { margin-top: 4px; }
 .dl-svc .svc__tile { padding: 20px 18px; }
