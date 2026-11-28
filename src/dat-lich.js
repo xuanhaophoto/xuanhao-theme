@@ -97,6 +97,18 @@ const svc = () => form.querySelector('[name="service"]:checked')?.value || '';
 form.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.jump); if (lenis) lenis.scrollTo(el, { offset: -110, duration: 1 }); else el.scrollIntoView({ behavior: 'smooth' }); }));
 const pkgInput = () => form.querySelector('.dl-plans:not([hidden]) [name="package"]:checked');
 
+// chi tiết gói (Bạn nhận / Không gồm / thời gian) hiện ở thẻ tóm tắt: rê chuột vào gói = xem trước, chọn gói = giữ. Điện thoại: chi tiết bung ngay dưới gói đã chọn (CSS)
+const more = sum.querySelector('.dl-sum__more');
+function showMore(input) {
+  const src = input?.closest('.dl-pw')?.querySelector('.dl-more');
+  more.hidden = !src; more.innerHTML = src ? src.innerHTML : '';
+}
+form.querySelectorAll('.dl-pw').forEach((w) => {
+  w.addEventListener('mouseenter', () => showMore(w.querySelector('input')));
+  w.addEventListener('focusin', () => showMore(w.querySelector('input')));
+  w.addEventListener('mouseleave', () => { const c = pkgInput(); showMore(c && c.value ? c : null); });
+});
+
 function updateSummary() {
   const tile = form.querySelector('[name="service"]:checked')?.closest('.svc__tile');
   const p = pkgInput();
@@ -107,11 +119,10 @@ function updateSummary() {
   const row = sum.querySelector('.dl-sum__price');
   row.hidden = !price;
   if (price) row.querySelector('dd').textContent = price.toLocaleString('vi-VN') + '₫';
-  const tm = sum.querySelector('.dl-sum__time'), time = p?.dataset.time || '';
-  tm.hidden = !time; tm.querySelector('dd').textContent = time;
   const d = form.elements.date.value;
   set('date', d ? new Date(d + 'T00:00').toLocaleDateString(lang === 'vi' ? 'vi-VN' : lang === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
   sum.classList.toggle('is-empty', !tile);
+  showMore(p && p.value ? p : null);
 }
 
 svcTiles.forEach((r) => r.addEventListener('change', () => {

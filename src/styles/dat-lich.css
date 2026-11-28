@@ -104,7 +104,21 @@
 .dl-sum__list { display: flex; flex-direction: column; gap: 0; margin: 0; }
 .dl-sum__list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(42,33,24,.08); }
 .dl-sum__list > div[hidden] { display: none; }
-.dl-sum__time dd { font-size: var(--fs-label); line-height: 1.45; }
+.dl-pw { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dl-pw > .dl-plan { flex: 1; }
+.dl-more { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.dl-more__h { margin: 4px 0 0; font-size: var(--fs-label); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
+.dl-more ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.dl-more li { position: relative; padding-left: 16px; font-weight: 500; color: var(--ink); }
+.dl-more li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dl-more__no li { color: var(--ink-2); }
+.dl-more__no li::before { background: rgba(42,33,24,.3); }
+.dl-more__time { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; font-weight: 600; color: var(--ink); }
+.dl-more__time .ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--label); }
+/* máy tính: chi tiết nằm ở thẻ tóm tắt; điện thoại: bung dưới gói đã chọn */
+.dl-pw > .dl-more { display: none; }
+.dl-sum__more { max-height: 42vh; overflow-y: auto; padding: 14px 0 2px; border-top: 1px solid rgba(42,33,24,.08); animation: nsel-in .3s var(--ease); }
+.dl-sum__more[hidden] { display: none; }
 .dl-sum dt { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .dl-sum dd { margin: 0; text-align: right; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); opacity: .7; }
 .dl-sum dd.is-set { color: var(--ink); font-weight: 700; opacity: 1; }
@@ -114,6 +128,8 @@
 .dl-sum__btns .btn { white-space: nowrap; justify-content: center; width: 100%; max-width: 280px; }
 
 @media (max-width: 1000px) {
+  .dl-sum__more { display: none; }
+  .dl-pw:has(input:checked) > .dl-more { display: flex; padding: 12px 16px 14px; border-radius: var(--r-md); background: rgba(228,156,35,.07); animation: nsel-in .3s var(--ease); }
   .dl-wrap { grid-template-columns: 1fr; }
   /* điện thoại: tóm tắt nằm trên, gọn, chỉ hiện khi đã chọn gì đó; nút Zalo/gọi đã có ở cuối trang */
   .dl-sum { position: static; order: -1; padding: 16px 18px; gap: 8px; }

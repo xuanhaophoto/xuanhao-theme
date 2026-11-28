@@ -10,6 +10,8 @@ $svcs = [
 $plansBySvc = ['photo' => [], 'video' => [], 'web' => []]; // dịch vụ → [nhóm → [gói…]]
 foreach (xh_plan_groups() as $g => $list) $plansBySvc[XH_PRICING_GROUP_META[$g][3]][$g] = $list;
 $lang = xh_lang();
+$lines = fn($id, $k) => array_filter(array_map('trim', explode("\n", xh_meta_lang($id, $k))), 'strlen');
+$li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array_map(fn($x) => xh_text(trim($x)), explode('|', $f))) . '</li>', $arr)); // dấu | trong 1 ý = xuống dòng
 ?>
 <!doctype html>
 <html lang="vi">
@@ -100,9 +102,18 @@ $lang = xh_lang();
   $unit = trim(xh_meta_lang($p->ID, 'unit'));
   $time = trim(xh_meta_lang($p->ID, 'time'));
 ?>
-                  <label class="dl-plan<?php echo get_post_meta($p->ID, 'hot', true) === '1' ? ' is-hot' : ''; ?>"><input type="radio" name="package" value="<?php echo esc_attr($p->post_title); ?>" data-price="<?php echo $price; ?>" data-time="<?php echo esc_attr(xh_dict($time)); ?>" disabled />
+                  <div class="dl-pw">
+                  <label class="dl-plan<?php echo get_post_meta($p->ID, 'hot', true) === '1' ? ' is-hot' : ''; ?>"><input type="radio" name="package" value="<?php echo esc_attr($p->post_title); ?>" data-price="<?php echo $price; ?>" disabled />
                     <span class="dl-plan__t"><b><?php echo xh_text($title); ?></b></span>
                     <span class="dl-plan__p"><?php if ($price): ?><i>Giá từ</i> <b><?php echo number_format($price, 0, ',', '.'); ?></b><sup>₫</sup><?php if ($unit !== ''): ?><em><?php echo xh_text($unit); ?></em><?php endif; ?><?php else: ?><b>Báo giá riêng</b><?php endif; ?></span></label>
+<?php $feats = $lines($p->ID, 'feats'); $excl = $lines($p->ID, 'excl'); if ($feats || $excl || $time !== ''): ?>
+                  <div class="dl-more">
+<?php if ($feats): ?>                    <p class="dl-more__h">Bạn nhận</p><ul><?php echo $li($feats); ?></ul>
+<?php endif; if ($excl): ?>                    <p class="dl-more__h">Không gồm</p><ul class="dl-more__no"><?php echo $li($excl); ?></ul>
+<?php endif; if ($time !== ''): ?>                    <p class="dl-more__time"><span data-icon="calendar"></span><span><?php echo xh_text($time); ?></span></p>
+<?php endif; ?>                  </div>
+<?php endif; ?>
+                  </div>
 <?php endforeach; ?>
                 </div>
               </section>
@@ -153,9 +164,9 @@ $lang = xh_lang();
           <div><dt>Dịch vụ</dt><dd data-sum="svc" data-none="Chưa chọn">Chưa chọn</dd></div>
           <div><dt>Gói</dt><dd data-sum="pkg" data-none="Chưa chọn">Chưa chọn</dd></div>
           <div class="dl-sum__price" hidden><dt>Giá từ</dt><dd data-sum="price"></dd></div>
-          <div class="dl-sum__time" hidden><dt>Thời gian</dt><dd data-sum="time"></dd></div>
           <div><dt>Ngày dự kiến</dt><dd data-sum="date" data-none="Chưa chọn">Chưa chọn</dd></div>
         </dl>
+        <div class="dl-sum__more" data-lenis-prevent hidden></div>
         <p class="dl-sum__hint">Giá ghi là giá từ; mình báo giá chính xác sau khi nghe bạn kể.</p>
         <div class="dl-sum__btns">
           <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
