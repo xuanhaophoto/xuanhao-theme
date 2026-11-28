@@ -172,3 +172,42 @@ body.post-type-xh_ep .wp-list-table tbody tr td.column-xh_no::before { content: 
 body.post-type-xh_album .wp-list-table tbody tr td.column-xh_feat { position: absolute; top: 10px; right: 10px; z-index: 3; padding: 0 !important; width: 30px; height: 30px; display: grid !important; place-items: center; border-radius: 50%; background: var(--xh-accent); color: var(--xh-ink); font-size: 15px !important; line-height: 30px; color: var(--xh-ink) !important; }
 body.post-type-xh_album .wp-list-table td.column-xh_feat::before { display: none !important; }
 body.post-type-xh_album .wp-list-table td.column-xh_feat:empty { display: none !important; }
+
+/* ---------- ĐỢT 3: màn sửa (form nhập) ---------- */
+/* thanh Đăng/Lưu dính theo khi cuộn */
+/* cả cột phải (Đăng/Lưu + hộp phụ) dính theo; cột tự cuộn nếu cao hơn màn hình */
+#poststuff #post-body.columns-2 { display: flow-root; } /* #post-body chỉ chứa cột nổi → cao 0 → không dính được */
+#poststuff #post-body.columns-2 #postbox-container-1 { position: sticky; top: 44px; max-height: calc(100vh - 60px); overflow-y: auto; scrollbar-width: thin; }
+#submitdiv { border-color: var(--xh-accent); box-shadow: 0 10px 30px rgba(42, 33, 24, .12); }
+#submitdiv .postbox-header { background: var(--xh-ink); border-bottom: 0; }
+#submitdiv .postbox-header h2, #submitdiv .postbox-header .handlediv { color: #f4ebdc; }
+#submitdiv .misc-pub-visibility, #submitdiv .misc-pub-revisions { display: none; }
+#submitdiv #minor-publishing { border-bottom: 0; }
+#submitdiv .misc-pub-section { color: var(--xh-ink-2); }
+#major-publishing-actions { background: var(--xh-cream); border-top: 1px solid var(--xh-line); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#major-publishing-actions #delete-action { float: none; }
+#major-publishing-actions #delete-action a { color: #b32d2e; font-weight: 600; font-size: 12.5px; }
+#major-publishing-actions #publishing-action { float: none; margin-left: auto; }
+#publishing-action .button-primary, #publishing-action #publish { min-height: 44px; line-height: 42px; padding: 0 30px; font-size: 15px; }
+#publishing-action .spinner { margin: 0 6px 0 0; }
+#save-action .button { margin: 0; }
+#poststuff h2.hndle, #poststuff .postbox-header h2 { font-size: 14px; padding: 12px 18px; }
+
+/* bảng nhập 3 thứ tiếng → mỗi dòng 1 thẻ, 3 ô cạnh nhau có nhãn ngôn ngữ */
+.xh-langs--cards { display: block; }
+.xh-langs--cards thead { display: none; }
+.xh-langs--cards tbody { display: grid; gap: 12px; }
+.xh-langs--cards tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; padding: 14px 16px 16px; border: 1px solid var(--xh-line); border-radius: 14px; background: #fff; }
+.xh-langs--cards tbody th { grid-column: 1 / -1; width: auto; padding: 0; font-size: 13px; font-weight: 800; color: var(--xh-ink); }
+.xh-langs--cards td { display: block; padding: 0; min-width: 0; }
+.xh-langs--cards td::before { display: inline-block; margin-bottom: 5px; padding: 2px 10px; border-radius: 999px; background: var(--xh-cream); color: var(--xh-brown); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.xh-langs--cards td:nth-of-type(1)::before { content: 'TIẾNG VIỆT'; background: var(--xh-ink); color: #f4ebdc; }
+.xh-langs--cards td:nth-of-type(2)::before { content: 'ENGLISH'; }
+.xh-langs--cards td:nth-of-type(3)::before { content: '日本語'; }
+.xh-langs--cards td input[type=text], .xh-langs--cards td textarea { width: 100%; box-sizing: border-box; }
+.xh-langs--cards td textarea { min-height: 120px; }
+.xh-langs--cards td em { display: block; padding: 8px 0; color: var(--xh-ink-2); font-size: 13px; }
+@media (max-width: 1100px) { .xh-langs--cards tr { grid-template-columns: 1fr; } }
+/* các ô lẻ (nhóm, biểu tượng, giá…) gọn hơn */
+.xh-grid label { font-size: 13px; }
+.postbox h3 { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }

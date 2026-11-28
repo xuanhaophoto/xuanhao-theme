@@ -39,7 +39,7 @@ function xh_plan_box(WP_Post $p): void {
   printf('</select></p><p><label>Giá từ (₫)</label><input type="text" name="xh_price" value="%s" placeholder="2000000" /><span class="description">Chỉ gõ số. Để trống = "Báo giá riêng"</span></p>', esc_attr($m('price')));
   printf('<p><label>Nổi bật</label><label style="font-weight:400"><input type="checkbox" name="xh_hot" value="1"%s /> Gắn nhãn "Được chọn nhiều"</label></p>', checked($m('hot'), '1', false));
   echo '</div><h3>Chữ theo ngôn ngữ</h3><p class="xh-help">Ô EN/JP để trống thì web tự dùng bản dịch có sẵn (nếu có). Nội dung: mỗi dòng một ý.</p>';
-  echo '<table class="xh-langs"><thead><tr><th></th>';
+  echo '<table class="xh-langs xh-langs--cards"><thead><tr><th></th>';
   foreach (XH_LANGS as $l) echo '<th>' . esc_html($l) . '</th>';
   echo '</tr></thead><tbody><tr><th>Tên gói</th><td><em>Ô tiêu đề ở trên</em></td>';
   foreach (['en', 'ja'] as $l) printf('<td><input type="text" name="xh_title_%s" value="%s" /></td>', $l, esc_attr($m("title_$l")));

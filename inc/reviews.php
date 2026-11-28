@@ -33,7 +33,7 @@ function xh_review_box(WP_Post $p): void {
   wp_nonce_field('xh_review', 'xh_review_nonce');
   printf('<div class="xh-grid"><p><label>Năm</label><input type="text" name="xh_year" value="%s" placeholder="2025" /></p></div>', esc_attr($m('year')));
   echo '<p class="xh-help">Ô EN/JP để trống thì web tự dùng bản dịch có sẵn (nếu có), không có thì hiện tiếng Việt.</p>';
-  echo '<table class="xh-langs"><thead><tr><th></th>';
+  echo '<table class="xh-langs xh-langs--cards"><thead><tr><th></th>';
   foreach (XH_LANGS as $l) echo '<th>' . esc_html($l) . '</th>';
   echo '</tr></thead><tbody>';
   $rows = ['tag' => ['Nhãn nhỏ', 'vd. CƯỚI'], 'svc' => ['Dịch vụ', 'vd. Phóng sự cưới'], 'quote' => ['Lời nhận xét', '']];

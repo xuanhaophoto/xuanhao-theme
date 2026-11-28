@@ -309,7 +309,7 @@ function xh_res_get_box(WP_Post $p): void {
 function xh_res_text_box(WP_Post $p): void {
   $m = fn($k) => (string) get_post_meta($p->ID, $k, true);
   echo '<p class="xh-help">Chỉ cần gõ tiếng Việt. Ô EN/JP để trống thì bản EN/JP hiện tên tiếng Việt, còn <b>mô tả tự ẩn</b>. Muốn dịch, nhắn Maika.</p>';
-  echo '<table class="xh-langs"><thead><tr><th></th>';
+  echo '<table class="xh-langs xh-langs--cards"><thead><tr><th></th>';
   foreach (XH_LANGS as $l) echo '<th>' . esc_html($l) . '</th>';
   echo '</tr></thead><tbody><tr><th>Tên món</th><td><em>Ô tên ở trên</em></td>';
   foreach (['en', 'ja'] as $l) printf('<td><input type="text" name="xh_title_%s" value="%s"></td>', $l, esc_attr($m("title_$l")));
