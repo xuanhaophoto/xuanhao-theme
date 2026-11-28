@@ -6,6 +6,8 @@
 .gl-hero__sub b { color: var(--accent); font-weight: 700; }
 .gl-hero__hint { margin: 0; font-size: var(--fs-label); color: var(--ink-2); }
 .gl-hero__drive { margin-top: 6px; }
+.gl-hero .btn--solid, .gl-bar .btn--solid { background: var(--accent); border-color: var(--accent); color: #1d1610; } /* nền tối: nút đặc màu cam, chữ đậm */
+.gl-bar .btn--solid:disabled { cursor: not-allowed; }
 
 /* thẻ ảnh: tim chọn + nút tải ở góc */
 .gl-item { cursor: pointer; }

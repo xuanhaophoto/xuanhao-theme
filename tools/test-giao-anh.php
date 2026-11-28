@@ -49,6 +49,12 @@ t('gửi → có submitted_at + 1 email', is_array($r) && get_post_meta($id, 'su
 t('sau khi gửi vẫn lưu lại được', is_array(xh_gallery_save_picks($g, ['IMG_2.jpg' => ''])));
 t('xh_gallery_sizes đọc được (thiếu manifest → mặc định 3:2 vì file giả)', xh_gallery_sizes($token, ['IMG_2.jpg'])['IMG_2.jpg'] === [3, 2]);
 
+// --- Việc 5: danh sách cho anh + dọn ---
+t('xh_gallery_names_line bỏ đuôi, ngăn bằng dấu phẩy', xh_gallery_names_line(['IMG_1234.jpg' => '', 'IMG_1250.JPG' => 'x', 'Ảnh 01.jpg' => '']) === 'IMG_1234, IMG_1250, Ảnh 01');
+t('xh_gallery_delete_dir từ chối mã sai (../)', xh_gallery_delete_dir('../wp-content') === false && is_dir(ABSPATH . 'wp-content'));
+t('xh_gallery_delete_dir xoá thư mục mẫu', is_dir($dir) && xh_gallery_delete_dir($token) === true && !is_dir($dir));
+t('xh_gallery_delete_dir thư mục không còn = true', xh_gallery_delete_dir($token) === true);
+
 // --- dọn ---
 wp_delete_post($id, true);
 foreach (glob("$dir/{v,t}/{*,.*}", GLOB_BRACE) ?: [] as $f) if (is_file($f)) @unlink($f);

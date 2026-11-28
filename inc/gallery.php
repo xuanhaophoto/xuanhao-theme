@@ -178,3 +178,74 @@ function xh_gallery_rest_submit(WP_REST_Request $r) {
   $res = xh_gallery_submit($g);
   return is_wp_error($res) ? $res : ['ok' => true] + $res;
 }
+
+// ---------- quản trị: anh nhận danh sách khách chọn ----------
+// 'IMG_1234.jpg' => '', 'IMG_1250.jpg' => 'x'  →  "IMG_1234, IMG_1250" (dán được vào ô lọc tên file của Lightroom)
+function xh_gallery_names_line(array $picks): string {
+  return implode(', ', array_map(fn($n) => preg_replace('/\.jpe?g$/i', '', (string) $n), array_keys($picks)));
+}
+
+// Xoá cả thư mục ảnh của một bộ (chỉ trong ABSPATH/anh-giao/<mã>). true nếu hết hoặc đã không còn.
+function xh_gallery_delete_dir(string $token): bool {
+  if (!preg_match(XH_GALLERY_TOKEN_RE, $token)) return false;
+  $dir = xh_gallery_dir($token);
+  if (!is_dir($dir)) return true;
+  $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+  foreach ($it as $f) { $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname()); }
+  @rmdir($dir);
+  return !is_dir($dir);
+}
+
+add_action('add_meta_boxes_xh_gallery', function () {
+  add_meta_box('xh_gallery_picks', 'Khách đã chọn', function (WP_Post $p) {
+    $picks = xh_gallery_picks($p->ID);
+    $at = (string) get_post_meta($p->ID, 'submitted_at', true);
+    update_post_meta($p->ID, 'seen', '1'); // anh đã xem → hết số "mới"
+    if (!$picks) { echo '<p>Khách chưa chọn ảnh nào.</p>'; return; }
+    echo '<p>' . ($at ? '<b style="color:#2e7d32">Đã gửi lúc ' . esc_html(date_i18n('d/m/Y H:i', strtotime($at))) . '</b>' : '<b>Chưa bấm Gửi</b> (đây là bản nháp khách đang chọn)') . ' · ' . count($picks) . ' ảnh</p>';
+    $line = xh_gallery_names_line($picks);
+    echo '<p><input type="text" readonly class="large-text" id="xh-gal-names" value="' . esc_attr($line) . '" onclick="this.select()"></p>';
+    echo '<p><button type="button" class="button button-primary" onclick="navigator.clipboard.writeText(document.getElementById(\'xh-gal-names\').value);this.textContent=\'Đã copy ✓\'">Copy tên file</button> ';
+    echo '<a class="button" href="' . esc_url(wp_nonce_url(admin_url("admin-post.php?action=xh_gallery_csv&id={$p->ID}"), "xh_gallery_csv_{$p->ID}")) . '">Tải CSV</a></p>';
+    echo '<table class="widefat striped"><thead><tr><th style="width:40%">Tên file</th><th>Ghi chú của khách</th></tr></thead><tbody>';
+    foreach ($picks as $n => $note) echo '<tr><td><code>' . esc_html($n) . '</code></td><td>' . esc_html($note) . '</td></tr>';
+    echo '</tbody></table>';
+  }, 'xh_gallery', 'normal', 'default');
+  add_meta_box('xh_gallery_clean', 'Dọn bộ ảnh', function (WP_Post $p) {
+    $t = (string) get_post_meta($p->ID, 'token', true);
+    echo '<p>Khách tải xong rồi thì xoá ảnh trên host cho nhẹ. Tên khách và danh sách đã chọn vẫn giữ.</p>';
+    if (!$t) { echo '<p><em>Chưa có mã.</em></p>'; return; }
+    $url = wp_nonce_url(admin_url("admin-post.php?action=xh_gallery_clean&id={$p->ID}"), "xh_gallery_clean_{$p->ID}");
+    echo '<p><a class="button" href="' . esc_url($url) . '" onclick="return confirm(\'Xoá toàn bộ ảnh của bộ này trên host? Không hoàn tác được.\')">Xoá ảnh bộ này</a></p>';
+    if (!empty($_GET['xh_cleaned'])) echo '<p><b>' . ($_GET['xh_cleaned'] === '1' ? 'Đã xoá ảnh.' : 'Không xoá được bằng web (host không cho). Hãy chạy: <code>python -X utf8 tools/up-giao-anh.py - ' . esc_html($t) . ' --xoa</code>') . '</b></p>';
+  }, 'xh_gallery', 'side', 'default');
+});
+
+add_action('admin_post_xh_gallery_csv', function () {
+  $id = (int) ($_GET['id'] ?? 0);
+  if (!$id || get_post_type($id) !== 'xh_gallery' || !current_user_can('edit_post', $id) || !wp_verify_nonce($_GET['_wpnonce'] ?? '', "xh_gallery_csv_$id")) wp_die('Không được phép');
+  nocache_headers();
+  header('Content-Type: text/csv; charset=utf-8');
+  header('Content-Disposition: attachment; filename="anh-chon-' . sanitize_title(get_the_title($id)) . '.csv"');
+  $o = fopen('php://output', 'w');
+  fwrite($o, "\xEF\xBB\xBF"); // để Excel đọc đúng tiếng Việt
+  fputcsv($o, ['file', 'note']);
+  foreach (xh_gallery_picks($id) as $n => $note) fputcsv($o, [$n, $note]);
+  exit;
+});
+
+add_action('admin_post_xh_gallery_clean', function () {
+  $id = (int) ($_GET['id'] ?? 0);
+  if (!$id || get_post_type($id) !== 'xh_gallery' || !current_user_can('edit_post', $id) || !wp_verify_nonce($_GET['_wpnonce'] ?? '', "xh_gallery_clean_$id")) wp_die('Không được phép');
+  $ok = xh_gallery_delete_dir((string) get_post_meta($id, 'token', true));
+  wp_safe_redirect(add_query_arg('xh_cleaned', $ok ? '1' : '0', admin_url("post.php?post=$id&action=edit")));
+  exit;
+});
+
+// số bộ ảnh khách đã gửi mà anh chưa xem, cạnh tên mục (giống Khách đặt lịch)
+add_action('admin_menu', function () {
+  global $menu;
+  $n = count(get_posts(['post_type' => 'xh_gallery', 'numberposts' => 99, 'fields' => 'ids', 'meta_query' => [['key' => 'submitted_at', 'compare' => 'EXISTS'], ['key' => 'seen', 'compare' => 'NOT EXISTS']]]));
+  if (!$n) return;
+  foreach ($menu as &$m) if (($m[2] ?? '') === 'edit.php?post_type=xh_gallery') $m[0] .= " <span class=\"awaiting-mod\">$n</span>";
+}, 99);
