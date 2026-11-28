@@ -51,8 +51,5 @@
 .al-grid .pf-item__dl { position: absolute; top: 10px; right: 10px; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(13,9,6,.62); color: #fff8ec; opacity: 0; scale: .85; transition: opacity .3s, scale .3s var(--ease), background .3s, color .3s; }
 .al-grid .pf-item:hover .pf-item__dl, .al-grid .pf-item:focus-visible .pf-item__dl { opacity: 1; scale: 1; }
 .al-grid .pf-item__dl:hover { background: var(--accent); color: #2a2118; }
-.pf-item__dl .ico, .pfbox__dl .ico { width: 18px; height: 18px; }
+.pf-item__dl .ico { width: 18px; height: 18px; }
 @media (hover: none) { .al-grid .pf-item__dl { display: none; } }
-.pfbox__dl { display: grid; place-items: center; width: 40px; height: 40px; color: #f4ebdc; transition: color .3s; }
-.pfbox__dl:hover { color: var(--accent); }
-.pfbox__dl[hidden] { display: none; }

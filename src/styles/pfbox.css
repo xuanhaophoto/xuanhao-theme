@@ -8,6 +8,11 @@
 .pfbox__meta { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-2); }
 .pfbox__count { margin-left: auto; font-family: var(--font-mono); color: var(--accent); }
 .pfbox__close { width: 40px; height: 40px; font-size: 26px; line-height: 1; color: #f4ebdc; }
+/* nút tải ảnh (album, Giao ảnh): nét đậm, rõ như dấu × bên cạnh (anh dặn 29.11) */
+.pfbox__dl { display: grid; place-items: center; width: 40px; height: 40px; color: #fff8ec; transition: color .3s; }
+.pfbox__dl .ico { width: 22px; height: 22px; stroke-width: 2.4; }
+.pfbox__dl:hover { color: var(--accent); }
+.pfbox__dl[hidden] { display: none; }
 .pfbox__stage { position: relative; display: grid; place-items: center; padding: 24px 96px; min-height: 0; overflow: hidden; }
 .pfbox__stage img { max-width: 100%; max-height: calc(100vh - 60px - 96px - 48px); max-height: calc(100svh - 60px - 96px - 48px); object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.5); user-select: none; -webkit-user-drag: none; border-radius: var(--r-md); }
 .pfbox__vf { position: absolute; inset: 24px 96px; pointer-events: none; }
