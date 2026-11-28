@@ -1,0 +1,136 @@
+/* Giao diện quản trị XH studio (hướng B "Bảng điều khiển của studio").
+   QUY TẮC: chỉ font Manrope (file cạnh đây). Màu: nâu #2a2118, kem #f4ebdc, cam #e49c23. Bo: thẻ 20, ô 14, nhỏ 10, nút pill. */
+
+@font-face { font-family: 'Manrope XH'; font-weight: 200 800; font-display: swap; src: url(manrope-vietnamese.woff2) format('woff2-variations'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: 'Manrope XH'; font-weight: 200 800; font-display: swap; src: url(manrope-latin-ext.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Manrope XH'; font-weight: 200 800; font-display: swap; src: url(manrope-latin.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+:root {
+  --xh-ink: #2a2118; --xh-ink-2: #5d4d3b; --xh-cream: #f4ebdc; --xh-paper: #fffaf2; --xh-bg: #f7f1e6;
+  --xh-line: rgba(42, 33, 24, .12); --xh-accent: #e49c23; --xh-accent-d: #c8841a; --xh-brown: #7f4a0e;
+  --xh-font: 'Manrope XH', 'Manrope', system-ui, sans-serif;
+}
+
+/* ---------- nền + chữ ---------- */
+body.wp-admin, body.wp-admin #wpcontent, body.wp-admin #wpbody-content, body.wp-admin .wp-core-ui,
+body.wp-admin input, body.wp-admin select, body.wp-admin textarea, body.wp-admin button, body.wp-admin .button,
+body.wp-admin #adminmenu a, body.wp-admin #wpadminbar, body.wp-admin #wpadminbar *, body.wp-admin h1, body.wp-admin h2, body.wp-admin h3 {
+  font-family: var(--xh-font);
+}
+body.wp-admin { background: var(--xh-bg); color: var(--xh-ink); }
+#wpcontent { padding-left: 28px; }
+#wpbody-content { padding-bottom: 40px; }
+.wrap { margin: 18px 28px 0 0; }
+.wrap h1, .wrap h1.wp-heading-inline { font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: var(--xh-ink); line-height: 1.25; padding: 8px 0; }
+.wrap h2 { font-weight: 700; letter-spacing: -.01em; color: var(--xh-ink); }
+a { color: var(--xh-brown); }
+a:hover, a:focus { color: var(--xh-accent-d); }
+.wp-core-ui .page-title-action, .wrap .page-title-action { top: 0; margin-left: 12px; vertical-align: middle; }
+
+/* ---------- menu trái ---------- */
+#adminmenuback, #adminmenuwrap, #adminmenu { background: var(--xh-ink); }
+#adminmenu { margin: 8px 0; }
+#adminmenu li.menu-top { margin: 2px 8px; }
+#adminmenu li.menu-top > a.menu-top { border-radius: 10px; font-weight: 600; }
+#adminmenu li.menu-top:hover { background: rgba(244, 235, 220, .08); border-radius: 10px; }
+#adminmenu li.menu-top:hover > a { color: var(--xh-accent); }
+#adminmenu li.current > a.menu-top, #adminmenu li.wp-has-current-submenu > a.menu-top { background: var(--xh-accent) !important; color: var(--xh-ink) !important; border-radius: 10px; }
+#adminmenu li.wp-has-current-submenu .wp-submenu { background: rgba(244, 235, 220, .06) !important; border-radius: 0 0 10px 10px; }
+#adminmenu .wp-submenu { background: #3a2e22 !important; border-radius: 12px; padding: 6px 0; }
+#adminmenu .wp-submenu a { color: #d9ccb6; }
+#adminmenu .wp-submenu a:hover, #adminmenu .wp-submenu a:focus, #adminmenu .wp-submenu li.current a { color: var(--xh-accent); }
+#adminmenu .wp-menu-separator { display: none; }
+#adminmenu .awaiting-mod, #adminmenu .update-plugins { background: var(--xh-accent); color: var(--xh-ink); font-weight: 800; border-radius: 999px; }
+#collapse-button { color: #c9b796; }
+#adminmenu li#collapse-menu:hover { background: none; }
+
+/* ---------- thanh trên ---------- */
+#wpadminbar { background: var(--xh-ink); }
+#wpadminbar .ab-item, #wpadminbar a.ab-item, #wpadminbar > #wp-toolbar span.ab-label { color: #f4ebdc; }
+#wpadminbar .menupop .ab-sub-wrapper, #wpadminbar .shortlink-input { background: #3a2e22; border-radius: 0 0 12px 12px; }
+
+/* ---------- thẻ, hộp ---------- */
+.postbox, .card, .stuffbox, .wp-editor-wrap, #dashboard-widgets .postbox {
+  background: var(--xh-paper); border: 1px solid var(--xh-line); border-radius: 20px; box-shadow: 0 6px 24px rgba(42, 33, 24, .05); overflow: hidden;
+}
+.postbox .postbox-header { border-bottom: 1px solid var(--xh-line); }
+.postbox .hndle, .postbox .handlediv { font-weight: 700; }
+.postbox .inside { margin: 0; padding: 14px 18px 18px; }
+.card { max-width: none; padding: 6px 22px 18px; }
+.metabox-holder .postbox-container .meta-box-sortables { min-height: 0; }
+
+/* ---------- nút ---------- */
+.wp-core-ui .button, .wp-core-ui .button-secondary { border-radius: 999px; padding: 0 18px; min-height: 38px; line-height: 36px; border: 1.5px solid #b79d78; color: var(--xh-brown); background: transparent; font-weight: 700; }
+.wp-core-ui .button:hover, .wp-core-ui .button:focus, .wp-core-ui .button-secondary:hover { background: rgba(228, 156, 35, .12); border-color: var(--xh-accent-d); color: var(--xh-brown); }
+.wp-core-ui .button-primary { background: var(--xh-accent); border-color: var(--xh-accent-d); color: var(--xh-ink); font-weight: 800; }
+.wp-core-ui .button-primary:hover, .wp-core-ui .button-primary:focus { background: #f0ad3c; border-color: var(--xh-accent-d); color: var(--xh-ink); }
+.wp-core-ui .button.button-small, .wp-core-ui .button-small { min-height: 30px; line-height: 28px; padding: 0 12px; }
+.wp-core-ui .button.button-large { min-height: 46px; line-height: 44px; padding: 0 26px; }
+.wrap .page-title-action { border-radius: 999px; padding: 6px 16px; border: 1.5px solid var(--xh-accent-d); background: var(--xh-accent); color: var(--xh-ink); font-weight: 800; }
+.wrap .page-title-action:hover { background: #f0ad3c; color: var(--xh-ink); }
+
+/* ---------- ô nhập ---------- */
+input[type=text], input[type=search], input[type=email], input[type=url], input[type=number], input[type=password], input[type=date], input[type=tel], select, textarea {
+  border: 1.5px solid #d5c3a4; border-radius: 10px; background: #fff; color: var(--xh-ink); box-shadow: none; padding: 6px 12px; min-height: 38px;
+}
+textarea { padding: 10px 12px; }
+input:focus, select:focus, textarea:focus { border-color: var(--xh-accent); box-shadow: 0 0 0 3px rgba(228, 156, 35, .22); outline: 0; }
+#titlediv #title { font-size: 22px; font-weight: 700; padding: 10px 16px; min-height: 52px; border-radius: 14px; }
+input[type=checkbox]:checked::before { color: var(--xh-accent-d); }
+input[type=radio]:checked::before { background: var(--xh-accent-d); }
+
+/* ---------- thông báo ---------- */
+.notice, div.updated, div.error { border-radius: 14px; border: 1px solid var(--xh-line); border-left-width: 4px; box-shadow: none; background: var(--xh-paper); }
+.notice-success, div.updated { border-left-color: #4a9d5b; }
+.notice-warning { border-left-color: var(--xh-accent); }
+
+/* ---------- danh sách (bảng) ---------- */
+.wp-list-table { border: 1px solid var(--xh-line); border-radius: 16px; overflow: hidden; background: var(--xh-paper); box-shadow: 0 6px 24px rgba(42, 33, 24, .04); }
+.wp-list-table thead th, .wp-list-table tfoot th, .wp-list-table thead td { background: var(--xh-cream); color: var(--xh-ink); font-weight: 700; border-color: var(--xh-line); }
+.wp-list-table.striped > tbody > :nth-child(odd) { background: transparent; }
+.wp-list-table tbody tr:hover { background: rgba(228, 156, 35, .07); }
+.wp-list-table td, .wp-list-table th { border-color: var(--xh-line); }
+.wp-list-table .row-title { color: var(--xh-ink); font-weight: 700; }
+.subsubsub a { color: var(--xh-brown); }
+.subsubsub a.current { color: var(--xh-ink); font-weight: 800; }
+.tablenav .tablenav-pages .button, .tablenav .tablenav-pages .current-page { border-radius: 999px; }
+.tablenav .displaying-num { color: var(--xh-ink-2); }
+
+/* ---------- bảng nhập 3 thứ tiếng (dùng chung) ---------- */
+.xh-langs { width: 100%; border-collapse: collapse; }
+.xh-langs th, .xh-langs td { padding: 8px 10px; vertical-align: top; text-align: left; }
+.xh-langs thead th { background: var(--xh-cream); font-weight: 700; }
+.xh-langs tbody th { width: 130px; font-weight: 700; }
+.xh-langs input[type=text], .xh-langs textarea { width: 100%; }
+.xh-langs textarea { min-height: 110px; }
+.xh-help { color: var(--xh-brown); margin: 6px 0 12px; }
+.xh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; }
+.xh-grid label { display: block; font-weight: 700; margin-bottom: 4px; }
+.xh-grid input, .xh-grid select { width: 100%; }
+
+/* ---------- trang chào: bảng điều khiển ---------- */
+#dashboard-widgets-wrap #dashboard-widgets .postbox-container { width: 100%; }
+#dashboard-widgets #xh_welcome { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+#dashboard-widgets #xh_welcome .postbox-header { display: none; }
+#dashboard-widgets #xh_welcome .inside { padding: 0; }
+.xhd-hello { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 22px; }
+.xhd-hello h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; padding: 0; }
+.xhd-hello p { margin: 4px 0 0; color: var(--xh-ink-2); font-size: 14px; }
+.xhd-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.xhd-quick a { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 800; font-size: 13px; text-decoration: none; white-space: nowrap; border: 1.5px solid #b79d78; color: var(--xh-brown); background: transparent; }
+.xhd-quick a:first-child { background: var(--xh-accent); border-color: var(--xh-accent-d); color: var(--xh-ink); }
+.xhd-quick a:hover { background: #f0ad3c; border-color: var(--xh-accent-d); color: var(--xh-ink); }
+.xhd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.xhd-stat { display: block; text-decoration: none; padding: 18px 20px; border-radius: 20px; background: var(--xh-paper); border: 1px solid var(--xh-line); box-shadow: 0 6px 24px rgba(42, 33, 24, .05); color: var(--xh-ink); transition: transform .2s ease, box-shadow .2s ease; }
+.xhd-stat:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(42, 33, 24, .1); color: var(--xh-ink); }
+.xhd-stat b { display: block; font-size: 40px; line-height: 1; font-weight: 200; letter-spacing: -.04em; color: var(--xh-accent-d); font-variant-numeric: tabular-nums; }
+.xhd-stat.is-new { background: var(--xh-ink); border-color: var(--xh-ink); color: #f4ebdc; }
+.xhd-stat.is-new b { color: var(--xh-accent); font-weight: 300; }
+.xhd-stat span { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; }
+.xhd-stat small { display: block; margin-top: 2px; font-size: 12px; opacity: .65; }
+.xhd-h { margin: 8px 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--xh-ink-2); }
+.xhd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.xhd-tile { display: block; padding: 16px 18px; border-radius: 16px; background: var(--xh-paper); border: 1px solid var(--xh-line); text-decoration: none; color: var(--xh-ink); transition: border-color .2s ease, background .2s ease; }
+.xhd-tile:hover { border-color: var(--xh-accent); background: #fff; color: var(--xh-ink); }
+.xhd-tile b { display: block; font-size: 15px; font-weight: 800; }
+.xhd-tile span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--xh-ink-2); }
