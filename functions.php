@@ -18,6 +18,7 @@ require __DIR__ . '/inc/resources.php'; // Tài nguyên: preset, font, brush… 
 require __DIR__ . '/inc/podcast.php';  // Podcast: từng tập + trang /podcast/
 require __DIR__ . '/inc/sitemap.php';  // /sitemap.xml tự động
 require __DIR__ . '/inc/leads.php';    // Khách đặt lịch (form)
+require __DIR__ . '/inc/gallery.php';  // Giao ảnh: khách chọn + tải ảnh bản web
 
 add_action('after_setup_theme', function () {
   add_theme_support('post-thumbnails');
