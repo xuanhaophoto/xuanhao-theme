@@ -93,7 +93,7 @@ $lang = xh_lang();
 <?php endforeach; ?>
             </div>
 <?php endforeach; ?>
-            <div class="field dl-date"><input id="f-date" name="date" type="date" placeholder=" " /><label for="f-date">Ngày dự kiến (không bắt buộc)</label><i></i></div>
+            <div class="field dl-date"><input id="f-date" type="text" readonly autocomplete="off" placeholder=" " /><label for="f-date">Ngày dự kiến (không bắt buộc)</label><i></i><input type="hidden" name="date" /></div>
             <div class="dl-nav"><button class="btn" type="button" data-go="1">Quay lại</button><button class="btn btn--solid" type="button" data-next="3">Tiếp tục</button></div>
           </div>
 

@@ -20,6 +20,7 @@ import { initSubpage } from './core/subpage.js';
 import { initCurtain } from './core/curtain.js';
 import { initLightBg } from './core/lightbg.js';
 import { sound } from './core/sound.js';
+import { datepick } from './core/datepick.js';
 
 gsap.registerPlugin(ScrollTrigger);
 initCurtain(gsap);
@@ -59,7 +60,7 @@ const groups = [...form.querySelectorAll('.dl-plans')];
 let cur = 1, maxStep = 1;
 sum.querySelectorAll('[data-none]').forEach((el) => { el.dataset.none = el.textContent; }); // chữ "Chưa chọn" đã dịch theo ngôn ngữ trang
 form.elements.ts.value = Date.now(); form.elements.lang.value = document.documentElement.lang;
-form.elements.date.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+datepick(form.querySelector('#f-date'), form.elements.date, { lang }); // lịch riêng của web, ngày đã qua không chọn được
 
 const scrollTop = () => {
   const top = document.querySelector('.dl-wrap');
@@ -139,7 +140,7 @@ if (!preselect()) go(1, { scroll: false });
 
 // ---------- gửi ----------
 const reset = () => {
-  form.reset(); form.elements.ts.value = Date.now(); form.elements.lang.value = document.documentElement.lang;
+  form.reset(); form.querySelector('#f-date').value = ''; form.elements.ts.value = Date.now(); form.elements.lang.value = document.documentElement.lang;
   groups.forEach((g) => { g.hidden = true; g.querySelectorAll('input').forEach((i) => { i.disabled = true; }); });
   msg.textContent = ''; maxStep = 1; updateSummary(); go(1);
   document.querySelector('.dl-card').classList.remove('is-done');

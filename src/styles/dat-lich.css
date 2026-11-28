@@ -53,6 +53,28 @@
 .dl-plan.is-hot::before { content: ''; position: absolute; left: -1.5px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--accent); }
 .dl-plan--none { background: transparent; border-style: dashed; }
 .dl-date { margin-top: 4px; }
+.dl-date input#f-date { cursor: pointer; }
+
+/* ---------- Lịch chọn ngày (core/datepick.js) ---------- */
+.dp { position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: min(330px, calc(100vw - 2 * var(--gutter))); padding: 16px; border-radius: var(--r-lg); background: var(--paper-1); box-shadow: 0 28px 60px -26px rgba(42,33,24,.45), 0 0 0 1px rgba(42,33,24,.10); animation: nsel-in .35s var(--ease); }
+.dp[hidden] { display: none; }
+.dp__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dp__head b { font-size: var(--fs-small); font-weight: 800; white-space: nowrap; }
+.dp__nav { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--ink); cursor: pointer; transition: border-color .3s, background .3s; }
+.dp__nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dp__nav:not(:disabled):hover { border-color: var(--accent); background: rgba(228,156,35,.12); }
+.dp__nav:disabled { opacity: .3; cursor: default; }
+.dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.dp__w { padding: 6px 0 8px; font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+.dp__d { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: var(--fs-small); font-weight: 600; color: var(--ink); cursor: pointer; transition: background .2s; }
+.dp__d:not(:disabled):hover { background: rgba(228,156,35,.16); }
+.dp__d:disabled { opacity: .3; cursor: default; }
+.dp__d.is-today::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+.dp__d.is-sel { background: var(--accent); font-weight: 800; }
+.dp__d.is-sel::after { background: var(--ink); }
+.dp__foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(42,33,24,.08); }
+.dp__foot button { padding: 6px 10px; font: 700 var(--fs-small) var(--font); color: var(--label); cursor: pointer; border-radius: var(--r-pill); transition: background .2s; }
+.dp__foot button:hover { background: rgba(228,156,35,.12); }
 
 /* bước 3 */
 .dl-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 28px; }
