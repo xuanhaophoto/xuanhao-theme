@@ -27,7 +27,7 @@ export function initToTop(gsap, lenis) {
 (() => {
   const ft = document.querySelector('.footer');
   if (!ft) return;
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { ft.classList.add('is-in'); ft.querySelector('.footer__pattern')?.pauseAnimations?.(); return; } // giảm chuyển động: lá khẩu đứng yên
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { ft.classList.add('is-in'); return; }
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ft.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.12 });
   io.observe(ft);
 })();
