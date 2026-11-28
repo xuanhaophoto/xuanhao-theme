@@ -148,6 +148,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cursor__box { position: absolute; width: 36px; height: 36px; translate: -50% -50%; --vf-bw: 2.5px; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.55)); } /* viền tối mảnh: nổi trên cả nền sáng lẫn ảnh */
 .cursor__box i { width: 11px; height: 11px; border-color: var(--ink); transition: border-color 0.2s; }
 .cursor.is-focus .cursor__box i { border-color: var(--accent); }
+.cursor.is-light { --ink: #f4ebdc; } /* trên nền tối (footer, [data-dark]): 4 góc + vạch con trỏ chữ màu kem — cursor.js */
 .cursor__dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); translate: -50% -50%; box-shadow: 0 0 0 1.5px rgba(13,9,6,.45); }
 .cursor.is-text .cursor__box i { opacity: 0; }
 .cursor.is-text .cursor__dot { width: 2px; height: 26px; border-radius: 1px; background: var(--ink); }
