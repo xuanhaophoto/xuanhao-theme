@@ -29,8 +29,8 @@
 .gl-bar__over { color: #ffb36b; font-weight: 700; }
 .gl-item[hidden] { display: none !important; }
 /* nút lọc "Xem ảnh đã chọn" ↔ "Xem tất cả ảnh" */
-.gl-bar__filter { display: inline-flex; align-items: center; gap: 8px; height: var(--btn-h, 48px); padding: 0 16px 0 13px; border-radius: var(--r-pill); font-family: var(--font); font-weight: 700; font-size: 14px; color: #fff8ec; box-shadow: inset 0 0 0 1.5px rgba(244,235,220,.6); transition: background-color .25s, color .25s; }
-.gl-bar__filter i { font-style: normal; }
+.gl-bar__filter { display: inline-flex; align-items: center; gap: 8px; height: var(--btn-h, 48px); padding: 0 16px 0 13px; border-radius: var(--r-pill); font-family: var(--font); font-weight: 800; font-size: 14px; color: #fff8ec; box-shadow: inset 0 0 0 1.5px rgba(244,235,220,.6); transition: background-color .25s, color .25s; }
+.gl-lbl { font-style: normal; font-weight: inherit; } /* có class để thoát luật chung :root :is(i:not([class])) { font-weight: 300 } (làm chữ trong nút bị mảnh) */
 .gl-bar__filter .ico { width: 17px; height: 17px; stroke-width: 2.4; }
 .gl-bar__filter.is-on { background: #f4ebdc; color: #1d1610; box-shadow: none; }
 .gl-bar__filter.is-on .ico path { fill: var(--accent); stroke: var(--accent); }
@@ -43,7 +43,7 @@
 .gl-pick { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: var(--r-pill); color: #f4ebdc; box-shadow: inset 0 0 0 1px rgba(244,235,220,.3); font-family: var(--font); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; transition: background-color .25s, color .25s; } /* thanh trên khung xem dùng font mono (không đủ dấu tiếng Việt) → ép về Manrope */
 .gl-pick .ico { width: 18px; height: 18px; }
 /* anh dặn: chữ Chọn đậm hơn, viền nút + icon tải rõ nét như dấu × bên cạnh */
-.gl-pick { font-weight: 700; color: #fff8ec; box-shadow: inset 0 0 0 1.5px rgba(244,235,220,.6); }
+.gl-pick { font-weight: 800; color: #fff8ec; box-shadow: inset 0 0 0 1.5px rgba(244,235,220,.6); }
 .gl-pick .ico, .gl-page .pfbox__dl .ico { stroke-width: 2.4; }
 .gl-page .pfbox__dl { display: grid; place-items: center; width: 40px; height: 40px; color: #fff8ec; }
 .gl-page .pfbox__dl .ico { width: 22px; height: 22px; }

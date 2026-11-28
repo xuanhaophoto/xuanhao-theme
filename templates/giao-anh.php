@@ -71,7 +71,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
 
     <div class="gl-bar" role="region" aria-label="Danh sách ảnh đã chọn">
       <p class="gl-bar__count"><b>0</b><?php echo $quota ? ' / ' . $quota : ''; ?> ảnh đã chọn<span class="gl-bar__over" hidden></span> <span class="gl-bar__state" aria-live="polite"></span></p>
-      <button class="gl-bar__filter" type="button" aria-pressed="false"><span data-icon="heart"></span><i>Xem ảnh đã chọn</i></button>
+      <button class="gl-bar__filter" type="button" aria-pressed="false"><span data-icon="heart"></span><i class="gl-lbl">Xem ảnh đã chọn</i></button>
       <button class="btn btn--solid gl-bar__send" type="button"><span data-icon="send"></span>Gửi cho Hào</button>
     </div>
     <p class="gl-done" hidden>Đã gửi cho Hào rồi nhé, cảm ơn bạn! Bạn vẫn đổi ý được, chọn lại rồi bấm Gửi lần nữa.</p>
@@ -80,7 +80,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
 <?php xh_part_footer(); ?>
 
   <div class="pfbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
-    <div class="pfbox__top"><span class="pfbox__rec"></span><b class="pfbox__cat"></b><span class="pfbox__meta"></span><span class="pfbox__count"></span><button class="gl-pick" type="button" aria-pressed="false"><span data-icon="heart"></span><i>Chọn</i></button><a class="pfbox__dl" href="#" download aria-label="Tải ảnh về" title="Tải ảnh về"><span data-icon="download"></span></a><button class="pfbox__close" aria-label="Đóng">×</button></div>
+    <div class="pfbox__top"><span class="pfbox__rec"></span><b class="pfbox__cat"></b><span class="pfbox__meta"></span><span class="pfbox__count"></span><button class="gl-pick" type="button" aria-pressed="false"><span data-icon="heart"></span><i class="gl-lbl">Chọn</i></button><a class="pfbox__dl" href="#" download aria-label="Tải ảnh về" title="Tải ảnh về"><span data-icon="download"></span></a><button class="pfbox__close" aria-label="Đóng">×</button></div>
     <div class="pfbox__stage"><img alt="" /><div class="pfbox__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <button class="pfbox__prev" aria-label="Ảnh trước"><span data-icon="arrow"></span></button>
     <button class="pfbox__next" aria-label="Ảnh sau"><span data-icon="arrow"></span></button>
