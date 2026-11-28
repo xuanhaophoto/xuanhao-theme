@@ -33,18 +33,28 @@ def main():
     want = files()
     ftp = deploy.connect(deploy.read_env())
     ftp.cwd('/')
-    have = {}
+    have = {}  # thư mục → {tên: dung lượng} (so cả dung lượng: file up dở khi đứt mạng sẽ được up lại)
     for d in sorted({posixpath.dirname(r) for r in want}):
-        try: have[d] = set(posixpath.basename(x) for x in ftp.nlst(d))
-        except ftplib.error_perm: have[d] = set()
-    todo = [(r, l) for r, l in want.items() if posixpath.basename(r) not in have[posixpath.dirname(r)]]
+        try: have[d] = {n: int(f.get('size', -1)) for n, f in ftp.mlsd(d, facts=['size'])}
+        except ftplib.error_perm: have[d] = {}
+    todo = [(r, l) for r, l in want.items() if have[posixpath.dirname(r)].get(posixpath.basename(r)) != os.path.getsize(l)]
     size = sum(os.path.getsize(l) for _, l in todo)
     print(f'Tổng {len(want)} file, host đã có {len(want) - len(todo)}, cần up {len(todo)} ({size / 1048576:.0f}MB)')
     if '--dry' in sys.argv: return
     for i, (r, l) in enumerate(todo, 1):
-        with open(l, 'rb') as fh:
-            ftp.storbinary('STOR ' + r, fh)
-        if i % 50 == 0: print(f'… {i}/{len(todo)}', flush=True)
+        for tries in range(5):  # host hay ngắt kết nối giữa chừng → nối lại rồi up lại file đó
+            try:
+                with open(l, 'rb') as fh:
+                    ftp.storbinary('STOR ' + r, fh)
+                break
+            except (EOFError, OSError, ftplib.error_temp) as e:
+                print(f'  mất kết nối ({type(e).__name__}) ở {r}, nối lại…', flush=True)
+                try: ftp.close()
+                except Exception: pass
+                ftp = deploy.connect(deploy.read_env()); ftp.cwd('/')
+        else:
+            sys.exit(f'Up không được {r} sau 5 lần')
+        if i % 100 == 0: print(f'… {i}/{len(todo)}', flush=True)
     try: ftp.mkd('/wp-content/uploads/xh-sync')
     except ftplib.error_perm: pass
     with open(os.path.join(UP, 'xh-sync', 'portfolio.json'), 'rb') as fh:
