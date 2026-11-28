@@ -1,15 +1,15 @@
 // Dừng hẳn ở các "màn hình đứng" (Hero, Câu chốt): lăn chuột 1 nhịp → sang thẳng mục kế (khoảng 1 giây), lăn ngược lại → về đúng màn đó.
-// Không ghim, không tua theo cuộn. Chỉ máy tính (điện thoại / giảm chuyển động: cuộn tự nhiên, không chặn ngón tay).
+// Không ghim, không tua theo cuộn. Máy tính: lăn chuột/phím. Điện thoại: chỉ Hero — lần vuốt đầu bị giữ lại (preventDefault ở touchmove ĐẦU TIÊN, lúc đó còn huỷ được) rồi chạy cảnh + nhảy; các chỗ khác cuộn tự nhiên. Giảm chuyển động: không chặn gì.
 // Nhịp lăn thừa (touchpad còn quán tính) bị nuốt trong lúc chuyển cảnh và cho tới khi người dùng ngừng lăn một chút.
 export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
-  if (!lenis || reduced || mobile) return;
+  if (!lenis || reduced) return;
 
   const DUR = 0.9;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
   const stages = [
     { el: document.querySelector('.hero'), dive: hero?.dive },
-    { el: document.querySelector('.finale') },
-  ].filter((s) => s.el);
+    mobile ? null : { el: document.querySelector('.finale') }, // điện thoại: chỉ Hero bị giữ lại, Câu chốt cuộn tự nhiên
+  ].filter((s) => s && s.el);
 
   const geo = (s) => { const top = s.el.getBoundingClientRect().top + lenis.scroll; return { top, bottom: top + s.el.offsetHeight }; };
 
@@ -89,6 +89,21 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
     if (locked) { e.preventDefault(); return; }
     if (step(dir)) e.preventDefault();
   }, { capture: true });
+
+  // Điện thoại: quyết định ở touchmove đầu tiên của mỗi lần chạm (sau khi trình duyệt bắt đầu cuộn thì không huỷ được nữa)
+  if (mobile) {
+    let y0 = 0, decided = true;
+    addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; decided = locked || e.touches.length > 1; }, { passive: true, capture: true });
+    addEventListener('touchmove', (e) => {
+      if (locked) { if (e.cancelable) e.preventDefault(); return; }
+      if (decided) return;
+      const dy = e.touches[0].clientY - y0;
+      if (Math.abs(dy) < 6) return;
+      decided = true;
+      if (!e.cancelable || skip(e)) return;
+      if (step(dy < 0 ? 1 : -1)) e.preventDefault();
+    }, { passive: false, capture: true });
+  }
 
   // về đầu trang bằng cách khác (bấm logo, mục menu…) khi Hero còn đang "chui vào ống kính" → trả Hero về nguyên vẹn
   const hd = hero?.dive;

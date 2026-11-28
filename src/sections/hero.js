@@ -122,16 +122,8 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
     // QUY TẮC (cả máy tính lẫn điện thoại): cuối cảnh ống kính PHẢI mờ hẳn về nền trang (không được để lại khối xám/mép cắt khi hero trượt đi).
     tl.to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78);
     tl.duration(1.6);
-    // Điện thoại: vuốt rời đỉnh trang là ống kính tự chạy (lấy nét → chui vào tâm → tan về nền, ~1s, theo thời gian chứ không tua theo cuộn);
-    // vuốt ngược về đỉnh thì chạy lùi. onUpdate là lưới an toàn: về sát đỉnh mà trạng thái chưa trả lại (vuốt nhanh, nảy mép iOS) thì tự trả.
-    if (mobile) {
-      tl.timeScale(1.5);
-      ScrollTrigger.create({
-        trigger: sec, start: 'top top-=24', end: 'bottom top',
-        onEnter: () => tl.play(), onLeaveBack: () => tl.reverse(),
-        onUpdate: (self) => { if (self.scroll() < 8 && !tl.isActive() && tl.progress() > 0) tl.reverse(); },
-      });
-    }
+    // Điện thoại: giống máy tính — lần vuốt đầu tiên từ đỉnh trang bị giữ lại (core/snap.js), cảnh chạy ĐỨNG YÊN rồi mới nhảy sang mục kế.
+    if (mobile) tl.timeScale(1.25);
     if (import.meta.env.DEV) window.__dive = tl;
   }
 
