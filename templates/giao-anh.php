@@ -9,6 +9,7 @@ $sizes = xh_gallery_sizes($token, $names);
 $quota = (int) get_post_meta($id, 'quota', true);
 $allowDl = get_post_meta($id, 'allow_dl', true) !== '0';
 $drive = (string) get_post_meta($id, 'drive_url', true);
+$cover = xh_gallery_cover($id, $names); // ảnh bìa: anh chọn trong admin, không thì tấm đầu
 $base = '/anh-giao/' . $token; // thư mục ảnh (trang khách là /giao-anh/<mã>/)
 $photos = [];
 foreach ($names as $i => $n) {
@@ -16,7 +17,7 @@ foreach ($names as $i => $n) {
   $photos[] = ['n' => $n, 'src' => "$base/t/$u", 'full' => "$base/v/$u", 'dl' => $allowDl ? "$base/v/$u" : '', 'dlName' => $n, 'alt' => $n, 'cat' => '', 'meta' => $n, 'w' => $sizes[$n][0], 'h' => $sizes[$n][1]];
 }
 $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_picks($id), 'quota' => $quota, 'allowDl' => $allowDl,
-  'submitted' => (string) get_post_meta($id, 'submitted_at', true) !== '', 'api' => esc_url_raw(rest_url("xh/v1/gallery/$token/"))];
+  'cover' => $cover, 'submitted' => (string) get_post_meta($id, 'submitted_at', true) !== '', 'api' => esc_url_raw(rest_url("xh/v1/gallery/$token/"))];
 ?>
 <!doctype html>
 <html lang="vi">
@@ -42,18 +43,28 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
   <div class="pf-beams" aria-hidden="true"><i class="pf-beam"></i><i class="pf-beam"></i><i class="pf-beam"></i></div>
 
   <section class="gl-hero" data-dark>
-    <p class="gl-hero__label">Giao ảnh · Xuân Hào</p>
-    <h1 class="gl-hero__title"><?php echo esc_html($g->post_title); ?></h1>
-    <p class="gl-hero__sub">Bấm ♥ vào những tấm bạn thích,<br>xong bấm "Gửi cho Hào".<?php if ($quota): ?><br>Gói của bạn gồm <b><?php echo $quota; ?></b> ảnh.<br>Thích thêm vẫn chọn được,<br>ảnh ngoài gói Hào sẽ báo phí riêng.<?php endif; ?></p>
-<?php if ($allowDl): ?>
-    <p class="gl-hero__hint">Muốn lấy ngay để đăng, bấm biểu tượng tải ở góc mỗi ảnh.</p>
+<?php if ($cover !== ''): ?>
+    <div class="gl-hero__media"><img src="<?php echo esc_url("$base/v/" . rawurlencode($cover)); ?>" alt="" fetchpriority="high" decoding="async" /></div>
+    <div class="gl-hero__af" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <?php endif; ?>
+    <div class="gl-hero__text">
+      <p class="gl-hero__label">Giao ảnh · Xuân Hào</p>
+      <h1 class="gl-hero__title"><?php echo esc_html($g->post_title); ?></h1>
+      <p class="gl-hero__meta"><?php echo count($photos); ?> ảnh<?php if ($quota): ?> · gói <?php echo $quota; ?> ảnh<?php endif; ?></p>
 <?php if ($drive !== ''): ?>
-    <a class="btn btn--solid gl-hero__drive" href="<?php echo esc_url($drive); ?>" target="_blank" rel="noopener"><span data-icon="download"></span>Tải ảnh gốc</a>
+      <a class="btn btn--solid gl-hero__drive" href="<?php echo esc_url($drive); ?>" target="_blank" rel="noopener"><span data-icon="download"></span>Tải ảnh gốc</a>
 <?php endif; ?>
+    </div>
+    <a class="gl-hero__down" href="#anh" aria-label="Xem ảnh"><span data-icon="arrow-down"></span></a>
   </section>
 
   <main class="al gl" id="anh" data-dark>
+    <div class="gl-guide">
+      <p class="gl-guide__sub">Bấm ♥ vào những tấm bạn thích,<br>xong bấm "Gửi cho Hào".<?php if ($quota): ?><br>Gói của bạn gồm <b><?php echo $quota; ?></b> ảnh.<br>Thích thêm vẫn chọn được,<br>ảnh ngoài gói Hào sẽ báo phí riêng.<?php endif; ?></p>
+<?php if ($allowDl): ?>
+      <p class="gl-guide__hint">Muốn lấy ngay để đăng, bấm biểu tượng tải ở góc mỗi ảnh.</p>
+<?php endif; ?>
+    </div>
 <?php if ($photos): ?>
     <div class="al-grid gl-grid">
 <?php foreach ($photos as $i => $p): ?>

@@ -41,6 +41,13 @@ function xh_gallery_photos(string $token): array {
   return array_values($out);
 }
 
+// Ảnh bìa: tấm anh chọn trong admin (nếu còn trong bộ), không thì tấm đầu tiên. '' nếu bộ chưa có ảnh.
+function xh_gallery_cover(int $id, ?array $photos = null): string {
+  $photos ??= xh_gallery_photos((string) get_post_meta($id, 'token', true));
+  $c = (string) get_post_meta($id, 'cover', true);
+  return in_array($c, $photos, true) ? $c : ($photos[0] ?? '');
+}
+
 // Ảnh khách đã chọn: ['IMG_1.jpg' => 'ghi chú']
 function xh_gallery_picks(int $id): array {
   $v = get_post_meta($id, 'picks', true);
@@ -63,7 +70,20 @@ add_action('add_meta_boxes_xh_gallery', function () {
     $allow = $p->post_status === 'auto-draft' || $m('allow_dl', '1') === '1';
     echo '<tr><th>Tải bản web</th><td><label><input type="checkbox" name="xh_allow_dl" value="1"' . ($allow ? ' checked' : '') . '> Cho khách tải từng ảnh (bản 1920px)</label></td></tr>';
     echo '<tr><th><label for="xh_expires">Hạn xem</label></th><td><input type="date" id="xh_expires" name="xh_expires" value="' . esc_attr($m('expires')) . '"> <span class="description">Quá hạn, link báo không tìm thấy. Để trống = không hạn.</span></td></tr>';
-    $n = $token ? count(xh_gallery_photos($token)) : 0;
+    $photos = $token ? xh_gallery_photos($token) : [];
+    $n = count($photos);
+    if ($photos) { // chọn ảnh bìa bằng hình (anh không đọc tên file khi chọn ảnh)
+      $cur = (string) get_post_meta($p->ID, 'cover', true);
+      $cur = in_array($cur, $photos, true) ? $cur : '';
+      echo '<tr><th>Ảnh bìa</th><td><p class="description">Bấm chọn 1 tấm làm bìa trang khách (tràn cả màn hình). Không chọn = tự lấy tấm đầu tiên. Ảnh ngang hợp màn máy tính hơn, ảnh dọc hợp điện thoại.</p>'
+        . '<div style="display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow:auto;padding:4px">'
+        . '<label style="width:110px;height:110px;display:grid;place-items:center;text-align:center;border:3px solid ' . ($cur === '' ? '#e8a948' : '#ddd') . ';border-radius:10px;cursor:pointer;font-size:12px"><input type="radio" name="xh_cover" value=""' . ($cur === '' ? ' checked' : '') . ' style="display:none" onchange="xhCover(this)">Tự động<br>(tấm đầu)</label>';
+      foreach ($photos as $ph) {
+        $on = $ph === $cur;
+        echo '<label title="' . esc_attr($ph) . '" style="width:110px;height:110px;border:3px solid ' . ($on ? '#e8a948' : 'transparent') . ';border-radius:10px;overflow:hidden;cursor:pointer"><input type="radio" name="xh_cover" value="' . esc_attr($ph) . '"' . ($on ? ' checked' : '') . ' style="display:none" onchange="xhCover(this)"><img src="' . esc_url(home_url('/anh-giao/' . $token . '/t/' . rawurlencode($ph))) . '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" alt=""></label>';
+      }
+      echo '</div><script>function xhCover(r){r.closest("div").querySelectorAll("label").forEach(function(l){l.style.borderColor=l.contains(r)?"#e8a948":(l.querySelector("img")?"transparent":"#ddd")})}</script></td></tr>';
+    }
     echo '<tr><th>Ảnh trên host</th><td>' . ($token ? "<b>$n</b> ảnh trong <code>/anh-giao/$token/v/</code>" . ($n ? '' : ' — chưa có, hãy chạy <code>tools/them-anh-giao.py</code> rồi <code>tools/up-giao-anh.py</code> với mã này') : '—') . '</td></tr>';
     echo '</tbody></table>';
   }, 'xh_gallery', 'normal', 'high');
@@ -76,6 +96,7 @@ add_action('save_post_xh_gallery', function (int $id, WP_Post $p) {
     update_post_meta($id, 'quota', max(0, (int) ($_POST['xh_quota'] ?? 0)));
     update_post_meta($id, 'drive_url', esc_url_raw((string) ($_POST['xh_drive'] ?? '')));
     update_post_meta($id, 'allow_dl', empty($_POST['xh_allow_dl']) ? '0' : '1');
+    if (isset($_POST['xh_cover'])) update_post_meta($id, 'cover', wp_slash(mb_substr(wp_unslash((string) $_POST['xh_cover']), 0, 200))); // xh_gallery_cover() chỉ nhận tên có trong bộ
     $e = (string) ($_POST['xh_expires'] ?? '');
     update_post_meta($id, 'expires', preg_match('/^\d{4}-\d{2}-\d{2}$/', $e) ? $e : '');
   }

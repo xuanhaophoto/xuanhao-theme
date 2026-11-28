@@ -68,6 +68,14 @@ t('lưu lại y hệt → changed=false', $r['changed'] === false);
 t('thiếu ảnh nhỏ t/ → không đưa vào danh sách', !in_array('IMG_10.jpg', xh_gallery_photos($token), true));
 file_put_contents("$dir/t/IMG_10.jpg", 'x');
 
+// --- ảnh bìa ---
+delete_post_meta($id, 'cover');
+t('bìa mặc định = tấm đầu', xh_gallery_cover($id) === xh_gallery_photos($token)[0]);
+update_post_meta($id, 'cover', 'IMG_10.jpg');
+t('bìa anh chọn', xh_gallery_cover($id) === 'IMG_10.jpg');
+update_post_meta($id, 'cover', 'da-xoa.jpg');
+t('bìa không còn trong bộ → tấm đầu', xh_gallery_cover($id) === xh_gallery_photos($token)[0]);
+
 // --- Việc 5: danh sách cho anh + dọn ---
 t('xh_gallery_names_line bỏ đuôi, ngăn bằng dấu phẩy', xh_gallery_names_line(['IMG_1234.jpg' => '', 'IMG_1250.JPG' => 'x', 'Ảnh 01.jpg' => '']) === 'IMG_1234, IMG_1250, Ảnh 01');
 t('xh_gallery_delete_dir từ chối mã sai (../)', xh_gallery_delete_dir('../wp-content') === false && is_dir(ABSPATH . 'wp-content'));

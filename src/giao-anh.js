@@ -14,12 +14,35 @@ import { initPfShell } from './core/pfshell.js';
 import { justify } from './core/justify.js';
 import { createPfbox } from './core/pfbox.js';
 
-const { gsap, ScrollTrigger, lenis, reduced, tint } = initPfShell();
+const { gsap, ScrollTrigger, lenis, reduced, tint, curtainOpened } = initPfShell();
 let D;
 try { D = JSON.parse(document.getElementById('gl-data').textContent); } catch (e) { D = null; }
 if (!D) throw new Error('gl-data hỏng'); // trang vẫn xem được ảnh, chỉ không chọn được
 const items = D.photos;
-if (items.length) tint(items);
+// ---------- nền ánh màu theo ảnh: mặc định màu ảnh bìa, rê/chọn ảnh nào thì ửng màu ảnh đó ----------
+const coverItem = items.find((p) => p.n === D.cover) || items[0];
+const baseTint = () => coverItem && tint([coverItem]);
+baseTint();
+
+// ---------- bìa: ảnh mờ → lấy nét, khung AF vuông khoá vào, rồi tên khách hiện ----------
+const hero = document.querySelector('.gl-hero');
+const heroImg = hero?.querySelector('.gl-hero__media img');
+const af = hero?.querySelector('.gl-hero__af');
+const heroText = hero ? [...hero.querySelectorAll('.gl-hero__text > *'), hero.querySelector('.gl-hero__down')].filter(Boolean) : [];
+if (hero && !reduced) {
+  // đặt trạng thái "chưa chạy" NGAY (màn tách logo đang che) để không lộ chữ trước khi hiệu ứng chạy
+  gsap.set(heroText, { opacity: 0, y: 24 });
+  if (heroImg) gsap.set(heroImg, { scale: 1.14, filter: 'blur(14px) brightness(1.25)' });
+  curtainOpened.then(() => {
+    const tl = gsap.timeline();
+    if (heroImg) tl.to(heroImg, { scale: 1.03, filter: 'blur(0px) brightness(1)', duration: 1.8, ease: 'power3.out', clearProps: 'filter' }, 0)
+      .to(heroImg, { scale: 1, duration: 10, ease: 'none' }, 1.8);
+    if (af) tl.fromTo(af, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' }, 0.25)
+      .add(() => af.classList.add('is-lock'), 1.1)
+      .to(af, { opacity: 0, scale: 0.92, duration: 0.5, ease: 'power2.in' }, 1.9);
+    tl.to(heroText, { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 1.2);
+  });
+}
 
 // ---------- trạng thái chọn ----------
 const LS = 'xh-gal-' + D.token;
@@ -82,10 +105,21 @@ function save(now = false) {
   saveT = setTimeout(run, 800);
 }
 
+// hiệu ứng khi chọn: ảnh chớp như màn trập + khung AF vuông khoá vào + tim nảy
+function snap(el, heart) {
+  if (heart) { heart.classList.remove('is-pop'); void heart.offsetWidth; heart.classList.add('is-pop'); }
+  if (reduced || !el) return;
+  const s = document.createElement('span');
+  s.className = 'gl-snap'; s.innerHTML = '<i></i><i></i><i></i><i></i>';
+  el.append(s); setTimeout(() => s.remove(), 800);
+}
+
 function toggle(name) {
   if (picks.has(name)) picks.delete(name);
   else {
     picks.set(name, '');
+    const i = items.findIndex((p) => p.n === name);
+    if (i > -1) { snap(els[i], els[i].querySelector('.gl-heart')); tint([items[i]]); }
     // giới hạn mềm: vẫn cho chọn, chỉ nhắc 1 lần khi vừa vượt gói
     if (D.quota && picks.size === D.quota + 1) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói. Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
   }
@@ -138,7 +172,24 @@ function syncPick() {
   note.placeholder = on ? 'Ghi chú cho tấm này (không bắt buộc)' : 'Bấm Chọn rồi ghi chú nếu cần';
 }
 const box = createPfbox(gsap, { reduced, lenis, onSet(d) { cur = d.n; syncPick(); } });
-pickBtn.addEventListener('click', () => { if (cur) { toggle(cur); syncPick(); } });
+pickBtn.addEventListener('click', () => { if (cur) { toggle(cur); syncPick(); if (picks.has(cur)) snap(null, pickBtn); } });
+
+// rê chuột lên ảnh (máy tính): nền ửng màu ảnh đó + quầng sáng quanh ảnh như trang album
+if (grid && matchMedia('(hover: hover)').matches) {
+  const glow = document.createElement('span');
+  glow.className = 'pf-glow';
+  grid.append(glow);
+  let hoverT;
+  grid.addEventListener('pointerover', (e) => {
+    const it = e.target.closest('.gl-item'); if (!it) return;
+    const P = 36, first = !glow.classList.contains('is-on');
+    glow.style.backgroundImage = `url(${items[+it.dataset.i].src})`;
+    gsap.to(glow, { x: gsap.getProperty(it, 'x') - P, y: gsap.getProperty(it, 'y') - P, width: it.offsetWidth + P * 2, height: it.offsetHeight + P * 2, duration: first ? 0 : 0.45, ease: 'power3.out', overwrite: true });
+    glow.classList.add('is-on');
+    clearTimeout(hoverT); hoverT = setTimeout(() => tint([items[+it.dataset.i]]), 150);
+  });
+  grid.addEventListener('pointerleave', () => { glow.classList.remove('is-on'); clearTimeout(hoverT); hoverT = setTimeout(baseTint, 400); });
+}
 note.addEventListener('input', () => { if (cur && picks.has(cur)) { picks.set(cur, note.value); save(); } });
 note.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // gõ chữ không bị phím ← → của khung xem bắt
 
@@ -163,6 +214,7 @@ sendBtn.addEventListener('click', async () => {
     if (!(await save(true))) { sendBtn.disabled = picks.size === 0; return; } // lưu lỗi → không gửi
     await post('submit', {});
     D.submitted = true; showDone(); stateEl.textContent = 'Đã gửi ✓'; toast('Đã gửi cho Hào rồi nhé!');
+    if (!reduced) gsap.fromTo('.flash', { autoAlpha: 0.85 }, { autoAlpha: 0, duration: 0.7, ease: 'power2.out' }); // chớp màn trập toàn màn
   } catch (e) { stateEl.textContent = e.status === 400 ? 'Bạn chưa chọn ảnh nào' : 'Chưa gửi được, thử lại giúp mình nhé'; }
   sendBtn.disabled = picks.size === 0;
 });
