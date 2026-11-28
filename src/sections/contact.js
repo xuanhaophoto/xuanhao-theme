@@ -108,7 +108,7 @@ export function initContact(gsap, ScrollTrigger, { lenis, viewfinder }) {
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || t('Gửi chưa được'));
       sound.shutter();
-      gsap.fromTo(document.querySelector('.flash'), { opacity: 0.7 }, { opacity: 0, duration: 0.5 });
+      gsap.fromTo(document.querySelector('.flash'), { autoAlpha: 0.7 }, { autoAlpha: 0, duration: 0.5 });
       // màn hình "Đã nhận": tóm tắt yêu cầu vừa gửi
       const name = form.elements.name.value.trim(), via = form.querySelector('[name="via"]:checked')?.value || 'Zalo';
       done.querySelector('.form__done-text').textContent = t('Cảm ơn {n}! Mình sẽ liên hệ {v} trong 24 giờ.').replace('{n}', name).replace('{v}', t({ Zalo: 'qua Zalo', 'Gọi điện': 'bằng điện thoại', Email: 'qua email' }[via])) + (pkgSel.value ? ` (${pkgSel.value})` : '');

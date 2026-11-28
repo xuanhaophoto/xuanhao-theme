@@ -80,7 +80,7 @@ if (!reduced) {
     .from(hero.querySelectorAll('.bg-hud'), { opacity: 0, y: (i) => (i < 2 ? -8 : 8), duration: 0.6, stagger: 0.06, ease: 'power2.out' }, 0.3)
     .fromTo(af, { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' }, 0.2)
     .to(af, { scale: 0.96, duration: 0.12, yoyo: true, repeat: 3, ease: 'power1.inOut' }) // săn nét
-    .add(() => { if (flash) gsap.fromTo(flash, { opacity: 0.55 }, { opacity: 0, duration: 0.6, ease: 'power2.out' }); }) // khoá nét: chớp
+    .add(() => { if (flash) gsap.fromTo(flash, { autoAlpha: 0.55 }, { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }); }) // khoá nét: chớp
     .to(af, { opacity: 0, scale: 1.04, duration: 0.6, ease: 'power2.in' }, '+=0.25')
     .from(hero.querySelector('.bg-hero__label'), { opacity: 0, y: 12, duration: 0.5 }, 0.55)
     .from(words, { yPercent: 140, rotate: 4, onComplete: unmask, duration: 1.1, ease: 'expo.out', stagger: 0.06 }, 0.6)
@@ -205,7 +205,7 @@ if (!reduced) {
   gsap.timeline({ scrollTrigger: { trigger: cta, start: 'top 65%', once: true } })
     .from(cta.querySelector('.label'), { opacity: 0, y: 12, duration: 0.5 })
     .from(ctw, { yPercent: 140, onComplete: unmask, duration: 1, ease: 'expo.out', stagger: 0.06 }, 0.05)
-    .add(() => { if (flash) gsap.fromTo(flash, { opacity: 0.35 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }); }, 0.5)
+    .add(() => { if (flash) gsap.fromTo(flash, { autoAlpha: 0.35 }, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }); }, 0.5)
     .from(cta.querySelectorAll('.sub, .bg-cta__btns .btn'), { opacity: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 0.45);
 } else {
   document.querySelector('.bg-steps__list')?.querySelectorAll('li').forEach((li) => li.classList.add('is-on'));

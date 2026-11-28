@@ -16,6 +16,16 @@ function xh_lang(): string {
 // khoảng trắng kiểu JavaScript (\s của JS gồm cả khoảng trắng Unicode như NBSP)
 const XH_WS = '[\s\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]';
 
+// tra 1 câu trong từ điển i18n của ngôn ngữ đang xem (không có thì trả nguyên câu) — dùng cho chữ lấy từ DB mà ô EN/JA còn trống
+function xh_dict(string $s): string {
+  static $d = [];
+  $l = xh_lang();
+  if ($l === 'vi') return $s;
+  $d[$l] ??= json_decode((string) @file_get_contents(get_stylesheet_directory() . "/i18n/$l.json"), true) ?: [];
+  $k = trim($s);
+  return isset($d[$l][$k]) && is_string($d[$l][$k]) ? $d[$l][$k] : $s;
+}
+
 function xh_translate(string $html, string $lang, string $dir): string {
   static $dicts = [];
   $dicts[$lang] ??= json_decode(file_get_contents(get_stylesheet_directory() . "/i18n/$lang.json"), true) ?: [];

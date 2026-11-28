@@ -31,7 +31,7 @@ function xh_ep_no(int $id): int {
 function xh_ep_title(int $id): string {
   $l = xh_lang();
   $v = $l === 'vi' ? '' : (string) get_post_meta($id, "title_$l", true);
-  return $v !== '' ? $v : (string) get_post_field('post_title', $id, 'raw');
+  return $v !== '' ? $v : xh_dict((string) get_post_field('post_title', $id, 'raw')); // ô EN/JA trống → tra từ điển i18n
 }
 
 // câu trích / lời dẫn: EN/JA chưa dịch → '' (ẩn)

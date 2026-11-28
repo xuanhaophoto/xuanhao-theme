@@ -132,7 +132,7 @@ export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
     let step = 0, timer = 0, seen = false;
     const go = (k) => {
       step = k;
-      if (k === 0) { tl.pause(0); gsap.fromTo(flash, { opacity: 0.6 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }); index = -1; show(0, true); }
+      if (k === 0) { tl.pause(0); gsap.fromTo(flash, { autoAlpha: 0.6 }, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }); index = -1; show(0, true); }
       else tl.tweenTo(`s${k}`, { duration: 1.1, ease: 'power2.inOut' });
     };
     const play = () => { clearInterval(timer); timer = setInterval(() => go((step + 1) % N), 4200); };

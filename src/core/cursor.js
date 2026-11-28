@@ -60,6 +60,6 @@ export function initCursor(gsap) {
   document.addEventListener('pointerenter', () => gsap.to(cur, { opacity: 1, duration: 0.2 }));
   window.addEventListener('pointerdown', () => {
     gsap.fromTo(box, { scale: 0.8 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' });
-    gsap.fromTo(flash, { opacity: 0.12 }, { opacity: 0, duration: 0.25, ease: 'power2.out' });
+    gsap.fromTo(flash, { autoAlpha: 0.12 }, { autoAlpha: 0, duration: 0.25, ease: 'power2.out' });
   });
 }

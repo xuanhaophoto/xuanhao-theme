@@ -88,7 +88,7 @@ if (reduced) {
     .to(af, { xPercent: 70, yPercent: 40, duration: 0.28, ease: 'power2.inOut' })
     .to(af, { xPercent: 0, yPercent: 0, scale: 1.25, duration: 0.25, ease: 'power2.out' })
     .to(af, { scale: 1, duration: 0.18, ease: 'back.out(3)', onStart: () => { af.classList.add('is-lock'); document.querySelector('.ab-hero__lock').classList.add('is-on'); } })
-    .fromTo('.flash', { opacity: 0.55 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }, '<');
+    .fromTo('.flash', { autoAlpha: 0.55 }, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, '<');
   // cuộn ra khỏi mở đầu: ảnh trôi chậm, chữ trôi nhanh hơn
   gsap.to('.ab-hero__frame img', { yPercent: 8, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.ab-hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.ab-hero__text', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.ab-hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -227,5 +227,5 @@ function initStory() {
     .from(me.querySelectorAll('.st-sign__af i'), { scale: 1.8, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 1.2)
     .from(me.querySelector('.st-sign__hud'), { opacity: 0, y: 10, duration: 0.5, ease: 'power3.out' }, 1.6)
     .add(() => me.querySelector('.st-sign').classList.add('is-lock'), 2.0)
-    .fromTo('.flash', { opacity: 0.45 }, { opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 2.0);
+    .fromTo('.flash', { autoAlpha: 0.45 }, { autoAlpha: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 2.0);
 }
