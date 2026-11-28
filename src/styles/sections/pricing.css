@@ -70,3 +70,18 @@
     linear-gradient(var(--accent),var(--accent)) 0 100% / 7px 1.5px, linear-gradient(var(--accent),var(--accent)) 0 100% / 1.5px 7px,
     linear-gradient(var(--accent),var(--accent)) 100% 100% / 7px 1.5px, linear-gradient(var(--accent),var(--accent)) 100% 100% / 1.5px 7px;
   background-repeat: no-repeat; }
+
+/* ---------- Trang chủ, điện thoại + máy tính bảng: thẻ gói trong mỗi tab VUỐT NGANG (anh chọn 28.11, khỏi cuộn dài). Chỉ .pricing__panels (trang chủ), không đụng /bang-gia/ ---------- */
+.pricing__swipe { display: none; }
+@media (max-width: 900px) {
+  .pricing__panels .plans, .pricing__panels .plans:has(> .plan:nth-child(4):last-child) { display: flex; grid-template-columns: none; gap: 14px; width: auto; margin: 0 calc(var(--pad-x) * -1); padding: 26px var(--pad-x) 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad-x); scrollbar-width: none; }
+  .pricing__panels .plans::-webkit-scrollbar { display: none; }
+  .pricing__panels .plans[hidden] { display: none !important; } /* luật :has(4 gói) phía trên mạnh hơn [hidden] → phải !important, không thì tab ẩn vẫn chiếm chỗ */
+  .pricing__panels .plan { flex: 0 0 min(62%, 360px); scroll-snap-align: start; }
+  .pricing__swipe { display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 -14px; font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--label); white-space: nowrap; }
+  .pricing__swipe i { font-style: normal; animation: pr-swipe 1.8s var(--ease) infinite; }
+}
+@media (max-width: 560px) { .pricing__panels .plan { flex-basis: 84%; } }
+@keyframes pr-swipe { 0%, 100% { translate: 0 0; } 50% { translate: 6px 0; } }
+@media (prefers-reduced-motion: reduce) { .pricing__swipe i { animation: none; } }
+

@@ -274,6 +274,7 @@
         <h2 class="h2 reveal">Chọn gói, giữ câu chuyện.</h2>
       </div>
 <?php xh_pricing_tabs(); ?>
+      <p class="pricing__swipe" aria-hidden="true">Vuốt ngang để xem thêm gói <i>→</i></p>
       <div class="pricing__panels">
 <?php xh_pricing_panels(); ?>
       </div>
