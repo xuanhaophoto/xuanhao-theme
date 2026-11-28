@@ -64,6 +64,10 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
 <?php if ($allowDl): ?>
       <p class="gl-guide__hint">Muốn lấy ngay để đăng, bấm biểu tượng tải ở góc mỗi ảnh.</p>
 <?php endif; ?>
+<?php if ($photos): ?>
+      <button class="gl-multi" type="button"><span data-icon="check"></span><i class="gl-lbl">Chọn nhiều ảnh</i></button>
+      <p class="gl-guide__hint">Hoặc giữ lâu một ảnh để bắt đầu chọn nhiều.<span class="gl-kbd"> Trên máy tính: giữ Shift để chọn cả dãy.</span></p>
+<?php endif; ?>
     </div>
 <?php if ($photos): ?>
     <div class="al-grid gl-grid">
@@ -80,7 +84,14 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
     <p class="al-empty">Ảnh đang được chuẩn bị, bạn quay lại sau một chút nhé.</p>
 <?php endif; ?>
 
-    <div class="gl-bar" role="region" aria-label="Danh sách ảnh đã chọn">
+    <div class="gl-bar gl-sel" role="region" aria-label="Chọn nhiều ảnh" hidden>
+      <p class="gl-bar__count">Đã đánh dấu <b class="gl-sel__n">0</b> ảnh</p>
+      <button class="btn btn--solid gl-sel__like" type="button"><span data-icon="heart"></span>Thích</button>
+      <button class="gl-bar__filter gl-sel__unlike" type="button"><i class="gl-lbl">Bỏ thích</i></button>
+      <button class="gl-sel__link gl-sel__clear" type="button">Bỏ hết tim</button>
+      <button class="gl-sel__link gl-sel__done" type="button">Xong</button>
+    </div>
+    <div class="gl-bar gl-main" role="region" aria-label="Danh sách ảnh đã chọn">
       <p class="gl-bar__count"><b>0</b><?php echo $quota ? ' / ' . $quota : ''; ?> ảnh đã chọn<span class="gl-bar__over" hidden></span> <span class="gl-bar__state" aria-live="polite"></span></p>
       <button class="gl-bar__filter" type="button" aria-pressed="false"><span data-icon="heart"></span><i class="gl-lbl">Xem ảnh đã chọn</i></button>
       <button class="btn btn--solid gl-bar__send" type="button"><span data-icon="send"></span>Gửi cho Hào</button>

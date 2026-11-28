@@ -57,19 +57,30 @@ try { // nháp trên máy chưa kịp gửi lên (mất mạng giữa chừng) t
 
 const grid = document.querySelector('.gl-grid');
 const els = grid ? [...grid.querySelectorAll('.gl-item')] : [];
-const countEl = document.querySelector('.gl-bar__count b');
-const stateEl = document.querySelector('.gl-bar__state');
-const sendBtn = document.querySelector('.gl-bar__send');
+els.forEach((el) => el.insertAdjacentHTML('beforeend', '<span class="gl-mark" aria-hidden="true"></span>')); // ô tròn đánh dấu (chế độ chọn nhiều)
+const mainBar = document.querySelector('.gl-main');
+const selBar = document.querySelector('.gl-sel');
+const countEl = mainBar.querySelector('.gl-bar__count b');
+const stateEl = mainBar.querySelector('.gl-bar__state');
+const sendBtn = mainBar.querySelector('.gl-bar__send');
 const doneEl = document.querySelector('.gl-done');
 
-const toast = (msg) => {
+// thông báo ngắn; có `undo` thì kèm nút Hoàn tác (để lâu hơn)
+const toast = (msg, undo) => {
   let t = document.querySelector('.gl-toast');
   if (!t) { t = document.createElement('div'); t.className = 'gl-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 2600);
+  t.textContent = msg;
+  if (undo) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'gl-toast__undo', textContent: 'Hoàn tác' });
+    b.addEventListener('click', () => { t.classList.remove('is-on', 'has-btn'); undo(); });
+    t.append(b);
+  }
+  t.classList.toggle('has-btn', !!undo);
+  t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on', 'has-btn'), undo ? 6000 : 2600);
 };
 
-const overEl = document.querySelector('.gl-bar__over');
-const filterBtn = document.querySelector('.gl-bar__filter');
+const overEl = mainBar.querySelector('.gl-bar__over');
+const filterBtn = mainBar.querySelector('.gl-bar__filter');
 let filterOn = false; // true = lưới chỉ hiện ảnh đã chọn
 
 function paint() {
@@ -193,8 +204,85 @@ if (grid && matchMedia('(hover: hover)').matches) {
 note.addEventListener('input', () => { if (cur && picks.has(cur)) { picks.set(cur, note.value); save(); } });
 note.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // gõ chữ không bị phím ← → của khung xem bắt
 
+// ---------- chọn nhiều: đánh dấu nhiều ảnh rồi Thích / Bỏ thích một lần ----------
+// vào chế độ: nút "Chọn nhiều ảnh", giữ lâu 1 ảnh (điện thoại), hoặc Shift + bấm (máy tính). Không có "Chọn tất cả" (anh dặn).
+let multi = false, anchor = -1, skipClick = false;
+const marks = new Set(); // chỉ số ảnh đang đánh dấu
+const selN = selBar.querySelector('.gl-sel__n');
+const selLike = selBar.querySelector('.gl-sel__like');
+const selUnlike = selBar.querySelector('.gl-sel__unlike');
+const selClear = selBar.querySelector('.gl-sel__clear');
+function paintMarks() {
+  els.forEach((el, i) => el.classList.toggle('is-marked', marks.has(i)));
+  selN.textContent = marks.size;
+  const none = marks.size === 0;
+  [selLike, selUnlike].forEach((b) => { b.disabled = none; b.style.opacity = none ? '.45' : ''; });
+  selClear.disabled = picks.size === 0; selClear.style.opacity = picks.size === 0 ? '.45' : '';
+}
+function setMulti(v) {
+  multi = v; if (!v) { marks.clear(); anchor = -1; }
+  grid?.classList.toggle('is-multi', v);
+  selBar.hidden = !v; mainBar.hidden = v;
+  paintMarks();
+}
+function mark(i, shift) {
+  if (shift && anchor > -1) { // Shift: đánh dấu cả dãy (theo thứ tự đang hiện trên lưới)
+    const vis = els.map((e, k) => (e.hidden ? -1 : k)).filter((k) => k > -1);
+    const a = vis.indexOf(anchor), b = vis.indexOf(i);
+    vis.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((k) => marks.add(k));
+  } else marks.has(i) ? marks.delete(i) : marks.add(i);
+  anchor = i; paintMarks();
+}
+document.querySelector('.gl-multi')?.addEventListener('click', () => {
+  setMulti(true);
+  toast('Chạm vào các ảnh để đánh dấu, rồi bấm Thích hoặc Bỏ thích.');
+});
+selBar.querySelector('.gl-sel__done').addEventListener('click', () => setMulti(false));
+selLike.addEventListener('click', () => {
+  const add = [...marks].filter((i) => !picks.has(items[i].n));
+  const before = picks.size;
+  add.forEach((i, k) => { picks.set(items[i].n, ''); if (k < 12) snap(els[i], els[i].querySelector('.gl-heart')); });
+  if (add.length) tint([items[add[0]]]);
+  if (D.quota && before <= D.quota && picks.size > D.quota) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói. Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
+  else toast(`Đã thích thêm ${add.length} ảnh`);
+  paint(); save(); setMulti(false); if (filterOn) applyFilter();
+});
+selUnlike.addEventListener('click', () => {
+  const del = [...marks].filter((i) => picks.has(items[i].n));
+  const old = new Map(picks);
+  del.forEach((i) => picks.delete(items[i].n));
+  paint(); save(); setMulti(false); if (filterOn) applyFilter();
+  toast(`Đã bỏ thích ${del.length} ảnh`, del.length ? () => restore(old) : null);
+});
+function restore(old) { picks.clear(); old.forEach((v, k) => picks.set(k, v)); paint(); save(); if (filterOn) applyFilter(); toast('Đã khôi phục'); }
+selClear.addEventListener('click', () => {
+  const old = new Map(picks), n = picks.size;
+  picks.clear(); paint(); save(); setMulti(false); if (filterOn) applyFilter();
+  toast(`Đã bỏ hết ${n} tim`, () => restore(old));
+});
+// giữ lâu 1 ảnh (cảm ứng) → vào chế độ chọn nhiều và đánh dấu ảnh đó
+if (grid) {
+  let lp = null, sx = 0, sy = 0;
+  grid.addEventListener('pointerdown', (e) => {
+    const it = e.target.closest('.gl-item'); if (!it || e.pointerType === 'mouse' || e.target.closest('.gl-heart, .gl-dl')) return;
+    sx = e.clientX; sy = e.clientY;
+    lp = setTimeout(() => { lp = null; skipClick = true; if (!multi) setMulti(true); mark(+it.dataset.i); navigator.vibrate?.(15); }, 480);
+  });
+  const cancel = () => { if (lp) { clearTimeout(lp); lp = null; } };
+  grid.addEventListener('pointermove', (e) => { if (lp && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => grid.addEventListener(ev, cancel));
+  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gl-item')) e.preventDefault(); }); // không bật menu "Lưu ảnh" khi giữ lâu
+}
+
 grid?.addEventListener('click', (e) => {
   const it = e.target.closest('.gl-item'); if (!it) return;
+  if (skipClick) { skipClick = false; e.preventDefault(); return; } // vừa giữ lâu
+  if (multi || e.shiftKey) { // chế độ chọn nhiều (hoặc Shift + bấm trên máy tính): bấm = đánh dấu
+    e.preventDefault();
+    if (!multi) setMulti(true);
+    mark(+it.dataset.i, e.shiftKey);
+    return;
+  }
   if (e.target.closest('.gl-dl')) return; // để trình duyệt tải
   if (e.target.closest('.gl-heart')) { e.preventDefault(); toggle(items[+it.dataset.i].n); return; }
   const vis = visibleItems(); // đang lọc → khung xem chỉ lướt qua ảnh đã chọn
@@ -220,5 +308,6 @@ sendBtn.addEventListener('click', async () => {
 });
 
 paint(); showDone();
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && multi && document.querySelector('.pfbox').hidden) setMulti(false); });
 if (pendingLocal) save(true); // nháp còn kẹt trên máy → đẩy lên máy chủ ngay
 document.fonts?.ready.then(() => { layout(); ScrollTrigger.refresh(); });
