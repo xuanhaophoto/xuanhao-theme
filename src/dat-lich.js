@@ -97,11 +97,22 @@ function showPlans(svc) {
     const on = g.dataset.svc === svc;
     g.hidden = !on;
     g.querySelectorAll('input').forEach((i) => { i.disabled = !on; });
+    if (on) pickGroup(g, g.querySelector('.dl-plan:not(.dl-plan--none) input:checked')?.closest('.dl-group')?.id || ''); // gói đã chọn sẵn → mở đúng nhóm
   });
 }
 const svc = () => form.querySelector('[name="service"]:checked')?.value || '';
-// chip nhóm: nhảy tới nhóm gói (không ẩn gì)
-form.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.jump); if (lenis) lenis.scrollTo(el, { offset: -110, duration: 1 }); else el.scrollIntoView({ behavior: 'smooth' }); }));
+// chip nhóm = tab (anh chọn 2.12): chọn nhóm nào mới hiện gói của nhóm đó, đỡ cuộn dài. Dịch vụ chỉ 1 nhóm (không có chip) thì hiện luôn.
+function pickGroup(box, id) {
+  const chips = [...box.querySelectorAll('.dl-chip')];
+  if (!chips.length) { box.querySelectorAll('.dl-group').forEach((g) => { g.hidden = false; }); return; }
+  chips.forEach((c) => { const on = c.dataset.jump === id; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
+  box.querySelectorAll('.dl-group').forEach((g) => {
+    const was = !g.hidden; g.hidden = g.id !== id;
+    if (!g.hidden && !was && !reduced) gsap.fromTo(g.querySelectorAll('.dl-pw'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' });
+  });
+  box.classList.toggle('is-picked', !!id);
+}
+form.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => pickGroup(b.closest('.dl-plans'), b.dataset.jump)));
 const pkgInput = () => form.querySelector('.dl-plans:not([hidden]) [name="package"]:checked');
 
 // chi tiết gói (Bạn nhận / Không gồm / thời gian) hiện ở thẻ tóm tắt: rê chuột vào gói = xem trước, chọn gói = giữ. Điện thoại: chi tiết bung ngay dưới gói đã chọn (CSS)
@@ -152,7 +163,7 @@ function preselect() {
   r.checked = true; showPlans(dv);
   const goi = +qs.get('goi');
   const pk = goi && [...form.querySelectorAll(`.dl-plans[data-svc="${dv}"] .dl-plan:not(.dl-plan--none) input`)][goi - 1];
-  if (pk) pk.checked = true;
+  if (pk) { pk.checked = true; pickGroup(pk.closest('.dl-plans'), pk.closest('.dl-group')?.id || ''); } // mở sẵn nhóm của gói đã chọn
   maxStep = pk ? 3 : 2;
   updateSummary();
   go(pk ? 3 : 2, { scroll: false });

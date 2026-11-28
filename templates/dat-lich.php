@@ -97,12 +97,13 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
 <?php if (count($byGroup) > 1): ?>
               <nav class="dl-chips" aria-label="Nhóm gói">
 <?php foreach ($byGroup as $g => $list): ?>
-                <button type="button" class="dl-chip" data-jump="dl-g-<?php echo $g; ?>"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></button>
+                <button type="button" class="dl-chip" aria-pressed="false" data-jump="dl-g-<?php echo $g; ?>"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></button>
 <?php endforeach; ?>
               </nav>
+              <p class="dl-chips__hint">Chọn nhóm để xem các gói.</p>
 <?php endif; ?>
 <?php foreach ($byGroup as $g => $list): ?>
-              <section class="dl-group" id="dl-g-<?php echo $g; ?>">
+              <section class="dl-group" id="dl-g-<?php echo $g; ?>"<?php echo count($byGroup) > 1 ? ' hidden' : ''; ?>>
 <?php if (count($byGroup) > 1): ?>
                 <h3 class="dl-group__t"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></h3>
 <?php endif; ?>

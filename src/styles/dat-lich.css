@@ -46,6 +46,11 @@ html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-
 .dl-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 2px; }
 .dl-chip { height: 36px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px solid var(--line); font: 700 13px var(--font); color: var(--ink-2); white-space: nowrap; transition: border-color .3s, background .3s, color .3s; }
 .dl-chip:hover { border-color: var(--accent); background: rgba(228,156,35,.12); color: var(--ink); }
+.dl .dl-chip.is-on { border-color: var(--ink); background: var(--ink); color: var(--paper-1, #f4ebdc); } /* nhóm đang mở (chip = tab) */
+.dl .dl-chips + .dl-group .dl-group__t, .dl .dl-chips ~ .dl-group .dl-group__t { display: none; } /* có tab thì bỏ tiêu đề nhóm trùng */
+.dl .dl-group[hidden] { display: none; } /* .dl-group có display:flex → phải ẩn hẳn, không thì vẫn chiếm chỗ */
+.dl .dl-chips__hint { margin: 2px 0 0; text-align: center; font-size: 13px; color: var(--ink-2); }
+.dl .dl-plans.is-picked .dl-chips__hint { display: none; }
 .dl-group { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; scroll-margin-top: 110px; }
 .dl-group__t { font-size: var(--fs-label); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
 .dl-group__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
