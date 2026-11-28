@@ -300,7 +300,10 @@
           <p class="label">NHIẾP ẢNH · QUAY DỰNG · WEBSITE</p>
         </div>
       </div>
-      <p class="contact__big">Giữ trọn khoảnh khắc,<br />kể trọn câu chuyện.</p>
+      <div class="contact__shot">
+        <span class="contact__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p class="contact__big">Giữ trọn khoảnh khắc,<br />kể trọn câu chuyện.</p>
+      </div>
       <p class="sub contact__lead">Chọn dịch vụ, chọn gói, để lại liên hệ.<br />Mình phản hồi trong 24 giờ.</p>
       <a class="btn btn--solid contact__cta" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch ngay<span data-icon="arrow"></span></a>
       <div class="contact__links">
