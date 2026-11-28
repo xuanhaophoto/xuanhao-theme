@@ -20,6 +20,17 @@ export function initFinale(gsap, ScrollTrigger, { mm, mobile }) {
   const chars = [...text.textContent].map((ch) => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch === ' ' ? ' ' : ch; return s; });
   text.replaceWith(...chars);
 
+  // ĐIỆN THOẠI: không dùng chuỗi hoạt ảnh gắn vị trí cuộn (thanh địa chỉ Safari đổi cỡ liên tục → chữ lúc hiện lúc mất).
+  // Bố cục tĩnh: tiêu đề → 3 thẻ → câu chốt, hiện dần bằng CSS khi mục vào màn hình, hiện rồi là ở lại (không trả về đầu).
+  if (mobile) {
+    sec.classList.add('finale--m');
+    const items = [sec.querySelector('.finale__lead'), ...cards, big];
+    items.forEach((el, i) => el.style.setProperty('--d', `${i * 0.16}s`));
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sec.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(sec);
+    return;
+  }
+
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     // dàn 3 thẻ: máy tính xếp hàng ngang; điện thoại (màn hẹp) xếp hàng dọc cho khỏi chồng chữ
     const narrow = () => stage.clientWidth < 600;
