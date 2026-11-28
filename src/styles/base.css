@@ -333,6 +333,8 @@ html.xh-in .loader__state b { --p: 1; }
 .footer__h { margin: 0 0 10px; font-size: var(--fs-label); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
 .footer__col a { padding: 5px 0; font-size: 15px; font-weight: 600; color: var(--ink); transition: color .25s, translate .3s var(--ease); overflow-wrap: anywhere; }
 .footer__col a:hover { color: var(--label); translate: 4px 0; }
+.footer__col:last-child a { display: inline-flex; align-items: center; gap: 10px; } /* Liên hệ có biểu tượng (anh dặn 28.11) */
+.footer__col:last-child a .ico { flex: none; width: 17px; height: 17px; color: var(--accent); }
 .footer__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--ft-line); }
 .footer__copy { font-weight: 600; white-space: nowrap; }
 .footer__social { display: flex; gap: 24px; font-weight: 600; }
@@ -352,14 +354,16 @@ html.xh-in .loader__state b { --p: 1; }
   .footer__top { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
   .footer__brand { padding-bottom: 28px; border-bottom: 1px solid var(--ft-line); }
   .footer__col a { padding: 4px 0; }
-  /* Liên hệ: hàng nút viên thuốc dễ bấm bằng ngón tay, email nằm riêng dòng dưới */
-  .footer__col:last-child { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 28px; border-top: 1px solid var(--ft-line); }
-  .footer__col:last-child .footer__h { flex-basis: 100%; margin-bottom: 4px; }
-  .footer__col:last-child a:not([href^="mailto"]) { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: var(--r-pill); border: 1.5px solid rgba(244,235,220,.22); white-space: nowrap; }
-  .footer__col:last-child a[href^="mailto"] { flex-basis: 100%; margin-top: 4px; color: var(--ink-2); font-weight: 500; }
+  /* Liên hệ: 3 ô đều nhau trên 1 hàng (biểu tượng trên, chữ dưới) dễ bấm bằng ngón tay, email nằm riêng dòng dưới */
+  .footer__col:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 28px; border-top: 1px solid var(--ft-line); }
+  .footer__col:last-child .footer__h { grid-column: 1 / -1; margin-bottom: 4px; }
+  .footer__col:last-child a:not([href^="mailto"]) { flex-direction: column; justify-content: center; gap: 6px; height: 72px; padding: 0 6px; border-radius: var(--r-md); border: 1.5px solid rgba(244,235,220,.22); font-size: 13px; white-space: nowrap; }
+  .footer__col:last-child a:not([href^="mailto"]) .ico { width: 20px; height: 20px; }
+  .footer__col:last-child a[href^="mailto"] { grid-column: 1 / -1; justify-content: center; margin-top: 6px; color: var(--ink-2); font-weight: 500; }
   .footer__bar { flex-direction: column; justify-content: center; text-align: center; }
   .footer__end { margin-left: 0; }
 }
+@media (max-width: 380px) { .footer__col:last-child a:not([href^="mailto"]) { font-size: 12px; padding: 0 2px; } }
 /* nút Về đầu trang: đứng yên trong footer, có chữ + mũi tên lên cho dễ hiểu */
 .to-top { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: var(--r-pill); border: 1.5px solid var(--accent); font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); transition: background-color .3s, color .3s; }
 .to-top__ico .ico { width: 16px; height: 16px; rotate: 180deg; transition: translate .35s var(--ease); }
