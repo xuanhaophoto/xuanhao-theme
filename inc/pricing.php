@@ -274,24 +274,14 @@ function xh_pricing_groups(): void {
   }
 }
 
-// Menu đầu trang /bang-gia/: 3 ô gộp cặp nhóm (anh chọn 28.11) — bấm ô là cuộn tới nhóm đầu tiên có gói trong cặp; các khối gói bên dưới giữ nguyên
-const XH_PRICING_NAV = [
-  ['Cá nhân & Tết', ['tet', 'canhan'], 'p-portrait', 'PORTRAIT'],
-  ['Tiệc & Doanh nghiệp', ['tiec', 'dn'], 'p-glass', 'EVENT'],
-  ['Website', ['web'], 'browser', 'WEB'],
-];
+// Menu các nhóm ở đầu trang /bang-gia/ (chỉ hiện nhóm có gói)
 function xh_pricing_nav(): void {
-  $have = xh_plan_groups();
-  echo "        <nav class=\"bg-nav\" aria-label=\"Nhóm dịch vụ\">
-";
-  foreach (XH_PRICING_NAV as [$title, $groups, $ico, $word]) {
-    $first = current(array_filter($groups, fn($g) => isset($have[$g])));
-    if ($first === false) continue;
-    printf("          <a class=\"bg-nav__it\" href=\"#%s\"><i class=\"bg-nav__c\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></i><span class=\"bg-nav__w\">%s</span><span class=\"bg-nav__ico\" data-icon=\"%s\"></span><b class=\"bg-nav__t\">%s</b><span class=\"bg-nav__go\" data-icon=\"arrow-down\"></span></a>
-", XH_PRICING_GROUP_META[$first][0], $word, $ico, xh_text($title));
+  echo "        <nav class=\"bg-nav\" aria-label=\"Nhóm dịch vụ\">\n";
+  foreach (xh_plan_groups() as $g => $_) {
+    [$id, $ico, $word] = XH_PRICING_GROUP_META[$g];
+    printf("          <a class=\"bg-nav__it\" href=\"#%s\"><i class=\"bg-nav__c\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></i><span class=\"bg-nav__w\">%s</span><span class=\"bg-nav__ico\" data-icon=\"%s\"></span><b class=\"bg-nav__t\">%s</b><span class=\"bg-nav__go\" data-icon=\"arrow-down\"></span></a>\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
   }
-  echo "        </nav>
-";
+  echo "        </nav>\n";
 }
 
 // id khối của nhóm đầu tiên (mũi tên "Cuộn xuống" ở đầu trang)

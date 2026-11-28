@@ -59,7 +59,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
 /* menu 3 nhóm ở đầu trang: thẻ kính, rê chuột → nhấc lên, góc ngắm cam khép vào, biểu tượng đổi màu, vệt sáng lướt */
 .bg-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: min(780px, 100%); margin-top: 14px; }
 /* 5 nhóm (bảng giá chốt 2026-11-27): thẻ dọc gọn, biểu tượng trên, chữ dưới */
-.bg-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(860px, 100%); } /* 3 ô gộp cặp nhóm (inc/pricing.php XH_PRICING_NAV) */
+.bg-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(1000px, 100%); }
 .bg-nav .bg-nav__t { font-size: clamp(15px, 1.5vw, 20px); white-space: normal; }
 @media (max-width: 900px) { .bg-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .bg-nav__it { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 18px 18px 18px 16px; text-align: left; overflow: hidden;
@@ -223,13 +223,6 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
   .bg-nav__ico .ico { width: 18px; height: 18px; }
   .bg-nav__w { font-size: 9px; letter-spacing: .2em; }
   .bg-nav__t { font-size: 15px; white-space: normal; }
-  /* điện thoại: 3 ô thành 3 hàng ngang (biểu tượng | nhãn + tên | mũi tên) để tên nhóm không rớt dòng */
-  .bg-nav { grid-template-columns: 1fr; gap: 10px; width: 100%; }
-  .bg-nav__it { grid-template-columns: auto 1fr auto; justify-items: start; gap: 2px 14px; padding: 14px 16px; text-align: left; }
-  .bg-nav__ico { grid-column: 1; grid-row: 1 / span 2; order: 0; }
-  .bg-nav__w, .bg-nav__t { grid-column: 2; }
-  .bg-nav .bg-nav__t { font-size: 17px; white-space: nowrap; }
-  .bg-nav__go { display: grid; grid-column: 3; grid-row: 1 / span 2; }
   .bg-dock { max-width: calc(100vw - 24px); }
   .bg-dock__it b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* điện thoại: dock chỉ còn biểu tượng */
   .bg-dock__it { gap: 6px; padding: 9px 12px 9px 10px; font-size: 12.5px; }
