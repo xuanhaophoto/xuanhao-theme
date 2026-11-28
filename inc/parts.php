@@ -14,7 +14,7 @@ function xh_part_header(string $dir = '', ?bool $home = null): void {
     // trang chủ: link mục trong trang cuộn mượt, không tải lại
     $h = str_replace('data-l href="/#', 'href="#', $h);
   } else {
-    $h = str_replace('data-l href="/#top" aria-label="Xuân Hào, về đầu trang"', 'data-l href="/" aria-label="Về trang chủ"', $h);
+    $h = str_replace('aria-label="Xuân Hào, về đầu trang"', 'aria-label="Về trang chủ"', $h);
     // mục menu của trang đang xem: theo đoạn đầu đường dẫn (portfolio/abc/ → portfolio/)
     $top = $dir === '' ? '' : strtok($dir, '/') . '/';
     if ($top !== '') $h = str_replace("data-l href=\"/$top\"", "aria-current=\"page\" data-l href=\"/$top\"", $h);

@@ -105,9 +105,14 @@ const ctx = { reduced, mobile, mm, lenis, viewfinder };
 
 // link nội bộ cuộn mượt qua Lenis
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]');
-  if (!a || !lenis) return;
-  const id = a.getAttribute('href');
+  const a = e.target.closest('a[href]');
+  if (!a || !lenis || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+  let id = a.getAttribute('href');
+  // logo / Home trỏ "/" (không đuôi #top): đang ở chính trang đó thì cuộn lên đầu, giữ địa chỉ sạch
+  if (!id.startsWith('#')) {
+    const u = new URL(a.href, location.href);
+    if (u.origin === location.origin && u.pathname === location.pathname && !u.hash && !u.search) id = '#top'; else return;
+  }
   const el = id === '#top' ? 0 : document.querySelector(id);
   if (el === null) return;
   e.preventDefault();
