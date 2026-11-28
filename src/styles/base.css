@@ -268,7 +268,7 @@ html.xh-in .loader__state b { --p: 1; }
 .btn__outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .btn__outline rect { width: calc(100% - 1.5px); height: calc(100% - 1.5px); fill: none; stroke: #2a2118; stroke-opacity: .35; stroke-width: 1; }
 .btn__outline { display: none; } /* viền đen bên trong nút Đặt lịch (từ thời nút vuông) — nút pill đã có viền riêng */
-.menu-btn { display: none; width: 44px; height: 44px; place-items: center; color: var(--label); }
+.menu-btn { display: none; width: 44px; height: 44px; place-items: center end; color: var(--label); } /* 3 thanh sát mép phải vùng bấm: cách mép màn bằng logo bên trái (anh chỉnh 2.12) */
 .menu-btn .burger { position: relative; width: 22px; height: 14px; } /* 3 thanh bằng nhau, đầu bo tròn, màu --label (nâu ấm / vàng trên nền tối), không khung nền (anh chỉnh 2.12); mở menu → ✕ */
 .menu-btn .burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: top .4s var(--ease), rotate .4s var(--ease), scale .3s var(--ease), opacity .2s; }
 .menu-btn .burger i:nth-child(1) { top: 0; }
