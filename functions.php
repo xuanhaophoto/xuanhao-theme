@@ -13,6 +13,7 @@ require __DIR__ . '/inc/pricing.php';  // Bảng giá
 require __DIR__ . '/inc/reviews.php';  // Cảm nhận khách hàng
 require __DIR__ . '/inc/portfolio.php'; // cỡ ảnh + EXIF
 require __DIR__ . '/inc/album.php';    // Portfolio dạng album + thể loại
+require __DIR__ . '/inc/pf-sync.php';  // Album → Đồng bộ từ máy (đưa thay đổi Portfolio lên host, không chép database)
 require __DIR__ . '/inc/resources.php'; // Tài nguyên: preset, font, brush… chia sẻ
 require __DIR__ . '/inc/podcast.php';  // Podcast: từng tập + trang /podcast/
 require __DIR__ . '/inc/sitemap.php';  // /sitemap.xml tự động
