@@ -10,7 +10,7 @@ import ftplib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deploy
 
-NOINDEX = b'Options -Indexes\n'  # chặn liệt kê thư mục
+NOINDEX = b''  # index.html rỗng: chặn liệt kê thư mục (an toàn hơn .htaccess "Options": host cấm override sẽ lỗi 500)
 
 
 def reconnect():
@@ -78,7 +78,7 @@ def main():
     for base in ('/anh-giao', remote):  # không cho liệt kê thư mục
         try:
             from io import BytesIO
-            ftp.storbinary(f'STOR {base}/.htaccess', BytesIO(NOINDEX))
+            ftp.storbinary(f'STOR {base}/index.html', BytesIO(NOINDEX))
         except ftplib.error_perm:
             pass
     for i, (r, l) in enumerate(todo, 1):
@@ -96,6 +96,12 @@ def main():
             sys.exit(f'Up không được {r} sau 5 lần')
         if i % 50 == 0:
             print(f'… {i}/{len(todo)}', flush=True)
+    # ảnh anh đã bỏ khỏi thư mục máy → xoá luôn trên host (không còn hiện trong lưới của khách)
+    gone = [f'{d}/{n}' for d in (remote + '/v', remote + '/t') for n in have.get(d, {}) if n not in ('.', '..') and f'{d}/{n}' not in want]
+    for r in gone:
+        try: ftp.delete(r)
+        except ftplib.error_perm: pass
+    if gone: print(f'Đã xoá {len(gone)} file thừa trên host')
     print(f'Xong: up {len(todo)} file. Link khách: https://xuanhaophoto.com/giao-anh/{token}/')
     ftp.quit()
 

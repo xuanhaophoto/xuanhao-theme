@@ -34,7 +34,9 @@ function xh_gallery_by_token(string $token): ?WP_Post {
 function xh_gallery_photos(string $token): array {
   if (!preg_match(XH_GALLERY_TOKEN_RE, $token)) return [];
   $out = [];
-  foreach (@scandir(xh_gallery_dir($token) . '/v') ?: [] as $f) if (preg_match('/\.jpe?g$/i', $f) && $f[0] !== '.') $out[] = $f;
+  $dir = xh_gallery_dir($token);
+  // chỉ ảnh có đủ bản xem (v/) + ảnh nhỏ (t/), tên UTF-8 hợp lệ (tên hỏng làm JSON của trang rỗng → cả trang không chạy)
+  foreach (@scandir("$dir/v") ?: [] as $f) if (preg_match('/\.jpe?g$/i', $f) && $f[0] !== '.' && mb_check_encoding($f, 'UTF-8') && is_file("$dir/t/$f")) $out[] = $f;
   natcasesort($out);
   return array_values($out);
 }
@@ -49,7 +51,7 @@ function xh_gallery_picks(int $id): array {
 add_action('add_meta_boxes_xh_gallery', function () {
   add_meta_box('xh_gallery_box', 'Thông tin bộ ảnh', function (WP_Post $p) {
     wp_nonce_field('xh_gallery_save', 'xh_gallery_nonce');
-    $m = fn($k, $d = '') => (string) (get_post_meta($p->ID, $k, true) ?: $d);
+    $m = function ($k, $d = '') use ($p) { $v = (string) get_post_meta($p->ID, $k, true); return $v === '' ? $d : $v; }; // '0' là giá trị thật, không phải trống
     $token = $m('token');
     $url = $token ? home_url("/giao-anh/$token/") : '';
     echo '<table class="form-table"><tbody>';
@@ -117,16 +119,22 @@ function xh_gallery_sizes(string $token, array $names): array {
 function xh_gallery_save_picks(WP_Post $g, array $picks) {
   $valid = array_flip(xh_gallery_photos((string) get_post_meta($g->ID, 'token', true)));
   $clean = [];
+  $bad = 0;
   foreach ($picks as $name => $note) {
     $name = (string) $name;
-    if (!isset($valid[$name])) return new WP_Error('ten_la', 'Ảnh không có trong bộ này', ['status' => 400]);
-    $clean[$name] = mb_substr(trim(wp_strip_all_tags((string) $note)), 0, 200);
+    if (!isset($valid[$name])) { $bad++; continue; } // ảnh không (còn) trong bộ → bỏ qua, không làm hỏng cả lần lưu
+    $clean[$name] = is_scalar($note) ? mb_substr(trim(wp_strip_all_tags((string) $note)), 0, 200) : '';
   }
+  if ($bad && !$clean && $picks) return new WP_Error('ten_la', 'Ảnh không có trong bộ này', ['status' => 400]);
   $quota = (int) get_post_meta($g->ID, 'quota', true);
   if ($quota > 0 && count($clean) > $quota) return new WP_Error('vuot_so_luong', "Chỉ được chọn tối đa $quota ảnh", ['status' => 403]);
-  update_post_meta($g->ID, 'picks', $clean);
-  delete_post_meta($g->ID, 'seen'); // có thay đổi mới → báo anh
-  return ['count' => count($clean)];
+  $changed = $clean !== xh_gallery_picks($g->ID);
+  if ($changed) {
+    update_post_meta($g->ID, 'picks', wp_slash($clean)); // wp_slash: giữ nguyên dấu \ trong ghi chú
+    delete_post_meta($g->ID, 'submitted_at'); // đổi lựa chọn sau khi gửi → thành nháp, khách phải bấm Gửi lại
+    delete_post_meta($g->ID, 'seen');
+  }
+  return ['count' => count($clean), 'ignored' => $bad, 'changed' => $changed];
 }
 
 // Bấm Gửi: đánh dấu + email báo anh.
@@ -136,17 +144,22 @@ function xh_gallery_submit(WP_Post $g) {
   $at = current_time('mysql');
   update_post_meta($g->ID, 'submitted_at', $at);
   delete_post_meta($g->ID, 'seen');
+  // chống ngập hộp thư: danh sách giống lần gửi trước → không gửi email nữa; tối đa 1 email / 2 phút / bộ ảnh
+  $hash = md5(wp_json_encode($picks));
+  if (get_post_meta($g->ID, 'mail_hash', true) === $hash || get_transient('xh_galmail_' . $g->ID)) return ['submitted_at' => $at, 'mailed' => false];
+  update_post_meta($g->ID, 'mail_hash', $hash);
+  set_transient('xh_galmail_' . $g->ID, 1, 120);
   $lines = [];
   foreach ($picks as $n => $note) $lines[] = $n . ($note !== '' ? "  — $note" : '');
   $body = 'Khách ' . $g->post_title . ' vừa gửi ' . count($picks) . " ảnh đã chọn:\n\n" . implode("\n", $lines)
     . "\n\nXem + copy tên file: " . admin_url("post.php?post={$g->ID}&action=edit");
   wp_mail(apply_filters('xh_gallery_notify_email', get_option('admin_email')), '[Giao ảnh] ' . $g->post_title . ' · ' . count($picks) . ' ảnh', $body);
-  return ['submitted_at' => $at];
+  return ['submitted_at' => $at, 'mailed' => true];
 }
 
 // giới hạn tần suất theo IP: tối đa 40 lần/phút
 function xh_gallery_rate_ok(): bool {
-  $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0');
+  $ip = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0');
   $k = 'xh_galrl_' . md5($ip);
   $n = (int) get_transient($k);
   if ($n >= 40) return false;
@@ -230,7 +243,8 @@ add_action('admin_post_xh_gallery_csv', function () {
   $o = fopen('php://output', 'w');
   fwrite($o, "\xEF\xBB\xBF"); // để Excel đọc đúng tiếng Việt
   fputcsv($o, ['file', 'note']);
-  foreach (xh_gallery_picks($id) as $n => $note) fputcsv($o, [$n, $note]);
+  $safe = fn($v) => preg_match('/^[=+\-@	]/', (string) $v) ? "'" . $v : $v; // chặn công thức Excel trong chữ khách gõ
+  foreach (xh_gallery_picks($id) as $n => $note) fputcsv($o, [$safe($n), $safe($note)]);
   exit;
 });
 
@@ -249,3 +263,8 @@ add_action('admin_menu', function () {
   if (!$n) return;
   foreach ($menu as &$m) if (($m[2] ?? '') === 'edit.php?post_type=xh_gallery') $m[0] .= " <span class=\"awaiting-mod\">$n</span>";
 }, 99);
+
+// xoá hẳn bộ ảnh (dọn Thùng rác) → xoá luôn thư mục ảnh trên host, không để ảnh mồ côi
+add_action('before_delete_post', function (int $id) {
+  if (get_post_type($id) === 'xh_gallery') xh_gallery_delete_dir((string) get_post_meta($id, 'token', true));
+});

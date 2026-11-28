@@ -49,6 +49,24 @@ t('gửi → có submitted_at + 1 email', is_array($r) && get_post_meta($id, 'su
 t('sau khi gửi vẫn lưu lại được', is_array(xh_gallery_save_picks($g, ['IMG_2.jpg' => ''])));
 t('xh_gallery_sizes đọc được (thiếu manifest → mặc định 3:2 vì file giả)', xh_gallery_sizes($token, ['IMG_2.jpg'])['IMG_2.jpg'] === [3, 2]);
 
+// --- sửa sau rà soát ---
+xh_gallery_save_picks($g, ['IMG_2.jpg' => '']);
+$r = xh_gallery_save_picks($g, ['IMG_10.jpg' => 'a\b', 'anh-da-xoa.jpg' => '']);
+t('lẫn tên lạ: lưu tên hợp lệ, bỏ tên lạ', is_array($r) && $r['ignored'] === 1 && array_keys(xh_gallery_picks($id)) === ['IMG_10.jpg']);
+t('ghi chú giữ dấu gạch chéo ngược', xh_gallery_picks($id)['IMG_10.jpg'] === 'a\b');
+t('ghi chú dạng mảng → rỗng, không lỗi', is_array(xh_gallery_save_picks($g, ['IMG_10.jpg' => ['x']])) && xh_gallery_picks($id)['IMG_10.jpg'] === '');
+$mails = 0;
+delete_post_meta($id, 'mail_hash'); delete_transient('xh_galmail_' . $id);
+xh_gallery_submit(get_post($id)); xh_gallery_submit(get_post($id));
+t('gửi 2 lần cùng danh sách → chỉ 1 email', $mails === 1);
+$r = xh_gallery_save_picks($g, ['IMG_2.jpg' => '']);
+t('đổi lựa chọn sau khi gửi → về nháp (xoá submitted_at)', $r['changed'] === true && get_post_meta($id, 'submitted_at', true) === '');
+$r = xh_gallery_save_picks($g, ['IMG_2.jpg' => '']);
+t('lưu lại y hệt → changed=false', $r['changed'] === false);
+@unlink("$dir/t/IMG_10.jpg");
+t('thiếu ảnh nhỏ t/ → không đưa vào danh sách', !in_array('IMG_10.jpg', xh_gallery_photos($token), true));
+file_put_contents("$dir/t/IMG_10.jpg", 'x');
+
 // --- Việc 5: danh sách cho anh + dọn ---
 t('xh_gallery_names_line bỏ đuôi, ngăn bằng dấu phẩy', xh_gallery_names_line(['IMG_1234.jpg' => '', 'IMG_1250.JPG' => 'x', 'Ảnh 01.jpg' => '']) === 'IMG_1234, IMG_1250, Ảnh 01');
 t('xh_gallery_delete_dir từ chối mã sai (../)', xh_gallery_delete_dir('../wp-content') === false && is_dir(ABSPATH . 'wp-content'));

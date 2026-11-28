@@ -15,16 +15,21 @@ import { justify } from './core/justify.js';
 import { createPfbox } from './core/pfbox.js';
 
 const { gsap, ScrollTrigger, lenis, reduced, tint } = initPfShell();
-const D = JSON.parse(document.getElementById('gl-data').textContent);
+let D;
+try { D = JSON.parse(document.getElementById('gl-data').textContent); } catch (e) { D = null; }
+if (!D) throw new Error('gl-data hỏng'); // trang vẫn xem được ảnh, chỉ không chọn được
 const items = D.photos;
 if (items.length) tint(items);
 
 // ---------- trạng thái chọn ----------
 const LS = 'xh-gal-' + D.token;
-const picks = new Map(Object.entries(D.picks || {}));
-try { // nháp trên máy chưa kịp gửi lên (mất mạng giữa chừng) thắng bản cũ trên máy chủ
+const has = new Set(items.map((p) => p.n));
+// chỉ giữ ảnh còn trong bộ (anh có thể đã gỡ/đổi tên ảnh sau khi khách chọn)
+const picks = new Map(Object.entries(D.picks || {}).filter(([k]) => has.has(k)));
+let pendingLocal = false;
+try { // nháp trên máy chưa kịp gửi lên (mất mạng giữa chừng) thắng bản cũ trên máy chủ, rồi đẩy lên ngay
   const ls = JSON.parse(localStorage.getItem(LS) || 'null');
-  if (ls && ls.dirty) { picks.clear(); Object.entries(ls.picks).forEach(([k, v]) => items.some((p) => p.n === k) && picks.set(k, v)); }
+  if (ls && ls.dirty) { picks.clear(); Object.entries(ls.picks).forEach(([k, v]) => has.has(k) && picks.set(k, v)); pendingLocal = true; }
 } catch (e) { /* bỏ qua */ }
 
 const grid = document.querySelector('.gl-grid');
@@ -61,9 +66,10 @@ function save(now = false) {
   keep(1);
   stateEl.textContent = 'Đang lưu…';
   clearTimeout(saveT);
+  // trả true/false: lưu được hay không (bấm Gửi phải biết để không báo "Đã gửi" khi máy chủ chưa có danh sách mới)
   const run = () => (saving = saving.then(() => post('picks', { picks: Object.fromEntries(picks) })
-    .then(() => { stateEl.textContent = 'Đã lưu ✓'; keep(0); })
-    .catch((e) => { stateEl.textContent = e.status === 403 ? 'Đã đủ số ảnh' : 'Chưa lưu được, đang giữ trên máy bạn'; })));
+    .then((j) => { stateEl.textContent = 'Đã lưu ✓'; keep(0); if (j.changed) { D.submitted = false; showDone(); } return true; })
+    .catch((e) => { stateEl.textContent = e.status === 403 ? 'Đã đủ số ảnh' : 'Chưa lưu được, đang giữ trên máy bạn'; return false; })));
   if (now) return run();
   saveT = setTimeout(run, 800);
 }
@@ -120,11 +126,12 @@ grid?.addEventListener('keydown', (e) => {
 });
 
 // ---------- gửi ----------
-const showDone = () => { doneEl.hidden = !D.submitted; };
+function showDone() { doneEl.hidden = !D.submitted; }
 sendBtn.addEventListener('click', async () => {
   sendBtn.disabled = true; stateEl.textContent = 'Đang gửi…';
   try {
-    clearTimeout(saveT); await save(true);
+    clearTimeout(saveT);
+    if (!(await save(true))) { sendBtn.disabled = picks.size === 0; return; } // lưu lỗi → không gửi
     await post('submit', {});
     D.submitted = true; showDone(); stateEl.textContent = 'Đã gửi ✓'; toast('Đã gửi cho Hào rồi nhé!');
   } catch (e) { stateEl.textContent = e.status === 400 ? 'Bạn chưa chọn ảnh nào' : 'Chưa gửi được, thử lại giúp mình nhé'; }
@@ -132,4 +139,5 @@ sendBtn.addEventListener('click', async () => {
 });
 
 paint(); showDone();
+if (pendingLocal) save(true); // nháp còn kẹt trên máy → đẩy lên máy chủ ngay
 document.fonts?.ready.then(() => { layout(); ScrollTrigger.refresh(); });

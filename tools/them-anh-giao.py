@@ -33,6 +33,9 @@ def main():
     srcs = sorted(f for f in os.listdir(folder) if re.search(r'\.jpe?g$', f, re.I) and os.path.isfile(os.path.join(folder, f)))
     if not srcs:
         sys.exit('Không thấy file JPG nào trong thư mục.')
+    bad = [f for f in srcs if '%' in f]
+    if bad:
+        sys.exit('Tên file có dấu % (ffmpeg hiểu nhầm): ' + ', '.join(bad[:5]) + ' — đổi tên rồi chạy lại.')
     names = {}
     for f in srcs:
         n = os.path.splitext(f)[0] + '.jpg'
