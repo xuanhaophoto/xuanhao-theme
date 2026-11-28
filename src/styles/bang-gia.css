@@ -208,6 +208,11 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
   .bg-hud--tr, .bg-hud--bl { display: none; }
   .bg-hud--tl { left: 14px; top: 12px; } .bg-hud--br { right: 14px; bottom: 12px; }
 }
+@media (max-width: 620px) { /* điện thoại: số nhỏ lại, tiêu đề nằm ngang cạnh số (canh giữa theo chiều dọc), mô tả dưới tiêu đề */
+  .bg-steps__list li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: center; }
+  .bg-steps__no { width: 40px; height: 40px; margin: 0; font-size: 13px; }
+  .bg-steps__list b, .bg-steps__list span:not(.bg-steps__no) { grid-column: 2; }
+}
 @media (max-width: 600px) {
   .bg-steps__list { grid-template-columns: 1fr; }
   .bg-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
