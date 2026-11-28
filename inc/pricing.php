@@ -266,7 +266,9 @@ function xh_pricing_groups(): void {
   $n = [];
   foreach (xh_plan_groups() as $g => $list) {
     [$id, $ico, $word, $svc] = XH_PRICING_GROUP_META[$g];
-    printf("    <section class=\"bg-group\" id=\"%s\">\n      <p class=\"bg-group__word\" aria-hidden=\"true\">%s</p>\n      <header class=\"bg-group__head\"><span class=\"bg-group__ico\" data-icon=\"%s\"></span><h2 class=\"bg-group__title\">%s</h2><i class=\"bg-group__rule\" aria-hidden=\"true\"></i></header>\n      <div class=\"plans\">\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
+    printf("    <section class=\"bg-group\" id=\"%s\">\n      <p class=\"bg-group__word\" aria-hidden=\"true\">%s</p>\n      <header class=\"bg-group__head\"><span class=\"bg-group__ico\" data-icon=\"%s\"></span><h2 class=\"bg-group__title\">%s</h2><i class=\"bg-group__rule\" aria-hidden=\"true\"></i></header>\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
+    if (count($list) > 1) echo "      <p class=\"pricing__swipe bg-group__swipe\" aria-hidden=\"true\">Vuốt ngang để xem thêm gói <i>→</i></p>\n"; // điện thoại: nhắc vuốt (CSS chỉ hiện ≤900px)
+    echo "      <div class=\"plans\">\n";
     foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '        ' . xh_plan_card($p, 'data-l href="/dat-lich/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '"') . "\n"; }
     echo "      </div>\n";
     if ($note = xh_pricing_items("note_$g")) echo '      <aside class="bg-note"><p class="bg-note__h"><span data-icon="spark"></span>Lưu ý</p><ul class="bg-note__list">' . xh_pricing_li($note) . "</ul></aside>\n";

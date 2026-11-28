@@ -40,7 +40,31 @@ export function initPricing(gsap, ScrollTrigger) {
     const n = p.children.length, w = step(p), first = Math.round(p.scrollLeft / w) + 1, per = Math.round((p.clientWidth + 1) / w) || 1;
     countEl.textContent = `${first}–${Math.min(first + per - 1, n)} / ${n}`;
     prev.disabled = p.scrollLeft < 4; next.disabled = p.scrollLeft > max - 4;
+    p.classList.toggle('is-more-l', !prev.disabled); p.classList.toggle('is-more-r', !next.disabled); // mép mờ báo còn gói (CSS)
   }
+  // máy tính: kéo chuột ngang để trượt thẻ (touchpad vuốt ngang thì trình duyệt tự lo)
+  panels.forEach((p) => {
+    let x0 = null, s0 = 0, dragged = false;
+    p.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button || p.scrollWidth <= p.clientWidth + 4) return;
+      x0 = e.clientX; s0 = p.scrollLeft; dragged = false;
+    });
+    addEventListener('pointermove', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (!dragged && Math.abs(dx) > 6) { dragged = true; p.classList.add('is-drag'); }
+      if (dragged) p.scrollLeft = s0 - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (x0 === null) return;
+      x0 = null;
+      if (!dragged) return;
+      const w = step(p), to = Math.round(p.scrollLeft / w) * w; // thả ra: bám về thẻ gần nhất
+      p.classList.remove('is-drag'); p.scrollTo({ left: to, behavior: 'smooth' });
+    });
+    p.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); // kéo xong không tính là bấm nút
+    p.addEventListener('dragstart', (e) => e.preventDefault());
+  });
   prev.addEventListener('click', () => panels[cur].scrollBy({ left: -step(panels[cur]), behavior: 'smooth' }));
   next.addEventListener('click', () => panels[cur].scrollBy({ left: step(panels[cur]), behavior: 'smooth' }));
   panels.forEach((p) => p.addEventListener('scroll', () => requestAnimationFrame(updateNav), { passive: true }));
