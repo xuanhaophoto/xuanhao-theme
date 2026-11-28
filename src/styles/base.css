@@ -274,8 +274,14 @@ html.xh-in .loader__state b { --p: 1; }
 .btn__outline rect { width: calc(100% - 1.5px); height: calc(100% - 1.5px); fill: none; stroke: #2a2118; stroke-opacity: .35; stroke-width: 1; }
 .btn__outline { display: none; } /* viền đen bên trong nút Đặt lịch (từ thời nút vuông) — nút pill đã có viền riêng */
 .menu-btn { display: none; width: 44px; height: 44px; place-items: center; color: var(--ink); }
-.menu-btn .ico { width: 30px; height: 30px; }
-.menu-btn .m-rot { transform-box: view-box; } /* xoay quanh tâm (12,12) của icon, không lệch */
+.menu-btn .burger { position: relative; width: 24px; height: 16px; } /* 3 gạch quen thuộc (anh chọn 2.12 thay lá khẩu); mở menu → ✕ */
+.menu-btn .burger i { position: absolute; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: top .35s var(--ease), rotate .35s var(--ease), width .35s var(--ease), opacity .2s; }
+.menu-btn .burger i:nth-child(1) { top: 0; width: 24px; }
+.menu-btn .burger i:nth-child(2) { top: 7px; width: 16px; }
+.menu-btn .burger i:nth-child(3) { top: 14px; width: 20px; }
+.menu-btn[aria-expanded="true"] .burger i:nth-child(1) { top: 7px; width: 24px; rotate: 45deg; }
+.menu-btn[aria-expanded="true"] .burger i:nth-child(2) { opacity: 0; width: 0; }
+.menu-btn[aria-expanded="true"] .burger i:nth-child(3) { top: 7px; width: 24px; rotate: -45deg; }
 .mobile-menu { position: fixed; inset: 0; z-index: 75; display: flex; flex-direction: column; padding: 84px calc(var(--gutter) + 8px) 28px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .mobile-menu[hidden] { display: none; }
 .mobile-menu__iris { position: fixed; inset: 0; width: 100%; height: 100%; }

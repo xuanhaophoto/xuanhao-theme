@@ -83,8 +83,7 @@ export function initHeader(gsap, ScrollTrigger, lenis) {
     btn.setAttribute('aria-expanded', String(open));
     header.classList.toggle('menu-open', open); // menu mở: header về chữ tối cho hợp nền menu (nút đóng không bị chìm)
     btn.setAttribute('aria-label', open ? t('Đóng menu') : t('Mở menu'));
-    // icon khẩu độ xoay quanh đúng tâm (12,12)
-    gsap.to(btn.querySelector('.m-rot'), { rotation: open ? 120 : 0, svgOrigin: '12 12', duration: 0.6, ease: 'power3.inOut', overwrite: true });
+    // icon 3 gạch → ✕: CSS theo aria-expanded (base.css .burger)
     if (open) {
       // tô mục đang xem (theo vạch cam trên menu máy tính)
       const cur = active;
