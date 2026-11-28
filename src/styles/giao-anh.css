@@ -31,7 +31,7 @@
 .gl-toast.is-on { opacity: 1; }
 
 /* khung xem ảnh lớn: nút Chọn + ô ghi chú */
-.gl-pick { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: var(--r-pill); color: #f4ebdc; box-shadow: inset 0 0 0 1px rgba(244,235,220,.3); font-weight: 600; font-size: var(--fs-label); letter-spacing: .08em; text-transform: uppercase; transition: background-color .25s, color .25s; }
+.gl-pick { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: var(--r-pill); color: #f4ebdc; box-shadow: inset 0 0 0 1px rgba(244,235,220,.3); font-family: var(--font); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; transition: background-color .25s, color .25s; } /* thanh trên khung xem dùng font mono (không đủ dấu tiếng Việt) → ép về Manrope */
 .gl-pick .ico { width: 18px; height: 18px; }
 .gl-pick i { font-style: normal; }
 .pfbox__top .gl-pick { margin-left: auto; }
