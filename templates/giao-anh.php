@@ -66,7 +66,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
 <?php endif; ?>
 <?php if ($photos): ?>
       <button class="gl-multi" type="button"><span data-icon="check"></span><i class="gl-lbl">Chọn nhiều ảnh</i></button>
-      <p class="gl-guide__hint">Hoặc giữ lâu một ảnh để bắt đầu chọn nhiều.<span class="gl-kbd"> Trên máy tính: giữ Shift để chọn cả dãy.</span></p>
+      <p class="gl-guide__hint">Hoặc giữ lâu một ảnh rồi kéo qua các ảnh khác để chọn nhanh.<span class="gl-kbd"><br>Trên máy tính: kéo chuột, hoặc giữ Shift để chọn cả dãy.</span></p>
 <?php endif; ?>
     </div>
 <?php if ($photos): ?>

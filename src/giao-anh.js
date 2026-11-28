@@ -235,7 +235,7 @@ function mark(i, shift) {
 }
 document.querySelector('.gl-multi')?.addEventListener('click', () => {
   setMulti(true);
-  toast('Chạm vào các ảnh để đánh dấu, rồi bấm Thích hoặc Bỏ thích.');
+  toast('Chạm từng ảnh, hoặc vuốt ngang qua nhiều ảnh để đánh dấu nhanh.');
 });
 selBar.querySelector('.gl-sel__done').addEventListener('click', () => setMulti(false));
 selLike.addEventListener('click', () => {
@@ -260,21 +260,82 @@ selClear.addEventListener('click', () => {
   picks.clear(); paint(); save(); setMulti(false); if (filterOn) applyFilter();
   toast(`Đã bỏ hết ${n} tim`, () => restore(old));
 });
-// giữ lâu 1 ảnh (cảm ứng) → vào chế độ chọn nhiều và đánh dấu ảnh đó
+// ---------- vuốt / kéo để đánh dấu cả dãy (như app Ảnh trên iPhone) ----------
+// • Ngoài chế độ chọn nhiều: GIỮ LÂU 1 ảnh (cảm ứng) → vào chế độ + đánh dấu ảnh đó, không nhấc tay mà kéo tiếp là đánh dấu cả dãy.
+// • Trong chế độ chọn nhiều: vuốt NGANG trước = bắt đầu đánh dấu (sau đó kéo lên/xuống thoải mái); vuốt DỌC trước = cuộn trang.
+//   Máy tính: kéo chuột. Bắt đầu từ ảnh đã đánh dấu thì kéo = BỎ đánh dấu. Kéo sát mép trên/dưới màn → tự cuộn.
 if (grid) {
-  let lp = null, sx = 0, sy = 0;
+  let lp = null, down = null, drag = null, raf = 0, lastX = 0, lastY = 0;
+  const visIdx = () => els.map((e, k) => (e.hidden ? -1 : k)).filter((k) => k > -1);
+  const itemAt = (x, y) => { const el = document.elementFromPoint(x, y)?.closest('.gl-item'); return el && grid.contains(el) ? +el.dataset.i : -1; };
+  // mép dưới vùng chọn = ngay trên thanh hành động (ngón tay đè lên thanh vẫn tính là ảnh sát trên thanh)
+  const edgeBot = () => (selBar.hidden ? innerHeight - 40 : selBar.getBoundingClientRect().top - 16);
+  const itemAtSafe = () => itemAt(lastX, Math.max(70, Math.min(lastY, edgeBot() - 8)));
+  function dragTo(i) {
+    if (!drag || i < 0) return;
+    const vis = visIdx(), a = vis.indexOf(drag.start), b = vis.indexOf(i);
+    if (a < 0 || b < 0) return;
+    const before = [...marks].join();
+    marks.clear(); drag.base.forEach((k) => marks.add(k));
+    vis.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((k) => (drag.mode === 'add' ? marks.add(k) : marks.delete(k)));
+    anchor = i;
+    if ([...marks].join() !== before) { navigator.vibrate?.(8); paintMarks(); }
+  }
+  function startDrag(i, mode) {
+    drag = { start: i, mode, base: new Set(marks) };
+    skipClick = true; grid.classList.add('is-dragging');
+    getSelection()?.removeAllRanges();
+    dragTo(i); paintMarks();
+  }
+  let lastT = 0;
+  function edgeScroll(t) { // kéo sát mép → trang tự cuộn, vẫn đánh dấu tiếp ảnh dưới ngón tay
+    raf = 0; if (!drag) { lastT = 0; return; }
+    const dt = lastT ? Math.min(3, (t - lastT) / 16.67) : 1; lastT = t; // tính theo thời gian thật (màn 60Hz hay 120Hz cùng tốc độ)
+    const top = 100, bot = edgeBot();
+    let v = 0;
+    if (lastY < top) v = -Math.ceil((top - lastY) / 8); else if (lastY > bot) v = Math.ceil((lastY - bot) / 8);
+    if (!v) { lastT = 0; return; }
+    v = Math.max(-10, Math.min(10, v)) * dt; // tối đa ~600px/giây: đủ nhanh mà mắt vẫn theo kịp
+    scrollTo(0, scrollY + v); lenis?.scrollTo(scrollY, { immediate: true }); // đồng bộ Lenis để nó không kéo trang về chỗ cũ
+    dragTo(itemAtSafe());
+    raf = requestAnimationFrame(edgeScroll);
+  }
+  function end() {
+    if (lp) { clearTimeout(lp); lp = null; }
+    down = null;
+    if (drag) { drag = null; grid.classList.remove('is-dragging'); cancelAnimationFrame(raf); raf = 0; setTimeout(() => { skipClick = false; }, 400); }
+  }
   grid.addEventListener('pointerdown', (e) => {
-    const it = e.target.closest('.gl-item'); if (!it || e.pointerType === 'mouse' || e.target.closest('.gl-heart, .gl-dl')) return;
-    sx = e.clientX; sy = e.clientY;
-    lp = setTimeout(() => { lp = null; skipClick = true; if (!multi) setMulti(true); mark(+it.dataset.i); navigator.vibrate?.(15); }, 480);
+    const it = e.target.closest('.gl-item');
+    if (!it || e.button > 0 || e.shiftKey || e.target.closest('.gl-dl') || (!multi && e.target.closest('.gl-heart'))) return;
+    const i = +it.dataset.i;
+    down = { x: e.clientX, y: e.clientY, i, type: e.pointerType };
+    lastX = e.clientX; lastY = e.clientY;
+    if (e.pointerType !== 'mouse') lp = setTimeout(() => { // giữ lâu
+      lp = null;
+      if (!multi) { setMulti(true); startDrag(i, 'add'); } else startDrag(i, marks.has(i) ? 'remove' : 'add');
+      navigator.vibrate?.(15);
+    }, 450);
   });
-  const cancel = () => { if (lp) { clearTimeout(lp); lp = null; } };
-  grid.addEventListener('pointermove', (e) => { if (lp && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => grid.addEventListener(ev, cancel));
+  addEventListener('pointermove', (e) => {
+    lastX = e.clientX; lastY = e.clientY;
+    if (drag) { dragTo(itemAtSafe()); if (!raf) raf = requestAnimationFrame(edgeScroll); return; }
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (lp && Math.hypot(dx, dy) > 8) { clearTimeout(lp); lp = null; }
+    if (!multi) return;
+    if (down.type === 'mouse' ? Math.hypot(dx, dy) > 6 : Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) startDrag(down.i, marks.has(down.i) ? 'remove' : 'add');
+    else if (down.type !== 'mouse' && Math.abs(dy) > 10) down = null; // vuốt dọc trước = cuộn trang
+  }, { passive: true });
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  // đang kéo chọn mà ngón tay đi dọc: chặn trang cuộn (ảnh dưới ngón tay mới được đánh dấu)
+  grid.addEventListener('touchmove', (e) => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
   // Shift + bấm: trình duyệt tự bôi đen (màu cam) cả vùng giữa 2 lần bấm → chặn ngay từ lúc nhấn chuột
   grid.addEventListener('mousedown', (e) => { if (e.shiftKey || multi) e.preventDefault(); });
   grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gl-item')) e.preventDefault(); }); // không bật menu "Lưu ảnh" khi giữ lâu
 }
+
 
 grid?.addEventListener('click', (e) => {
   const it = e.target.closest('.gl-item'); if (!it) return;
