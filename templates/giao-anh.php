@@ -44,7 +44,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
   <section class="gl-hero" data-dark>
     <p class="gl-hero__label">Giao ảnh · Xuân Hào</p>
     <h1 class="gl-hero__title"><?php echo esc_html($g->post_title); ?></h1>
-    <p class="gl-hero__sub">Bấm ♥ vào những tấm bạn thích, xong bấm "Gửi cho Hào".<?php if ($quota): ?><br>Bạn được chọn tối đa <b><?php echo $quota; ?></b> ảnh.<?php endif; ?></p>
+    <p class="gl-hero__sub">Bấm ♥ vào những tấm bạn thích,<br>xong bấm "Gửi cho Hào".<?php if ($quota): ?><br>Gói của bạn gồm <b><?php echo $quota; ?></b> ảnh.<br>Thích thêm vẫn chọn được,<br>ảnh ngoài gói Hào sẽ báo phí riêng.<?php endif; ?></p>
 <?php if ($allowDl): ?>
     <p class="gl-hero__hint">Muốn lấy ngay để đăng, bấm biểu tượng tải ở góc mỗi ảnh.</p>
 <?php endif; ?>
@@ -70,7 +70,8 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
 <?php endif; ?>
 
     <div class="gl-bar" role="region" aria-label="Danh sách ảnh đã chọn">
-      <p class="gl-bar__count"><b>0</b><?php echo $quota ? ' / ' . $quota : ''; ?> ảnh đã chọn <span class="gl-bar__state" aria-live="polite"></span></p>
+      <p class="gl-bar__count"><b>0</b><?php echo $quota ? ' / ' . $quota : ''; ?> ảnh đã chọn<span class="gl-bar__over" hidden></span> <span class="gl-bar__state" aria-live="polite"></span></p>
+      <button class="gl-bar__filter" type="button" aria-pressed="false"><span data-icon="heart"></span><i>Xem ảnh đã chọn</i></button>
       <button class="btn btn--solid gl-bar__send" type="button"><span data-icon="send"></span>Gửi cho Hào</button>
     </div>
     <p class="gl-done" hidden>Đã gửi cho Hào rồi nhé, cảm ơn bạn! Bạn vẫn đổi ý được, chọn lại rồi bấm Gửi lần nữa.</p>

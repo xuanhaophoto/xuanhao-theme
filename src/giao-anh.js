@@ -45,8 +45,16 @@ const toast = (msg) => {
   t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('is-on'), 2600);
 };
 
+const overEl = document.querySelector('.gl-bar__over');
+const filterBtn = document.querySelector('.gl-bar__filter');
+let filterOn = false; // true = lưới chỉ hiện ảnh đã chọn
+
 function paint() {
   countEl.textContent = picks.size;
+  const over = D.quota ? Math.max(0, picks.size - D.quota) : 0;
+  overEl.hidden = !over; overEl.textContent = over ? ` · ${over} ảnh ngoài gói` : '';
+  filterBtn.disabled = picks.size === 0 && !filterOn;
+  filterBtn.style.opacity = filterBtn.disabled ? '.5' : '';
   els.forEach((el, i) => {
     const on = picks.has(items[i].n);
     el.classList.toggle('is-picked', on);
@@ -69,7 +77,7 @@ function save(now = false) {
   // trả true/false: lưu được hay không (bấm Gửi phải biết để không báo "Đã gửi" khi máy chủ chưa có danh sách mới)
   const run = () => (saving = saving.then(() => post('picks', { picks: Object.fromEntries(picks) })
     .then((j) => { stateEl.textContent = 'Đã lưu ✓'; keep(0); if (j.changed) { D.submitted = false; showDone(); } return true; })
-    .catch((e) => { stateEl.textContent = e.status === 403 ? 'Đã đủ số ảnh' : 'Chưa lưu được, đang giữ trên máy bạn'; return false; })));
+    .catch(() => { stateEl.textContent = 'Chưa lưu được, đang giữ trên máy bạn'; return false; })));
   if (now) return run();
   saveT = setTimeout(run, 800);
 }
@@ -77,10 +85,12 @@ function save(now = false) {
 function toggle(name) {
   if (picks.has(name)) picks.delete(name);
   else {
-    if (D.quota && picks.size >= D.quota) { toast(`Bạn đã chọn đủ ${D.quota} ảnh. Bỏ bớt một tấm để chọn tấm khác nhé.`); return false; }
     picks.set(name, '');
+    // giới hạn mềm: vẫn cho chọn, chỉ nhắc 1 lần khi vừa vượt gói
+    if (D.quota && picks.size === D.quota + 1) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói. Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
   }
   paint(); save();
+  if (filterOn) applyFilter(); // đang xem ảnh đã chọn mà bỏ tim → ảnh đó rời khỏi lưới
   return true;
 }
 
@@ -88,11 +98,29 @@ function toggle(name) {
 const R = Math.round;
 function layout() {
   if (!grid || !els.length) return;
+  const vis = els.filter((e) => !e.hidden);
   const W = grid.clientWidth, H = W < 768 ? 200 : 300, gap = W < 600 ? 4 : 8;
-  const { boxes, height } = justify(els.map((e) => +e.dataset.w / +e.dataset.h || 1.5), W, H, gap);
+  const { boxes, height } = justify(vis.map((e) => +e.dataset.w / +e.dataset.h || 1.5), W, H, gap);
   grid.style.height = R(height) + 'px';
-  els.forEach((el, i) => gsap.set(el, { x: R(boxes[i].x), y: R(boxes[i].y), width: R(boxes[i].w), height: R(boxes[i].h) }));
+  vis.forEach((el, i) => gsap.set(el, { x: R(boxes[i].x), y: R(boxes[i].y), width: R(boxes[i].w), height: R(boxes[i].h) }));
 }
+
+// ---------- lọc: xem lại ảnh đã chọn ----------
+function applyFilter() {
+  if (filterOn && picks.size === 0) filterOn = false; // bỏ hết tim → tự về xem tất cả
+  els.forEach((el, i) => { el.hidden = filterOn && !picks.has(items[i].n); });
+  filterBtn.setAttribute('aria-pressed', String(filterOn));
+  filterBtn.classList.toggle('is-on', filterOn);
+  filterBtn.querySelector('i').textContent = filterOn ? 'Xem tất cả ảnh' : 'Xem ảnh đã chọn';
+  layout(); ScrollTrigger.refresh(); paint();
+}
+filterBtn.addEventListener('click', () => {
+  if (!grid) return;
+  filterOn = !filterOn; applyFilter();
+  const top = grid.getBoundingClientRect().top + scrollY - 90;
+  if (scrollY > top) lenis ? lenis.scrollTo(top, { duration: 0.8 }) : scrollTo({ top, behavior: 'smooth' });
+});
+const visibleItems = () => els.map((e, i) => (e.hidden ? null : items[i])).filter(Boolean);
 if (grid) { grid.classList.add('is-js'); layout(); }
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); ScrollTrigger.refresh(); }, 150); });
@@ -118,11 +146,12 @@ grid?.addEventListener('click', (e) => {
   const it = e.target.closest('.gl-item'); if (!it) return;
   if (e.target.closest('.gl-dl')) return; // để trình duyệt tải
   if (e.target.closest('.gl-heart')) { e.preventDefault(); toggle(items[+it.dataset.i].n); return; }
-  box.open(items, +it.dataset.i);
+  const vis = visibleItems(); // đang lọc → khung xem chỉ lướt qua ảnh đã chọn
+  box.open(vis, vis.indexOf(items[+it.dataset.i]));
 });
 grid?.addEventListener('keydown', (e) => {
   const it = e.target.closest('.gl-item'); if (!it || e.target !== it) return;
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.open(items, +it.dataset.i); }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const vis = visibleItems(); box.open(vis, vis.indexOf(items[+it.dataset.i])); }
 });
 
 // ---------- gửi ----------

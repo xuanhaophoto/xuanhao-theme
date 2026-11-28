@@ -58,7 +58,7 @@ add_action('add_meta_boxes_xh_gallery', function () {
     echo '<tr><th>Link gửi khách</th><td>' . ($token
       ? '<input type="text" readonly class="large-text" id="xh-gal-url" value="' . esc_attr($url) . '" onclick="this.select()"> <button type="button" class="button" onclick="navigator.clipboard.writeText(document.getElementById(\'xh-gal-url\').value);this.textContent=\'Đã copy\'">Copy</button>'
       : '<em>Bấm "Đăng" để tạo link riêng cho khách.</em>') . '</td></tr>';
-    echo '<tr><th><label for="xh_quota">Số ảnh khách được chọn</label></th><td><input type="number" min="0" id="xh_quota" name="xh_quota" value="' . esc_attr($m('quota', '0')) . '"> <span class="description">0 = không giới hạn</span></td></tr>';
+    echo '<tr><th><label for="xh_quota">Số ảnh trong gói</label></th><td><input type="number" min="0" id="xh_quota" name="xh_quota" value="' . esc_attr($m('quota', '0')) . '"> <span class="description">Số ảnh trong gói (0 = không giới hạn). Khách vẫn chọn thêm được; ảnh vượt số này hiện "ngoài gói" để anh báo phí.</span></td></tr>';
     echo '<tr><th><label for="xh_drive">Link tải ảnh gốc (Google Drive)</label></th><td><input type="url" class="large-text" id="xh_drive" name="xh_drive" value="' . esc_attr($m('drive_url')) . '"><p class="description">Để trống thì nút "Tải ảnh gốc" ẩn. Dán link sau khi khách chốt hoặc thanh toán.</p></td></tr>';
     $allow = $p->post_status === 'auto-draft' || $m('allow_dl', '1') === '1';
     echo '<tr><th>Tải bản web</th><td><label><input type="checkbox" name="xh_allow_dl" value="1"' . ($allow ? ' checked' : '') . '> Cho khách tải từng ảnh (bản 1920px)</label></td></tr>';
@@ -93,7 +93,8 @@ add_action('manage_xh_gallery_posts_custom_column', function ($col, $id) {
   if ($col === 'xh_n') echo $token ? count(xh_gallery_photos($token)) : '—';
   if ($col === 'xh_picked') {
     $n = count(xh_gallery_picks($id)); $at = (string) get_post_meta($id, 'submitted_at', true);
-    echo $at ? '<b style="color:#2e7d32">' . $n . ' ảnh · đã gửi</b>' : ($n ? $n . ' ảnh (nháp)' : '—');
+    $ov = xh_gallery_over($id, $n);
+    echo ($at ? '<b style="color:#2e7d32">' . $n . ' ảnh · đã gửi</b>' : ($n ? $n . ' ảnh (nháp)' : '—')) . ($ov ? ' <b style="color:#b32d2e">+' . $ov . ' ngoài gói</b>' : '');
   }
   if ($col === 'xh_exp') echo esc_html((string) get_post_meta($id, 'expires', true) ?: '—');
   if ($col === 'xh_link' && $token) echo '<a href="' . esc_url(home_url("/giao-anh/$token/")) . '" target="_blank">Mở trang khách</a>';
@@ -126,15 +127,21 @@ function xh_gallery_save_picks(WP_Post $g, array $picks) {
     $clean[$name] = is_scalar($note) ? mb_substr(trim(wp_strip_all_tags((string) $note)), 0, 200) : '';
   }
   if ($bad && !$clean && $picks) return new WP_Error('ten_la', 'Ảnh không có trong bộ này', ['status' => 400]);
-  $quota = (int) get_post_meta($g->ID, 'quota', true);
-  if ($quota > 0 && count($clean) > $quota) return new WP_Error('vuot_so_luong', "Chỉ được chọn tối đa $quota ảnh", ['status' => 403]);
+  // giới hạn MỀM (anh chọn 29.11): khách chọn quá số ảnh của gói vẫn được, ảnh ngoài gói anh báo phí riêng
   $changed = $clean !== xh_gallery_picks($g->ID);
   if ($changed) {
     update_post_meta($g->ID, 'picks', wp_slash($clean)); // wp_slash: giữ nguyên dấu \ trong ghi chú
     delete_post_meta($g->ID, 'submitted_at'); // đổi lựa chọn sau khi gửi → thành nháp, khách phải bấm Gửi lại
     delete_post_meta($g->ID, 'seen');
   }
-  return ['count' => count($clean), 'ignored' => $bad, 'changed' => $changed];
+  return ['count' => count($clean), 'ignored' => $bad, 'changed' => $changed, 'over' => xh_gallery_over($g->ID, count($clean))];
+}
+
+// số ảnh khách chọn vượt gói (0 nếu không giới hạn hoặc chưa vượt)
+function xh_gallery_over(int $id, ?int $count = null): int {
+  $q = (int) get_post_meta($id, 'quota', true);
+  $n = $count ?? count(xh_gallery_picks($id));
+  return $q > 0 ? max(0, $n - $q) : 0;
 }
 
 // Bấm Gửi: đánh dấu + email báo anh.
@@ -149,11 +156,12 @@ function xh_gallery_submit(WP_Post $g) {
   if (get_post_meta($g->ID, 'mail_hash', true) === $hash || get_transient('xh_galmail_' . $g->ID)) return ['submitted_at' => $at, 'mailed' => false];
   update_post_meta($g->ID, 'mail_hash', $hash);
   set_transient('xh_galmail_' . $g->ID, 1, 120);
-  $lines = [];
-  foreach ($picks as $n => $note) $lines[] = $n . ($note !== '' ? "  — $note" : '');
-  $body = 'Khách ' . $g->post_title . ' vừa gửi ' . count($picks) . " ảnh đã chọn:\n\n" . implode("\n", $lines)
+  $lines = []; $q = (int) get_post_meta($g->ID, 'quota', true); $i = 0;
+  foreach ($picks as $n => $note) $lines[] = $n . ($q > 0 && ++$i > $q ? '  [ngoài gói]' : '') . ($note !== '' ? "  — $note" : '');
+  $over = xh_gallery_over($g->ID, count($picks));
+  $body = 'Khách ' . $g->post_title . ' vừa gửi ' . count($picks) . ' ảnh đã chọn' . ($over ? " (gói $q ảnh, THÊM $over ảnh ngoài gói)" : '') . ":\n\n" . implode("\n", $lines)
     . "\n\nXem + copy tên file: " . admin_url("post.php?post={$g->ID}&action=edit");
-  wp_mail(apply_filters('xh_gallery_notify_email', get_option('admin_email')), '[Giao ảnh] ' . $g->post_title . ' · ' . count($picks) . ' ảnh', $body);
+  wp_mail(apply_filters('xh_gallery_notify_email', get_option('admin_email')), '[Giao ảnh] ' . $g->post_title . ' · ' . count($picks) . ' ảnh' . ($over ? " (+$over ngoài gói)" : ''), $body);
   return ['submitted_at' => $at, 'mailed' => true];
 }
 
@@ -215,13 +223,14 @@ add_action('add_meta_boxes_xh_gallery', function () {
     $at = (string) get_post_meta($p->ID, 'submitted_at', true);
     update_post_meta($p->ID, 'seen', '1'); // anh đã xem → hết số "mới"
     if (!$picks) { echo '<p>Khách chưa chọn ảnh nào.</p>'; return; }
-    echo '<p>' . ($at ? '<b style="color:#2e7d32">Đã gửi lúc ' . esc_html(date_i18n('d/m/Y H:i', strtotime($at))) . '</b>' : '<b>Chưa bấm Gửi</b> (đây là bản nháp khách đang chọn)') . ' · ' . count($picks) . ' ảnh</p>';
+    echo '<p>' . ($at ? '<b style="color:#2e7d32">Đã gửi lúc ' . esc_html(date_i18n('d/m/Y H:i', strtotime($at))) . '</b>' : '<b>Chưa bấm Gửi</b> (đây là bản nháp khách đang chọn)') . ' · ' . count($picks) . ' ảnh' . (($ov = xh_gallery_over($p->ID, count($picks))) ? ' · <b style="color:#b32d2e">' . $ov . ' ảnh ngoài gói</b> (gói ' . (int) get_post_meta($p->ID, 'quota', true) . ' ảnh, tính theo thứ tự khách chọn)' : '') . '</p>';
     $line = xh_gallery_names_line($picks);
     echo '<p><input type="text" readonly class="large-text" id="xh-gal-names" value="' . esc_attr($line) . '" onclick="this.select()"></p>';
     echo '<p><button type="button" class="button button-primary" onclick="navigator.clipboard.writeText(document.getElementById(\'xh-gal-names\').value);this.textContent=\'Đã copy ✓\'">Copy tên file</button> ';
     echo '<a class="button" href="' . esc_url(wp_nonce_url(admin_url("admin-post.php?action=xh_gallery_csv&id={$p->ID}"), "xh_gallery_csv_{$p->ID}")) . '">Tải CSV</a></p>';
     echo '<table class="widefat striped"><thead><tr><th style="width:40%">Tên file</th><th>Ghi chú của khách</th></tr></thead><tbody>';
-    foreach ($picks as $n => $note) echo '<tr><td><code>' . esc_html($n) . '</code></td><td>' . esc_html($note) . '</td></tr>';
+    $q = (int) get_post_meta($p->ID, 'quota', true); $i = 0;
+    foreach ($picks as $n => $note) echo '<tr><td><code>' . esc_html($n) . '</code>' . ($q > 0 && ++$i > $q ? ' <b style="color:#b32d2e">ngoài gói</b>' : '') . '</td><td>' . esc_html($note) . '</td></tr>';
     echo '</tbody></table>';
   }, 'xh_gallery', 'normal', 'default');
   add_meta_box('xh_gallery_clean', 'Dọn bộ ảnh', function (WP_Post $p) {

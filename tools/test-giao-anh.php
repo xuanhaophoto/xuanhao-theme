@@ -3,8 +3,8 @@
 // In PASS/FAIL từng ý, cuối cùng báo tổng. Tự dọn dữ liệu thử.
 if (!defined('ABSPATH')) exit;
 
-$fails = 0;
-function t(string $name, bool $ok): void { global $fails; echo ($ok ? 'PASS ' : 'FAIL ') . $name . "\n"; if (!$ok) $fails++; }
+$GLOBALS['xh_fails'] = 0; // wp eval-file chạy trong hàm → biến "toàn cục" phải qua $GLOBALS
+function t(string $name, bool $ok): void { echo ($ok ? 'PASS ' : 'FAIL ') . $name . "\n"; if (!$ok) $GLOBALS['xh_fails']++; }
 
 $token = 'testtoken001';
 $dir = ABSPATH . 'anh-giao/' . $token;
@@ -38,7 +38,8 @@ t('lưu picks hợp lệ', is_array($r) && $r['count'] === 1 && xh_gallery_picks
 t('tên lạ ../../wp-config.php → 400', ($e = xh_gallery_save_picks($g, ['../../wp-config.php' => ''])) instanceof WP_Error && $e->get_error_data()['status'] === 400);
 t('khác hoa/thường img_1.jpg → 400', xh_gallery_save_picks($g, ['img_1.jpg' => '']) instanceof WP_Error);
 t('tên lạ không làm mất picks cũ', xh_gallery_picks($id) === ['IMG_2.jpg' => 'làm da mịn']);
-t('vượt quota=2 (3 tên) → 403', ($e = xh_gallery_save_picks($g, ['IMG_2.jpg' => '', 'IMG_10.jpg' => '', 'img_1.JPG' => ''])) instanceof WP_Error && $e->get_error_data()['status'] === 403);
+t('vượt gói quota=2 (3 tên) → vẫn lưu, over=1', is_array($r = xh_gallery_save_picks($g, ['IMG_2.jpg' => '', 'IMG_10.jpg' => '', 'img_1.JPG' => ''])) && $r['count'] === 3 && $r['over'] === 1);
+t('xh_gallery_over đúng', xh_gallery_over($id) === 1);
 $r = xh_gallery_save_picks($g, ['Ảnh 01.jpg' => str_repeat('a', 300)]);
 t('tên có dấu/dấu cách OK + ghi chú cắt 200', is_array($r) && mb_strlen(xh_gallery_picks($id)['Ảnh 01.jpg']) === 200);
 $mails = 0; add_filter('pre_wp_mail', function () use (&$mails) { $mails++; return true; });
@@ -78,4 +79,5 @@ wp_delete_post($id, true);
 foreach (glob("$dir/{v,t}/{*,.*}", GLOB_BRACE) ?: [] as $f) if (is_file($f)) @unlink($f);
 @rmdir("$dir/v"); @rmdir("$dir/t"); @rmdir($dir);
 
+$fails = $GLOBALS['xh_fails'];
 echo $fails ? "\n$fails LỖI\n" : "\nTẤT CẢ ĐẠT\n";
