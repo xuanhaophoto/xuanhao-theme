@@ -76,7 +76,7 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
         <form class="dl-form" action="/send.php" method="post" novalidate>
           <!-- Bước 1 -->
           <div class="dl-step" data-step="1">
-            <h2 class="dl-step__title" tabindex="-1">Bạn cần mình giúp gì?</h2>
+            <h2 class="dl-step__title" tabindex="-1">Bạn đang tìm dịch vụ nào?</h2>
             <div class="svc dl-svc" role="radiogroup">
 <?php foreach ($svcs as $k => [$ico, $name, $hint]): ?>
               <label class="svc__tile"><input type="radio" name="service" value="<?php echo $k; ?>" /><span data-icon="<?php echo $ico; ?>"></span><b><?php echo $name; ?></b><small><?php echo $hint; ?></small></label>
