@@ -140,7 +140,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
 .bg-tile__d { font-size: var(--fs-small); line-height: 1.65; color: var(--ink-2); max-width: 24em; text-wrap: pretty; }
 
 /* ---------- 4. Quy trình: vạch chạy theo cuộn, số bước sáng cam khi vạch chạm tới ---------- */
-.bg-steps__list { --p: 0; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
+.bg-steps__list { --p: 0; position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
 .bg-steps__list::before, .bg-steps__list::after { content: ''; position: absolute; top: 27px; left: 28px; right: 28px; height: 2px; }
 .bg-steps__list::before { background: repeating-linear-gradient(90deg, rgba(42,33,24,.22) 0 6px, transparent 6px 12px); }
 .bg-steps__list::after { background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--p)); }
