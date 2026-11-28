@@ -268,9 +268,9 @@ function xh_pricing_groups(): void {
     [$id, $ico, $word, $svc] = XH_PRICING_GROUP_META[$g];
     printf("    <section class=\"bg-group\" id=\"%s\">\n      <p class=\"bg-group__word\" aria-hidden=\"true\">%s</p>\n      <header class=\"bg-group__head\"><span class=\"bg-group__ico\" data-icon=\"%s\"></span><h2 class=\"bg-group__title\">%s</h2><i class=\"bg-group__rule\" aria-hidden=\"true\"></i></header>\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
     if (count($list) > 1) echo "      <p class=\"pricing__swipe bg-group__swipe\" aria-hidden=\"true\">Vuốt ngang để xem thêm gói <i>→</i></p>\n"; // điện thoại: nhắc vuốt (CSS chỉ hiện ≤900px)
-    echo "      <div class=\"plans\">\n";
+    echo "      <div class=\"bg-group__rail\">\n      <div class=\"plans\">\n";
     foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '        ' . xh_plan_card($p, 'data-l href="/dat-lich/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '"') . "\n"; }
-    echo "      </div>\n";
+    echo "      </div>\n      <div class=\"pricing__nav\" hidden><button class=\"pricing__arr pricing__arr--prev\" type=\"button\" aria-label=\"Gói trước\"><span data-icon=\"arrow\"></span></button><span class=\"pricing__count\"></span><button class=\"pricing__arr\" type=\"button\" aria-label=\"Gói sau\"><span data-icon=\"arrow\"></span></button></div>\n      </div>\n"; // máy tính: nút ‹ › hai bên (core/plan-rail.js)
     if ($note = xh_pricing_items("note_$g")) echo '      <aside class="bg-note"><p class="bg-note__h"><span data-icon="spark"></span>Lưu ý</p><ul class="bg-note__list">' . xh_pricing_li($note) . "</ul></aside>\n";
     echo "    </section>\n";
   }

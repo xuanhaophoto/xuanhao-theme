@@ -241,4 +241,11 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
   .bg-group .plan { flex: 0 0 min(62%, 360px); scroll-snap-align: start; }
   .bg-group__swipe { display: flex; justify-content: center; margin: -18px 0 -10px; }
 }
-@media (max-width: 560px) { .bg-group .plan { flex-basis: 84%; } }
+@media (max-width: 560px) { .bg-group .plan { flex-basis: calc(100vw - 2 * var(--pad-x) - 16px); } } /* điện thoại: chỉ hé mép thẻ kế */
+/* ---------- Máy tính (>900px): mỗi nhóm 1 hàng 3 thẻ, trượt bằng nút ‹ › hai bên giữa thẻ như trang chủ (anh chọn 2.12) — core/plan-rail.js ---------- */
+.bg-group__rail { position: relative; }
+@media (min-width: 901px) {
+  .bg-group .plans, .bg-group .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); width: 100%; margin: 0; padding: 26px 2px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .bg-group .plans::-webkit-scrollbar { display: none; }
+  .bg-group .plan { flex: 0 0 calc((100% - 2 * var(--pg)) / 3); scroll-snap-align: start; }
+}

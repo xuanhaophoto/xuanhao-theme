@@ -19,6 +19,7 @@ import { initCursor } from './core/cursor.js';
 import { initSubpage } from './core/subpage.js';
 import { initCurtain } from './core/curtain.js';
 import { countUp } from './core/motion.js';
+import { railNav } from './core/plan-rail.js';
 import { initLightBg } from './core/lightbg.js';
 import { initViewfinder, viewfinder } from './core/viewfinder.js';
 
@@ -228,3 +229,6 @@ document.querySelectorAll('.bg-faq__item').forEach((d) => {
     }
   });
 });
+
+// máy tính: mỗi nhóm gói trượt ngang bằng nút ‹ › (điện thoại vuốt, nút tự ẩn)
+document.querySelectorAll('.bg-group__rail').forEach((r) => railNav(r.querySelector('.plans'), r.querySelector('.pricing__nav')));

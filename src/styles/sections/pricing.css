@@ -81,7 +81,7 @@
   .pricing__swipe { display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 -14px; font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--label); white-space: nowrap; }
   .pricing__swipe i { font-style: normal; animation: pr-swipe 1.8s var(--ease) infinite; }
 }
-@media (max-width: 560px) { .pricing__panels .plan { flex-basis: 84%; } }
+@media (max-width: 560px) { .pricing__panels .plan { flex-basis: calc(100vw - 2 * var(--pad-x) - 16px); } } /* điện thoại: thẻ gần đầy màn, chỉ hé mép thẻ kế (anh chỉnh 2.12) */
 @keyframes pr-swipe { 0%, 100% { translate: 0 0; } 50% { translate: 6px 0; } }
 @media (prefers-reduced-motion: reduce) { .pricing__swipe i { animation: none; } }
 
@@ -99,13 +99,9 @@
   .pricing__panels .plans::-webkit-scrollbar { display: none; }
   .pricing__panels .plans[hidden] { display: none !important; }
   .pricing__panels .plan { flex: 0 0 calc((100% - 2 * var(--pg)) / 3); scroll-snap-align: start; }
-  /* hướng C (anh chọn 2.12): tab trên 3 gói thì HÉ thẻ thứ 4 ở mép phải + mép mờ dần; nút ‹ › hai bên, giữa chiều cao thẻ; kéo chuột/touchpad để trượt */
+  /* nút ‹ › hai bên, giữa chiều cao thẻ, đủ 3 thẻ không hé (anh chỉnh 2.12); kéo chuột/touchpad để trượt — core/plan-rail.js */
   .pricing__panels { position: relative; }
-  .pricing__panels .plans:has(> .plan:nth-child(4)) .plan { flex-basis: calc((100% - 3 * var(--pg)) / 3.22); }
-  .pricing__panels .plans { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); transition: --fl .3s, --fr .3s; }
-  .pricing__panels .plans.is-more-r { --fr: 120px; }
-  .pricing__panels .plans.is-more-l { --fl: 120px; }
-  .pricing__panels .plans.is-drag { scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+  .plans.is-drag { scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
   .pricing__nav { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
   .pricing__arr { position: absolute; top: 50%; margin-top: -24px; pointer-events: auto; }
   .pricing__arr--prev { left: calc(-1 * min(48px + clamp(12px, 1.6vw, 28px), var(--pad-x) - 10px)); } /* màn hẹp không đủ lề: nút đè nhẹ lên mép thẻ, không tràn màn */
@@ -113,8 +109,5 @@
   .pricing__arr:disabled { opacity: 0; pointer-events: none; }
   .pricing__count { position: absolute; right: 2px; top: -14px; min-width: 0; font-size: var(--fs-label); letter-spacing: .08em; }
 }
-@media (min-width: 901px) and (max-width: 1100px) { .pricing__panels .plans:has(> .plan:nth-child(4)) .plan { flex-basis: calc((100% - 2 * var(--pg)) / 2.25); } } /* máy nhỏ: 2 thẻ + hé thẻ 3 cho thẻ đủ rộng */
-@property --fl { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --fr { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @media (max-width: 900px) { .pricing__nav { display: none !important; } }
 
