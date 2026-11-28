@@ -98,7 +98,7 @@ function xh_plans(): array {
   return get_posts(['post_type' => 'xh_plan', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => ['menu_order' => 'ASC', 'ID' => 'ASC']]);
 }
 
-// Một thẻ gói. $href: nút "Đặt lịch" (trang chủ: #lien-he; trang Bảng giá: về form trang chủ, chọn sẵn gói)
+// Một thẻ gói. $href: nút "Đặt lịch" (mọi trang: sang /dat-lich/ chọn sẵn dịch vụ + gói)
 function xh_plan_card(WP_Post $p, string $href = 'href="#lien-he"'): string {
   $lang = xh_lang();
   $hot = get_post_meta($p->ID, 'hot', true) === '1';
@@ -166,11 +166,12 @@ function xh_pricing_tabs(): void {
 
 // Trang chủ: mỗi nhóm một khung tab (data-svc = dịch vụ trong form đặt lịch)
 function xh_pricing_panels(): void {
-  $first = true;
+  $first = true; $n = [];
   foreach (xh_plan_groups() as $g => $list) {
     printf("        <div class=\"plans\" role=\"tabpanel\" id=\"ppanel-%1\$s\" aria-labelledby=\"ptab-%1\$s\" data-svc=\"%3\$s\"%2\$s>\n", $g, $first ? '' : ' hidden', XH_PRICING_GROUP_META[$g][3]);
     $first = false;
-    foreach ($list as $p) echo '          ' . xh_plan_card($p) . "\n";
+    $svc = XH_PRICING_GROUP_META[$g][3];
+    foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '          ' . xh_plan_card($p, 'data-l href="/dat-lich/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '"') . "\n"; }
     echo "        </div>\n";
   }
 }
@@ -266,7 +267,7 @@ function xh_pricing_groups(): void {
   foreach (xh_plan_groups() as $g => $list) {
     [$id, $ico, $word, $svc] = XH_PRICING_GROUP_META[$g];
     printf("    <section class=\"bg-group\" id=\"%s\">\n      <p class=\"bg-group__word\" aria-hidden=\"true\">%s</p>\n      <header class=\"bg-group__head\"><span class=\"bg-group__ico\" data-icon=\"%s\"></span><h2 class=\"bg-group__title\">%s</h2><i class=\"bg-group__rule\" aria-hidden=\"true\"></i></header>\n      <div class=\"plans\">\n", $id, $word, $ico, xh_text(XH_PLAN_GROUPS[$g]));
-    foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '        ' . xh_plan_card($p, 'data-l href="/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '#lien-he"') . "\n"; }
+    foreach ($list as $p) { $n[$svc] = ($n[$svc] ?? 0) + 1; echo '        ' . xh_plan_card($p, 'data-l href="/dat-lich/?dv=' . $svc . '&amp;goi=' . $n[$svc] . '"') . "\n"; }
     echo "      </div>\n";
     if ($note = xh_pricing_items("note_$g")) echo '      <aside class="bg-note"><p class="bg-note__h"><span data-icon="spark"></span>Lưu ý</p><ul class="bg-note__list">' . xh_pricing_li($note) . "</ul></aside>\n";
     echo "    </section>\n";

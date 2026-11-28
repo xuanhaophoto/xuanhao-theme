@@ -338,7 +338,7 @@
       <h2 class="ab-cta__title">Cùng kể câu chuyện của bạn.</h2>
       <p class="sub">Ảnh, phim hay website, mình lắng nghe trước rồi mới bấm máy.</p>
       <div class="ab-cta__btns">
-        <a class="btn btn--solid" data-l href="/#lien-he"><span data-icon="calendar"></span>Đặt lịch</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch</a>
         <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
       </div>
       <a class="link-arrow" data-l href="/portfolio/">Xem Portfolio<span data-icon="arrow"></span></a>

@@ -163,7 +163,7 @@ $tiers = [
       <h2 class="bg-cta__title">Chưa biết cần gì?<br />Cứ nhắn mình.</h2>
       <p class="sub">Mình hỏi vài câu là rõ.</p>
       <div class="bg-cta__btns">
-        <a class="btn btn--solid" data-l href="/?dv=web#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/?dv=web"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
         <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
       </div>
     </section>

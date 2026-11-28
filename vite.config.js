@@ -79,6 +79,6 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     outDir: 'dist', manifest: true, emptyOutDir: true, chunkSizeWarningLimit: 700,
-    rollupOptions: { input: ['src/main.js', 'src/about.js', 'src/portfolio.js', 'src/notfound.js', 'src/album.js', 'src/resources.js', 'src/podcast.js', 'src/bang-gia.js', 'src/nhiep-anh.js', 'src/quay-dung.js', 'src/thiet-ke-website.js', 'src/giao-anh.js'] },
+    rollupOptions: { input: ['src/main.js', 'src/about.js', 'src/portfolio.js', 'src/notfound.js', 'src/album.js', 'src/resources.js', 'src/podcast.js', 'src/bang-gia.js', 'src/nhiep-anh.js', 'src/quay-dung.js', 'src/thiet-ke-website.js', 'src/giao-anh.js', 'src/dat-lich.js'] },
   },
 }));

@@ -134,7 +134,7 @@ $ico = [
       <h2 class="bg-cta__title">Cùng kể câu chuyện của bạn.</h2>
       <p class="sub">Chưa biết chọn gói nào? Nhắn mình, mình tư vấn giúp bạn.</p>
       <div class="bg-cta__btns">
-        <a class="btn btn--solid" data-l href="/#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
         <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
       </div>
     </section>

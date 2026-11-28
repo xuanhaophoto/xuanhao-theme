@@ -95,7 +95,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
       <p class="sub">Thích phong cách này? Mình cùng kể câu chuyện của bạn.</p>
       <div class="al-cta__btns">
         <a class="btn al-cta__back" data-l href="/portfolio/"><span data-icon="arrow"></span>Trở lại Portfolio</a>
-        <a class="btn btn--solid" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch chụp như thế này</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/?dv=photo"><span data-icon="calendar"></span>Đặt lịch chụp như thế này</a>
       </div>
     </div>
   </main>
@@ -107,7 +107,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
     <div class="pfbox__stage"><img alt="" /><div class="pfbox__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <button class="pfbox__prev" aria-label="Ảnh trước"><span data-icon="arrow"></span></button>
     <button class="pfbox__next" aria-label="Ảnh sau"><span data-icon="arrow"></span></button>
-    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
+    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/dat-lich/?dv=photo"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
   </div>
 
   <script id="al-data" type="application/json"><?php echo wp_json_encode(array_map(fn($p) => ['src' => $p['src'], 'full' => $p['full'], 'dl' => $p['dl'], 'zoom' => $p['zoom'] ?? '', 'alt' => $p['alt'], 'cat' => $catName, 'meta' => $p['meta']], $photos), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>

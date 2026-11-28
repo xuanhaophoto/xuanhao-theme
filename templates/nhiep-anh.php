@@ -153,7 +153,7 @@ foreach (xh_plan_groups() as $g => $list) {
       <h2 class="bg-cta__title">Chưa chắc chụp gì?<br />Cứ nhắn mình.</h2>
       <p class="sub">Tư vấn trước buổi chụp hoàn toàn miễn phí.</p>
       <div class="bg-cta__btns">
-        <a class="btn btn--solid" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/?dv=photo"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
         <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
       </div>
     </section>

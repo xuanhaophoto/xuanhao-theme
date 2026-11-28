@@ -279,7 +279,7 @@
       </div>
       <p class="pricing__note" data-rise>Mỗi câu chuyện một khác, nhắn mình để có báo giá đúng nhất.</p>
       <div class="pricing__btns">
-        <a class="btn btn--solid pricing__cta" href="#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn<span data-icon="arrow"></span></a>
+        <a class="btn btn--solid pricing__cta" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch tư vấn<span data-icon="arrow"></span></a>
         <a class="btn pricing__cta pricing__all" data-l href="/bang-gia/">Xem tất cả các gói<span data-icon="arrow"></span></a>
       </div>
     </section>
@@ -305,54 +305,13 @@
         </div>
         <a class="contact__mail" href="mailto:xuanhaophoto@gmail.com">xuanhaophoto@gmail.com</a>
       </div>
-      <form class="form" action="/send.php" method="post" novalidate data-rise="children">
-        <div class="form__head">
-          <p class="label">ĐẶT LỊCH</p>
-          <h3 class="form__title">Kể mình nghe câu chuyện của bạn.</h3>
-          <p class="form__hint"><span class="form__dot"></span>Phản hồi trong 24 giờ</p>
-        </div>
-
-        <fieldset class="form__group form__group--full">
-          <legend>Bạn cần</legend>
-          <div class="svc">
-            <label class="svc__tile"><input type="radio" name="service" value="photo" required /><span data-icon="camera"></span><b>Chụp ảnh</b><small>Chân dung, sản phẩm, cưới</small></label>
-            <label class="svc__tile"><input type="radio" name="service" value="video" /><span data-icon="film"></span><b>Quay phim</b><small>Reel, phóng sự, combo</small></label>
-            <label class="svc__tile"><input type="radio" name="service" value="web" /><span data-icon="browser"></span><b>Website</b><small>Landing page, giới thiệu</small></label>
-          </div>
-        </fieldset>
-
-        <div class="field field--select field--full"><select id="f-package" name="package"><option value="">Chưa chắc, cần tư vấn</option></select><label for="f-package">Gói quan tâm</label><i></i></div>
-        <p class="pick" hidden><span data-icon="calendar"></span><span class="pick__name"></span><b class="pick__price"></b></p>
-
-        <div class="field"><input id="f-name" name="name" required autocomplete="name" placeholder=" " maxlength="80" /><label for="f-name">Họ tên *</label><i></i></div>
-        <div class="field"><input id="f-phone" name="phone" required inputmode="tel" autocomplete="tel" placeholder=" " pattern="[0-9 +.]{9,15}" /><label for="f-phone">Số điện thoại *</label><i></i></div>
-        <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " maxlength="120" /><label for="f-email">Email (không bắt buộc)</label><i></i></div>
-        <div class="field"><input id="f-date" name="date" type="date" placeholder=" " /><label for="f-date">Ngày dự kiến</label><i></i></div>
-
-        <fieldset class="form__group form__group--full">
-          <legend>Liên hệ lại qua</legend>
-          <div class="via">
-            <label><input type="radio" name="via" value="Zalo" checked /><span data-icon="zalo"></span>Zalo</label>
-            <label><input type="radio" name="via" value="Gọi điện" /><span data-icon="phone"></span>Gọi điện</label>
-            <label><input type="radio" name="via" value="Email" /><span data-icon="messenger"></span>Email</label>
-          </div>
-        </fieldset>
-
-        <div class="field field--full"><textarea id="f-msg" name="message" rows="3" placeholder=" " maxlength="2000"></textarea><label for="f-msg">Lời nhắn: địa điểm, phong cách bạn thích…</label><i></i></div>
-        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-        <input type="hidden" name="ts" /><input type="hidden" name="lang" />
-
-        <button class="btn btn--solid form__send" type="submit"><span data-icon="shutter"></span><span class="form__send-t">Gửi yêu cầu</span></button>
-        <p class="form__msg" role="status" aria-live="polite"></p>
-        <p class="form__privacy">Thông tin chỉ dùng để liên hệ lại với bạn.</p>
-
-        <div class="form__done" hidden>
-          <span class="form__done-icon" data-icon="shutter"></span>
-          <h3>Đã nhận!</h3>
-          <p class="form__done-text"></p>
-          <button class="btn form__again" type="button">Gửi yêu cầu khác</button>
-        </div>
-      </form>
+      <div class="contact__book">
+        <p class="label">ĐẶT LỊCH</p>
+        <h3 class="contact__book-title">Kể mình nghe<br />câu chuyện của bạn.</h3>
+        <p class="form__hint"><span class="form__dot"></span>Phản hồi trong 24 giờ</p>
+        <p class="contact__book-text">Chọn dịch vụ, chọn gói, để lại liên hệ.<br />Ba bước ngắn, chưa đến một phút.</p>
+        <a class="btn btn--solid contact__book-btn" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch ngay<span data-icon="arrow"></span></a>
+      </div>
     </section>
   </main>
 
@@ -363,7 +322,7 @@
     <div class="pfbox__stage"><img alt="" /><div class="pfbox__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <button class="pfbox__prev" aria-label="Ảnh trước"><span data-icon="arrow"></span></button>
     <button class="pfbox__next" aria-label="Ảnh sau"><span data-icon="arrow"></span></button>
-    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/#lien-he"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
+    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
   </div>
   <div class="reel-modal" hidden role="dialog" aria-modal="true" aria-label="Showreel">
     <video controls playsinline preload="none" src="/video/showreel.mp4"></video>

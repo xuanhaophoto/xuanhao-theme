@@ -302,12 +302,7 @@
 "Bé gái áo đỏ bên bình hoa": "Little girl in red beside a flower vase",
 "Về mình": "About me",
 "Mỗi khung hình, một câu chuyện.": "Every frame, a story.",
-"_regex": [
-[
-"<span data-text=\"Services\">Dịch vụ</span>",
-"<span data-text=\"Services\">Services</span>"
-]
-],
+"_regex": [["<span data-text=\"Services\">Dịch vụ</span>", "<span data-text=\"Services\">Services</span>"]],
 "Giữ lại khoảnh khắc thật.": "Keeping the real moments.",
 "Sáu thể loại, một cách nhìn.": "Six genres, one way of seeing.",
 "Những điều đẹp nhất thường rất bình thường.": "The most beautiful things are often the most ordinary.",
@@ -650,5 +645,33 @@
 "Đừng sống trong cuộc đời của người khác nữa": "Stop living someone else's life",
 "Trang Portfolio của Xuân Hào: chân dung cô gái trong nắng, tiêu đề Những khung hình mình giữ lại": "Xuan Hao's Portfolio page: a portrait of a girl in the sunlight, with the heading The frames I keep",
 "Trang chủ": "Main page",
-"Xuân Hào, về trang chủ": "Xuan Hao, back to home"
+"Xuân Hào, về trang chủ": "Xuan Hao, back to home",
+"Kể mình nghe,": "Tell me,",
+"mình lo phần còn lại.": "I'll handle the rest.",
+"Ba bước ngắn, chưa đến một phút.": "Three short steps, under a minute.",
+"Mình phản hồi trong 24 giờ.": "I reply within 24 hours.",
+"Các bước": "Steps",
+"Gói &amp; ngày": "Package &amp; date",
+"Liên hệ": "Contact",
+"Bạn cần mình giúp gì?": "How can I help?",
+"Bạn thích gói nào?": "Which package do you like?",
+"Chưa chắc cũng không sao, mình sẽ tư vấn giúp bạn.": "Not sure yet? That's fine, I'll help you choose.",
+"Quay dựng báo giá theo nội dung từng việc. Bạn cứ để lại thông tin ở bước sau, mình gửi báo giá trong 24 giờ.": "Filmmaking is quoted per project. Just leave your details in the next step and I will send a quote within 24 hours.",
+"Ngày dự kiến (không bắt buộc)": "Preferred date (optional)",
+"Quay lại": "Back",
+"Tiếp tục": "Continue",
+"Để mình liên hệ lại với bạn.": "Let me get back to you.",
+"Nhắn Zalo ngay": "Message on Zalo now",
+"Đặt thêm": "Book another",
+"Tóm tắt yêu cầu": "Request summary",
+"TÓM TẮT": "SUMMARY",
+"Gói": "Package",
+"Chưa chọn": "Not chosen yet",
+"Giá ghi là giá từ; mình báo giá chính xác sau khi nghe bạn kể.": "Prices shown are \"from\" prices; I will give an exact quote after hearing your story.",
+"Kể mình nghe": "Tell me",
+"câu chuyện của bạn.": "your story.",
+"Chọn dịch vụ, chọn gói, để lại liên hệ.": "Choose a service, choose a package, leave your contact.",
+"Đặt lịch ngay": "Book now",
+"Đặt lịch · Xuân Hào": "Book · Xuan Hao",
+"Đặt lịch chụp ảnh, quay dựng, làm website với Xuân Hào trong ba bước ngắn. Chọn dịch vụ, chọn gói, để lại liên hệ; mình phản hồi trong 24 giờ.": "Book photography, filmmaking or a website with Xuan Hao in three short steps. Choose a service, choose a package, leave your contact; I reply within 24 hours."
 }

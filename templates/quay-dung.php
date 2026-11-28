@@ -131,7 +131,7 @@ foreach ($cards as [$title, $anchor, $ico, $name, $d]) {
       <h2 class="bg-cta__title">Có ý tưởng video?<br />Cứ nhắn mình.</h2>
       <p class="sub">Tư vấn trước khi quay hoàn toàn miễn phí.</p>
       <div class="bg-cta__btns">
-        <a class="btn btn--solid" data-l href="/?dv=video#lien-he"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
+        <a class="btn btn--solid" data-l href="/dat-lich/?dv=video"><span data-icon="calendar"></span>Đặt lịch tư vấn</a>
         <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>
       </div>
     </section>

@@ -71,7 +71,7 @@
     <div class="pfbox__stage"><img alt="" /><div class="pfbox__vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <button class="pfbox__prev" aria-label="Ảnh trước"><span data-icon="arrow"></span></button>
     <button class="pfbox__next" aria-label="Ảnh sau"><span data-icon="arrow"></span></button>
-    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
+    <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/dat-lich/?dv=photo"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
   </div>
 
   <?php xh_vite_js('src/portfolio.js'); wp_footer(); ?>
