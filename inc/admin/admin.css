@@ -134,3 +134,41 @@ input[type=radio]:checked::before { background: var(--xh-accent-d); }
 .xhd-tile:hover { border-color: var(--xh-accent); background: #fff; color: var(--xh-ink); }
 .xhd-tile b { display: block; font-size: 15px; font-weight: 800; }
 .xhd-tile span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--xh-ink-2); }
+
+/* ---------- ĐỢT 2: danh sách dạng lưới thẻ có ảnh bìa (Album, Podcast, Giao ảnh) ---------- */
+body.post-type-xh_album, body.post-type-xh_ep, body.post-type-xh_gallery { --xhc-min: 230px; }
+body.post-type-xh_ep { --xhc-min: 190px; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table { display: block; border: 0; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table thead, :is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tfoot { display: none; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--xhc-min), 1fr)); gap: 16px; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody tr { position: relative; display: flex; flex-direction: column; background: var(--xh-paper) !important; border: 1px solid var(--xh-line); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(42, 33, 24, .05); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody tr:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(42, 33, 24, .12); border-color: var(--xh-accent); }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody tr.no-items { grid-column: 1 / -1; display: block; padding: 24px; text-align: center; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody tr.no-items td { display: block; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td, :is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table th, :is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column { display: block !important; width: auto !important; border: 0; padding: 0 16px; box-sizing: border-box; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td.column-primary > .toggle-row, :is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .toggle-row { display: none !important; }
+/* ảnh bìa trên cùng, tràn thẻ */
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td.column-xh_cover { order: -2; padding: 0; background: var(--xh-cream); line-height: 0; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td.column-xh_cover::before { display: none !important; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .xhc-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+body.post-type-xh_ep .xhc-img { aspect-ratio: 3 / 4; }
+/* ô chọn: nút tròn nổi trên ảnh */
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column { position: absolute; top: 10px; left: 10px; z-index: 3; width: 30px !important; height: 30px; padding: 0 !important; border-radius: 50%; background: rgba(255, 250, 242, .92); box-shadow: 0 2px 8px rgba(42, 33, 24, .2); display: grid !important; place-items: center; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column input { margin: 0; }
+/* tên + hành động */
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .column-title { padding-top: 14px; padding-bottom: 4px; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .column-title .row-title { font-size: 16px; line-height: 1.35; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .row-actions { position: static; padding-top: 4px; font-size: 12px; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .column-title .row-actions { left: 0; }
+/* thông tin nhỏ: mỗi cột 1 dòng có nhãn */
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td:not(.column-title):not(.column-xh_cover):not(.check-column) { padding-top: 3px; padding-bottom: 3px; font-size: 13px; color: var(--xh-ink-2); }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td:not(.column-title):not(.column-xh_cover):not(.check-column):empty { display: none !important; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table td:not(.column-title):not(.column-xh_cover):not(.check-column)::before { content: attr(data-colname) ': '; font-weight: 700; color: var(--xh-ink); }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table tbody tr td:last-child:not(.column-title) { padding-bottom: 14px; }
+/* tập podcast: số tập thành nhãn nổi trên ảnh */
+body.post-type-xh_ep .wp-list-table tbody tr td.column-xh_no { position: absolute; top: 10px; right: 10px; z-index: 3; padding: 0 12px !important; height: 28px; display: flex !important; align-items: center; gap: 4px; border-radius: 999px; background: var(--xh-ink); color: #f4ebdc !important; font-weight: 800; font-size: 12px !important; line-height: 28px; white-space: nowrap; }
+body.post-type-xh_ep .wp-list-table tbody tr td.column-xh_no::before { content: 'Tập ' !important; font-weight: 700; color: var(--xh-accent) !important; }
+/* album: số ảnh trên bìa; nổi bật = ngôi sao */
+body.post-type-xh_album .wp-list-table tbody tr td.column-xh_feat { position: absolute; top: 10px; right: 10px; z-index: 3; padding: 0 !important; width: 30px; height: 30px; display: grid !important; place-items: center; border-radius: 50%; background: var(--xh-accent); color: var(--xh-ink); font-size: 15px !important; line-height: 30px; color: var(--xh-ink) !important; }
+body.post-type-xh_album .wp-list-table td.column-xh_feat::before { display: none !important; }
+body.post-type-xh_album .wp-list-table td.column-xh_feat:empty { display: none !important; }

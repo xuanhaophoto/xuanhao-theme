@@ -394,15 +394,15 @@ add_filter('wp_prepare_attachment_for_js', function ($r, $att) {
 add_filter('manage_xh_album_posts_columns', fn($c) => ['cb' => $c['cb'], 'xh_cover' => '', 'title' => 'Album', 'taxonomy-xh_pf_cat' => 'Thể loại', 'xh_n' => 'Số ảnh', 'xh_date' => 'Ngày chụp', 'xh_feat' => 'Nổi bật']);
 add_action('manage_xh_album_posts_custom_column', function ($col, $id) {
   if ($col === 'xh_cover' && ($c = xh_album_cover($id))) {
-    $t = wp_get_attachment_image_src($c['id'], 'thumbnail');
-    if ($t) echo '<img src="' . esc_url($t[0]) . '" width="60" height="60" style="object-fit:cover;border-radius:4px" alt="">';
+    $t = wp_get_attachment_image_src($c['id'], 'xh-800') ?: wp_get_attachment_image_src($c['id'], 'medium') ?: wp_get_attachment_image_src($c['id'], 'thumbnail');
+    if ($t) echo '<img class="xhc-img" src="' . esc_url($t[0]) . '" loading="lazy" alt="">';
   }
   if ($col === 'xh_n') echo count(xh_album_live_ids($id));
   if ($col === 'xh_date' && ($d = (string) get_post_meta($id, 'date', true))) echo esc_html(date_i18n('d/m/Y', strtotime($d)));
   if ($col === 'xh_feat') echo get_post_meta($id, 'featured', true) ? '★' : '';
 }, 10, 2);
 add_action('admin_head-edit.php', function () {
-  if (($_GET['post_type'] ?? '') === 'xh_album') echo '<style>.column-xh_cover{width:70px}</style>';
+  // (lưới thẻ của danh sách do inc/admin/admin.css lo)
 });
 // album Nháp cũng có slug (WordPress mặc định để trống tới khi Đăng) → xem thử được ở dev
 add_filter('wp_insert_post_data', function ($d, $arr) {

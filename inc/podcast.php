@@ -185,10 +185,10 @@ add_action('save_post_xh_ep', function ($id) {
 // cột danh sách tập
 add_filter('manage_xh_ep_posts_columns', fn($c) => ['cb' => $c['cb'], 'xh_cover' => '', 'xh_no' => 'Tập', 'title' => 'Tên tập', 'xh_links' => 'Link', 'date' => 'Ngày']);
 add_action('manage_xh_ep_posts_custom_column', function ($col, $id) {
-  if ($col === 'xh_cover' && ($t = wp_get_attachment_image_src((int) get_post_thumbnail_id($id), 'thumbnail'))) echo '<img src="' . esc_url($t[0]) . '" width="45" height="60" style="object-fit:cover;border-radius:4px" alt="">';
+  if ($col === 'xh_cover' && ($t = wp_get_attachment_image_src((int) get_post_thumbnail_id($id), 'large'))) echo '<img class="xhc-img" src="' . esc_url($t[0]) . '" loading="lazy" alt="">';
   if ($col === 'xh_no') echo xh_ep_no($id) ?: '';
   if ($col === 'xh_links') echo esc_html(implode(' · ', array_merge(get_post_meta($id, 'yt', true) ? ['YouTube'] : [], array_map(fn($l) => $l[0] === 'facebook' ? 'Facebook' : 'TikTok', xh_ep_links($id)))));
 }, 10, 2);
 add_action('admin_head-edit.php', function () {
-  if (($_GET['post_type'] ?? '') === 'xh_ep') echo '<style>.column-xh_cover{width:55px}.column-xh_no{width:50px}</style>';
+  // (lưới thẻ của danh sách do inc/admin/admin.css lo)
 });

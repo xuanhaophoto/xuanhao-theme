@@ -125,9 +125,10 @@ add_action('save_post_xh_gallery', function (int $id, WP_Post $p) {
 }, 10, 2);
 
 // danh sách: Khách · Ảnh · Đã chọn · Hạn · Trạng thái
-add_filter('manage_xh_gallery_posts_columns', fn($c) => ['cb' => $c['cb'], 'title' => 'Khách', 'xh_n' => 'Ảnh', 'xh_picked' => 'Khách đã chọn', 'xh_exp' => 'Hạn xem', 'xh_link' => 'Link']);
+add_filter('manage_xh_gallery_posts_columns', fn($c) => ['cb' => $c['cb'], 'xh_cover' => '', 'title' => 'Khách', 'xh_n' => 'Ảnh', 'xh_picked' => 'Khách đã chọn', 'xh_exp' => 'Hạn xem', 'xh_link' => 'Link']);
 add_action('manage_xh_gallery_posts_custom_column', function ($col, $id) {
   $token = (string) get_post_meta($id, 'token', true);
+  if ($col === 'xh_cover' && $token && ($cv = xh_gallery_cover($id))) echo '<img class="xhc-img" src="' . esc_url(home_url('/anh-giao/' . $token . '/t/' . rawurlencode($cv))) . '" loading="lazy" alt="">';
   if ($col === 'xh_n') echo $token ? count(xh_gallery_photos($token)) : '—';
   if ($col === 'xh_picked') {
     $n = count(xh_gallery_picks($id)); $at = (string) get_post_meta($id, 'submitted_at', true);
