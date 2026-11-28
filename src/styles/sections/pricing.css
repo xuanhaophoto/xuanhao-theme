@@ -95,19 +95,19 @@
 .pricing__arr:disabled { opacity: .35; }
 .pricing__count { min-width: 64px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (min-width: 901px) {
-  .pricing__panels .plans, .pricing__panels .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); width: 100%; margin: 0; padding: 26px 2px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .pricing__panels .plans, .pricing__panels .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); width: auto; margin: 0 -40px -74px; padding: 26px 40px 90px; scroll-padding-inline: 40px; /* đệm rộng để bóng đổ + nghiêng thẻ khi rê chuột không bị cắt, lề âm bù lại nên bố cục không đổi (anh chỉnh 2.12) */ overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .pricing__panels .plans::-webkit-scrollbar { display: none; }
   .pricing__panels .plans[hidden] { display: none !important; }
   .pricing__panels .plan { flex: 0 0 calc((100% - 2 * var(--pg)) / 3); scroll-snap-align: start; }
   /* nút ‹ › hai bên, giữa chiều cao thẻ, đủ 3 thẻ không hé (anh chỉnh 2.12); kéo chuột/touchpad để trượt — core/plan-rail.js */
   .pricing__panels { position: relative; }
   .plans.is-drag { scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
-  .pricing__nav { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+  .pricing__nav { position: absolute; inset: 26px 0 90px; display: block; margin: 0; pointer-events: none; } /* trừ đệm trên/dưới của hàng thẻ → nút đúng giữa thẻ */
   .pricing__arr { position: absolute; top: 50%; margin-top: -24px; pointer-events: auto; }
   .pricing__arr--prev { left: calc(-1 * min(48px + clamp(12px, 1.6vw, 28px), var(--pad-x) - 10px)); } /* màn hẹp không đủ lề: nút đè nhẹ lên mép thẻ, không tràn màn */
   .pricing__arr:not(.pricing__arr--prev) { right: calc(-1 * min(48px + clamp(12px, 1.6vw, 28px), var(--pad-x) - 10px)); }
   .pricing__arr:disabled { opacity: 0; pointer-events: none; }
-  .pricing__count { position: absolute; right: 2px; top: -14px; min-width: 0; font-size: var(--fs-label); letter-spacing: .08em; }
+  .pricing__count { position: absolute; right: 2px; top: -40px; min-width: 0; font-size: var(--fs-label); letter-spacing: .08em; }
 }
 @media (max-width: 900px) { .pricing__nav { display: none !important; } }
 
