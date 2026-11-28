@@ -93,7 +93,10 @@ function xh_photo(int $a, string $alt): ?array {
   $f = wp_get_attachment_image_src($a, 'xh-1600') ?: $s;
   $x = wp_get_attachment_image_src($a, 'xh-2560');
   $m = (string) get_post_meta($a, 'xh_meta', true);
-  return ['id' => $a, 'dl' => (string) wp_get_attachment_url($a), 'src' => $s[0], 'full' => $f[0], 'xl' => $x && $x[1] > $f[1] ? $x[0] : '', 'w' => (int) $s[1], 'h' => (int) $s[2],
+  $u = (string) wp_get_attachment_url($a);
+  $zf = preg_replace('/\.webp$/i', '-zoom.webp', (string) get_attached_file($a)); // bản lớn chỉ tải khi zoom (tạo từ ảnh gốc, cạnh dài 4800px)
+  $zoom = ($zf && str_ends_with($zf, '-zoom.webp') && file_exists($zf)) ? preg_replace('/\.webp$/i', '-zoom.webp', $u) : '';
+  return ['id' => $a, 'dl' => $u, 'zoom' => $zoom, 'src' => $s[0], 'full' => $f[0], 'xl' => $x && $x[1] > $f[1] ? $x[0] : '', 'w' => (int) $s[1], 'h' => (int) $s[2],
     'meta' => $m !== '' ? $m : xh_pf_exif($a), 'alt' => $alt];
 }
 

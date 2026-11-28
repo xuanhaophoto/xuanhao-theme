@@ -181,6 +181,6 @@ function initAlbum(gsap, mm, ScrollTrigger) {
   // Xem ảnh lớn: dùng chung khung phòng chiếu của Portfolio (core/pfbox.js) — dải ảnh nhỏ, vuốt ngang trên điện thoại
   const LABEL = { portrait: 'Portrait', kids: 'Kids', wedding: 'Wedding', event: 'Event', product: 'Product', food: 'Food' };
   const box = createPfbox(gsap, { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, lenis: window.__lenis });
-  const toItem = (s) => ({ src: s.querySelector('img').currentSrc || s.querySelector('img').src, full: s.dataset.full, alt: s.querySelector('img').alt, cat: LABEL[s.dataset.cat] || '', meta: s.dataset.meta || '' });
+  const toItem = (s) => ({ src: s.querySelector('img').currentSrc || s.querySelector('img').src, full: s.dataset.full, zoom: s.dataset.zoom || '', alt: s.querySelector('img').alt, cat: LABEL[s.dataset.cat] || '', meta: s.dataset.meta || '' });
   all.forEach((s) => s.addEventListener('click', () => { const v = all.filter((x) => !x.hidden); box.open(v.map(toItem), v.indexOf(s)); sound.shutter(); }));
 }

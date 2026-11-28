@@ -110,7 +110,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
     <div class="pfbox__bottom"><div class="pfbox__strip"></div><a class="btn btn--book pfbox__book" data-l href="/?dv=photo#lien-he"><span data-icon="calendar"></span>Đặt lịch chụp</a></div>
   </div>
 
-  <script id="al-data" type="application/json"><?php echo wp_json_encode(array_map(fn($p) => ['src' => $p['src'], 'full' => $p['full'], 'dl' => $p['dl'], 'alt' => $p['alt'], 'cat' => $catName, 'meta' => $p['meta']], $photos), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
+  <script id="al-data" type="application/json"><?php echo wp_json_encode(array_map(fn($p) => ['src' => $p['src'], 'full' => $p['full'], 'dl' => $p['dl'], 'zoom' => $p['zoom'] ?? '', 'alt' => $p['alt'], 'cat' => $catName, 'meta' => $p['meta']], $photos), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
   <?php xh_vite_js('src/album.js'); wp_footer(); ?>
 </body>
 </html>

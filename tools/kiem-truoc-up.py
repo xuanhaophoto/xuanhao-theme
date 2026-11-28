@@ -87,7 +87,8 @@ def main():
             cmd = json.load(sys.stdin).get('tool_input', {}).get('command', '')
         except Exception:
             return 0
-        if 'deploy.py' not in cmd or re.search(r'--(dry|zip|media|version)\b', cmd):
+        run = re.search(r'python[^|;&\n]*deploy\.py[^|;&\n]*', cmd)  # chỉ lệnh CHẠY deploy.py (grep/đọc file thì bỏ qua)
+        if not run or re.search(r'--(dry|zip|media|version)\b', run.group(0)):
             return 0
     errs, warns = check()
     for w in warns:

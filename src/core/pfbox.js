@@ -22,7 +22,7 @@ export function createPfbox(gsap, { reduced = false, lenis = null } = {}) {
     img.classList.toggle('is-smooth', smooth);
     img.style.translate = `${tx}px ${ty}px`; img.style.scale = z;
     lb.classList.toggle('is-zoomed', z > 1);
-    if (z > 1) { const d = seq[k]; if (d?.dl && img.dataset.hi !== d.dl) { const hi = new Image(); hi.onload = () => { if (seq[k] === d && z > 1) img.src = d.dl; }; hi.src = d.dl; img.dataset.hi = d.dl; } }
+    if (z > 1) { const d = seq[k], hz = d?.zoom || d?.dl; if (hz && img.dataset.hi !== hz) { const hi = new Image(); hi.onload = () => { if (seq[k] === d && z > 1) img.src = hz; }; hi.src = hz; img.dataset.hi = hz; } } // zoom: bản lớn riêng (zoom) hoặc file gốc (dl)
   }
   // đổi mức phóng, giữ nguyên điểm dưới con trỏ (cx, cy: toạ độ màn hình)
   function zoomTo(nz, cx, cy, smooth = true) {
