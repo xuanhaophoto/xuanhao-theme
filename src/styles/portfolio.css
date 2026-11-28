@@ -7,7 +7,7 @@
 /* ---------- Nền động: ánh màu từ ảnh + hạt phim ---------- */
 /* iOS 26 Safari: lớp fixed không phủ xuống dưới thanh công cụ trong suốt → tô nền html/body tối (Portfolio + album) */
 html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-color: #120d09; }
-.pf-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #120d09; pointer-events: none; }
+.pf-ambient { position: fixed; inset: 0 0 auto; height: 100lvh; min-height: 100%; z-index: -1; overflow: hidden; background: #120d09; pointer-events: none; }
 .pf-ambient i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; background-size: cover; background-position: center; filter: blur(90px) saturate(1.5); opacity: .55; transition: background-image 1.2s; will-change: transform; }
 .pf-ambient i:nth-child(1) { left: -20vmax; top: -25vmax; }
 .pf-ambient i:nth-child(2) { right: -25vmax; top: 10vmax; opacity: .45; }

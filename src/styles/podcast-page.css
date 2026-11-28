@@ -172,3 +172,4 @@ a.pc-card:hover .pc-card__quote, a.pc-card:focus-visible .pc-card__quote { opaci
 @media (max-width: 600px) { .pc-hero__mic { width: 52px; height: 52px; margin-bottom: 14px; } .pc-hero__mic .ico { width: 24px; height: 24px; } }
 @keyframes pc-mic-ring { 0% { scale: 1; opacity: .7; } 100% { scale: 1.75; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pc-hero__mic::before, .pc-hero__mic::after { animation: none; } }
+.pc-page .pf-ambient { background-color: #120d08; } /* Safari iOS 26 lấy màu nền phần tử fixed để tô thanh giờ + vùng dưới thanh địa chỉ */

@@ -50,6 +50,13 @@ ${txt}  (mã QR cũng lưu ở dev-qr.png)
     server.watcher.add(['templates', 'inc', 'parts', 'i18n'].map((d) => fileURLToPath(new URL(`./${d}`, import.meta.url))));
     server.watcher.on('change', (f) => { if (/[\\/](templates|inc|parts|i18n)[\\/].+\.(php|html|json)$/.test(f)) server.ws.send({ type: 'full-reload', path: '*' }); });
   },
+  // anh muốn: sửa gì (CSS, JS, PHP) điện thoại cũng TẢI LẠI HẲN trang để thấy rõ, không cập nhật ngầm
+  // (chỉ file trong src/ — KHÔNG tính file `hot` ghi mỗi 3 giây, kẻo trang tải lại liên tục)
+  handleHotUpdate({ file, server }) {
+    if (!/[\\/]src[\\/]/.test(file)) return;
+    server.ws.send({ type: 'full-reload', path: '*' });
+    return [];
+  },
 });
 
 export default defineConfig(({ command }) => ({

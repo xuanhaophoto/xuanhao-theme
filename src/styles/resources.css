@@ -161,3 +161,4 @@ html:has(body.rs-page), body.rs-page { background-color: #241a15; }
   .rs-types button { padding: 7px 12px; font-size: var(--fs-small); }
 }
 @media (hover: none) { .rs-card__more { display: none; } }
+.rs-page .pf-ambient { background-color: #241a15; } /* Safari iOS 26 lấy màu nền phần tử fixed để tô thanh giờ + vùng dưới thanh địa chỉ */
