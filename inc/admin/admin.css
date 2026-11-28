@@ -106,7 +106,7 @@ input[type=radio]:checked::before { background: var(--xh-accent-d); }
 .xh-help { color: var(--xh-brown); margin: 6px 0 12px; }
 .xh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; }
 .xh-grid label { display: block; font-weight: 700; margin-bottom: 4px; }
-.xh-grid input, .xh-grid select { width: 100%; }
+.xh-grid input:not([type=checkbox]):not([type=radio]), .xh-grid select { width: 100%; }
 
 /* ---------- trang chào: bảng điều khiển ---------- */
 #dashboard-widgets-wrap #dashboard-widgets .postbox-container { width: 100%; }
@@ -211,3 +211,72 @@ body.post-type-xh_album .wp-list-table td.column-xh_feat:empty { display: none !
 /* các ô lẻ (nhóm, biểu tượng, giá…) gọn hơn */
 .xh-grid label { font-size: 13px; }
 .postbox h3 { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+
+/* ==========================================================================
+   HỆ THỐNG ĐỒNG BỘ (ghi đè mọi chỗ lệch ở trên). BẢNG CỠ CHỮ DUY NHẤT của wp-admin:
+   tiêu đề trang 28/800 · tiêu đề thẻ/mục 14/800 · nhãn ô 13/700 · chữ thường 13/500 · mô tả 12.5/500 (màu nhạt)
+   · ô nhập 14/500 · nút 13/800 · chữ nhỏ (hành động hàng, tooltip) 12/600 · in nghiêng KHÔNG dùng (em = đậm nâu)
+   ========================================================================== */
+body.wp-admin { font-size: 13px; font-weight: 500; line-height: 1.55; }
+body.wp-admin .wrap p, body.wp-admin .wrap td, body.wp-admin .wrap li, body.wp-admin .wrap a, body.wp-admin .wrap span, body.wp-admin .postbox .inside { font-size: 13px; }
+body.wp-admin .wrap h1, body.wp-admin .wrap h1.wp-heading-inline { font-size: 28px; font-weight: 800; }
+body.wp-admin .wrap h2, body.wp-admin .postbox h2.hndle, body.wp-admin .postbox .postbox-header h2, body.wp-admin .wrap h3, body.wp-admin .postbox h3 { font-size: 14px; font-weight: 800; letter-spacing: -.005em; line-height: 1.4; }
+body.wp-admin .wrap label, body.wp-admin .wrap th, body.wp-admin .wrap .post-attributes-label, body.wp-admin .wrap legend { font-size: 13px; font-weight: 700; }
+body.wp-admin .wrap strong, body.wp-admin .wrap b { font-weight: 800; }
+body.wp-admin .wrap em, body.wp-admin .wrap i:not([class]) { font-style: normal; font-weight: 700; color: var(--xh-brown); }
+body.wp-admin .description, body.wp-admin p.description, body.wp-admin .xh-help, body.wp-admin .wrap p.help, body.wp-admin .wrap small { font-size: 12.5px; font-weight: 500; font-style: normal; color: var(--xh-ink-2); line-height: 1.55; }
+body.wp-admin input[type=text], body.wp-admin input[type=search], body.wp-admin input[type=email], body.wp-admin input[type=url], body.wp-admin input[type=number], body.wp-admin input[type=password], body.wp-admin input[type=date], body.wp-admin input[type=tel], body.wp-admin select, body.wp-admin textarea { font-size: 14px; font-weight: 500; line-height: 1.5; }
+body.wp-admin textarea { line-height: 1.55; }
+body.wp-admin .wp-core-ui .button, body.wp-admin .wp-core-ui .button-primary, body.wp-admin .wrap .page-title-action, body.wp-admin button.button { font-size: 13px; font-weight: 800; }
+body.wp-admin .row-actions, body.wp-admin .row-actions a, body.wp-admin .submitdelete, body.wp-admin .wp-tooltip__text, body.wp-admin .displaying-num { font-size: 12px; font-weight: 600; }
+body.wp-admin .wp-list-table td, body.wp-admin .wp-list-table th { font-size: 13px; }
+body.wp-admin .wp-list-table .row-title { font-size: 14px; font-weight: 800; }
+body.wp-admin #titlediv #title { font-size: 20px; font-weight: 800; }
+
+/* ---------- ô chọn: checkbox + radio ---------- */
+body.wp-admin input[type=checkbox], body.wp-admin input[type=radio] {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 20px; height: 20px; min-width: 20px; min-height: 20px; margin: 0 8px 0 0; padding: 0;
+  border: 1.5px solid #b79d78; background: #fff; box-shadow: none; vertical-align: middle; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+body.wp-admin input[type=checkbox] { border-radius: 6px; }
+body.wp-admin input[type=radio] { border-radius: 50%; }
+body.wp-admin input[type=checkbox]:hover, body.wp-admin input[type=radio]:hover { border-color: var(--xh-accent-d); }
+body.wp-admin input[type=checkbox]:focus, body.wp-admin input[type=radio]:focus { border-color: var(--xh-accent); box-shadow: 0 0 0 3px rgba(228, 156, 35, .28); outline: 0; }
+body.wp-admin input[type=checkbox]:checked, body.wp-admin input[type=radio]:checked { background-color: var(--xh-accent); border-color: var(--xh-accent-d); }
+body.wp-admin input[type=checkbox]:checked::before {
+  content: ''; position: absolute; inset: 0; margin: 0; width: auto; height: auto; float: none;
+  background: center / 13px 13px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232a2118' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.5'/%3E%3C/svg%3E");
+}
+body.wp-admin input[type=checkbox]:indeterminate::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2.5px; margin: -1px 0 0; width: auto; border-radius: 2px; background: var(--xh-ink); }
+body.wp-admin input[type=radio]:checked::before { content: ''; position: absolute; inset: 4px; width: auto; height: auto; margin: 0; border-radius: 50%; background: var(--xh-ink); line-height: 0; }
+body.wp-admin input[type=checkbox]:disabled, body.wp-admin input[type=radio]:disabled { opacity: .45; cursor: not-allowed; }
+/* nhãn đi kèm ô chọn: cùng hàng, không giãn */
+body.wp-admin label:has(> input[type=checkbox]), body.wp-admin label:has(> input[type=radio]) { display: inline-flex; align-items: center; gap: 0; font-weight: 600; }
+/* ô chọn trên thẻ ảnh (lưới): 1 ô vuông bo có bóng, không thêm vòng tròn phía sau */
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column { width: 24px !important; height: 24px; background: transparent; box-shadow: none; border-radius: 0; }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column input[type=checkbox] { width: 24px; height: 24px; min-width: 24px; min-height: 24px; margin: 0; border-radius: 8px; border-color: rgba(255, 250, 242, .95); background-color: rgba(255, 250, 242, .92); box-shadow: 0 2px 8px rgba(42, 33, 24, .28); }
+:is(.post-type-xh_album, .post-type-xh_ep, .post-type-xh_gallery) .wp-list-table .check-column input[type=checkbox]:checked { background-color: var(--xh-accent); border-color: var(--xh-accent-d); }
+/* ô chọn trong bảng thường */
+.wp-list-table .check-column { padding: 10px 0 0 10px; vertical-align: top; }
+.wp-list-table th.check-column input, .wp-list-table td.check-column input { margin: 0; }
+
+/* ---------- danh sách thả xuống (select) ---------- */
+body.wp-admin select:not([multiple]) {
+  -webkit-appearance: none; appearance: none; padding: 6px 38px 6px 14px; min-height: 38px; line-height: 1.4; cursor: pointer; max-width: 100%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237f4a0e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E%3C/svg%3E") right 12px center / 14px no-repeat;
+}
+body.wp-admin select:not([multiple]):hover { border-color: var(--xh-accent-d); }
+body.wp-admin select[multiple] { padding: 6px 10px; }
+body.wp-admin select option { font-size: 14px; font-weight: 500; }
+body.wp-admin .tablenav .actions select, body.wp-admin .tablenav select { min-height: 34px; padding-top: 3px; padding-bottom: 3px; font-size: 13px; font-weight: 600; }
+body.wp-admin #screen-meta-links .show-settings { border-radius: 0 0 12px 12px; border: 1px solid var(--xh-line); border-top: 0; background: var(--xh-paper); color: var(--xh-brown); font-weight: 700; font-size: 12.5px; box-shadow: none; }
+body.wp-admin #screen-meta { border-radius: 0 0 14px 14px; border-color: var(--xh-line); background: var(--xh-paper); }
+body.wp-admin .wp-core-ui .button-link, body.wp-admin .button-link { color: var(--xh-brown); font-weight: 700; }
+/* mọi ô nhập cùng một bo góc + cùng chiều cao (WP mặc định bo 3–4px nên lệch) */
+body.wp-admin input[type=text], body.wp-admin input[type=search], body.wp-admin input[type=email], body.wp-admin input[type=url], body.wp-admin input[type=number], body.wp-admin input[type=password], body.wp-admin input[type=date], body.wp-admin input[type=tel], body.wp-admin select, body.wp-admin textarea { border-radius: 10px; border: 1.5px solid #d5c3a4; }
+body.wp-admin select:not([multiple]) { border-radius: 10px; }
+body.wp-admin .notice a, body.wp-admin div.updated a, body.wp-admin div.error a, body.wp-admin .wrap .subsubsub a, body.wp-admin .wp-list-table a:not(.row-title) { color: var(--xh-brown); }
+body.wp-admin .notice a:hover, body.wp-admin .wp-list-table a:not(.row-title):hover { color: var(--xh-accent-d); }
+body.wp-admin .row-actions .trash a, body.wp-admin .row-actions .delete a, body.wp-admin a.submitdelete { color: #b32d2e; }
+body.wp-admin label:has(> input[type=checkbox]), body.wp-admin label:has(> input[type=radio]) { font-weight: 600 !important; }
+body.wp-admin #major-publishing-actions #delete-action a { font-size: 12px; font-weight: 600; }
