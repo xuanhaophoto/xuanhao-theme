@@ -24,9 +24,29 @@ export function initPricing(gsap, ScrollTrigger) {
       inn.hidden = false;
       gsap.fromTo(inn.children, { y: 30, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, stagger: 0.08, ease: 'power3.out' });
       count(inn);
+      inn.scrollLeft = 0; updateNav();
       ScrollTrigger.refresh();
     } });
   };
+  // máy tính: mỗi tab hiện 3 thẻ, nút ‹ › trượt từng thẻ, số đếm "1–3 / 6"; điện thoại: vuốt ngang (CSS), ẩn nút
+  const nav = sec.querySelector('.pricing__nav');
+  const [prev, next] = nav.querySelectorAll('.pricing__arr');
+  const countEl = nav.querySelector('.pricing__count');
+  const step = (p) => { const c = p.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : p.clientWidth; };
+  function updateNav() {
+    const p = panels[cur], max = p.scrollWidth - p.clientWidth;
+    nav.hidden = max < 4 || matchMedia('(max-width: 900px)').matches;
+    if (nav.hidden) return;
+    const n = p.children.length, w = step(p), first = Math.round(p.scrollLeft / w) + 1, per = Math.round((p.clientWidth + 1) / w) || 1;
+    countEl.textContent = `${first}–${Math.min(first + per - 1, n)} / ${n}`;
+    prev.disabled = p.scrollLeft < 4; next.disabled = p.scrollLeft > max - 4;
+  }
+  prev.addEventListener('click', () => panels[cur].scrollBy({ left: -step(panels[cur]), behavior: 'smooth' }));
+  next.addEventListener('click', () => panels[cur].scrollBy({ left: step(panels[cur]), behavior: 'smooth' }));
+  panels.forEach((p) => p.addEventListener('scroll', () => requestAnimationFrame(updateNav), { passive: true }));
+  addEventListener('resize', updateNav);
+  updateNav();
+
   tabs.forEach((b, i) => b.addEventListener('click', () => select(i)));
   // phím mũi tên trái/phải giữa các tab
   sec.querySelector('.ptabs').addEventListener('keydown', (e) => {

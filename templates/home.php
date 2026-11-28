@@ -278,6 +278,7 @@
       <div class="pricing__panels">
 <?php xh_pricing_panels(); ?>
       </div>
+      <div class="pricing__nav" hidden><button class="pricing__arr pricing__arr--prev" type="button" aria-label="Gói trước"><span data-icon="arrow"></span></button><span class="pricing__count">1–3 / 6</span><button class="pricing__arr" type="button" aria-label="Gói sau"><span data-icon="arrow"></span></button></div>
       <p class="pricing__note" data-rise>Mỗi câu chuyện một khác, nhắn mình để có báo giá đúng nhất.</p>
       <div class="pricing__btns">
         <a class="btn btn--solid pricing__cta" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch tư vấn<span data-icon="arrow"></span></a>

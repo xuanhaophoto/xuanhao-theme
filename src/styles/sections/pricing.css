@@ -85,3 +85,20 @@
 @keyframes pr-swipe { 0%, 100% { translate: 0 0; } 50% { translate: 6px 0; } }
 @media (prefers-reduced-motion: reduce) { .pricing__swipe i { animation: none; } }
 
+/* ---------- Trang chủ, máy tính (>900px): mỗi tab hiện 3 thẻ, trượt bằng nút ‹ › canh giữa bên dưới (anh chọn 28.11) — sections/pricing.js ---------- */
+.pricing__nav { display: inline-flex; align-items: center; gap: 16px; margin-top: 4px; }
+.pricing__nav[hidden] { display: none; }
+.pricing__arr { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(42,33,24,.18); background: var(--glass); color: var(--ink); transition: background .3s, border-color .3s, color .3s, opacity .3s; }
+.pricing__arr .ico { width: 18px; height: 18px; }
+.pricing__arr--prev .ico { rotate: 180deg; }
+.pricing__arr:not(:disabled):hover { background: var(--ink); border-color: var(--ink); color: var(--accent); }
+.pricing__arr:disabled { opacity: .35; }
+.pricing__count { min-width: 64px; font-size: var(--fs-small); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (min-width: 901px) {
+  .pricing__panels .plans, .pricing__panels .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); width: 100%; margin: 0; padding: 26px 2px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .pricing__panels .plans::-webkit-scrollbar { display: none; }
+  .pricing__panels .plans[hidden] { display: none !important; }
+  .pricing__panels .plan { flex: 0 0 calc((100% - 2 * var(--pg)) / 3); scroll-snap-align: start; }
+}
+@media (max-width: 900px) { .pricing__nav { display: none !important; } }
+
