@@ -34,10 +34,16 @@
 .dl-svc .svc__tile b { font-size: var(--fs-body); }
 .dl-svc .svc__tile .ico { width: 30px; height: 30px; }
 
-/* gói: mỗi gói một dòng chọn được */
+/* gói: chia nhóm, 2 cột trên máy tính; thẻ chỉ tên + giá (thời gian giao nằm ở thẻ tóm tắt) */
 .dl-plans { display: flex; flex-direction: column; gap: 10px; }
+.dl-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 2px; }
+.dl-chip { height: 36px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px solid var(--line); font: 700 13px var(--font); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .3s, background .3s, color .3s; }
+.dl-chip:hover { border-color: var(--accent); background: rgba(228,156,35,.12); color: var(--ink); }
+.dl-group { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; scroll-margin-top: 110px; }
+.dl-group__t { font-size: var(--fs-label); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+.dl-group__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .dl-plans__note { margin: 4px 0 0; padding: 14px 16px; border-radius: var(--r-md); background: rgba(228,156,35,.1); border: 1px dashed rgba(228,156,35,.6); font-size: var(--fs-small); line-height: 1.6; text-align: center; }
-.dl-plan { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 16px 18px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: rgba(255,255,255,.35); cursor: pointer; transition: border-color .3s, background .3s; }
+.dl-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 14px 16px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: rgba(255,255,255,.35); cursor: pointer; transition: border-color .3s, background .3s; }
 .dl-plan:hover { border-color: rgba(228,156,35,.6); }
 .dl-plan input { position: absolute; opacity: 0; pointer-events: none; }
 .dl-plan__t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -45,13 +51,13 @@
 .dl-plan__t small { font-size: var(--fs-label); color: var(--ink-2); line-height: 1.4; }
 .dl-plan__p { display: inline-flex; align-items: baseline; gap: 4px; flex: none; white-space: nowrap; font-size: var(--fs-small); }
 .dl-plan__p i { font-style: normal; font-size: var(--fs-label); color: var(--ink-2); }
-.dl-plan__p b { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+.dl-plan__p b { font-family: var(--font-display); font-size: 17px; font-weight: 800; }
 .dl-plan__p sup { font-size: 11px; color: var(--ink-2); }
 .dl-plan__p em { font-style: normal; font-size: var(--fs-label); color: var(--ink-2); }
 .dl-plan:has(input:checked) { border-color: var(--accent); background: rgba(228,156,35,.1); }
 .dl-plan:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dl-plan.is-hot::before { content: ''; position: absolute; left: -1.5px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--accent); }
-.dl-plan--none { background: transparent; border-style: dashed; }
+.dl-plan--none { flex-direction: row; background: transparent; border-style: dashed; }
 .dl-date { margin-top: 4px; }
 .dl-date input#f-date { cursor: pointer; }
 
@@ -98,6 +104,7 @@
 .dl-sum__list { display: flex; flex-direction: column; gap: 0; margin: 0; }
 .dl-sum__list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(42,33,24,.08); }
 .dl-sum__list > div[hidden] { display: none; }
+.dl-sum__time dd { font-size: var(--fs-label); line-height: 1.45; }
 .dl-sum dt { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .dl-sum dd { margin: 0; text-align: right; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); opacity: .7; }
 .dl-sum dd.is-set { color: var(--ink); font-weight: 700; opacity: 1; }
@@ -121,7 +128,9 @@
   .dl-prog button { padding: 0 12px 0 5px; gap: 8px; font-size: 13px; }
   .dl-prog i { width: 28px; height: 28px; }
   .dl-fields { grid-template-columns: 1fr; }
-  .dl-plan { flex-direction: column; align-items: flex-start; }
+  .dl-group__grid { grid-template-columns: 1fr; }
+  .dl-plan { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 12px 14px; }
+  .dl-plan__t { flex: 1; }
   .dl-nav .btn { flex: 1 1 140px; }
 }
 @media (max-width: 400px) { .dl-prog button span { display: none; } .dl-prog button { padding: 0 5px; } }

@@ -93,6 +93,8 @@ function showPlans(svc) {
   });
 }
 const svc = () => form.querySelector('[name="service"]:checked')?.value || '';
+// chip nhóm: nhảy tới nhóm gói (không ẩn gì)
+form.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.jump); if (lenis) lenis.scrollTo(el, { offset: -110, duration: 1 }); else el.scrollIntoView({ behavior: 'smooth' }); }));
 const pkgInput = () => form.querySelector('.dl-plans:not([hidden]) [name="package"]:checked');
 
 function updateSummary() {
@@ -105,6 +107,8 @@ function updateSummary() {
   const row = sum.querySelector('.dl-sum__price');
   row.hidden = !price;
   if (price) row.querySelector('dd').textContent = price.toLocaleString('vi-VN') + '₫';
+  const tm = sum.querySelector('.dl-sum__time'), time = p?.dataset.time || '';
+  tm.hidden = !time; tm.querySelector('dd').textContent = time;
   const d = form.elements.date.value;
   set('date', d ? new Date(d + 'T00:00').toLocaleDateString(lang === 'vi' ? 'vi-VN' : lang === 'ja' ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
   sum.classList.toggle('is-empty', !tile);

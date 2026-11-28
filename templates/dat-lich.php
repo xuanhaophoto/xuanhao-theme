@@ -7,8 +7,8 @@ $svcs = [
   'video' => ['film', 'Quay phim', 'Reel, phóng sự, combo'],
   'web' => ['browser', 'Website', 'Landing page, giới thiệu'],
 ];
-$plansBySvc = ['photo' => [], 'video' => [], 'web' => []];
-foreach (xh_plan_groups() as $g => $list) foreach ($list as $p) $plansBySvc[XH_PRICING_GROUP_META[$g][3]][] = $p;
+$plansBySvc = ['photo' => [], 'video' => [], 'web' => []]; // dịch vụ → [nhóm → [gói…]]
+foreach (xh_plan_groups() as $g => $list) $plansBySvc[XH_PRICING_GROUP_META[$g][3]][$g] = $list;
 $lang = xh_lang();
 ?>
 <!doctype html>
@@ -74,12 +74,25 @@ $lang = xh_lang();
           <div class="dl-step" data-step="2" hidden>
             <h2 class="dl-step__title" tabindex="-1">Bạn thích gói nào?</h2>
             <p class="dl-step__hint">Chưa chắc cũng không sao, mình sẽ tư vấn giúp bạn.</p>
-<?php foreach ($plansBySvc as $svc => $list): ?>
+<?php foreach ($plansBySvc as $svc => $byGroup): ?>
             <div class="dl-plans" data-svc="<?php echo $svc; ?>" hidden>
               <label class="dl-plan dl-plan--none"><input type="radio" name="package" value="" checked disabled /><span class="dl-plan__t"><b>Chưa chắc, cần tư vấn</b></span></label>
-<?php if (!$list): ?>
+<?php if (!$byGroup): ?>
               <p class="dl-plans__note">Quay dựng báo giá theo nội dung từng việc. Bạn cứ để lại thông tin ở bước sau, mình gửi báo giá trong 24 giờ.</p>
 <?php endif; ?>
+<?php if (count($byGroup) > 1): ?>
+              <nav class="dl-chips" aria-label="Nhóm gói">
+<?php foreach ($byGroup as $g => $list): ?>
+                <button type="button" class="dl-chip" data-jump="dl-g-<?php echo $g; ?>"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></button>
+<?php endforeach; ?>
+              </nav>
+<?php endif; ?>
+<?php foreach ($byGroup as $g => $list): ?>
+              <section class="dl-group" id="dl-g-<?php echo $g; ?>">
+<?php if (count($byGroup) > 1): ?>
+                <h3 class="dl-group__t"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></h3>
+<?php endif; ?>
+                <div class="dl-group__grid">
 <?php foreach ($list as $p):
   $title = $lang === 'vi' ? '' : (string) get_post_meta($p->ID, "title_$lang", true);
   if ($title === '') $title = $p->post_title;
@@ -87,9 +100,12 @@ $lang = xh_lang();
   $unit = trim(xh_meta_lang($p->ID, 'unit'));
   $time = trim(xh_meta_lang($p->ID, 'time'));
 ?>
-              <label class="dl-plan<?php echo get_post_meta($p->ID, 'hot', true) === '1' ? ' is-hot' : ''; ?>"><input type="radio" name="package" value="<?php echo esc_attr($p->post_title); ?>" data-price="<?php echo $price; ?>" disabled />
-                <span class="dl-plan__t"><b><?php echo xh_text($title); ?></b><?php if ($time !== ''): ?><small><?php echo xh_text($time); ?></small><?php endif; ?></span>
-                <span class="dl-plan__p"><?php if ($price): ?><i>Giá từ</i> <b><?php echo number_format($price, 0, ',', '.'); ?></b><sup>₫</sup><?php if ($unit !== ''): ?><em><?php echo xh_text($unit); ?></em><?php endif; ?><?php else: ?><b>Báo giá riêng</b><?php endif; ?></span></label>
+                  <label class="dl-plan<?php echo get_post_meta($p->ID, 'hot', true) === '1' ? ' is-hot' : ''; ?>"><input type="radio" name="package" value="<?php echo esc_attr($p->post_title); ?>" data-price="<?php echo $price; ?>" data-time="<?php echo esc_attr(xh_dict($time)); ?>" disabled />
+                    <span class="dl-plan__t"><b><?php echo xh_text($title); ?></b></span>
+                    <span class="dl-plan__p"><?php if ($price): ?><i>Giá từ</i> <b><?php echo number_format($price, 0, ',', '.'); ?></b><sup>₫</sup><?php if ($unit !== ''): ?><em><?php echo xh_text($unit); ?></em><?php endif; ?><?php else: ?><b>Báo giá riêng</b><?php endif; ?></span></label>
+<?php endforeach; ?>
+                </div>
+              </section>
 <?php endforeach; ?>
             </div>
 <?php endforeach; ?>
@@ -137,6 +153,7 @@ $lang = xh_lang();
           <div><dt>Dịch vụ</dt><dd data-sum="svc" data-none="Chưa chọn">Chưa chọn</dd></div>
           <div><dt>Gói</dt><dd data-sum="pkg" data-none="Chưa chọn">Chưa chọn</dd></div>
           <div class="dl-sum__price" hidden><dt>Giá từ</dt><dd data-sum="price"></dd></div>
+          <div class="dl-sum__time" hidden><dt>Thời gian</dt><dd data-sum="time"></dd></div>
           <div><dt>Ngày dự kiến</dt><dd data-sum="date" data-none="Chưa chọn">Chưa chọn</dd></div>
         </dl>
         <p class="dl-sum__hint">Giá ghi là giá từ; mình báo giá chính xác sau khi nghe bạn kể.</p>
