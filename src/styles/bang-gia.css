@@ -239,7 +239,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
   .bg-group .plans, .bg-group .plans:has(> .plan:nth-child(4):last-child) { display: flex; grid-template-columns: none; gap: 14px; width: auto; margin: 0 calc(var(--pad-x) * -1); padding: 26px var(--pad-x) 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad-x); scrollbar-width: none; }
   .bg-group .plans::-webkit-scrollbar { display: none; }
   .bg-group .plan { flex: 0 0 min(62%, 360px); scroll-snap-align: start; }
-  .bg-group__swipe { display: flex; justify-content: center; margin: -18px 0 -10px; }
+  .bg-group__swipe { display: flex; justify-content: center; margin: -18px 0 10px; } /* chừa chỗ cho nhãn "Được chọn nhiều" nhô lên trên thẻ */
 }
 @media (max-width: 560px) { .bg-group .plan { flex-basis: calc(100vw - 2 * var(--pad-x) - 16px); } } /* điện thoại: chỉ hé mép thẻ kế */
 /* ---------- Máy tính (>900px): mỗi nhóm 1 hàng 3 thẻ, trượt bằng nút ‹ › hai bên giữa thẻ như trang chủ (anh chọn 2.12) — core/plan-rail.js ---------- */
