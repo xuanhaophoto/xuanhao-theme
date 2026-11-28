@@ -31,6 +31,24 @@ t('xh_gallery_photos sắp tự nhiên, chỉ .jpg', xh_gallery_photos($token) =
 t('xh_gallery_photos không có .htaccess/.txt', !in_array('.htaccess', xh_gallery_photos($token), true) && !in_array('ghi-chu.txt', xh_gallery_photos($token), true));
 t('xh_gallery_picks mặc định = []', xh_gallery_picks($id) === []);
 
+// --- Việc 4: lưu nháp + gửi (phía máy chủ) ---
+$g = get_post($id);
+$r = xh_gallery_save_picks($g, ['IMG_2.jpg' => 'làm da mịn']);
+t('lưu picks hợp lệ', is_array($r) && $r['count'] === 1 && xh_gallery_picks($id) === ['IMG_2.jpg' => 'làm da mịn']);
+t('tên lạ ../../wp-config.php → 400', ($e = xh_gallery_save_picks($g, ['../../wp-config.php' => ''])) instanceof WP_Error && $e->get_error_data()['status'] === 400);
+t('khác hoa/thường img_1.jpg → 400', xh_gallery_save_picks($g, ['img_1.jpg' => '']) instanceof WP_Error);
+t('tên lạ không làm mất picks cũ', xh_gallery_picks($id) === ['IMG_2.jpg' => 'làm da mịn']);
+t('vượt quota=2 (3 tên) → 403', ($e = xh_gallery_save_picks($g, ['IMG_2.jpg' => '', 'IMG_10.jpg' => '', 'img_1.JPG' => ''])) instanceof WP_Error && $e->get_error_data()['status'] === 403);
+$r = xh_gallery_save_picks($g, ['Ảnh 01.jpg' => str_repeat('a', 300)]);
+t('tên có dấu/dấu cách OK + ghi chú cắt 200', is_array($r) && mb_strlen(xh_gallery_picks($id)['Ảnh 01.jpg']) === 200);
+$mails = 0; add_filter('pre_wp_mail', function () use (&$mails) { $mails++; return true; });
+t('gửi khi chưa chọn → 400', (function () use ($id) { update_post_meta($id, 'picks', []); return xh_gallery_submit(get_post($id)) instanceof WP_Error; })());
+xh_gallery_save_picks($g, ['IMG_2.jpg' => '', 'IMG_10.jpg' => '']);
+$r = xh_gallery_submit(get_post($id));
+t('gửi → có submitted_at + 1 email', is_array($r) && get_post_meta($id, 'submitted_at', true) !== '' && $mails === 1);
+t('sau khi gửi vẫn lưu lại được', is_array(xh_gallery_save_picks($g, ['IMG_2.jpg' => ''])));
+t('xh_gallery_sizes đọc được (thiếu manifest → mặc định 3:2 vì file giả)', xh_gallery_sizes($token, ['IMG_2.jpg'])['IMG_2.jpg'] === [3, 2]);
+
 // --- dọn ---
 wp_delete_post($id, true);
 foreach (glob("$dir/{v,t}/{*,.*}", GLOB_BRACE) ?: [] as $f) if (is_file($f)) @unlink($f);

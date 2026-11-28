@@ -96,3 +96,85 @@ add_action('manage_xh_gallery_posts_custom_column', function ($col, $id) {
   if ($col === 'xh_exp') echo esc_html((string) get_post_meta($id, 'expires', true) ?: '—');
   if ($col === 'xh_link' && $token) echo '<a href="' . esc_url(home_url("/giao-anh/$token/")) . '" target="_blank">Mở trang khách</a>';
 }, 10, 2);
+
+// ---------- kích thước ảnh nhỏ (cho lưới xếp khít) ----------
+// Công cụ tools/them-anh-giao.py ghi manifest.json {"IMG_1.jpg":[w,h],…}; thiếu thì đọc từng file (chậm hơn, vẫn đúng).
+function xh_gallery_sizes(string $token, array $names): array {
+  $dir = xh_gallery_dir($token);
+  $man = json_decode((string) @file_get_contents("$dir/manifest.json"), true);
+  $man = is_array($man) ? $man : [];
+  $out = [];
+  foreach ($names as $n) {
+    $wh = $man[$n] ?? null;
+    if (!is_array($wh) || count($wh) < 2) { $i = @getimagesize("$dir/t/$n"); $wh = $i ? [$i[0], $i[1]] : [3, 2]; }
+    $out[$n] = [max(1, (int) $wh[0]), max(1, (int) $wh[1])];
+  }
+  return $out;
+}
+
+// ---------- khách lưu nháp / gửi (REST, không cần đăng nhập: mã link là chìa khoá) ----------
+// Lưu lựa chọn. $picks: ['IMG_1.jpg' => 'ghi chú']. Trả ['count'=>n] hoặc WP_Error (400 tên lạ · 403 vượt số ảnh).
+function xh_gallery_save_picks(WP_Post $g, array $picks) {
+  $valid = array_flip(xh_gallery_photos((string) get_post_meta($g->ID, 'token', true)));
+  $clean = [];
+  foreach ($picks as $name => $note) {
+    $name = (string) $name;
+    if (!isset($valid[$name])) return new WP_Error('ten_la', 'Ảnh không có trong bộ này', ['status' => 400]);
+    $clean[$name] = mb_substr(trim(wp_strip_all_tags((string) $note)), 0, 200);
+  }
+  $quota = (int) get_post_meta($g->ID, 'quota', true);
+  if ($quota > 0 && count($clean) > $quota) return new WP_Error('vuot_so_luong', "Chỉ được chọn tối đa $quota ảnh", ['status' => 403]);
+  update_post_meta($g->ID, 'picks', $clean);
+  delete_post_meta($g->ID, 'seen'); // có thay đổi mới → báo anh
+  return ['count' => count($clean)];
+}
+
+// Bấm Gửi: đánh dấu + email báo anh.
+function xh_gallery_submit(WP_Post $g) {
+  $picks = xh_gallery_picks($g->ID);
+  if (!$picks) return new WP_Error('chua_chon', 'Bạn chưa chọn ảnh nào', ['status' => 400]);
+  $at = current_time('mysql');
+  update_post_meta($g->ID, 'submitted_at', $at);
+  delete_post_meta($g->ID, 'seen');
+  $lines = [];
+  foreach ($picks as $n => $note) $lines[] = $n . ($note !== '' ? "  — $note" : '');
+  $body = 'Khách ' . $g->post_title . ' vừa gửi ' . count($picks) . " ảnh đã chọn:\n\n" . implode("\n", $lines)
+    . "\n\nXem + copy tên file: " . admin_url("post.php?post={$g->ID}&action=edit");
+  wp_mail(apply_filters('xh_gallery_notify_email', get_option('admin_email')), '[Giao ảnh] ' . $g->post_title . ' · ' . count($picks) . ' ảnh', $body);
+  return ['submitted_at' => $at];
+}
+
+// giới hạn tần suất theo IP: tối đa 40 lần/phút
+function xh_gallery_rate_ok(): bool {
+  $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0');
+  $k = 'xh_galrl_' . md5($ip);
+  $n = (int) get_transient($k);
+  if ($n >= 40) return false;
+  set_transient($k, $n + 1, 60);
+  return true;
+}
+
+add_action('rest_api_init', function () {
+  foreach (['picks' => 'xh_gallery_rest_picks', 'submit' => 'xh_gallery_rest_submit'] as $route => $cb) {
+    register_rest_route('xh/v1', "/gallery/(?P<token>[a-z0-9]{12})/$route", ['methods' => 'POST', 'callback' => $cb, 'permission_callback' => '__return_true']);
+  }
+});
+function xh_gallery_rest_guard(WP_REST_Request $r) {
+  if (!xh_gallery_rate_ok()) return new WP_Error('qua_nhieu', 'Thao tác quá nhanh, thử lại sau ít phút', ['status' => 429]);
+  $g = xh_gallery_by_token((string) $r['token']);
+  return $g ?: new WP_Error('khong_tim_thay', 'Không tìm thấy bộ ảnh', ['status' => 404]);
+}
+function xh_gallery_rest_picks(WP_REST_Request $r) {
+  $g = xh_gallery_rest_guard($r);
+  if (is_wp_error($g)) return $g;
+  $p = $r->get_json_params()['picks'] ?? [];
+  if (!is_array($p) || array_is_list($p) && $p) return new WP_Error('sai_dinh_dang', 'Dữ liệu không đúng', ['status' => 400]);
+  $res = xh_gallery_save_picks($g, $p);
+  return is_wp_error($res) ? $res : ['ok' => true] + $res;
+}
+function xh_gallery_rest_submit(WP_REST_Request $r) {
+  $g = xh_gallery_rest_guard($r);
+  if (is_wp_error($g)) return $g;
+  $res = xh_gallery_submit($g);
+  return is_wp_error($res) ? $res : ['ok' => true] + $res;
+}
