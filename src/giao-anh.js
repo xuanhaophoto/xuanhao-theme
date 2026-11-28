@@ -271,6 +271,8 @@ if (grid) {
   const cancel = () => { if (lp) { clearTimeout(lp); lp = null; } };
   grid.addEventListener('pointermove', (e) => { if (lp && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => grid.addEventListener(ev, cancel));
+  // Shift + bấm: trình duyệt tự bôi đen (màu cam) cả vùng giữa 2 lần bấm → chặn ngay từ lúc nhấn chuột
+  grid.addEventListener('mousedown', (e) => { if (e.shiftKey || multi) e.preventDefault(); });
   grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gl-item')) e.preventDefault(); }); // không bật menu "Lưu ảnh" khi giữ lâu
 }
 
@@ -280,6 +282,7 @@ grid?.addEventListener('click', (e) => {
   if (multi || e.shiftKey) { // chế độ chọn nhiều (hoặc Shift + bấm trên máy tính): bấm = đánh dấu
     e.preventDefault();
     if (!multi) setMulti(true);
+    getSelection()?.removeAllRanges(); // phòng khi vẫn có vùng bôi đen
     mark(+it.dataset.i, e.shiftKey);
     return;
   }

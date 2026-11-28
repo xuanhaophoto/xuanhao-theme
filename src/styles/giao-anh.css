@@ -31,6 +31,7 @@
 
 /* thẻ ảnh: tim chọn + nút tải ở góc */
 .gl-item { cursor: pointer; }
+.gl-grid { -webkit-user-select: none; user-select: none; } /* không bôi đen ảnh khi Shift + bấm (vùng bôi đen của web màu cam) */
 .gl-heart, .gl-dl { position: absolute; z-index: 3; top: 8px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #f4ebdc; background: rgba(13,9,6,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(244,235,220,.25); transition: background-color .25s, color .25s, scale .25s var(--ease); }
 .gl-heart { right: 8px; }
 .gl-dl { top: auto; bottom: 8px; right: 8px; } /* tim góc trên, tải góc dưới: ảnh nhỏ (hàng cuối lưới) vẫn đủ chỗ cho cả hai */
