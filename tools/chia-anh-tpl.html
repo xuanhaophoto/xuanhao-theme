@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chia ảnh album</title>
+<style>
+  :root { --bg: #f6f0e6; --card: #fffaf2; --ink: #2a2118; --ink-2: #6b5d4c; --line: rgba(42,33,24,.14); --accent: #e8a948; --new: #3f8f5a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --card: #221c16; --ink: #f3eadc; --ink-2: #b4a690; --line: rgba(243,234,220,.14); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 28px 16px 8px; max-width: 1280px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 4px 0; color: var(--ink-2); }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 170px; display: grid; gap: 16px; }
+  .al { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px 16px; scroll-margin: 20px; }
+  .al.is-new { border-color: var(--new); border-width: 2px; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .head .no { font-weight: 800; color: var(--ink-2); }
+  .head input { flex: 1 1 260px; min-width: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; }
+  .head input.changed { border-color: var(--accent); }
+  .head small { color: var(--ink-2); font-size: 13px; }
+  .head .tag { padding: 2px 10px; border-radius: 999px; background: var(--new); color: #fff; font-size: 12px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; min-height: 40px; }
+  .grid:empty::after { content: 'Chưa có ảnh. Chọn ảnh ở các album khác rồi chuyển vào đây (album trống sẽ không hiện trên web).'; color: var(--ink-2); font-size: 13px; }
+  .ph { position: relative; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 1; background: var(--line); outline: 3px solid transparent; outline-offset: -3px; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph.sel { outline-color: var(--accent); }
+  .ph.sel::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #2a2118; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .ph.moved::before { content: 'đã chuyển'; position: absolute; left: 6px; bottom: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; }
+  .ph .zoom { position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; cursor: zoom-in; padding: 0; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  .bar span { color: var(--ink-2); }
+  select { padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; max-width: 70vw; }
+  button { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: inherit; font-weight: 700; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); }
+  button.new { background: var(--new); border-color: var(--new); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  .lb { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; place-items: center; z-index: 9; cursor: zoom-out; }
+  .lb.on { display: grid; }
+  .lb img { max-width: 94vw; max-height: 92vh; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chia lại ảnh giữa các album</h1>
+  <p><b>Sửa tên:</b> gõ thẳng vào ô tên ở đầu mỗi album (ô đổi màu vàng là đã sửa).</p>
+  <p><b>Tách ảnh ra album mới:</b> bấm <b>+ Tạo album mới</b> ở thanh dưới, đặt tên và chọn thể loại. Rồi chọn ảnh (dấu ✓ vàng), chọn album mới ở ô "Chuyển sang…" và bấm <b>Chuyển</b>.</p>
+  <p><b>Chuyển ảnh:</b> bấm chọn ảnh, chọn album đích, bấm <b>Chuyển</b>. Nút 🔍 ở góc ảnh để xem to. Ảnh không muốn đăng thì chuyển sang <b>Bỏ khỏi web</b>.</p>
+  <p>Xong bấm <b>Tải file kết quả</b> rồi gửi file cho Maika. Trang tự lưu nháp.</p>
+</header>
+<main id="list"></main>
+<div class="bar">
+  <span id="info"></span>
+  <select id="to"></select>
+  <button id="go" disabled>Chuyển</button>
+  <button class="new" id="add">+ Tạo album mới</button>
+  <button class="ghost" id="dl">Tải file kết quả</button>
+  <button class="ghost" id="reset">Làm lại từ đầu</button>
+</div>
+<div class="lb" id="lb"><img alt="" /></div>
+<script>
+const DATA = /*DATA*/{};
+const KEY = 'xh-chia-anh-album-' + (DATA.v || '');
+const thumbs = {}, orig = {}, origTitle = {};
+DATA.albums.forEach((a) => { origTitle[a.slug] = a.title; a.photos.forEach((p) => { thumbs[p.file] = p.t; orig[p.file] = a.slug; }); });
+const catName = (s) => (DATA.cats.find((c) => c.slug === s) || {}).name || '';
+const fresh = () => ({ albums: DATA.albums.map((a) => ({ slug: a.slug, title: a.title, cat: a.cat, date: a.date, photos: a.photos.map((p) => p.file) })), removed: [], n: 0 });
+let st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+if (!st || !st.albums) st = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const sel = new Set();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isNew = (a) => a.slug.startsWith('moi-');
+const ph = (f, where) => `<div class="ph${sel.has(f) ? ' sel' : ''}${orig[f] !== where ? ' moved' : ''}" data-f="${f}"><img src="${thumbs[f]}" loading="lazy" alt="" /><button class="zoom" title="Xem to">🔍</button></div>`;
+const options = () => {
+  document.getElementById('to').innerHTML = '<option value="">— Chuyển ảnh đã chọn sang… —</option>'
+    + st.albums.map((a, i) => `<option value="${a.slug}">${i + 1}. ${esc(a.title)} (${esc(catName(a.cat))}${a.date ? ', ' + esc(a.date) : ''})${isNew(a) ? ' — MỚI' : ''}</option>`).join('')
+    + '<option value="__rm">Bỏ khỏi web</option>';
+};
+function render() {
+  document.getElementById('list').innerHTML = st.albums.map((a, i) => `<section class="al${isNew(a) ? ' is-new' : ''}" data-slug="${a.slug}">
+    <div class="head"><span class="no">${i + 1}.</span>
+      <input class="title${!isNew(a) && a.title !== origTitle[a.slug] ? ' changed' : ''}" value="${esc(a.title)}" aria-label="Tên album" />
+      ${isNew(a) ? `<select class="cat">${DATA.cats.map((c) => `<option value="${c.slug}"${c.slug === a.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><span class="tag">ALBUM MỚI</span>` : `<small>${esc(catName(a.cat))}</small>`}
+      <small>${a.date ? esc(a.date) + ' · ' : ''}${a.photos.length} ảnh</small></div>
+    <div class="grid">${a.photos.map((f) => ph(f, a.slug)).join('')}</div></section>`).join('')
+    + (st.removed.length ? `<section class="al"><div class="head"><b>Bỏ khỏi web</b><small>${st.removed.length} ảnh (không xoá file, chỉ không hiện)</small></div><div class="grid">${st.removed.map((f) => ph(f, '')).join('')}</div></section>` : '');
+  options();
+  document.getElementById('info').textContent = `Đã chọn ${sel.size} ảnh`;
+  document.getElementById('go').disabled = !sel.size;
+}
+const list = document.getElementById('list');
+list.addEventListener('click', (e) => {
+  const p = e.target.closest('.ph'); if (!p) return;
+  if (e.target.closest('.zoom')) { lb.firstElementChild.src = thumbs[p.dataset.f]; lb.classList.add('on'); return; }
+  sel.has(p.dataset.f) ? sel.delete(p.dataset.f) : sel.add(p.dataset.f);
+  p.classList.toggle('sel'); document.getElementById('info').textContent = `Đã chọn ${sel.size} ảnh`; document.getElementById('go').disabled = !sel.size;
+});
+list.addEventListener('input', (e) => {
+  const s = e.target.closest('.al'); const a = s && st.albums.find((x) => x.slug === s.dataset.slug); if (!a) return;
+  if (e.target.classList.contains('title')) { a.title = e.target.value; e.target.classList.toggle('changed', !isNew(a) && a.title !== origTitle[a.slug]); }
+  if (e.target.classList.contains('cat')) a.cat = e.target.value;
+  save(); options();
+});
+document.getElementById('add').onclick = () => {
+  const slug = 'moi-' + (++st.n);
+  st.albums.push({ slug, title: 'Album mới ' + st.n, cat: DATA.cats[0].slug, date: '', photos: [] });
+  save(); render();
+  const s = list.querySelector(`[data-slug="${slug}"]`); s.scrollIntoView({ behavior: 'smooth' }); const t = s.querySelector('.title'); t.focus(); t.select();
+};
+document.getElementById('go').onclick = () => {
+  const to = document.getElementById('to').value; if (!to) { alert('Anh chọn album đích ở ô "Chuyển sang…" nha.'); return; }
+  st.albums.forEach((a) => (a.photos = a.photos.filter((f) => !sel.has(f))));
+  st.removed = st.removed.filter((f) => !sel.has(f));
+  if (to === '__rm') st.removed.push(...sel); else st.albums.find((a) => a.slug === to).photos.push(...sel);
+  sel.clear(); save(); render();
+};
+document.getElementById('dl').onclick = () => {
+  const moves = [];
+  st.albums.forEach((a) => a.photos.forEach((f) => { if (orig[f] !== a.slug) moves.push({ file: f, from: orig[f], to: a.slug }); }));
+  st.removed.forEach((f) => moves.push({ file: f, from: orig[f], to: '' }));
+  const renames = {}; st.albums.forEach((a) => { if (!isNew(a) && a.title.trim() && a.title !== origTitle[a.slug]) renames[a.slug] = a.title.trim(); });
+  const out = { created: new Date().toISOString(), newAlbums: st.albums.filter(isNew).filter((a) => a.photos.length).map(({ slug, title, cat }) => ({ slug, title: title.trim(), cat })), renames, moves, final: st.albums.map((a) => ({ slug: a.slug, photos: a.photos })) };
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' })), download: 'chia-anh-album.json' });
+  document.body.append(a); a.click(); a.remove();
+};
+document.getElementById('reset').onclick = () => { if (confirm('Xoá hết thay đổi, quay về như ban đầu?')) { st = fresh(); sel.clear(); save(); render(); } };
+const lb = document.getElementById('lb'); lb.onclick = () => lb.classList.remove('on');
+render();
+</script>
+</body>
+</html>
