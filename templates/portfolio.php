@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Portfolio · Xuân Hào</title>
+  <title>Bộ sưu tập · Xuân Hào</title>
   <meta name="description" content="Những khung hình Xuân Hào chọn giữ lại: chân dung, trẻ em, cưới, sản phẩm, ẩm thực." />
   <meta name="theme-color" content="#120d09" /><!-- trang nền tối: màu kem ở đây làm Safari iPhone tô dải kem dưới thanh địa chỉ -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/portfolio/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Portfolio · Xuân Hào" />
+  <meta property="og:title" content="Bộ sưu tập · Xuân Hào" />
   <meta property="og:description" content="Những khung hình Xuân Hào chọn giữ lại: chân dung, trẻ em, cưới, sản phẩm, ẩm thực." />
   <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/portfolio/" />
@@ -41,7 +41,7 @@
   <section class="pf-hero" data-dark>
     <div class="pf-hero__media"><img src="/img/photo/portrait-slide.webp" alt="Cô gái tóc ngắn cười trong nắng chiều" width="2560" height="1707" fetchpriority="high" /></div>
     <div class="pf-hero__text">
-      <p class="label pf-hero__label">PORTFOLIO</p>
+      <p class="label pf-hero__label">BỘ SƯU TẬP</p>
       <h1 class="pf-hero__title">Những khung hình mình giữ lại.</h1>
       <i class="pf-hero__line" aria-hidden="true"></i>
       <p class="pf-hero__lead">Khoảnh khắc đắt giá nhất của nhiếp ảnh không được tạo ra từ những dáng đứng chỉn chu, mà từ giây phút bạn hoàn toàn là chính mình.</p>
