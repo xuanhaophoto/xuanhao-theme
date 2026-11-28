@@ -94,7 +94,7 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
   // Chuyển cảnh: KHÔNG ghim, KHÔNG gắn vào cuộn. Một nhịp lăn chuột → bộ chuyển cảnh (core/snap.js) chạy `dive` (~1,1s)
   // đồng thời cuộn trang sang mục kế: lấy nét → chui vào ống kính → nền giấy. Lăn ngược lại thì `dive` chạy lùi. Điện thoại: không có, cuộn tự nhiên.
   let dive = null;
-  if (!reduced && !mobile) {
+  if (!reduced) {
     const texts = [label, l1, l2, foot];
     const fadeP = { v: 0 };
     const applyFade = () => {
@@ -118,9 +118,16 @@ export async function initHero(gsap, ScrollTrigger, { reduced, mobile }) {
       .to(canvas, { scale: lens ? 1 : 3, duration: 0.42, ease: 'power2.in' }, 0.4)
       .to(sec.querySelector('.hero__fallback'), { scale: 4, duration: 0.42, ease: 'power2.in' }, 0.4)
       // cuối cảnh: ống kính mờ dần, lộ nền đang chuyển tối sang mục Về Xuân Hào (không phủ lớp kem → không lộ đường cắt)
-      .to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78)
       .to({}, { duration: 0.02 });
+    // máy tính: ống kính mờ hẳn cuối cảnh (hero trống rồi mới nhảy sang mục kế). Điện thoại hero còn trượt đi theo ngón tay nên không cần mờ hẳn.
+    if (!mobile) tl.to(sec.querySelectorAll('.hero__pin > *'), { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.78);
     tl.duration(1.6);
+    // Điện thoại: vuốt rời đỉnh trang là ống kính tự chạy (lấy nét → chui vào tâm, ~1s, theo thời gian chứ không tua theo cuộn → mượt);
+    // vuốt ngược về đỉnh thì chạy lùi.
+    if (mobile) {
+      tl.timeScale(1.5);
+      ScrollTrigger.create({ trigger: sec, start: 'top top-=24', end: 'bottom top', onEnter: () => tl.play(), onLeaveBack: () => tl.reverse() });
+    }
     if (import.meta.env.DEV) window.__dive = tl;
   }
 

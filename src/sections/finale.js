@@ -1,7 +1,7 @@
 // Câu chốt: một màn hình, tự chạy mỗi lần hiện ra (cuộn xuống hoặc cuộn ngược lên) (không ghim, không tua theo cuộn)
 // 1) "Ba cách khác nhau," hiện ra  2) 3 thẻ ảnh · phim · web bay vào, dàn hàng ngang
 // 3) 3 thẻ trượt vào giữa, chồng khít làm một  4) khung AF nở ra từ cỡ thẻ, câu "một câu chuyện." lấy nét từng chữ  5) khung khoá cam, AF LOCKED
-export function initFinale(gsap, ScrollTrigger, { mm }) {
+export function initFinale(gsap, ScrollTrigger, { mm, mobile }) {
   const sec = document.querySelector('.finale');
   const pin = sec.querySelector('.finale__pin');
   const stage = sec.querySelector('.finale__stage');
@@ -36,9 +36,15 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
     let rt = null;
     const play = () => { if (rt) rt.kill(); tl.restart(); };
     const reset = () => { if (rt) rt.kill(); rt = gsap.delayedCall(1.1, () => { if (!st.isActive) tl.pause(0); }); };
-    const st = ScrollTrigger.create({ trigger: sec, start: 'top 30%', end: 'bottom 60%', onEnter: play, onEnterBack: play, onLeave: reset, onLeaveBack: reset });
+    // Điện thoại: không có "dừng hẳn" nên chạy ngay khi mục mới ló lên (top 85%) và chỉ trả về đầu khi đã ra khỏi màn hẳn
+    // (trước đây trả về khi mục còn 60% trên màn → chữ biến mất lúc anh còn đang nhìn).
+    const st = ScrollTrigger.create(mobile
+      ? { trigger: sec, start: 'top 85%', end: 'bottom 5%', onEnter: play, onEnterBack: play, onLeave: reset, onLeaveBack: reset }
+      : { trigger: sec, start: 'top 30%', end: 'bottom 60%', onEnter: play, onEnterBack: play, onLeave: reset, onLeaveBack: reset });
     addEventListener('resize', () => { if (!tl.isActive()) tl.invalidate(); });
-    tl.from(leadT, { opacity: 0, x: 30, filter: 'blur(8px)', duration: 0.12 }, 0)
+    // Điện thoại: bỏ blur (filter làm iPhone giật), chỉ dùng mờ + trượt; chạy gọn ~2,6s
+    const blur = (px) => (mobile ? {} : { filter: `blur(${px}px)` });
+    tl.from(leadT, { opacity: 0, x: 30, ...blur(8), duration: 0.12 }, 0)
       .from(num, { opacity: 0, scale: 0.6, duration: 0.08 }, 0.03)
       // 3 thẻ bay vào từ trái · trên · phải, dàn hàng ngang, hơi nghiêng
       .fromTo(cards, { x: (i) => (narrow() ? [-1, 0, 1][i] * stage.clientWidth : [-1.8, 0, 1.8][i] * spread()), y: (i) => (narrow() ? 0 : [0, -260, 0][i]), rotation: (i) => [-14, 0, 14][i], opacity: 0 },
@@ -53,13 +59,13 @@ export function initFinale(gsap, ScrollTrigger, { mm }) {
       .to(cards, { opacity: 0, scale: 1.25, duration: 0.12 }, 0.64 + H)
       // câu chốt lấy nét từng chữ
       .set(big, { opacity: 1 }, 0.72 + H)
-      .from(chars, { opacity: 0, y: 24, filter: 'blur(14px)', duration: 0.1, stagger: 0.006 }, 0.72 + H)
+      .from(chars, { opacity: 0, y: 24, ...blur(14), duration: 0.1, stagger: 0.006 }, 0.72 + H)
       // khoá nét: góc khung chuyển cam, hiện AF LOCKED, gạch chân
       .to(corners, { borderColor: '#e49c23', duration: 0.03 }, 0.9 + H)
       .to(lock, { opacity: 1, duration: 0.04 }, 0.9 + H)
       .from(under, { scaleX: 0, duration: 0.06, ease: 'power2.out' }, 0.92 + H)
       .to(vig, { opacity: 0, duration: 0.08, ease: 'none' }, 1.02 + H) // tắt viền tối trước khi hết ghim → không thành vệt ngang khi trôi lên
       .to({}, { duration: 0.06 });
-    tl.duration(3.5); // 1,08 đơn vị cũ = 3,0s → thêm H = 0,18 đơn vị ≈ +0,5s (giữ 2,78s/đơn vị)
+    tl.duration(mobile ? 2.6 : 3.5); // 1,08 đơn vị cũ = 3,0s → thêm H = 0,18 đơn vị ≈ +0,5s (giữ 2,78s/đơn vị)
   });
 }
