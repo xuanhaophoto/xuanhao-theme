@@ -61,7 +61,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <!-- 1. Bìa tràn màn hình -->
   <section class="al-hero" data-dark>
     <div class="al-hero__media"><?php if ($cover): ?><img src="<?php echo esc_url($cover['full']); ?>"style="object-position: <?php echo esc_attr(xh_album_cover_pos($id, $cover)); ?>"<?php if ($cover['xl']): ?> srcset="<?php echo esc_url($cover['full']); ?> 1600w, <?php echo esc_url($cover['xl']); ?> 2560w" sizes="100vw"<?php endif; ?> alt="<?php echo esc_attr($cover['alt']); ?>" width="<?php echo (int) $cover['w']; ?>" height="<?php echo (int) $cover['h']; ?>" fetchpriority="high" /><?php endif; ?></div>
-    <a class="al-hero__back" data-l href="/portfolio/"><span data-icon="arrow"></span>Portfolio</a>
+    <a class="al-hero__back" data-l href="/portfolio/"><span data-icon="arrow"></span>Bộ sưu tập</a>
     <div class="al-hero__text">
       <?php if ($catName !== ''): ?><p class="al-hero__label"><?php echo xh_text($catName); ?></p><?php endif; ?>
       <h1 class="al-hero__title"><?php echo xh_text($title); ?></h1>
