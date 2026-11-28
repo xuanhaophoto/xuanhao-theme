@@ -12,6 +12,7 @@ import './styles/sections/about.css';
 import './styles/sections/photo.css';
 import './styles/sections/video.css';
 import './styles/sections/frontend.css';
+import './styles/sections/webbuild.css';
 import './styles/sections/podcast.css';
 import './styles/sections/pricing.css';
 import './styles/sections/finale.css';
@@ -36,7 +37,7 @@ import { initHero } from './sections/hero.js';
 import { initAbout } from './sections/about.js';
 import { initPhoto } from './sections/photo.js';
 import { initVideo } from './sections/video.js';
-import { initFrontend } from './sections/frontend.js';
+import { initWebBuild } from './sections/webbuild.js';
 import { initPodcast } from './sections/podcast.js';
 import { initEpPlayer } from './core/epplayer.js';
 import { initPricing } from './sections/pricing.js';
@@ -77,7 +78,7 @@ const ctx = { reduced, mobile, mm, lenis, viewfinder };
   initFinale(gsap, ScrollTrigger, ctx); // khởi tạo đúng thứ tự trên trang (ngay sau About) để các đoạn ghim tính vị trí đúng
   initPhoto(gsap, ScrollTrigger, ctx);
   initVideo(gsap, ScrollTrigger, ctx);
-  initFrontend(gsap, ScrollTrigger, ctx);
+  initWebBuild(gsap, ScrollTrigger, ctx);
   initPodcast(gsap, ScrollTrigger, ctx);
   initEpPlayer(); // tập podcast: xem ngay trên trang
   initPricing(gsap, ScrollTrigger, ctx);

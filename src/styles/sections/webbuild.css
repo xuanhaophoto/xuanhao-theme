@@ -1,0 +1,65 @@
+/* Trang chủ · Website: "kéo thả mảnh ghép" (2026-11-29). Trang Portfolio thu nhỏ dựng bằng HTML, chữ theo bề ngang khung (cqw).
+   Vị trí cuối của mỗi mảnh đặt bằng % trong .wb__view; JS (src/sections/webbuild.js) đẩy mảnh ra ngoài rồi cho con trỏ kéo về. */
+.wb { position: relative; width: 100%; }
+.fe { overflow-x: clip; } /* mảnh nằm ngoài khung không làm tràn ngang trang */
+.wb__frame { position: relative; background: #2a2118; border-radius: var(--r-lg); box-shadow: 0 50px 100px -40px rgba(42,33,24,.55), 0 0 0 1px rgba(42,33,24,.12); }
+.wb__frame .browser__bar { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.wb__view { position: relative; aspect-ratio: 16 / 10; container-type: inline-size; background: #17110c; border-radius: 0 0 var(--r-lg) var(--r-lg); font-family: var(--font); }
+.wb__grid { position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(244,235,220,.07) 0 1px, transparent 1px 2.5cqw), repeating-linear-gradient(90deg, rgba(244,235,220,.07) 0 1px, transparent 1px 2.5cqw); }
+.wb__slot { position: absolute; border: 1px dashed rgba(228,156,35,.55); background: rgba(228,156,35,.05); pointer-events: none; }
+.wb__guide { position: absolute; z-index: 6; background: var(--accent); opacity: 0; pointer-events: none; }
+.wb__guide--v { top: 0; bottom: 0; width: 1px; }
+.wb__guide--h { left: 0; right: 0; height: 1px; }
+
+/* các mảnh — vị trí cuối */
+.wb__p { position: absolute; z-index: 2; will-change: transform; }
+.wb__p.is-lift { z-index: 5; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.wb__p--photo { z-index: 1; inset: 0; overflow: hidden; border-radius: 0 0 var(--r-lg) var(--r-lg); } /* ảnh tràn hết khung như trang Portfolio thật (anh dặn 29.11) */
+.wb__p--photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.wb__p--photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,13,9,.5), transparent 20%), linear-gradient(90deg, rgba(18,13,9,.62) 0%, rgba(18,13,9,.3) 38%, transparent 60%); } /* lớp tối nhẹ trên (menu) + trái (chữ) cho dễ đọc */
+.wb__p--logo { left: 3.4%; top: 3%; width: 2.2%; }
+.wb__p--logo img { display: block; width: 100%; height: auto; }
+.wb__p--nav { left: 27%; top: 4.6%; display: flex; gap: 2.3cqw; font-size: 1.02cqw; font-weight: 600; color: rgba(244,235,220,.82); white-space: nowrap; }
+.wb__p--nav .is-on { color: var(--accent); }
+.wb__p--btn { right: 3.4%; top: 3.3%; padding: .62cqw 1.5cqw; border-radius: var(--r-pill); background: var(--accent); color: #2a2118; font-size: 1cqw; font-weight: 800; white-space: nowrap; }
+.wb__p--label { left: 6%; top: 33%; font-size: .9cqw; font-weight: 700; letter-spacing: .24em; color: var(--accent); }
+.wb__p--h1 { left: 6%; top: 37.5%; width: 38%; font-size: 4.4cqw; font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: #f4ebdc; }
+.wb__p--para { left: 6%; top: 64%; width: 31%; font-size: 1.12cqw; font-weight: 500; line-height: 1.7; color: rgba(244,235,220,.7); }
+.wb__p--hud { right: 4%; bottom: 5%; font-family: var(--font-mono); font-size: .9cqw; letter-spacing: .06em; color: rgba(244,235,220,.85); white-space: nowrap; }
+
+/* khoá nét cuối cùng */
+.wb__af { position: absolute; z-index: 3; left: 57.5%; top: 34%; width: 9%; aspect-ratio: 1; opacity: 0; pointer-events: none; }
+.wb__af i { position: absolute; width: 26%; height: 26%; border: 0 solid var(--accent); }
+.wb__af i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.wb__af i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.wb__af i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.wb__af i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.wb__lock { position: absolute; z-index: 3; left: 6%; bottom: 5%; display: flex; align-items: center; gap: .7cqw; font-family: var(--font-mono); font-size: .9cqw; letter-spacing: .18em; color: var(--accent); white-space: nowrap; opacity: 0; }
+.wb__lock b { width: .55cqw; height: .55cqw; border-radius: 50%; background: var(--accent); }
+
+/* con trỏ có nhãn tên (kiểu làm việc nhóm trên Figma) */
+.wb__cur { position: absolute; left: 0; top: 0; z-index: 8; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; will-change: transform; }
+.wb__cur svg { width: 20px; height: 22px; flex: none; transform-origin: 2px 2px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+.wb__cur path { fill: var(--c); stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+.wb__cur span { margin: 16px 0 0 -4px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--c); color: var(--t); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.wb__cur--a { --c: #e49c23; --t: #2a2118; }
+.wb__cur--b { --c: #5a4128; --t: #f4ebdc; }
+.wb__cur--c { --c: #f4ebdc; --t: #2a2118; }
+.wb__bubble { position: absolute; right: 8px; top: 44px; padding: 8px 14px; border-radius: 14px 4px 14px 14px; background: #fff; color: #2a2118; font-size: 13px; font-style: normal; font-weight: 700; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.2); opacity: 0; transform-origin: 100% 0; }
+
+/* khung hẹp (điện thoại): bỏ menu chữ + đoạn chữ, chữ to hơn theo khung */
+@container (max-width: 560px) {
+  .wb__p--nav, .wb__p--para, .wb__p--hud { display: none; } /* dải thông số chạm chữ AF LOCKED ở khung hẹp */
+  .wb__p--logo { width: 3.6%; }
+  .wb__p--btn { font-size: 2.4cqw; padding: 1.2cqw 3cqw; }
+  .wb__p--label { font-size: 2cqw; top: 36%; }
+  .wb__p--h1 { top: 42%; width: 44%; font-size: 5.6cqw; }
+  .wb__p--hud { font-size: 1.9cqw; }
+  .wb__lock { font-size: 1.9cqw; }
+}
+@media (max-width: 620px) {
+  .wb__cur svg { width: 16px; height: 18px; }
+  .wb__cur span { margin-top: 13px; font-size: 10px; padding: 3px 8px; }
+  .wb__bubble { top: 10px; right: calc(100% + 4px); font-size: 11px; padding: 6px 10px; } /* nằm bên trái con trỏ, không che mặt người mẫu */
+}

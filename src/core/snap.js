@@ -8,7 +8,7 @@ export function initSnap(gsap, { lenis, reduced, mobile }, { hero }) {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
   const stages = [
     { el: document.querySelector('.hero'), dive: hero?.dive },
-    mobile ? null : { el: document.querySelector('.finale') }, // điện thoại: chỉ Hero bị giữ lại, Câu chốt cuộn tự nhiên
+    // Câu chốt: bỏ dừng hẳn (2026-11-29, anh: cuộn bình thường cho gọn, mượt)
   ].filter((s) => s && s.el);
 
   const geo = (s) => { const top = s.el.getBoundingClientRect().top + lenis.scroll; return { top, bottom: top + s.el.offsetHeight }; };

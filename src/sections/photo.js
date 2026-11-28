@@ -1,184 +1,148 @@
 import { hud } from '../core/hud.js';
 import { createPfbox } from '../core/pfbox.js';
-import exif from '../data/exif.json';
 
-// Ảnh thiếu EXIF thì dùng số dự phòng
-const FALLBACK = {
-  portrait: { iso: 100, shutter: '1/500', f: 2, mm: 85 },
-  wedding: { iso: 200, shutter: '1/1000', f: 2.8, mm: 35 },
-  product: { iso: 100, shutter: '1/125', f: 8, mm: 24 },
-};
+// Nhiếp ảnh trang chủ (2026-11-29): lưới bento 6 thể loại, gộp Album nổi bật.
+// Cuộn tới → từng ô "bật nguồn" (chớp sáng, mờ → nét, AF khoá, HUD gõ số). Chạy lại mỗi lần cuộn tới.
+// Ô có nhiều ảnh tự đổi ảnh kiểu màn trập, các ô lệch nhịp. Không ghim, không gắn vào cuộn.
+const metaOf = (m) => { const o = {}; (m || '').split(' · ').forEach((x) => { if (x.startsWith('ISO ')) o.iso = x.slice(4); else if (x.startsWith('f/')) o.f = x.slice(2); else if (x.endsWith('mm')) o.mm = x; else if (x) o.ss = x; }); return o; };
 
 export function initPhoto(gsap, ScrollTrigger, { reduced, mm }) {
   const sec = document.querySelector('.photo');
-  const pin = sec.querySelector('.photo__pin');
-  const slides = [...sec.querySelectorAll('.slide')];
-  const imgs = slides.map((s) => s.querySelector('img'));
-  const genres = [...sec.querySelectorAll('.genre')];
-  const bars = [...sec.querySelectorAll('.progress5 i')];
-  const items = [...sec.querySelectorAll('.photo__index li')];
-  const lcdShot = sec.querySelector('.lcd__shot'), lcdCam = sec.querySelector('.lcd__cam'), lcdExp = sec.querySelector('.lcd__exp');
-  const numTrack = sec.querySelector('.photo__numtrack');
-  const cur = sec.querySelector('.photo__cur');
-  const counter = sec.querySelector('.photo__counter');
-  const af = sec.querySelector('.af-point');
-  const flash = document.querySelector('.flash');
-  const [bladeT, bladeB, sweep] = sec.querySelectorAll('.fx-blade--t, .fx-blade--b, .fx-sweep');
+  const grid = sec.querySelector('.pg');
   sec.setAttribute('data-hud-custom', '');
-  document.querySelector('.album')?.setAttribute('data-hud-custom', '');
+  const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
 
-  // chú thích cho bản điện thoại
-  slides.forEach((s, i) => {
-    const g = genres[i];
-    s.insertAdjacentHTML('beforeend', `<figcaption><b>${g.querySelector('h3').textContent}</b><em>${g.querySelector('em').textContent}</em><span>${g.querySelector('p').textContent}</span></figcaption>`);
+  const T = [...sec.querySelectorAll('.pg__tile')].map((el) => ({
+    el, cur: 0, on: true, timer: null,
+    imgs: [...el.querySelectorAll('.pg__img')],
+    power: el.querySelector('.pg__power'),
+    focus: el.querySelector('.pg__focus'),
+    corners: el.querySelector('.pg__corners'),
+    huds: el.querySelectorAll('.pg__hud'),
+    exp: el.querySelector('.pg__exp'),
+    count: el.querySelector('.pg__count'),
+    blades: el.querySelectorAll('.pg__blade'),
+    cap: el.querySelector('.pg__cap'),
+  }));
+  // ảnh cắt theo điểm lấy nét (ô dọc/ngang đều giữ chủ thể)
+  T.forEach((t) => t.imgs.forEach((im) => { const [x, y] = im.dataset.af.split(',').map(Number); im.style.objectPosition = `${x * 100}% ${y * 100}%`; }));
+
+  // vị trí điểm lấy nét trong ô (tính theo object-fit: cover)
+  const afPos = (t, im) => {
+    const [x, y] = im.dataset.af.split(',').map(Number);
+    const W = t.el.clientWidth, H = t.el.clientHeight;
+    const iw = im.naturalWidth || W, ih = im.naturalHeight || H;
+    const s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
+    const clamp = (v, max) => Math.min(Math.max(v, 48), max - 48);
+    return [clamp((W - dw) * x + dw * x, W), clamp((H - dh) * y + dh * y, H)];
+  };
+  const lock = (t) => {
+    const [fx, fy] = afPos(t, t.imgs[t.cur]);
+    t.focus.classList.remove('is-ok');
+    gsap.killTweensOf(t.focus);
+    return gsap.timeline()
+      .set(t.focus, { left: fx, top: fy, autoAlpha: 1 })
+      .fromTo(t.focus, { scale: 1.8 }, { scale: 1, duration: 0.35, ease: 'power3.out' })
+      .to(t.focus, { opacity: 0.25, duration: 0.06, repeat: 3, yoyo: true })
+      .add(() => t.focus.classList.add('is-ok'))
+      .to(t.focus, { autoAlpha: 0, duration: 0.5, delay: 1.1 });
+  };
+  // HUD gõ từng ký tự
+  const type = (el, str, d = 0.5) => { const o = { n: 0 }; return gsap.to(o, { n: str.length, duration: d, ease: 'none', onUpdate: () => { el.textContent = str.slice(0, Math.round(o.n)); } }); };
+
+  // đổi ảnh kế: lá màn trập khép → đổi → mở, AF khoá lại
+  const ready = (im) => (im.complete && im.naturalWidth ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); im.loading = 'eager'; }));
+  const next = (t) => {
+    if (t.busy) return;
+    const a = t.imgs[t.cur];
+    const n = (t.cur + 1) % t.imgs.length;
+    const b = t.imgs[n];
+    t.busy = true;
+    ready(b).then(() => { t.cur = n; t.busy = false; go(); });
+    const go = () => gsap.timeline()
+      .to(t.blades, { scaleY: 1, duration: 0.22, ease: 'power3.in' })
+      .add(() => { a.classList.remove('is-on'); b.classList.add('is-on'); if (t.count) t.count.textContent = `${t.cur + 1}/${t.imgs.length}`; t.exp.textContent = b.dataset.meta; })
+      .to(t.blades, { scaleY: 0, duration: 0.28, ease: 'power3.out' })
+      .fromTo(b, { scale: 1.06 }, { scale: 1, duration: 1.2, ease: 'power3.out' }, '<')
+      .add(() => lock(t), '-=1');
+  };
+  // đổi ảnh NGẪU NHIÊN: mỗi lần chỉ 1 ô, chọn ô bất kỳ (không trùng ô vừa đổi), nhịp 1,6–3,2 giây (anh dặn 29.11)
+  let timer = null, last = null;
+  const stop = () => { timer?.kill(); timer = null; };
+  const tick = () => {
+    const pool = T.filter((t) => t.on && !t.busy && t.imgs.length > 1 && t !== last);
+    if (!document.hidden && pool.length) { last = pool[Math.floor(Math.random() * pool.length)]; next(last); }
+    timer = gsap.delayedCall(gsap.utils.random(1.6, 3.2), tick);
+  };
+  const start = () => {
+    if (timer) return; // ScrollTrigger làm mới có thể gọi lại → không đặt lại nhịp
+    T.forEach((t) => t.imgs.forEach((im) => { im.loading = 'eager'; })); // tải sẵn ảnh kế khi khối gần tới
+    timer = gsap.delayedCall(2.4, tick);
+  };
+
+  // màn hình tắt
+  const off = (list) => list.forEach((t) => {
+    t.on = false;
+    gsap.killTweensOf([t.power, t.cap, ...t.huds, t.corners, t.imgs[t.cur]]);
+    gsap.set(t.power, { autoAlpha: 1, backgroundColor: '#0e0a07' });
+    gsap.set(t.cap, { autoAlpha: 0, y: 24 });
+    gsap.set(t.huds, { autoAlpha: 0 });
+    gsap.set(t.corners, { autoAlpha: 0, scale: 1.06 });
   });
-
-  const exifOf = (i) => {
-    const k = slides[i].dataset.exif;
-    const e = exif[k] || FALLBACK[k] || {};
-    return { iso: e.iso, ss: e.shutter, f: e.f, mm: e.mm ? `${e.mm}mm` : null };
-  };
-
-  // màn LCD trong khung: máy + ống kính thật (đọc từ EXIF), thông số phơi sáng
-  const tidy = (e) => [e.model && e.model.replace('EOS R6m2', 'EOS R6 Mark II'), e.lens && e.lens.replace(/ DG HSM| DG/g, '').replace(/ \| Art \d+/, ' Art').replace('MACRO', 'Macro')].filter(Boolean).join(' · ') || 'XH STUDIO';
-  const pad = (n) => String(n).padStart(2, '0');
-
-  const lcd = (i) => {
-    const ex = exifOf(i);
-    lcdShot.textContent = `${pad(i + 1)}/${pad(slides.length)}`;
-    lcdCam.textContent = tidy(exif[slides[i].dataset.exif] || {});
-    lcdExp.textContent = [ex.iso && `ISO ${ex.iso}`, ex.ss, ex.f && `f/${ex.f}`, ex.mm].filter(Boolean).join('  ');
-    items.forEach((li, k) => li.classList.toggle('is-on', k === i));
-  };
-  lcd(0);
-  let index = -1;
-  function show(i, fromScroll = true) {
-    if (i === index) return;
-    index = i;
-    const ex = exifOf(i);
-    hud.setExposure(gsap, ex);
-    if (cur) cur.textContent = pad(i + 1);
-    counter?.style.setProperty('--p', (i + 1) / slides.length); // vạch tiến độ trong bộ đếm
-    lcd(i);
-    // điểm AF nhảy tới chủ thể
-    const [x, y] = slides[i].dataset.af.split(',').map(Number);
-    af.classList.remove('is-ok');
-    gsap.killTweensOf(af);
-    gsap.timeline()
-      .set(af, { left: `${x * 100}%`, top: `${y * 100}%`, opacity: 1 })
-      .fromTo(af, { scale: 1.3 }, { scale: 1, duration: 0.3, ease: 'power3.out' })
-      .to(af, { opacity: 0.2, duration: 0.06, repeat: 3, yoyo: true })
-      .add(() => { af.classList.add('is-ok'); })
-      .to(af, { opacity: 0, duration: 0.5, delay: 0.9 });
-  }
-
-  // desktop: cuộn tới là tự chạy — mỗi ~4,2 giây tự chuyển ảnh kế (đủ 6 hiệu ứng máy ảnh), hết thì quay lại ảnh đầu.
-  // Không ghim, không gắn vào cuộn (2026-11-27). Bấm tên thể loại bên phải để nhảy tới ảnh đó.
-  mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-    gsap.set(slides.slice(1), { autoAlpha: 0 });
-    const N = slides.length;
-    const tl = gsap.timeline({
-      paused: true,
-      defaults: { ease: 'power2.inOut' },
-      onUpdate: () => {
-        const t = tl.time();
-        let i = 0;
-        for (let k = 1; k < N; k++) if (t >= k - 0.45) i = k;
-        show(i);
-        bars.forEach((b, k) => b.style.setProperty('--p', k <= i ? 1 : 0));
-      },
+  // bật nguồn dây chuyền
+  const boot = (list) => {
+    const tl = gsap.timeline();
+    list.forEach((t, k) => {
+      if (t.on) return;
+      t.on = true;
+      const at = k * 0.14, im = t.imgs[t.cur];
+      const from = touch ? { scale: 1.12 } : { scale: 1.14, filter: 'blur(14px)' };
+      const to = touch ? { scale: 1 } : { scale: 1, filter: 'blur(0px)' };
+      tl.to(t.power, { backgroundColor: '#f4ebdc', duration: 0.08, ease: 'none' }, at)
+        .to(t.power, { autoAlpha: 0, duration: 0.45, ease: 'power2.out' }, at + 0.08)
+        .fromTo(im, from, { ...to, duration: 1.1, ease: 'power3.out', clearProps: 'filter' }, at + 0.05)
+        .to(t.corners, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, at + 0.2)
+        .to(t.huds, { autoAlpha: 1, duration: 0.2 }, at + 0.35)
+        .add(type(t.exp, im.dataset.meta, 0.55), at + 0.4)
+        .add(() => lock(t), at + 0.45)
+        .to(t.cap, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }, at + 0.5);
     });
-    tl.addLabel('s0', 0);
-    // zoom chậm 100→104% trong lúc đứng
-    imgs.forEach((im, i) => tl.fromTo(im, { scale: 1 }, { scale: 1.04, duration: 1, ease: 'none' }, Math.max(0, i - 0.35)));
-
-    const swapText = (i, at) => {
-      tl.to(genres[i - 1], { y: -40, opacity: 0, filter: 'blur(8px)', duration: 0.3, ease: 'power2.in' }, at)
-        .fromTo(genres[i], { y: 40, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.35, ease: 'power2.out' }, at + 0.3)
-        .to(numTrack, { yPercent: (-100 / N) * i, duration: 0.6, ease: 'power3.inOut' }, at);
-    };
-    // 01 → 02: lá màn trập khép rồi mở
-    let at = 0.35;
-    tl.to([bladeT, bladeB], { scaleY: 1, duration: 0.3, ease: 'power3.in' }, at)
-      .set(slides[1], { autoAlpha: 1 }, at + 0.3)
-      .to([bladeT, bladeB], { scaleY: 0, duration: 0.3, ease: 'power3.out' }, at + 0.33);
-    swapText(1, at); tl.addLabel('s1', 1);
-    // 02 → 03: iris nở từ điểm AF
-    at = 1.35;
-    const [ax, ay] = slides[2].dataset.af.split(',').map((v) => `${v * 100}%`);
-    tl.set(slides[2], { autoAlpha: 1, clipPath: `circle(0% at ${ax} ${ay})` }, at)
-      .to(slides[2], { clipPath: `circle(150% at ${ax} ${ay})`, duration: 0.65, ease: 'power2.in' }, at);
-    swapText(2, at); tl.addLabel('s2', 2);
-    // 03 → 04: vệt sáng studio quét chéo
-    at = 2.35;
-    tl.set(slides[3], { autoAlpha: 1, clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)' }, at)
-      .to(slides[3], { clipPath: 'polygon(0% 0%, 200% 0%, 0% 200%, 0% 0%)', duration: 0.65, ease: 'power2.inOut' }, at)
-      .fromTo(sweep, { left: '-60%', opacity: 1 }, { left: '130%', duration: 0.65, ease: 'power2.inOut' }, at)
-      .set(sweep, { opacity: 0 }, at + 0.66);
-    swapText(3, at); tl.addLabel('s3', 3);
-    // 04 → 05: xoay -6° → 0°
-    at = 3.35;
-    tl.fromTo(slides[4], { autoAlpha: 0, rotate: -6, scale: 1.12 }, { autoAlpha: 1, rotate: 0, scale: 1, duration: 0.65, ease: 'power3.out' }, at);
-    swapText(4, at); tl.addLabel('s4', 4);
-    // 05 → 06: lùi ống kính ra, mờ → nét (cả nhóm hiện ra)
-    at = 4.35;
-    tl.fromTo(slides[5], { autoAlpha: 0, scale: 1.3, filter: 'blur(18px)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.65, ease: 'power3.out' }, at);
-    swapText(5, at); tl.addLabel('s5', 5);
-    tl.to({}, { duration: 0.4 });
-
-    // tự chạy khi đang nhìn thấy
-    let step = 0, timer = 0, seen = false;
-    const go = (k) => {
-      step = k;
-      if (k === 0) { tl.pause(0); gsap.fromTo(flash, { autoAlpha: 0.6 }, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }); index = -1; show(0, true); }
-      else tl.tweenTo(`s${k}`, { duration: 1.1, ease: 'power2.inOut' });
-    };
-    const play = () => { clearInterval(timer); timer = setInterval(() => go((step + 1) % N), 4200); };
-    const st = ScrollTrigger.create({
-      trigger: sec, start: 'top 60%', end: 'bottom 40%',
-      onToggle: (s) => {
-        if (s.isActive) { if (!seen) { seen = true; go(0); } play(); }
-        else clearInterval(timer);
-      },
-    });
-    const pick = items.map((li, k) => { const f = () => { go(k); play(); }; li.addEventListener('click', f); return f; });
-
-    return () => { clearInterval(timer); st.kill(); items.forEach((li, k) => li.removeEventListener('click', pick[k])); tl.kill(); gsap.set([...slides, ...genres, numTrack], { clearProps: 'all' }); index = -1; };
-  });
-
-  // điện thoại / giảm chuyển động: từng khối hiện dần
-  mm.add('(max-width: 900px), (prefers-reduced-motion: reduce)', () => {
-    slides.forEach((s, i) => ScrollTrigger.create({ trigger: s, start: 'top 60%', onEnter: () => show(i, false), onEnterBack: () => show(i, false) }));
-    gsap.utils.toArray(slides).forEach((s) => gsap.from(s, { opacity: 0, y: reduced ? 0 : 30, duration: 0.8, scrollTrigger: { trigger: s, start: 'top 85%', once: true } }));
-  });
-
-  ScrollTrigger.create({ trigger: '.album', start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && hud.setExposure(gsap, { iso: 250, ss: '1/160', f: 4, mm: '130mm' }) });
-  initAlbum(gsap, mm, ScrollTrigger);
-}
-
-function initAlbum(gsap, mm, ScrollTrigger) {
-  const album = document.querySelector('.album');
-  const all = [...album.querySelectorAll('.shot')];
-  // masonry: mỗi ảnh chiếm đủ số dòng 4px theo chiều cao thật (ảnh có aspect-ratio nên biết trước khi tải)
-  const featEl = album.querySelector('.album__feat');
-  const masonry = () => {
-    if (!featEl) return;
-    const gap = parseFloat(getComputedStyle(featEl).columnGap) || 8;
-    featEl.classList.add('is-masonry');
-    featEl.querySelectorAll('.feat').forEach((f) => { f.style.gridRowEnd = `span ${Math.ceil((f.offsetHeight + gap) / 4)}`; });
+    return tl;
   };
-  masonry();
-  let mz; addEventListener('resize', () => { clearTimeout(mz); mz = setTimeout(() => { masonry(); ScrollTrigger.refresh(); }, 150); });
-  addEventListener('load', masonry);
-  document.fonts?.ready.then(masonry);
-  // ảnh hiện dần: mờ → nét, từ dưới lên
+
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.set(all, { opacity: 0, y: 40 });
-    ScrollTrigger.batch(all, { start: 'top 90%', once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out' }) });
+    off(T);
+    // ô vào khung cùng lúc thì bật dây chuyền theo thứ tự; ô ra khỏi màn hẳn mới tắt (để lần sau chạy lại)
+    let q = [], qf = 0;
+    const queue = (t) => { q.push(t); if (!qf) qf = requestAnimationFrame(() => { qf = 0; const l = q.sort((a, b) => T.indexOf(a) - T.indexOf(b)); q = []; boot(l); }); };
+    const triggers = T.flatMap((t) => [
+      ScrollTrigger.create({ trigger: t.el, start: 'top 88%', end: 'bottom 12%', onEnter: () => queue(t), onEnterBack: () => queue(t) }),
+      ScrollTrigger.create({ trigger: t.el, start: 'top bottom', end: 'bottom top', onLeave: () => off([t]), onLeaveBack: () => off([t]) }),
+    ]);
+    const run = ScrollTrigger.create({ trigger: grid, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? start() : stop()) });
+    return () => { stop(); run.kill(); triggers.forEach((s) => s.kill()); T.forEach((t) => { t.on = true; gsap.set([t.power, t.cap, ...t.huds, t.corners, ...t.imgs], { clearProps: 'all' }); }); };
   });
-  // Xem ảnh lớn: dùng chung khung phòng chiếu của Portfolio (core/pfbox.js) — dải ảnh nhỏ, vuốt ngang trên điện thoại
-  const LABEL = { portrait: 'Portrait', kids: 'Kids', wedding: 'Wedding', event: 'Event', product: 'Product', food: 'Food' };
-  const box = createPfbox(gsap, { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, lenis: window.__lenis });
-  const toItem = (s) => ({ src: s.querySelector('img').currentSrc || s.querySelector('img').src, full: s.dataset.full, zoom: s.dataset.zoom || '', alt: s.querySelector('img').alt, cat: LABEL[s.dataset.cat] || '', meta: s.dataset.meta || '' });
-  all.forEach((s) => s.addEventListener('click', () => { const v = all.filter((x) => !x.hidden); box.open(v.map(toItem), v.indexOf(s)); }));
+
+  // máy tính: rê chuột → ô nghiêng 3D nhẹ (chỉ thêm vui, nội dung đã hiện sẵn)
+  mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const offs = T.map((t) => {
+      gsap.set(t.el, { transformPerspective: 1000 });
+      const rx = gsap.quickTo(t.el, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+      const ry = gsap.quickTo(t.el, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+      const mv = (e) => { const r = t.el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 7); rx(-((e.clientY - r.top) / r.height - 0.5) * 7); };
+      const lv = () => { rx(0); ry(0); };
+      t.el.addEventListener('pointermove', mv); t.el.addEventListener('pointerleave', lv);
+      return () => { t.el.removeEventListener('pointermove', mv); t.el.removeEventListener('pointerleave', lv); gsap.set(t.el, { clearProps: 'transform' }); };
+    });
+    return () => offs.forEach((f) => f());
+  });
+
+  // thông số HUD góc màn hình theo ảnh Portrait
+  ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && hud.setExposure(gsap, metaOf(T[0].imgs[0].dataset.meta)) });
+
+  // Xem ảnh lớn: khung phòng chiếu dùng chung (core/pfbox.js), mở đúng ảnh đang hiện của ô
+  const box = createPfbox(gsap, { reduced, lenis: window.__lenis });
+  const all = T.flatMap((t) => t.imgs.map((im) => ({ t, im })));
+  const item = ({ t, im }) => ({ src: im.currentSrc || im.src, full: im.dataset.full, zoom: im.dataset.zoom || '', alt: im.alt, cat: t.el.querySelector('h3').textContent, meta: im.dataset.meta });
+  T.forEach((t) => t.el.querySelector('.pg__shots').addEventListener('click', () => box.open(all.map(item), all.findIndex((a) => a.im === t.imgs[t.cur]))));
 }

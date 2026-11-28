@@ -132,75 +132,72 @@
 
     <!-- CÂU CHỐT -->
     <section class="finale" id="cau-chot" data-scene="02" data-name="CÂU CHUYỆN" data-hud="100|1/250|1.8|85mm">
-      <!-- 3 thẻ (ảnh · phim · web) bay vào, xếp thẳng hàng rồi gộp làm một → khung AF nở ra, khoá nét vào câu "một câu chuyện." (src/sections/finale.js) -->
+      <!-- Cuộn bình thường (2026-11-29): cuộn tới → số 3 + "cách khác nhau," → 3 thẻ bay vào dàn hàng → khung AF khoá nét vào "một câu chuyện." (src/sections/finale.js) -->
       <div class="finale__pin">
-        <div class="finale__vignette" aria-hidden="true"></div>
         <p class="finale__lead"><span class="finale__num">3</span><span class="finale__lead-t">cách khác nhau,</span></p>
         <div class="finale__stage">
+          <div class="finale__cards">
           <div class="finale__card"><img class="finale__card-img" src="/img/finale/photo.webp" alt="" width="540" height="720" loading="lazy" style="object-position:50% 20%"><span class="finale__card-chip"><span data-icon="camera"></span>PHOTO</span><span class="finale__card-txt"><span class="label">NHIẾP ẢNH</span><small>PHOTO · ISO 100</small></span></div>
           <div class="finale__card"><img class="finale__card-img" src="/img/finale/film.webp" alt="" width="540" height="720" loading="lazy" style="object-position:50% 50%"><span class="finale__card-chip"><span data-icon="film"></span>FILM</span><span class="finale__card-txt"><span class="label">QUAY DỰNG</span><small>FILM · 4K 25P</small></span></div>
           <div class="finale__card"><img class="finale__card-img" src="/img/finale/web.webp" alt="" width="540" height="720" loading="lazy" style="object-position:0% 0%"><span class="finale__card-chip"><span data-icon="code"></span>WEB</span><span class="finale__card-txt"><span class="label">WEBSITE</span><small>WEB · HTML/CSS/JS</small></span></div>
-          <span class="finale__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <p class="finale__big">một câu chuyện.<i class="finale__under"></i></p>
-          <p class="finale__lock" aria-hidden="true"><b></b>AF LOCKED</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 NHIẾP ẢNH -->
-    <section class="photo" id="nhiep-anh" data-scene="03" data-name="NHIẾP ẢNH" data-hud="250|1/160|4|85mm">
-      <div class="photo__pin">
-        <div class="photo__head"><p class="photo__meta"><span class="sec-icon" data-icon="camera"></span><span class="label">NHIẾP ẢNH</span></p><h2 class="h2 photo__title">Những điều đẹp nhất thường rất bình thường.</h2></div>
-        <div class="photo__stage">
-          <div class="photo__frame" data-vf>
-            <figure class="slide" data-af="0.62,0.42" data-exif="portrait"><img src="/img/photo/portrait-800.webp" srcset="/img/photo/portrait-800.webp 800w, /img/photo/portrait-slide.webp 2560w" sizes="(max-width: 900px) 100vw, 60vw" alt="Ảnh chân dung cô gái trong nắng chiều" /></figure>
-            <figure class="slide slide--tall" data-af="0.49,0.5" data-exif="kids"><img src="/img/photo/kids-800.webp" srcset="/img/photo/kids-800.webp 800w, /img/photo/kids-slide.webp 1400w" sizes="(max-width: 900px) 100vw, 40vw" alt="Bé gái đội vòng hoa, váy trắng" loading="lazy" /><img class="slide__bg" src="/img/photo/kids-800.webp" alt="" aria-hidden="true" /></figure>
-            <figure class="slide" data-af="0.5,0.55" data-exif="wedding"><img src="/img/photo/wedding-800.webp" srcset="/img/photo/wedding-800.webp 800w, /img/photo/wedding-slide.webp 2048w" sizes="(max-width: 900px) 100vw, 60vw" alt="Cô dâu chú rể nằm trên sân cỏ cùng đội bóng chày" loading="lazy" /></figure>
-            <figure class="slide" data-af="0.5,0.55" data-exif="product"><img src="/img/photo/product-800.webp" srcset="/img/photo/product-800.webp 800w, /img/photo/product-slide.webp 2048w" sizes="(max-width: 900px) 100vw, 60vw" alt="Chai vang trên giá sắt, bàn tiệc phản chiếu" loading="lazy" /></figure>
-            <figure class="slide" data-af="0.48,0.49" data-exif="food2"><img src="/img/photo/food2-800.webp" srcset="/img/photo/food2-800.webp 800w, /img/photo/food2-slide.webp 2400w" sizes="(max-width: 900px) 100vw, 60vw" alt="Tô mì tôm tempura nhìn từ trên xuống" loading="lazy" /></figure>
-            <figure class="slide" data-af="0.5,0.3" data-exif="event"><img src="/img/photo/event-800.webp" srcset="/img/photo/event-800.webp 800w, /img/photo/event-slide.webp 2048w" sizes="(max-width: 900px) 100vw, 60vw" alt="Nhóm vũ công tại sự kiện My Hồng Fitness" loading="lazy" /></figure>
-            <div class="photo__fx" aria-hidden="true"><i class="fx-blade fx-blade--t"></i><i class="fx-blade fx-blade--b"></i><i class="fx-sweep"></i></div>
-            <div class="af-point" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="photo__lcd" aria-hidden="true">
-              <p class="lcd__tl"><b>M</b><span>RAW</span><span>AF-S</span></p>
-              <p class="lcd__tr"><span class="lcd__shot">01/06</span><i class="lcd__bat"></i></p>
-              <p class="lcd__bl"><span class="lcd__cam"></span><span class="lcd__exp"></span></p>
-              <i class="lcd__grid"></i>
-            </div>
           </div>
-        </div>
-        <div class="photo__info">
-          <ol class="photo__index" aria-hidden="true"><li><span>01</span>Portrait</li><li><span>02</span>Kids</li><li><span>03</span>Wedding</li><li><span>04</span>Product</li><li><span>05</span>Food</li><li><span>06</span>Event</li></ol>
-          <div class="photo__counter" aria-hidden="true"><div class="photo__num"><div class="photo__numtrack"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></div></div><i class="photo__rule"></i><span class="photo__of">06</span></div>
-          <div class="photo__genres">
-          <article class="genre"><h3>Portrait</h3><em>Chân dung</em><p>Ánh sáng tìm đúng gương mặt.</p></article>
-          <article class="genre"><h3>Kids</h3><em>Trẻ em</em><p>Hồn nhiên không cần tạo dáng.</p></article>
-          <article class="genre"><h3>Wedding</h3><em>Cưới</em><p>Ngày đẹp nhất, giữ lại trọn vẹn.</p></article>
-          <article class="genre"><h3>Product</h3><em>Sản phẩm</em><p>Để sản phẩm tự kể giá trị.</p></article>
-          <article class="genre"><h3>Food</h3><em>Ẩm thực</em><p>Ngon từ ánh nhìn đầu tiên.</p></article>
-          <article class="genre"><h3>Event</h3><em>Sự kiện</em><p>Khoảnh khắc chung, năng lượng thật.</p></article>
+          <div class="finale__focus">
+            <span class="finale__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <p class="finale__big">một câu chuyện.<i class="finale__under"></i></p>
+            <p class="finale__lock" aria-hidden="true"><b></b>AF LOCKED</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="album section" aria-label="Album nổi bật" data-scene="03" data-name="NHIẾP ẢNH" data-hud="250|1/160|4|130mm">
-      <div class="sec-head album__head"><span class="sec-icon" data-icon="shutter"></span><p class="label">ALBUM NỔI BẬT</p><h2 class="h2 reveal">Mỗi khung hình, một câu chuyện.</h2></div>
-      <div class="album__feat">
-        <figure class="feat"><button class="shot" data-cat="portrait" data-full="/img/photo/portrait-1600.webp" data-zoom="/img/photo/portrait-zoom.webp" data-meta="Portrait · 85mm"><img style="object-position:72% 38%" src="/img/photo/portrait-800.webp" alt="Chân dung cô gái trong nắng" loading="lazy" width="800" height="533"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>02</b><span>Portrait</span><small>Portrait · 85mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="kids" data-full="/img/photo/b9163-1600.webp" data-zoom="/img/photo/b9163-zoom.webp" data-meta="ISO 400 · 1/125 · f/4 · 115mm"><img src="/img/photo/b9163-800.webp" alt="Bé gái váy trắng bên bóng bay hồng" loading="lazy" width="800" height="1200"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>01</b><span>Kids</span><small>ISO 400 · 1/125 · f/4 · 115mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="event" data-full="/img/photo/event-1600.webp" data-zoom="/img/photo/event-zoom.webp" data-meta="ISO 400 · 1/125 · f/1.6 · 35mm"><img src="/img/photo/event-800.webp" alt="Nhóm vũ công tại sự kiện My Hồng Fitness" loading="lazy" width="800" height="534"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>07</b><span>Event</span><small>ISO 400 · 1/125 · f/1.6 · 35mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="kids" data-full="/img/photo/i8460-1600.webp" data-zoom="/img/photo/i8460-zoom.webp" data-meta="ISO 100 · 1/125 · f/5.6 · 175mm"><img src="/img/photo/i8460-800.webp" alt="Bé gái áo đỏ ngày Tết" loading="lazy" width="800" height="1200"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>05</b><span>Kids</span><small>ISO 100 · 1/125 · f/5.6 · 175mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="kids" data-full="/img/photo/b0672-1600.webp" data-zoom="/img/photo/b0672-zoom.webp" data-meta="Kids · Studio"><img src="/img/photo/b0672-800.webp" alt="Bé gái đội bánh kem trên đầu, nền hồng" loading="lazy" width="800" height="534"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>08</b><span>Kids</span><small>Kids · Studio</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="food" data-full="/img/photo/food2-1600.webp" data-zoom="/img/photo/food2-zoom.webp" data-meta="ISO 160 · 1/60 · f/10 · 70mm"><img src="/img/photo/food2-800.webp" alt="Tô mì tôm tempura" loading="lazy" width="800" height="533"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>04</b><span>Food</span><small>ISO 160 · 1/60 · f/10 · 70mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="kids" data-full="/img/photo/a0416-1600.webp" data-zoom="/img/photo/a0416-zoom.webp" data-meta="ISO 250 · 1/160 · f/4 · 105mm"><img src="/img/photo/a0416-800.webp" alt="Bé gái đứng tạo dáng váy trắng" loading="lazy" width="800" height="1200"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>09</b><span>Kids</span><small>ISO 250 · 1/160 · f/4 · 105mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="product" data-full="/img/photo/i8276-1600.webp" data-zoom="/img/photo/i8276-zoom.webp" data-meta="ISO 200 · 1/125 · f/2.8 · 70mm"><img src="/img/photo/i8276-800.webp" alt="Nơ đỏ trên nền lụa" loading="lazy" width="800" height="534"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>06</b><span>Product</span><small>ISO 200 · 1/125 · f/2.8 · 70mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="wedding" data-full="/img/photo/wedding-1600.webp" data-zoom="/img/photo/wedding-zoom.webp" data-meta="Wedding · 35mm"><img src="/img/photo/wedding-800.webp" alt="Đám cưới trên sân bóng chày" loading="lazy" width="800" height="533"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>03</b><span>Wedding</span><small>Wedding · 35mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="kids" data-full="/img/photo/i8530-1600.webp" data-zoom="/img/photo/i8530-zoom.webp" data-meta="Kids · Studio"><img src="/img/photo/i8530-800.webp" alt="Bé gái áo dài đỏ cầm máy ảnh đồ chơi" loading="lazy" width="800" height="1200"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>10</b><span>Kids</span><small>Kids · Studio</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="food" data-full="/img/photo/food-1600.webp" data-zoom="/img/photo/food-zoom.webp" data-meta="ISO 200 · 1/125 · f/11 · 70mm"><img src="/img/photo/food-800.webp" alt="Đĩa rau thơm và giá đỗ" loading="lazy" width="800" height="533"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>12</b><span>Food</span><small>ISO 200 · 1/125 · f/11 · 70mm</small></figcaption></figure>
-        <figure class="feat"><button class="shot" data-cat="product" data-full="/img/photo/product-1600.webp" data-meta="Product · 24mm"><img src="/img/photo/product-800.webp" alt="Bàn tiệc và chai vang" loading="lazy" width="800" height="470"/><span class="shot__af" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><figcaption><b>11</b><span>Product</span><small>Product · 24mm</small></figcaption></figure>
+    <!-- 03 NHIẾP ẢNH — lưới bento 6 thể loại (gộp Album nổi bật, 2026-11-29) -->
+    <section class="photo section" id="nhiep-anh" data-scene="03" data-name="NHIẾP ẢNH" data-hud="250|1/160|4|85mm">
+      <div class="photo__head"><p class="photo__meta"><span class="sec-icon" data-icon="camera"></span><span class="label">NHIẾP ẢNH</span></p><h2 class="h2 photo__title">Những điều đẹp nhất thường rất bình thường.</h2><p class="photo__sub">Mỗi khung hình, một câu chuyện.</p></div>
+<?php
+// Ảnh lấy từ album Portfolio (2026-11-29): ảnh bìa các album (nổi bật trước, mới → cũ) + ảnh rải đều trong album cho đủ 4.
+// Chỉ lấy ảnh đúng chiều ô (ô Trẻ em dọc → ảnh dọc; ô ngang → ảnh ngang) để không phóng to ảnh bị nhoè. Bỏ album menu (ảnh có chữ).
+$xh_pg_line = ['portrait' => 'Đẹp theo cách của riêng bạn.', 'kids' => 'Lớn nhanh lắm, chụp ngay thôi.', 'wedding' => 'Ngày đẹp nhất, giữ lại trọn vẹn.', 'food' => 'Ngon từ ánh nhìn đầu tiên.', 'product' => 'Để sản phẩm tự kể giá trị.', 'event' => 'Không bỏ lỡ khoảnh khắc nào.'];
+$xh_pg_term = [];
+foreach (xh_pf_cats() as $t) $xh_pg_term[$t->slug] = $t;
+$xh_pg_by = array_fill_keys(array_keys($xh_pg_line), []);
+foreach (xh_albums() as $a) {
+  $c = xh_album_cat($a->ID);
+  if ($c && isset($xh_pg_by[$c->slug]) && stripos($a->post_title, 'menu') === false) $xh_pg_by[$c->slug][] = $a->ID;
+}
+$xh_pg = [];
+foreach ($xh_pg_by as $cat => $albums) {
+  $ok = fn($p) => $cat === 'portrait' ? true : ($cat === 'kids' ? $p['h'] > $p['w'] : $p['w'] > $p['h']);
+  $shots = []; $used = [];
+  $add = function ($p) use (&$shots, &$used, $ok) { if ($p && empty($used[$p['id']]) && $ok($p)) { $shots[] = $p; $used[$p['id']] = 1; } };
+  foreach ($albums as $aid) { if (count($shots) >= 5) break; $add(xh_album_cover($aid)); }
+  for ($k = 1; count($shots) < 4 && $k <= 8; $k++) foreach ($albums as $aid) { // thiếu: lấy ảnh rải đều trong album
+    if (count($shots) >= 4) break;
+    $ids = xh_album_live_ids($aid); $n = count($ids);
+    if ($n > 1) $add(xh_photo($ids[(int) floor($n * $k / 9)], xh_album_alt($aid)));
+  }
+  if ($shots) $xh_pg[] = [$cat, xh_pf_cat_name($xh_pg_term[$cat] ?? null), $xh_pg_line[$cat], $shots];
+}
+?>
+      <div class="pg">
+<?php foreach ($xh_pg as [$cat, $name, $line, $shots]) : $big = $cat === 'portrait' || $cat === 'event' || $cat === 'product'; ?>
+        <article class="pg__tile pg__tile--<?= $cat ?>" data-cat="<?= $cat ?>">
+          <button class="pg__shots" type="button" aria-label="<?= esc_attr($name) ?>">
+<?php foreach ($shots as $k => $p) : $af = $p['h'] > $p['w'] ? '0.5,0.3' : '0.5,0.45'; ?>
+            <img class="pg__img<?= $k === 0 ? ' is-on' : '' ?>" src="<?= esc_url($p['src']) ?>" srcset="<?= esc_url($p['src']) ?> 800w, <?= esc_url($p['full']) ?> 1600w<?= $p['xl'] ? ', ' . esc_url($p['xl']) . ' 2560w' : '' ?>" sizes="<?= $big ? '(max-width: 999px) 100vw, 55vw' : '(max-width: 999px) 60vw, 30vw' ?>" width="<?= $p['w'] ?>" height="<?= $p['h'] ?>" alt="<?= esc_attr($p['alt']) ?>" data-full="<?= esc_url($p['full']) ?>"<?= $p['zoom'] ? ' data-zoom="' . esc_url($p['zoom']) . '"' : '' ?> data-meta="<?= esc_attr($p['meta']) ?>" data-af="<?= $af ?>" loading="lazy" decoding="async" />
+<?php endforeach; ?>
+          </button>
+          <i class="pg__shade" aria-hidden="true"></i>
+          <i class="pg__blade pg__blade--t" aria-hidden="true"></i><i class="pg__blade pg__blade--b" aria-hidden="true"></i>
+          <span class="pg__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="pg__focus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <p class="pg__hud pg__hud--tl" aria-hidden="true"><b>M</b><span>RAW</span><span>AF-S</span><?php if (count($shots) > 1) : ?><span class="pg__count">1/<?= count($shots) ?></span><?php endif; ?></p>
+          <p class="pg__hud pg__hud--tr" aria-hidden="true"><span class="pg__rec"></span><span class="pg__exp"><?= esc_html($shots[0]['meta']) ?></span></p>
+          <div class="pg__cap"><h3><?= esc_html($name) ?></h3><p><?= $line ?></p></div>
+          <i class="pg__power" aria-hidden="true"></i>
+        </article>
+<?php endforeach; ?>
       </div>
-      <div class="album__more" data-rise><a class="btn btn--solid" data-l href="/nhiep-anh/"><span data-icon="camera"></span>Xem dịch vụ chụp ảnh</a><a class="btn" data-l href="/portfolio/"><span data-icon="camera"></span>Xem toàn bộ album</a></div>
+      <div class="photo__more" data-rise><a class="btn btn--solid" data-l href="/nhiep-anh/"><span data-icon="camera"></span>Xem dịch vụ chụp ảnh</a><a class="btn" data-l href="/portfolio/"><span data-icon="camera"></span>Xem toàn bộ album</a></div>
     </section>
 
     <!-- 04 QUAY DỰNG -->
@@ -238,31 +235,31 @@
         <h2 class="h2 reveal">Hơn 9 năm biến ý tưởng thành trải nghiệm.</h2>
         <p class="fe__note" data-rise>Chính trang bạn đang xem là một sản phẩm.</p>
       </div>
-      <!-- Thanh trượt Thiết kế ↔ Trang thật: cùng một ảnh chụp trang Portfolio, lớp trên là bản "thiết kế" (xám, lưới, nhãn đo) bị cắt theo --p (src/sections/frontend.js). Số đo lấy từ CSS thật của trang Portfolio ở 1440px. -->
-      <div class="fx">
-        <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">xuanhaophoto.com/portfolio</span></div>
-        <div class="fx__view" style="--p:50">
-          <img class="fx__live" src="/img/web/fe-live-1440.webp" alt="Trang Portfolio của Xuân Hào: chân dung cô gái trong nắng, tiêu đề Những khung hình mình giữ lại" loading="lazy" width="1440" height="900" />
-          <div class="fx__design" aria-hidden="true">
-            <img src="/img/web/fe-live-1440.webp" alt="" loading="lazy" width="1440" height="900" />
-            <span class="fx__grid"></span>
-            <i class="fx__dim" style="left:0;top:0;width:99%;height:9.8%"><b>header · 72px</b></i>
-            <i class="fx__dim fx__dim--sm fx__dim--b" style="left:86%;top:2.4%;width:8%;height:4.9%"><b>h 40</b></i>
-            <i class="fx__dim fx__dim--x" style="left:5%;top:35.4%;width:6.3%;height:1.9%"><b>ls .24em</b></i>
-            <i class="fx__dim fx__dim--sm fx__dim--r" style="left:5%;top:38.9%;width:44.4%;height:19%"><b>h1 · 78px / 1.04</b></i>
-            <i class="fx__dim fx__dim--sm fx__dim--r" style="left:5%;top:62.6%;width:35.4%;height:9.9%"><b>30em · 1.75</b></i>
-            <i class="fx__dim fx__dim--x" style="left:56.5%;top:17%;width:10.5%;height:38%"><b>AF · eye</b></i>
-            <i class="fx__rule" style="left:0;top:48.4%;width:5%"><b>72px</b></i>
+      <!-- Kéo thả mảnh ghép (2026-11-29, anh chọn hướng B): trang Portfolio thu nhỏ dựng bằng HTML; 3 con trỏ nhặt từng mảnh kéo vào đúng chỗ (src/sections/webbuild.js) -->
+      <div class="wb" role="img" aria-label="Trang Portfolio của Xuân Hào: chân dung cô gái trong nắng, tiêu đề Những khung hình mình giữ lại">
+        <div class="wb__frame">
+          <div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">xuanhaophoto.com/portfolio</span></div>
+          <div class="wb__view" aria-hidden="true">
+            <span class="wb__grid"></span>
+            <div class="wb__p wb__p--photo" data-by="0"><img src="/img/photo/portrait-1600.webp" alt="" loading="lazy" width="1600" height="1067" /></div>
+            <div class="wb__p wb__p--logo" data-by="2"><img src="/img/logo-light.svg" alt="" width="40" height="56" /></div>
+            <div class="wb__p wb__p--nav" data-by="1"><span>Về mình</span><span>Podcast</span><span>Dịch vụ</span><span class="is-on">Portfolio</span><span>Bảng giá</span></div>
+            <div class="wb__p wb__p--btn" data-by="1">Đặt lịch</div>
+            <div class="wb__p wb__p--label" data-by="0">PORTFOLIO</div>
+            <div class="wb__p wb__p--h1" data-by="0">Những khung hình mình giữ lại.</div>
+            <div class="wb__p wb__p--para" data-by="1">Khoảnh khắc đắt giá nhất của nhiếp ảnh không được tạo ra từ những dáng đứng chỉn chu, mà từ giây phút bạn hoàn toàn là chính mình.</div>
+            <div class="wb__p wb__p--hud" data-by="2">PORTRAIT · ISO 100 · 1/500 · f/2 · 85mm</div>
+            <span class="wb__af"><i></i><i></i><i></i><i></i></span>
+            <span class="wb__lock"><b></b>AF LOCKED · PIXEL-PERFECT</span>
           </div>
-          <span class="fx__tag fx__tag--l" aria-hidden="true">THIẾT KẾ · PSD</span>
-          <span class="fx__tag fx__tag--r" aria-hidden="true">TRANG THẬT · HTML</span>
-          <div class="fx__handle" role="slider" tabindex="0" aria-label="Kéo để so sánh bản thiết kế với trang thật" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="fx__knob"><i></i><i></i><i></i><i></i></span></div>
         </div>
+        <div class="wb__cur wb__cur--a" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1.5 18 11l-7.2 1.6L7 20z"/></svg><span>Hào · Thiết kế</span></div>
+        <div class="wb__cur wb__cur--b" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1.5 18 11l-7.2 1.6L7 20z"/></svg><span>Hào · Code</span></div>
+        <div class="wb__cur wb__cur--c" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1.5 18 11l-7.2 1.6L7 20z"/></svg><span>Khách</span><em class="wb__bubble">Đẹp quá, chốt nha!</em></div>
       </div>
       <ul class="skills">
         <li>HTML5</li><li>CSS3</li><li>jQuery</li><li>Responsive</li><li>PSD → HTML</li><li>Pixel-perfect</li><li>GSAP</li>
       </ul>
-      <p class="fe__hint" data-rise><span class="fe__hint-ico" aria-hidden="true"></span>Kéo thanh để so bản thiết kế với trang thật.</p>
       <div class="fe__more" data-rise><a class="btn btn--solid" data-l href="/thiet-ke-website/"><span data-icon="browser"></span>Xem dịch vụ thiết kế website</a></div>
     </section>
 

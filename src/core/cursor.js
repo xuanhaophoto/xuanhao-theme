@@ -30,7 +30,7 @@ export function initCursor(gsap) {
   };
 
   document.addEventListener('pointerover', (e) => {
-    cur.classList.toggle('is-light', !!e.target.closest('.footer, [data-dark], .pfbox')); // vùng nền tối (footer, hero tối): con trỏ đổi màu kem
+    cur.classList.toggle('is-light', !!e.target.closest('.footer, [data-dark], .pfbox, .pg__tile')); // vùng nền tối (footer, hero tối): con trỏ đổi màu kem
     const media = e.target.closest('img, video, canvas.hero__canvas, .ep__cover');
     const btn = e.target.closest('a, button, select, label, .shot, .pf-item');
     const text = e.target.closest('input, textarea, p, h1, h2, h3, li');

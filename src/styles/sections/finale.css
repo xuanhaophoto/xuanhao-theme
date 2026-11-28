@@ -1,57 +1,45 @@
-/* Câu chốt "3 cách khác nhau, một câu chuyện.": 3 thẻ ảnh · phim · web gộp làm một → khung AF nở ra khoá nét vào câu chốt (src/sections/finale.js) */
-.finale__pin { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 20px); text-align: center; overflow: hidden; padding: 0 var(--gutter); }
-.finale__vignette { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 50%, transparent 30%, rgba(90,65,40,.35) 100%); opacity: 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent); pointer-events: none; }
+/* Câu chốt "3 cách khác nhau, một câu chuyện." — cuộn bình thường (2026-11-29): số 3 + chữ → 3 thẻ dàn hàng → khung AF khoá nét vào câu chốt (src/sections/finale.js) */
+.finale { position: relative; padding-block: clamp(96px, 11vw, 170px); }
+.finale__pin { display: flex; flex-direction: column; align-items: center; gap: clamp(32px, 4vw, 56px); text-align: center; padding: 0 var(--gutter); overflow-x: clip; }
 /* tiêu đề: số 3 lớn màu cam + vạch đứng + chữ "cách khác nhau," */
 .finale__lead { position: relative; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); margin: 0; }
 .finale__num { font-family: var(--font-display); font-size: clamp(72px, 9vw, 150px); font-weight: 200; line-height: .8; letter-spacing: -0.06em; color: var(--accent); font-variant-numeric: tabular-nums; min-width: .62em; text-align: right; }
-.finale__lead-t { position: relative; padding-left: clamp(14px, 1.6vw, 24px); font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 300; letter-spacing: -0.01em; color: var(--ink-2); text-align: left; }
+.finale__lead-t { position: relative; padding-left: clamp(14px, 1.6vw, 24px); font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 300; letter-spacing: -0.01em; color: var(--ink-2); text-align: left; white-space: nowrap; }
 .finale__lead-t::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.5px; height: 1.6em; translate: 0 -50%; background: var(--accent); opacity: .6; }
 
-/* sân khấu: mọi thứ chồng lên nhau ở giữa, JS dàn vị trí */
-.finale__stage { position: relative; width: 100%; max-width: 1040px; height: clamp(240px, 42vh, 420px); display: grid; place-items: center; }
-.finale__stage > * { grid-area: 1 / 1; }
-
-/* 3 thẻ: như 3 khung ngắm nhỏ */
+.finale__stage { display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 4.6vw, 72px); width: 100%; }
+/* 3 thẻ dàn hàng ngang, hai thẻ bên hơi nghiêng (JS đặt độ nghiêng khi bay vào) */
+.finale__cards { display: flex; justify-content: center; gap: clamp(16px, 2.4vw, 40px); }
 .finale__card { position: relative; width: clamp(150px, 16vw, 250px); aspect-ratio: 3 / 4; overflow: hidden; isolation: isolate; border-radius: var(--r-lg); background: #1d1610;
   box-shadow: 0 30px 60px -24px rgba(42,33,24,.65), 0 8px 20px -8px rgba(42,33,24,.35), inset 0 0 0 1px rgba(255,255,255,.14); }
 .finale__card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .finale__card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(18,12,8,.28) 0%, rgba(18,12,8,0) 28%, rgba(18,12,8,.2) 52%, rgba(18,12,8,.88) 100%); } /* lớp tối từ dưới lên cho chữ dễ đọc */
 .finale__card-chip { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: var(--r-pill); background: rgba(251,245,234,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); color: #fbf5ea; font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; letter-spacing: .14em; }
 .finale__card-chip .ico { width: 14px; height: 14px; color: #f7d58e; }
-.finale__card-txt { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.finale__card-txt { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .finale__card .label { color: #fbf5ea; font-size: var(--fs-small); font-weight: 700; letter-spacing: .14em; }
 .finale__card small { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .12em; color: #f7d58e; }
-@media (max-width: 640px) { /* điện thoại: 3 thẻ xếp dọc nên thu thành dải ngang thấp */
-  .finale__card { width: min(64vw, 240px); aspect-ratio: 5 / 2; }
-  .finale__card-img { object-position: 50% 22% !important; } .finale__card:nth-of-type(2) .finale__card-img { object-position: 62% 58% !important; } .finale__card:nth-of-type(3) .finale__card-img { object-position: 0% 8% !important; }
-  .finale__card-chip { top: 10px; left: 10px; height: 24px; }
-  .finale__card-txt { left: 12px; bottom: 10px; gap: 2px; }
-}
 
-/* khung AF lớn: nở ra từ cỡ thẻ, khoá nét vào câu chốt */
-.finale__frame { position: relative; width: 100%; height: 100%; pointer-events: none; }
+/* khung AF ôm câu chốt, khoá nét → góc chuyển cam + AF LOCKED */
+.finale__focus { position: relative; padding: clamp(18px, 2.4vw, 36px) clamp(28px, 4vw, 64px); }
+.finale__frame { position: absolute; inset: 0; pointer-events: none; }
 .finale__frame i { position: absolute; width: clamp(22px, 3vw, 44px); height: clamp(22px, 3vw, 44px); border: 0 solid var(--ink-2); }
 .finale__frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
 .finale__frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
 .finale__frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
 .finale__frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
-.finale__big { position: relative; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; padding-bottom: 24px; }
+.finale__big { position: relative; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; padding-bottom: 24px; white-space: nowrap; }
 .finale__big .c { display: inline-block; }
 .finale__under { position: absolute; left: 50%; bottom: 0; width: 64px; height: 3px; margin-left: -32px; background: var(--accent); border-radius: 2px; }
-.finale__lock { align-self: end; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .2em; color: var(--accent); }
+.finale__lock { position: absolute; right: 0; top: 100%; margin-top: 12px; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .2em; color: var(--accent); white-space: nowrap; }
 .finale__lock b { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
-/* giảm chuyển động: 3 thẻ xếp hàng trên, câu chốt bên dưới, không có khung */
-@media (prefers-reduced-motion: reduce) {
-  .finale__stage { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-  .finale__frame, .finale__lock { display: none; }
-  .finale__big { flex-basis: 100%; margin-top: 16px; }
+/* điện thoại: 3 thẻ xếp dọc thành dải ngang thấp */
+@media (max-width: 640px) {
+  .finale__cards { flex-direction: column; align-items: center; gap: 12px; }
+  .finale__card { width: min(72vw, 280px); aspect-ratio: 5 / 2; }
+  .finale__card-img { object-position: 50% 22% !important; } .finale__card:nth-of-type(2) .finale__card-img { object-position: 62% 58% !important; } .finale__card:nth-of-type(3) .finale__card-img { object-position: 0% 8% !important; }
+  .finale__card-chip { top: 10px; left: 10px; height: 24px; }
+  .finale__card-txt { left: 12px; bottom: 10px; gap: 2px; }
+  .finale__focus { padding: 14px 20px; }
 }
-
-/* điện thoại: bố cục tĩnh, hiện dần bằng CSS khi vào màn hình (finale.js thêm .finale--m, rồi .is-in) */
-.finale--m .finale__pin { height: auto; min-height: 100svh; padding-block: 56px; }
-.finale--m .finale__stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.finale--m .finale__frame, .finale--m .finale__lock, .finale--m .finale__vignette { display: none; }
-.finale--m .finale__big { margin-top: 18px; }
-.finale--m .finale__lead, .finale--m .finale__card, .finale--m .finale__big { opacity: 0; transform: translateY(18px); transition: opacity .6s ease var(--d, 0s), transform .6s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
-.finale--m.is-in .finale__lead, .finale--m.is-in .finale__card, .finale--m.is-in .finale__big { opacity: 1; transform: none; }
