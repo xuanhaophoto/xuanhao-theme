@@ -245,7 +245,7 @@ body:has(.header:not(.is-hidden)) .bg-dock { top: calc(64px + 10px); }
 /* ---------- Máy tính (>900px): mỗi nhóm 1 hàng 3 thẻ, trượt bằng nút ‹ › hai bên giữa thẻ như trang chủ (anh chọn 2.12) — core/plan-rail.js ---------- */
 .bg-group__rail { position: relative; }
 @media (min-width: 901px) {
-  .bg-group .plans, .bg-group .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); width: auto; margin: 0 -40px -74px; padding: 26px 40px 90px; scroll-padding-inline: 40px; /* đệm rộng để bóng đổ + nghiêng thẻ khi rê chuột không bị cắt, lề âm bù lại nên bố cục không đổi (anh chỉnh 2.12) */ overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .bg-group .plans, .bg-group .plans:has(> .plan:nth-child(4):last-child) { --pg: clamp(16px, 2vw, 28px); display: flex; grid-template-columns: none; gap: var(--pg); --px: calc(var(--pg) - 2px); width: auto; margin: 0 calc(-1 * var(--px)) -74px; padding: 26px var(--px) 90px; scroll-padding-inline: var(--px); /* đệm dưới 90px cho bóng đổ khi rê chuột không bị cắt; đệm 2 bên nhỏ hơn khe giữa thẻ để KHÔNG lộ mép thẻ kế (anh chỉnh 2.12) */ overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .bg-group .plans::-webkit-scrollbar { display: none; }
   .bg-group .plan { flex: 0 0 calc((100% - 2 * var(--pg)) / 3); scroll-snap-align: start; }
 }
