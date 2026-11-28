@@ -389,9 +389,6 @@ html.xh-in .loader__state b { --p: 1; }
 .lang a { padding: 6px 7px; border-radius: var(--r-pill); color: var(--ink-2); transition: color .3s; }
 .lang a:hover { color: var(--accent); }
 html[lang="vi"] .lang a[hreflang="vi"], html[lang="en"] .lang a[hreflang="en"], html[lang="ja"] .lang a[hreflang="ja"] { color: var(--accent); }
-.lang--menu { gap: 8px; font-size: 13px; letter-spacing: .02em; }
-.lang--menu a { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); }
-html[lang="vi"] .lang--menu a[hreflang="vi"], html[lang="en"] .lang--menu a[hreflang="en"], html[lang="ja"] .lang--menu a[hreflang="ja"] { border-color: var(--accent); }
 @media (max-width: 900px) { .header__right > .lang { display: none; } }
 /* tiếng Nhật: font Noto Sans JP, không nghiêng giả chữ Nhật */
 html[lang="ja"] { --font: 'Manrope Variable', 'Noto Sans JP', sans-serif; --font-display: 'Manrope Variable', 'Noto Sans JP', sans-serif; --font-serif: 'Manrope Variable', 'Noto Sans JP', sans-serif; }
