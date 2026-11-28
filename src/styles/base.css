@@ -315,7 +315,16 @@ html.xh-in .loader__state b { --p: 1; }
 
 /* ---------- Footer ---------- */
 /* ---------- Footer (parts/footer.html, mọi trang): khối thương hiệu + 3 cột link, thanh dưới có mã thời gian "END" dừng khi cuộn tới ---------- */
-.footer { --ft-line: color-mix(in srgb, currentColor 16%, transparent); padding: clamp(52px, 6vw, 96px) var(--pad-x) 36px; border-top: 1px solid rgba(42, 33, 24, 0.12); font-size: 14px; color: var(--ink-2); }
+.footer { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; --ft-line: rgba(244,235,220,.12); position: relative; z-index: 1; overflow: hidden; padding: clamp(64px, 7vw, 112px) var(--pad-x) 0; background: #120d09; color: var(--ink-2); font-size: 14px; }
+/* footer tối mọi trang ("màn hình máy ảnh"): vạch vàng chạy ngang ở mép trên, HUD 2 góc, chữ ký XUÂN HÀO khổng lồ ở đáy — .is-in do core/totop.js gắn khi cuộn tới */
+.footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent); transform: scaleX(0); transition: transform 1.6s var(--ease); }
+.footer.is-in::before { transform: scaleX(1); }
+.footer__l img { content: url(/img/logo-light.svg); }
+.footer__hud { position: absolute; top: 22px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .14em; color: rgba(244,235,220,.5); white-space: nowrap; }
+.footer__hud--l { left: var(--pad-x); } .footer__hud--r { right: var(--pad-x); }
+.footer__hud b { width: 7px; height: 7px; border-radius: 50%; background: #d9381e; animation: mm-blink 1.2s steps(2) infinite; }
+.footer__word { margin: clamp(8px, 1.6vw, 28px) 0 0; padding-top: .2em; font-family: var(--font-display); font-size: 17.4vw; font-weight: 800; letter-spacing: -0.055em; line-height: .82; text-align: center; white-space: nowrap; color: transparent; background: linear-gradient(180deg, rgba(244,235,220,.24) 15%, rgba(244,235,220,.02) 90%); -webkit-background-clip: text; background-clip: text; transform: translateY(28%); opacity: 0; transition: transform 1.4s var(--ease) .15s, opacity 1.2s var(--ease) .15s; user-select: none; pointer-events: none; }
+.footer.is-in .footer__word { transform: translateY(12%); opacity: 1; }
 .footer__top { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 40px 32px; padding-bottom: clamp(40px, 4.4vw, 64px); }
 .footer__brand { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .footer__l img { display: block; height: 52px; width: auto; }
@@ -332,6 +341,7 @@ html.xh-in .loader__state b { --p: 1; }
 .footer__end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-hud); font-weight: 500; letter-spacing: .14em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .footer__end i { width: 8px; height: 8px; border-radius: 1px; background: #d9381e; }
 .footer__end b { font-weight: 500; color: var(--ink); }
+@media (max-width: 760px) { .footer__hud--r { display: none; } .footer__hud--l { left: 50%; translate: -50% 0; } }
 @media (max-width: 900px) {
   .footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer__brand { grid-column: 1 / -1; align-items: center; text-align: center; }

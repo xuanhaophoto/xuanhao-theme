@@ -23,3 +23,11 @@ export function initToTop(gsap, lenis) {
   }, { threshold: 0.4 }).observe(tc.closest('.footer'));
 })();
 
+// Footer: cuộn tới thì vạch vàng chạy ngang + chữ ký XUÂN HÀO trồi lên (CSS .footer.is-in)
+(() => {
+  const ft = document.querySelector('.footer');
+  if (!ft) return;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { ft.classList.add('is-in'); return; }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ft.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.12 });
+  io.observe(ft);
+})();

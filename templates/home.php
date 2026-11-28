@@ -287,7 +287,7 @@
     <!-- 08 LIÊN HỆ -->
     <section class="contact contact--end section" id="lien-he" data-scene="08" data-name="LIÊN HỆ" data-hud="100|1/250|1.8|85mm">
       <div class="contact__who">
-        <div class="avatar" data-vf data-vf-pad="10" data-vf-thin data-vf-corner="12">
+        <div class="avatar">
           <svg class="avatar__ring" viewBox="0 0 200 200" aria-hidden="true">
             <circle class="avatar__dash" cx="100" cy="100" r="96"/>
             <circle class="avatar__main" cx="100" cy="100" r="88"/>

@@ -97,7 +97,6 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
 
 .pf-cta { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: 120px; text-align: center; }
 .pf-cta .sub { color: var(--ink-2); }
-.pf-page .footer { background: var(--paper-1); }
 
 
 @media (max-width: 900px) {

@@ -140,9 +140,6 @@ a.pc-card:hover .pc-card__quote, a.pc-card:focus-visible .pc-card__quote { opaci
 
 .pc-wait { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 100px var(--pad-x) 140px; }
 
-/* footer trong suốt trên nền tối */
-.pc-page .footer { position: relative; z-index: 1; background: transparent; border-top-color: rgba(244,235,220,.12); --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; }
-.pc-page .footer__l img { content: url(/img/logo-light.svg); }
 
 @media (max-width: 1023px) {
   .pc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

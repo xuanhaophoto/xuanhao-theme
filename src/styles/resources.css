@@ -143,9 +143,6 @@ html:has(body.rs-page), body.rs-page { background-color: #241a15; }
 .rs-more .pf-item__af i { width: 14px; height: 14px; }
 .rs-end { display: flex; justify-content: center; margin-top: clamp(70px, 8vw, 110px); }
 .rs-end__back .ico { rotate: 180deg; }
-/* footer trong suốt: lộ đúng nền vàng nâu phía sau, chữ sáng cho khỏi chói */
-.rs-page .footer { position: relative; z-index: 1; background: transparent; border-top-color: rgba(244,235,220,.12); --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; }
-.rs-page .footer__l img { content: url(/img/logo-light.svg); }
 
 @media (max-width: 1023px) {
   .rs-grid, .rs-more .rs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
