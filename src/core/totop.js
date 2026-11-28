@@ -23,7 +23,7 @@ export function initToTop(gsap, lenis) {
   }, { threshold: 0.4 }).observe(tc.closest('.footer'));
 })();
 
-// Footer: cuộn tới thì vạch vàng chạy ngang + chữ ký XUÂN HÀO trồi lên (CSS .footer.is-in)
+// Footer: cuộn tới thì vạch vàng chạy ngang ở mép trên (CSS .footer.is-in)
 (() => {
   const ft = document.querySelector('.footer');
   if (!ft) return;
