@@ -51,7 +51,15 @@ export function datepick(shown, hidden, { lang = 'vi', min } = {}) {
   const open = () => {
     const cur = hidden.value ? parse(hidden.value) : todayD < minD ? minD : todayD;
     view = new Date(cur.getFullYear(), cur.getMonth(), 1);
-    render(); pop.hidden = false; field.classList.add('is-open'); shown.setAttribute('aria-expanded', 'true');
+    render(); pop.classList.remove('dp--up'); pop.hidden = false; field.classList.add('is-open'); shown.setAttribute('aria-expanded', 'true');
+    // bên dưới không đủ chỗ (ô ngày nằm sát cuối trang / đáy màn) → lịch bật lên phía trên ô
+    const fr = field.getBoundingClientRect(), h = pop.offsetHeight + 16;
+    const card = field.closest('.dl-card') || document.body, cr = card.getBoundingClientRect();
+    const roomInCard = cr.bottom - fr.bottom, roomInView = innerHeight - fr.bottom; // đừng tràn ra khỏi thẻ form (đè footer) hay khỏi đáy màn
+    if ((roomInCard < h || roomInView < h) && fr.top - Math.max(cr.top, 0) > h * 0.6) pop.classList.add('dp--up');
+    // vẫn bị khuất thì cuộn nhẹ cho thấy trọn lịch
+    const pr = pop.getBoundingClientRect(), over = pr.bottom > innerHeight - 12 ? pr.bottom - innerHeight + 24 : pr.top < 80 ? pr.top - 96 : 0;
+    if (over) { if (window.__lenis) window.__lenis.scrollTo(scrollY + over, { duration: 0.6 }); else scrollBy({ top: over, behavior: 'smooth' }); }
   };
   const close = () => { pop.hidden = true; field.classList.remove('is-open'); shown.setAttribute('aria-expanded', 'false'); };
 

@@ -68,6 +68,7 @@
 /* ---------- Lịch chọn ngày (core/datepick.js) ---------- */
 .dp { position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: min(330px, calc(100vw - 2 * var(--gutter))); padding: 16px; border-radius: var(--r-lg); background: var(--paper-1); box-shadow: 0 28px 60px -26px rgba(42,33,24,.45), 0 0 0 1px rgba(42,33,24,.10); animation: nsel-in .35s var(--ease); }
 .dp[hidden] { display: none; }
+.dp.dp--up { top: auto; bottom: calc(100% + 8px); }
 .dp__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .dp__head b { font-size: var(--fs-small); font-weight: 800; white-space: nowrap; }
 .dp__nav { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--ink); transition: border-color .3s, background .3s; }
