@@ -134,3 +134,5 @@
 .gl-toast { width: max-content; line-height: 1.45; }
 .gl-toast__msg { white-space: pre; }
 .gl-toast__undo, .gl-pick, .gl-bar__filter, .gl-multi, .gl-sel__link, .gl-bar .btn, .gl-hero .btn { white-space: nowrap; flex-shrink: 0; }
+/* MỌI NÚT trang Giao ảnh cùng một kiểu: Manrope đậm 800, 14px (trước lẫn 600/700/800 và 14/15px) */
+.gl-hero .btn, .gl-bar .btn, .gl-sel .btn, .gl-bar__filter, .gl-multi, .gl-sel__link, .gl-toast__undo, .gl-pick { font-family: var(--font); font-weight: 800; font-size: 14px; letter-spacing: 0; }
