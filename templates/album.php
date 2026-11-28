@@ -29,7 +29,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'ImageGallery', 'name' => 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title><?php echo xh_text($title); ?> · Portfolio · Xuân Hào</title>
   <meta name="description" content="<?php echo esc_attr($desc); ?>" />
-  <meta name="theme-color" content="#f4ebdc" />
+  <meta name="theme-color" content="#120d09" /><!-- trang nền tối: màu kem ở đây làm Safari iPhone tô dải kem dưới thanh địa chỉ -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="<?php echo "$SITE/$path"; ?>" />
   <meta property="og:type" content="article" />

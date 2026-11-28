@@ -18,7 +18,7 @@ html:has(body.pf-page:not(.rs-page)), body.pf-page:not(.rs-page) { background-co
 @keyframes pf-grain { 25% { translate: -4% 3%; } 50% { translate: 3% -5%; } 75% { translate: -2% -3%; } 100% { translate: 0 0; } }
 .pf-page .backdrop { display: none; }
 /* ánh đèn studio: vệt sáng mềm như đèn softbox chiếu chéo, lướt chậm qua nền (JS điều khiển) */
-.pf-beams { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
+.pf-beams { position: fixed; inset: 0; /* máy cảm ứng: dừng cách mép dưới 8px (base.css) để Safari không lấy màu lớp này tô đáy màn */ z-index: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
 .pf-beam { position: absolute; top: -40vh; left: var(--l); width: var(--w); height: 180vh; rotate: var(--a); transform-origin: 50% 0;
   background: linear-gradient(90deg, transparent, rgba(255,236,205,var(--o)) 35%, rgba(255,246,228,calc(var(--o) * 1.6)) 50%, rgba(255,236,205,var(--o)) 65%, transparent);
   filter: blur(22px); -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 92%); mask-image: linear-gradient(180deg, #000 10%, transparent 92%); will-change: transform, opacity; }

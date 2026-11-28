@@ -37,7 +37,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 /* qua-day-mobile-fade: điện thoại (Safari iOS 26) — vùng dưới thanh địa chỉ bị tô 1 màu trơn = màu nền (--bg-3); làm đáy nền (gồm cả viền tối, đèn, hạt) tan dần về đúng màu đó để không còn vệt ranh giới */
 /* thử 28.11: lớp nền fixed KHÔNG chạm mép dưới (cách 8px) → Safari không kéo màu của nó che vùng dưới thanh địa chỉ, nội dung cuộn hiện xuyên qua như kính; khe 8px = màu nền body (--bg-3) trùng đáy nền nên không thấy */
-@media (hover: none) { html .backdrop, html .pf-ambient { bottom: auto; height: calc(100% - 8px); min-height: 0; } }
+@media (hover: none) { html .backdrop, html .pf-ambient { bottom: auto; height: calc(100% - 8px); min-height: 0; } html .pf-beams { bottom: 8px; } }
 @media (hover: none) { .backdrop::after { background: linear-gradient(to bottom, transparent calc(100% - 260px), var(--bg-3) calc(100% - 90px)), radial-gradient(140% 110% at 50% 40%, transparent 55%, rgba(120, 88, 50, 0.22) 100%); } }
 .backdrop__rings {
   position: absolute; left: 50%; top: 50%; width: min(140vmax, 1600px); height: auto; aspect-ratio: 1; max-width: none;

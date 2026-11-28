@@ -26,7 +26,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ảnh của <?php echo esc_html($g->post_title); ?> · Xuân Hào</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#f4ebdc" />
+  <meta name="theme-color" content="#120d09" /><!-- trang nền tối: màu kem ở đây làm Safari iPhone tô dải kem dưới thanh địa chỉ -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <script>/* màn tách khung logo (src/core/curtain.js): chọn trạng thái trước khi trang kịp vẽ */try{(function(d,s){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add(s.getItem('xh-wipe')==='1'?'xh-in':'xh-intro');setTimeout(function(){d.classList.remove('xh-in','xh-intro')},9000)})(document.documentElement,sessionStorage)}catch(e){}</script>
   <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation:none}html{scrollbar-gutter:stable;overflow-x:clip}body{overflow-x:clip;margin:0}</style>

@@ -126,3 +126,9 @@
   .gl-sel__like, .gl-sel__unlike { width: 100%; justify-content: center; font-size: 14px; }
   .gl-sel__link { width: 100%; height: 34px; }
 }
+
+/* LUẬT (anh dặn 29.11): chữ trong nút / thông báo KHÔNG BAO GIỜ tự rớt dòng. Câu dài thì tự ngắt bằng 
+ sau dấu phẩy/chấm. */
+.gl-toast { width: max-content; line-height: 1.45; }
+.gl-toast__msg { white-space: pre; }
+.gl-toast__undo, .gl-pick, .gl-bar__filter, .gl-multi, .gl-sel__link, .gl-bar .btn, .gl-hero .btn { white-space: nowrap; flex-shrink: 0; }

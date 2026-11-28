@@ -69,7 +69,8 @@ const doneEl = document.querySelector('.gl-done');
 const toast = (msg, undo) => {
   let t = document.querySelector('.gl-toast');
   if (!t) { t = document.createElement('div'); t.className = 'gl-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = msg;
+  t.textContent = '';
+  t.append(Object.assign(document.createElement('span'), { className: 'gl-toast__msg', textContent: msg })); // dấu xuống dòng trong msg = ngắt dòng có chủ đích (sau dấu phẩy/chấm)
   if (undo) {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'gl-toast__undo', textContent: 'Hoàn tác' });
     b.addEventListener('click', () => { t.classList.remove('is-on', 'has-btn'); undo(); });
@@ -132,7 +133,8 @@ function toggle(name) {
     const i = items.findIndex((p) => p.n === name);
     if (i > -1) { snap(els[i], els[i].querySelector('.gl-heart')); tint([items[i]]); }
     // giới hạn mềm: vẫn cho chọn, chỉ nhắc 1 lần khi vừa vượt gói
-    if (D.quota && picks.size === D.quota + 1) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói. Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
+    if (D.quota && picks.size === D.quota + 1) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói.
+Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
   }
   paint(); save();
   if (filterOn) applyFilter(); // đang xem ảnh đã chọn mà bỏ tim → ảnh đó rời khỏi lưới
@@ -235,7 +237,7 @@ function mark(i, shift) {
 }
 document.querySelector('.gl-multi')?.addEventListener('click', () => {
   setMulti(true);
-  toast('Chạm từng ảnh, hoặc vuốt ngang qua nhiều ảnh để đánh dấu nhanh.');
+  toast('Chạm từng ảnh,\nhoặc vuốt ngang để đánh dấu nhanh.');
 });
 selBar.querySelector('.gl-sel__done').addEventListener('click', () => setMulti(false));
 selLike.addEventListener('click', () => {
@@ -243,7 +245,8 @@ selLike.addEventListener('click', () => {
   const before = picks.size;
   add.forEach((i, k) => { picks.set(items[i].n, ''); if (k < 12) snap(els[i], els[i].querySelector('.gl-heart')); });
   if (add.length) tint([items[add[0]]]);
-  if (D.quota && before <= D.quota && picks.size > D.quota) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói. Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
+  if (D.quota && before <= D.quota && picks.size > D.quota) toast(`Bạn đã chọn quá ${D.quota} ảnh của gói.
+Ảnh ngoài gói Hào sẽ báo phí riêng nhé.`);
   else toast(`Đã thích thêm ${add.length} ảnh`);
   paint(); save(); setMulti(false); if (filterOn) applyFilter();
 });

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Portfolio · Xuân Hào</title>
   <meta name="description" content="Những khung hình Xuân Hào chọn giữ lại: chân dung, trẻ em, cưới, sản phẩm, ẩm thực." />
-  <meta name="theme-color" content="#f4ebdc" />
+  <meta name="theme-color" content="#120d09" /><!-- trang nền tối: màu kem ở đây làm Safari iPhone tô dải kem dưới thanh địa chỉ -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/portfolio/" />
   <meta property="og:type" content="website" />
