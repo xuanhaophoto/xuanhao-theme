@@ -46,14 +46,26 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
     <div class="xh-bg"><i class="xh-bg__light xh-bg__light--1"></i><i class="xh-bg__light xh-bg__light--2"></i><i class="xh-bg__light xh-bg__light--3"></i><span class="xh-bg__beam"></span><span class="xh-bg__spot"></span><span class="xh-bg__grid"></span><span class="xh-bg__grain"></span></div>
   </div>
 
-  <main class="dl">
-    <header class="dl-hero">
-      <p class="label">ĐẶT LỊCH</p>
-      <h1 class="dl-hero__title">Kể mình nghe,<br />mình lo phần còn lại.</h1>
-      <p class="sub dl-hero__lead">Ba bước ngắn, chưa đến một phút.<br />Mình phản hồi trong 24 giờ.</p>
+  <main class="bg dl">
+    <!-- Đầu trang: khung ngắm khoá nét như /bang-gia/ (khung + HUD + ô lấy nét + chữ trồi từng từ, dòng 2 màu nâu cam) -->
+    <header class="bg-hero dl-hero">
+      <div class="bg-hero__frame" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <span class="bg-hud bg-hud--tl"><b class="bg-rec"></b>REC · BOOKING</span>
+        <span class="bg-hud bg-hud--tr dl-hud-date">--.--.----</span>
+        <span class="bg-hud bg-hud--bl">XH STUDIO · 24H</span>
+        <span class="bg-hud bg-hud--br bg-tc">00:00:00:00</span>
+        <span class="bg-hero__af"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="bg-hero__in">
+        <p class="dl-live"><i aria-hidden="true"></i><span>Đang nhận lịch</span></p>
+        <h1 class="bg-hero__title dl-hero__title">Kể mình nghe,<br />mình lo phần còn lại.</h1>
+        <p class="sub bg-hero__lead dl-hero__lead">Ba bước ngắn, chưa đến một phút.<br />Mình phản hồi trong 24 giờ.</p>
+        <a class="bg-hero__cue dl-cue" href="#dat-lich" aria-label="Bắt đầu đặt lịch"><span data-icon="arrow-down"></span></a>
+      </div>
     </header>
 
-    <div class="dl-wrap">
+    <div class="dl-wrap" id="dat-lich">
       <div class="dl-card">
         <ol class="dl-prog" aria-label="Các bước">
           <li><button type="button" data-go="1" class="is-on"><i>1</i><span>Dịch vụ</span></button></li>

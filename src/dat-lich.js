@@ -9,6 +9,7 @@ if (lang === 'ja') { import('@fontsource/noto-sans-jp/400.css'); import('@fontso
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/lightbg.css';
+import './styles/bang-gia.css'; // khung ngắm đầu trang dùng chung với /bang-gia/
 import './styles/sections/contact.css';
 import './styles/dat-lich.css';
 import { gsap } from 'gsap';
@@ -23,7 +24,7 @@ import { sound } from './core/sound.js';
 import { datepick } from './core/datepick.js';
 
 gsap.registerPlugin(ScrollTrigger);
-initCurtain(gsap);
+const curtainOpened = initCurtain(gsap); // màn tách khung logo: vào web + chuyển trang
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -152,6 +153,8 @@ function preselect() {
   return true;
 }
 if (!preselect()) go(1, { scroll: false });
+// vào từ nút "Đặt lịch" ở trang khác (đã chọn sẵn): xem xong hiệu ứng đầu trang thì tự cuộn tới form
+else Promise.resolve(curtainOpened).then(() => setTimeout(scrollTop, reduced ? 0 : 1700));
 
 // ---------- gửi ----------
 const reset = () => {
@@ -203,8 +206,50 @@ form.addEventListener('submit', async (e) => {
   } finally { sendBtn.disabled = false; sendBtn.classList.remove('is-busy'); }
 });
 
-// trồi hero + thẻ khi vào trang
+// ---------- Đầu trang: khung ngắm khép vào → ô lấy nét săn nét rồi khoá (chớp sáng) → chữ trồi từng từ, dòng 2 màu nâu cam ----------
+const hero = document.querySelector('.dl-hero');
+// tách chữ: mỗi dòng (theo <br>) một nhóm, dòng cuối tô màu nhấn; tiếng Nhật tách từng chữ
+const splitLines = (el) => {
+  const lines = el.innerHTML.split(/<br\s*\/?>/i).map((l) => l.replace(/<[^>]+>/g, '').trim());
+  el.setAttribute('aria-label', lines.join(' '));
+  el.innerHTML = lines.map((l, i) => (lang === 'ja' ? [...l] : l.split(/\s+/)).map((w) => `<span class="w${i === lines.length - 1 ? ' w--acc' : ''}" aria-hidden="true"><span>${w}</span></span>`).join(lang === 'ja' ? '' : ' ')).join('<br />');
+  return el.querySelectorAll('.w > span');
+};
+const words = splitLines(hero.querySelector('.dl-hero__title'));
+const unmask = function () { this.targets().forEach((x) => x.parentNode.classList.add('is-done')); }; // trồi xong bỏ khe che để dấu không bị cắt
+
+// ngày hôm nay + mã thời gian chạy như máy quay đang ghi (25 hình/giây)
+const p2 = (n) => String(n).padStart(2, '0');
+const now = new Date();
+hero.querySelector('.dl-hud-date').textContent = `${p2(now.getDate())}.${p2(now.getMonth() + 1)}.${now.getFullYear()}`;
+const tc = hero.querySelector('.bg-tc');
+const t0 = performance.now();
+const tick = () => { const f = Math.floor((performance.now() - t0) / 40); tc.textContent = `${p2(Math.floor(f / 90000) % 24)}:${p2(Math.floor(f / 1500) % 60)}:${p2(Math.floor(f / 25) % 60)}:${p2(f % 25)}`; };
+reduced ? tick() : gsap.ticker.add(tick);
+
+// mũi tên "bắt đầu": cuộn mượt tới form
+hero.querySelector('.dl-cue').addEventListener('click', (e) => { e.preventDefault(); scrollTop(); });
+
 if (!reduced) {
-  gsap.from('.dl-hero > *', { y: 22, opacity: 0, filter: 'blur(8px)', duration: 0.7, stagger: 0.1, ease: 'power2.out', delay: 0.2 });
-  gsap.from('.dl-card, .dl-sum', { y: 28, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', delay: 0.45, clearProps: 'transform,opacity' });
+  const flash = document.querySelector('.flash');
+  const frame = hero.querySelectorAll('.bg-hero__frame > i');
+  const af = hero.querySelector('.bg-hero__af');
+  gsap.set([document.querySelector('.dl-card'), sum], { y: 40, opacity: 0 });
+  const tl = gsap.timeline({ paused: true, delay: 0.15 });
+  tl.from(frame, { x: (i) => (i % 2 ? 60 : -60), y: (i) => (i < 2 ? -40 : 40), opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.04 })
+    .from(hero.querySelectorAll('.bg-hud'), { opacity: 0, y: (i) => (i < 2 ? -8 : 8), duration: 0.6, stagger: 0.06, ease: 'power2.out' }, 0.3)
+    .fromTo(af, { scale: 1.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' }, 0.2)
+    .to(af, { scale: 0.96, duration: 0.12, yoyo: true, repeat: 3, ease: 'power1.inOut' }) // săn nét
+    .add(() => { if (flash) gsap.fromTo(flash, { autoAlpha: 0.55 }, { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }); }) // khoá nét: chớp
+    .to(af, { opacity: 0, scale: 1.04, duration: 0.6, ease: 'power2.in' }, '+=0.25')
+    .fromTo(hero.querySelector('.dl-live'), { clipPath: 'inset(0% 50% 0% 50% round 999px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 999px)', opacity: 1, duration: 0.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.5)
+    .from(words, { yPercent: 140, rotate: 4, onComplete: unmask, duration: 1.1, ease: 'expo.out', stagger: 0.06 }, 0.6)
+    .from(hero.querySelector('.dl-hero__lead'), { opacity: 0, y: 20, filter: 'blur(8px)', duration: 0.8, ease: 'power3.out' }, 1.05)
+    .from(hero.querySelector('.dl-cue'), { opacity: 0, scale: 0.6, duration: 0.7, ease: 'back.out(2)' }, 1.3)
+    // form + thẻ tóm tắt trồi lên sau cùng
+    .to([document.querySelector('.dl-card'), sum], { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity' }, 1.25);
+  Promise.resolve(curtainOpened).then(() => tl.play());
+  // cuộn qua: chữ trôi nhẹ lên, khung ngắm nở ra rồi mờ
+  gsap.to(hero.querySelector('.bg-hero__in'), { yPercent: -14, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to(hero.querySelector('.bg-hero__frame'), { scale: 1.06, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '30% top', end: 'bottom top', scrub: true } });
 }

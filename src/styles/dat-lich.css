@@ -1,11 +1,16 @@
 /* Trang Đặt lịch (/dat-lich/) — nền sáng như About/Bảng giá; form 3 bước + thẻ tóm tắt. Ô nhập, thẻ dịch vụ, nút "liên hệ qua" dùng lại sections/contact.css. */
-.dl { position: relative; padding: calc(var(--header-h) + clamp(36px, 6vw, 88px)) var(--pad-x) clamp(72px, 9vw, 140px); }
+.dl { position: relative; padding: 0 var(--pad-x) clamp(72px, 9vw, 140px); }
 
-/* ---------- Đầu trang ---------- */
-.dl-hero { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; margin-bottom: clamp(32px, 5vw, 64px); }
-.dl-hero__title { white-space: nowrap; font-family: var(--font-display); font-size: clamp(40px, 5.6vw, 88px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.08; }
-.dl-hero__lead { max-width: 32em; }
+/* ---------- Đầu trang: dùng khung ngắm của /bang-gia/ (bang-gia.css), thấp hơn để form ló lên ---------- */
+.dl .dl-hero { min-height: min(82svh, 820px); padding: 120px 0 72px; margin-bottom: clamp(20px, 3vw, 40px); }
+.dl .bg-hero__in { gap: 20px; }
+.dl-hero__title { white-space: nowrap; max-width: none; font-size: clamp(40px, 6.2vw, 104px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.06; color: var(--ink); }
+.dl-hero__title .w--acc > span { color: var(--label); }
+.dl-hero__lead { max-width: 32em; color: var(--ink); font-weight: 500; opacity: .82; }
 .dl input, .dl textarea, .dl button { font-family: inherit; }
+/* nhãn "Đang nhận lịch": viên thuốc kính, chấm xanh nhịp thở */
+.dl-live { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 18px 0 14px; border-radius: var(--r-pill); background: rgba(255,255,255,.42); border: 1px solid rgba(42,33,24,.12); backdrop-filter: blur(8px); font-size: var(--fs-label); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--label); white-space: nowrap; }
+.dl-live i { width: 8px; height: 8px; border-radius: 50%; background: #3bb273; box-shadow: 0 0 0 4px rgba(59,178,115,.18); animation: mm-blink 1.6s steps(2) infinite; }
 
 /* ---------- Khung chính + thẻ tóm tắt ---------- */
 .dl-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: clamp(20px, 2.4vw, 32px); align-items: start; max-width: 1120px; margin: 0 auto; }
@@ -117,11 +122,11 @@
 .dl-more__time .ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--label); }
 /* máy tính: chi tiết nằm ở thẻ tóm tắt; điện thoại: bung dưới gói đã chọn */
 .dl-pw > .dl-more { display: none; }
-.dl-sum__more { max-height: 52vh; overflow-y: auto; padding: 14px 6px 2px 0; border-top: 1px solid rgba(42,33,24,.08); animation: nsel-in .3s var(--ease); scrollbar-width: thin; scrollbar-color: rgba(42,33,24,.22) transparent; }
+.dl-sum__more { max-height: 52vh; overflow-y: auto; padding: 14px 6px 2px 0; border-top: 1px solid rgba(42,33,24,.08); animation: nsel-in .3s var(--ease); scrollbar-width: thin; scrollbar-color: rgba(42,33,24,.6) transparent; }
 .dl-sum__more::-webkit-scrollbar { width: 4px; }
 .dl-sum__more::-webkit-scrollbar-track { background: transparent; }
-.dl-sum__more::-webkit-scrollbar-thumb { background: rgba(42,33,24,.22); border-radius: 4px; }
-.dl-sum__more::-webkit-scrollbar-thumb:hover { background: rgba(42,33,24,.4); }
+.dl-sum__more::-webkit-scrollbar-thumb { background: rgba(42,33,24,.6); border-radius: 4px; }
+.dl-sum__more::-webkit-scrollbar-thumb:hover { background: #2a2118; }
 .dl-sum__more[hidden] { display: none; }
 .dl-sum dt { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .dl-sum dd { margin: 0; text-align: right; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); opacity: .7; }
@@ -143,7 +148,8 @@
   .dl-sum__list > div { padding: 8px 0; }
 }
 @media (max-width: 620px) {
-  .dl-hero__title { font-size: 8.4vw; }
+  .dl-hero__title { font-size: 8.6vw; }
+  .dl .dl-hero { min-height: 0; padding: 136px 0 60px; }
   .dl-prog { gap: 6px; }
   .dl-prog button { padding: 0 12px 0 5px; gap: 8px; font-size: 13px; }
   .dl-prog i { width: 28px; height: 28px; }
