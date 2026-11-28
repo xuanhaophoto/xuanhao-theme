@@ -13,7 +13,7 @@ html.no-webgl .hero__canvas { display: none; }
 .hero__af { position: absolute; left: 50%; top: 0; width: 140px; height: 100px; translate: -50% -50%; opacity: 0; }
 .hero__af i { border-color: var(--paper-1); width: 20px; height: 20px; }
 .hero__af.is-ok i { border-color: var(--accent); }
-/* Typography: nhãn Montserrat in hoa → câu dẫn Playfair nghiêng → tiêu đề Darker Grotesque thật lớn */
+/* Typography: chỉ Manrope (nhãn in hoa → câu dẫn → tiêu đề lớn) */
 .hero__label { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-size: var(--fs-label); letter-spacing: 0.32em; }
 .hero__label::before, .hero__label::after { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: 0.7; }
 .hero__title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
