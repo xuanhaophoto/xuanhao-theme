@@ -36,6 +36,28 @@ export function createPfbox(gsap, { reduced = false, lenis = null, onSet = null 
   }
   const resetZoom = () => { z = 1; tx = 0; ty = 0; img.dataset.hi = ''; apply(false); };
 
+  // ---------- toàn màn hình: ẩn dải ảnh nhỏ, ảnh tràn màn; máy hỗ trợ thì bật luôn chế độ toàn màn của trình duyệt (iPhone không có → chỉ tràn trong trang) ----------
+  const L = { vi: ['Xem toàn màn hình', 'Thoát toàn màn hình'], en: ['Full screen', 'Exit full screen'], ja: ['全画面表示', '全画面を終了'] }[(document.documentElement.lang || 'vi').slice(0, 2)] || ['Xem toàn màn hình', 'Thoát toàn màn hình'];
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button'; fsBtn.className = 'pfbox__fs';
+  fsBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+  lb.querySelector('.pfbox__close').before(fsBtn);
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let idleT = 0;
+  const wake = () => { lb.classList.remove('is-idle'); clearTimeout(idleT); if (lb.classList.contains('is-full')) idleT = setTimeout(() => lb.classList.add('is-idle'), 2500); };
+  function setFull(on) {
+    lb.classList.toggle('is-full', on);
+    fsBtn.setAttribute('aria-label', L[on ? 1 : 0]); fsBtn.title = L[on ? 1 : 0];
+    if (on && !fsEl()) { const r = lb.requestFullscreen || lb.webkitRequestFullscreen; r?.call(lb)?.catch?.(() => {}); }
+    if (!on && fsEl()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+    wake(); requestAnimationFrame(() => apply(false));
+  }
+  setFull(false);
+  fsBtn.addEventListener('click', () => setFull(!lb.classList.contains('is-full')));
+  const onFs = () => { if (!fsEl() && lb.classList.contains('is-full')) setFull(false); }; // bấm Esc của trình duyệt → thoát luôn chế độ tràn
+  document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+  lb.addEventListener('pointermove', wake); lb.addEventListener('pointerdown', wake);
+
   function set(n, dir = 0) {
     resetZoom();
     k = (n + seq.length) % seq.length;
@@ -56,7 +78,7 @@ export function createPfbox(gsap, { reduced = false, lenis = null, onSet = null 
     }
     pre(seq[(k + 1) % seq.length]); pre(seq[(k - 1 + seq.length) % seq.length]);
   }
-  const unlock = () => { resetZoom(); gsap.set(img, { opacity: 1 }); lb.style.backgroundColor = ''; lb.hidden = true; lenis?.start(); document.documentElement.style.overflow = ''; };
+  const unlock = () => { if (lb.classList.contains('is-full')) setFull(false); resetZoom(); gsap.set(img, { opacity: 1 }); lb.style.backgroundColor = ''; lb.hidden = true; lenis?.start(); document.documentElement.style.overflow = ''; };
   // chữ do người nhập (tiêu đề album…) → thoát ký tự trước khi chèn vào thuộc tính HTML
   const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function open(items, index = 0) {
@@ -79,7 +101,8 @@ export function createPfbox(gsap, { reduced = false, lenis = null, onSet = null 
     if (lb.hidden) return;
     if (e.key === 'ArrowLeft') set(k - 1, -1);
     if (e.key === 'ArrowRight') set(k + 1, 1);
-    if (e.key === 'Escape') z > 1 ? resetZoom() : close();
+    if (e.key === 'f' || e.key === 'F') setFull(!lb.classList.contains('is-full'));
+    if (e.key === 'Escape') z > 1 ? resetZoom() : lb.classList.contains('is-full') ? setFull(false) : close();
   });
   // chuột / ngón tay trên khung ảnh: kéo khi đang phóng, chụm 2 ngón, vuốt ngang để chuyển ảnh (khi chưa phóng)
   const pts = new Map();

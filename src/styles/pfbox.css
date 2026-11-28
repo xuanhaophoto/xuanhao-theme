@@ -50,3 +50,16 @@
   .pfbox__book { justify-content: center; }
   .pfbox__strip button { width: 64px; height: 44px; }
 }
+/* nút + chế độ toàn màn hình (core/pfbox.js setFull): ảnh tràn màn, thanh trên nổi mờ, đứng yên 2,5s thì ẩn bớt */
+.pfbox__fs { display: grid; place-items: center; width: 40px; height: 40px; color: #fff8ec; transition: color .3s; }
+.pfbox__fs .ico { width: 22px; height: 22px; stroke-width: 2.2; }
+.pfbox__fs:hover { color: var(--accent); }
+.pfbox__fs .fs-out, .pfbox.is-full .pfbox__fs .fs-in { display: none; }
+.pfbox.is-full .pfbox__fs .fs-out { display: inline; }
+.pfbox.is-full { grid-template-rows: minmax(0, 1fr); }
+.pfbox.is-full .pfbox__top { position: absolute; inset: 0 0 auto; background: linear-gradient(rgba(13,9,6,.75), rgba(13,9,6,0)); border-bottom: 0; transition: opacity .4s; }
+.pfbox.is-full .pfbox__bottom { display: none; }
+.pfbox.is-full .pfbox__stage { padding: 0; }
+.pfbox.is-full .pfbox__stage img { max-width: 100vw; max-height: 100vh; max-height: 100svh; border-radius: 0; box-shadow: none; }
+.pfbox.is-full .pfbox__vf { inset: 16px; }
+.pfbox.is-full.is-idle .pfbox__top, .pfbox.is-full.is-idle .pfbox__vf, .pfbox.is-full.is-idle .pfbox__prev, .pfbox.is-full.is-idle .pfbox__next { opacity: 0; pointer-events: none; }
