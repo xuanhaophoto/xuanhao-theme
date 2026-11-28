@@ -1,5 +1,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* thanh cuộn của cả trang: mảnh, bo tròn, màu cam của web, không mũi tên (Chrome/Edge/Safari); Firefox dùng bản thanh mảnh */
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 12px; height: 12px; }
+html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: rgba(228,156,35,.55); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px; min-height: 48px; }
+html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: rgba(228,156,35,.95); background-clip: padding-box; }
+html::-webkit-scrollbar-button, body::-webkit-scrollbar-button, html::-webkit-scrollbar-corner { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: rgba(228,156,35,.7) transparent; } }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
