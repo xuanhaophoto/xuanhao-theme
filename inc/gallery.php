@@ -80,13 +80,30 @@ add_action('add_meta_boxes_xh_gallery', function () {
         . '<label style="width:110px;height:110px;display:grid;place-items:center;text-align:center;border:3px solid ' . ($cur === '' ? '#e8a948' : '#ddd') . ';border-radius:10px;cursor:pointer;font-size:12px"><input type="radio" name="xh_cover" value=""' . ($cur === '' ? ' checked' : '') . ' style="display:none" onchange="xhCover(this)">Tự động<br>(tấm đầu)</label>';
       foreach ($photos as $ph) {
         $on = $ph === $cur;
-        echo '<label title="' . esc_attr($ph) . '" style="width:110px;height:110px;border:3px solid ' . ($on ? '#e8a948' : 'transparent') . ';border-radius:10px;overflow:hidden;cursor:pointer"><input type="radio" name="xh_cover" value="' . esc_attr($ph) . '"' . ($on ? ' checked' : '') . ' style="display:none" onchange="xhCover(this)"><img src="' . esc_url(home_url('/anh-giao/' . $token . '/t/' . rawurlencode($ph))) . '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" alt=""></label>';
+        echo '<label title="' . esc_attr($ph) . '" style="width:110px;height:110px;border:3px solid ' . ($on ? '#e8a948' : 'transparent') . ';border-radius:10px;overflow:hidden;cursor:pointer;position:relative"><input type="radio" name="xh_cover" value="' . esc_attr($ph) . '"' . ($on ? ' checked' : '') . ' style="display:none" onchange="xhCover(this)"><img src="' . esc_url(home_url('/anh-giao/' . $token . '/t/' . rawurlencode($ph))) . '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" alt="">'
+          . '<button type="button" class="xh-del" data-name="' . esc_attr($ph) . '" title="Xoá ảnh này khỏi bộ" style="position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:24px;cursor:pointer;padding:0">×</button></label>';
       }
       echo '</div><script>function xhCover(r){r.closest("div").querySelectorAll("label").forEach(function(l){l.style.borderColor=l.contains(r)?"#e8a948":(l.querySelector("img")?"transparent":"#ddd")})}</script></td></tr>';
     }
-    echo '<tr><th>Ảnh trên host</th><td>' . ($token ? "<b>$n</b> ảnh trong <code>/anh-giao/$token/v/</code>" . ($n ? '' : ' — chưa có, hãy chạy <code>tools/them-anh-giao.py</code> rồi <code>tools/up-giao-anh.py</code> với mã này') : '—') . '</td></tr>';
+    echo '<tr><th>Ảnh trên host</th><td>' . ($token ? "<b>$n</b> ảnh" : '—') . '</td></tr>';
     echo '</tbody></table>';
   }, 'xh_gallery', 'normal', 'high');
+  // ô kéo thả thêm ảnh (inc/giao-anh-admin.js)
+  add_meta_box('xh_gallery_up', 'Thêm ảnh vào bộ', function (WP_Post $p) {
+    $token = (string) get_post_meta($p->ID, 'token', true);
+    if (!$token) { echo '<p><b>Bấm "Đăng" trước</b> để bộ ảnh có mã, rồi mới thêm ảnh.</p>'; return; }
+    echo '<div id="xh-gal-up" data-id="' . $p->ID . '" data-nonce="' . esc_attr(wp_create_nonce("xh_gallery_up_{$p->ID}")) . '" data-ajax="' . esc_url(admin_url('admin-ajax.php')) . '" data-existing="' . esc_attr(wp_json_encode(xh_gallery_photos($token), JSON_UNESCAPED_UNICODE)) . '">'
+      . '<style>#xh-gal-up .xh-drop{display:grid;place-items:center;gap:6px;min-height:150px;padding:20px;border:2px dashed #c9b28d;border-radius:14px;background:#fbf7f0;text-align:center;cursor:pointer;font-size:15px;transition:background .2s,border-color .2s}#xh-gal-up .xh-drop.is-over{background:#f4e3c3;border-color:#e8a948}#xh-gal-up .xh-drop b{font-size:17px}#xh-gal-up.is-busy .xh-drop{opacity:.5;pointer-events:none}#xh-gal-up progress{width:100%;height:12px;margin-top:10px}#xh-gal-up .xh-up-state{font-weight:600;margin:10px 0 0}#xh-gal-up .xh-up-err{color:#b32d2e;margin:8px 0 0 18px;list-style:disc}</style>'
+      . '<label class="xh-drop"><b>Kéo thả ảnh hoặc cả thư mục ảnh vào đây</b><span>hoặc bấm để chọn ảnh (chọn được nhiều tấm cùng lúc)</span><span style="color:#8a7558;font-size:13px">Máy tính của anh tự thu nhỏ ảnh (1920px) rồi mới gửi lên, giữ nguyên tên file. Ảnh đã có trong bộ sẽ tự bỏ qua.</span>'
+      . '<input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden></label>'
+      . '<progress hidden></progress><p class="xh-up-state" aria-live="polite"></p><ul class="xh-up-err"></ul>'
+      . '<p><button type="button" class="button button-primary xh-up-reload" hidden>Tải lại trang để thấy ảnh mới</button></p></div>';
+  }, 'xh_gallery', 'normal', 'high');
+});
+add_action('admin_enqueue_scripts', function ($hook) {
+  if (!in_array($hook, ['post.php', 'post-new.php'], true) || get_post_type() !== 'xh_gallery') return;
+  $f = get_stylesheet_directory() . '/inc/giao-anh-admin.js';
+  wp_enqueue_script('xh-giao-anh-admin', get_stylesheet_directory_uri() . '/inc/giao-anh-admin.js', [], (string) @filemtime($f), true);
 });
 
 add_action('save_post_xh_gallery', function (int $id, WP_Post $p) {
@@ -297,4 +314,63 @@ add_action('admin_menu', function () {
 // xoá hẳn bộ ảnh (dọn Thùng rác) → xoá luôn thư mục ảnh trên host, không để ảnh mồ côi
 add_action('before_delete_post', function (int $id) {
   if (get_post_type($id) === 'xh_gallery') xh_gallery_delete_dir((string) get_post_meta($id, 'token', true));
+});
+
+// ---------- anh tự thêm ảnh trong wp-admin (kéo thả) ----------
+// Trình duyệt của anh tự thu nhỏ ảnh (1920 + 600, inc/giao-anh-admin.js) rồi mới gửi lên → host nhẹ, không cần chạy công cụ trên máy.
+function xh_gallery_valid_name(string $n): bool {
+  return $n !== '' && mb_strlen($n) <= 150 && mb_check_encoding($n, 'UTF-8') && $n[0] !== '.' && basename($n) === $n
+    && !preg_match('#[%/\\\\<>:"|?*\x00-\x1f]#', $n) && (bool) preg_match('/\.jpg$/', $n);
+}
+
+// Lưu 1 ảnh (đã thu nhỏ) vào bộ. $vFile/$tFile: đường dẫn file tạm. Trả true hoặc WP_Error.
+function xh_gallery_store_photo(string $token, string $name, string $vFile, string $tFile) {
+  if (!preg_match(XH_GALLERY_TOKEN_RE, $token)) return new WP_Error('ma_sai', 'Mã bộ ảnh sai');
+  if (!xh_gallery_valid_name($name)) return new WP_Error('ten_sai', "Tên file không dùng được: $name");
+  foreach ([[$vFile, 1930], [$tFile, 610]] as [$f, $max]) {
+    $i = @getimagesize($f);
+    if (!$i || $i[2] !== IMAGETYPE_JPEG || max($i[0], $i[1]) > $max) return new WP_Error('anh_sai', "File không phải ảnh JPG đã thu nhỏ: $name");
+  }
+  $dir = xh_gallery_dir($token);
+  foreach (xh_gallery_photos($token) as $old) if ($old !== $name && strtolower($old) === strtolower($name)) return new WP_Error('trung_ten', "Trùng tên (chỉ khác hoa/thường) với $old");
+  foreach (["$dir/v", "$dir/t"] as $d) if (!is_dir($d) && !wp_mkdir_p($d)) return new WP_Error('thu_muc', 'Không tạo được thư mục ảnh trên host');
+  foreach ([dirname($dir), $dir] as $d) if (!is_file("$d/index.html")) @file_put_contents("$d/index.html", ''); // chặn liệt kê thư mục (/anh-giao/ và /anh-giao/<mã>/)
+  if (!@copy($vFile, "$dir/v/$name") || !@copy($tFile, "$dir/t/$name")) return new WP_Error('luu', 'Không lưu được file');
+  $t = getimagesize("$dir/t/$name");
+  $fh = fopen("$dir/manifest.json", 'c+'); // khoá file: nhiều ảnh up cùng lúc
+  if ($fh && flock($fh, LOCK_EX)) {
+    $m = json_decode(stream_get_contents($fh), true) ?: [];
+    $m[$name] = [$t[0], $t[1]];
+    ftruncate($fh, 0); rewind($fh); fwrite($fh, wp_json_encode($m, JSON_UNESCAPED_UNICODE)); fflush($fh); flock($fh, LOCK_UN);
+  }
+  if ($fh) fclose($fh);
+  return true;
+}
+
+function xh_gallery_delete_photo(string $token, string $name): bool {
+  if (!preg_match(XH_GALLERY_TOKEN_RE, $token) || !xh_gallery_valid_name($name)) return false;
+  $dir = xh_gallery_dir($token);
+  @unlink("$dir/v/$name"); @unlink("$dir/t/$name");
+  $m = json_decode((string) @file_get_contents("$dir/manifest.json"), true);
+  if (is_array($m) && isset($m[$name])) { unset($m[$name]); @file_put_contents("$dir/manifest.json", wp_json_encode($m, JSON_UNESCAPED_UNICODE)); }
+  return !is_file("$dir/v/$name");
+}
+
+function xh_gallery_ajax_guard(): WP_Post {
+  $id = (int) ($_POST['id'] ?? 0);
+  $p = get_post($id);
+  if (!$p || $p->post_type !== 'xh_gallery' || !current_user_can('edit_post', $id) || !check_ajax_referer("xh_gallery_up_$id", 'nonce', false)) wp_send_json_error('Không được phép', 403);
+  if (!get_post_meta($id, 'token', true)) wp_send_json_error('Bấm Đăng bộ ảnh trước để có mã', 400);
+  return $p;
+}
+add_action('wp_ajax_xh_gallery_upload', function () {
+  $p = xh_gallery_ajax_guard();
+  $f = $_FILES;
+  if (empty($f['v']['tmp_name']) || empty($f['t']['tmp_name']) || !is_uploaded_file($f['v']['tmp_name']) || !is_uploaded_file($f['t']['tmp_name'])) wp_send_json_error('Thiếu file', 400);
+  $r = xh_gallery_store_photo((string) get_post_meta($p->ID, 'token', true), wp_unslash((string) ($_POST['name'] ?? '')), $f['v']['tmp_name'], $f['t']['tmp_name']);
+  is_wp_error($r) ? wp_send_json_error($r->get_error_message(), 400) : wp_send_json_success();
+});
+add_action('wp_ajax_xh_gallery_delphoto', function () {
+  $p = xh_gallery_ajax_guard();
+  xh_gallery_delete_photo((string) get_post_meta($p->ID, 'token', true), wp_unslash((string) ($_POST['name'] ?? ''))) ? wp_send_json_success() : wp_send_json_error('Không xoá được', 400);
 });

@@ -76,6 +76,23 @@ t('bìa anh chọn', xh_gallery_cover($id) === 'IMG_10.jpg');
 update_post_meta($id, 'cover', 'da-xoa.jpg');
 t('bìa không còn trong bộ → tấm đầu', xh_gallery_cover($id) === xh_gallery_photos($token)[0]);
 
+// --- anh thêm ảnh trong wp-admin (ảnh đã thu nhỏ trong trình duyệt) ---
+$mk = function (int $w, int $h): string { $f = wp_tempnam('xhg'); $im = imagecreatetruecolor($w, $h); imagejpeg($im, $f, 80); imagedestroy($im); return $f; };
+$v = $mk(1920, 1280); $th = $mk(600, 400); $big = $mk(4000, 3000); $png = wp_tempnam('xhg'); $im = imagecreatetruecolor(600, 400); imagepng($im, $png);
+t('tên hợp lệ: "Ảnh 05.jpg"', xh_gallery_valid_name('Ảnh 05.jpg'));
+t('tên xấu bị chặn (../, \\, %, .htaccess, .png, rỗng)', !xh_gallery_valid_name('../x.jpg') && !xh_gallery_valid_name('a\\b.jpg') && !xh_gallery_valid_name('50%.jpg') && !xh_gallery_valid_name('.htaccess') && !xh_gallery_valid_name('a.png') && !xh_gallery_valid_name(''));
+t('lưu ảnh mới vào bộ', xh_gallery_store_photo($token, 'Ảnh 05.jpg', $v, $th) === true && in_array('Ảnh 05.jpg', xh_gallery_photos($token), true));
+t('manifest có kích thước ảnh nhỏ', xh_gallery_sizes($token, ['Ảnh 05.jpg'])['Ảnh 05.jpg'] === [600, 400]);
+t('có index.html chặn liệt kê thư mục', is_file("$dir/index.html"));
+t('ảnh chưa thu nhỏ (4000px) bị từ chối', xh_gallery_store_photo($token, 'to.jpg', $big, $th) instanceof WP_Error);
+t('file PNG giả JPG bị từ chối', xh_gallery_store_photo($token, 'gia.jpg', $v, $png) instanceof WP_Error);
+t('trùng tên chỉ khác hoa/thường bị từ chối', xh_gallery_store_photo($token, 'ẢNH 05.jpg', $v, $th) instanceof WP_Error || xh_gallery_store_photo($token, 'img_2.jpg', $v, $th) instanceof WP_Error);
+t('mã sai bị từ chối', xh_gallery_store_photo('../wp-admin', 'a.jpg', $v, $th) instanceof WP_Error);
+t('xoá 1 ảnh', xh_gallery_delete_photo($token, 'Ảnh 05.jpg') && !in_array('Ảnh 05.jpg', xh_gallery_photos($token), true) && !isset(json_decode(file_get_contents("$dir/manifest.json"), true)['Ảnh 05.jpg']));
+t('xoá tên xấu → false, không đụng file ngoài', xh_gallery_delete_photo($token, '../../wp-config.php') === false && is_file(ABSPATH . 'wp-config.php'));
+foreach ([$v, $th, $big, $png] as $f) @unlink($f);
+@unlink("$dir/manifest.json"); @unlink("$dir/index.html");
+
 // --- Việc 5: danh sách cho anh + dọn ---
 t('xh_gallery_names_line bỏ đuôi, ngăn bằng dấu phẩy', xh_gallery_names_line(['IMG_1234.jpg' => '', 'IMG_1250.JPG' => 'x', 'Ảnh 01.jpg' => '']) === 'IMG_1234, IMG_1250, Ảnh 01');
 t('xh_gallery_delete_dir từ chối mã sai (../)', xh_gallery_delete_dir('../wp-content') === false && is_dir(ABSPATH . 'wp-content'));
