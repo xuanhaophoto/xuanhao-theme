@@ -27,17 +27,7 @@ export function initToTop(gsap, lenis) {
 (() => {
   const ft = document.querySelector('.footer');
   if (!ft) return;
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { ft.classList.add('is-in'); return; }
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { ft.classList.add('is-in'); ft.querySelector('.footer__pattern')?.pauseAnimations?.(); return; } // giảm chuyển động: lá khẩu đứng yên
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ft.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.12 });
   io.observe(ft);
-  // máy tính: 2 quầng sáng nghiêng nhẹ theo chuột như ánh đèn studio (CSS .footer__glow dùng --fx/--fy)
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let raf = 0, x = 0, y = 0;
-    ft.addEventListener('pointermove', (e) => {
-      const r = ft.getBoundingClientRect();
-      x = ((e.clientX - r.left) / r.width) * 2 - 1; y = ((e.clientY - r.top) / r.height) * 2 - 1;
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; ft.style.setProperty('--fx', x.toFixed(3)); ft.style.setProperty('--fy', y.toFixed(3)); });
-    }, { passive: true });
-    ft.addEventListener('pointerleave', () => { ft.style.setProperty('--fx', 0); ft.style.setProperty('--fy', 0); });
-  }
 })();
