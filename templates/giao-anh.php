@@ -74,7 +74,7 @@ $data = ['token' => $token, 'photos' => $photos, 'picks' => (object) xh_gallery_
       <button class="gl-bar__filter" type="button" aria-pressed="false"><span data-icon="heart"></span><i class="gl-lbl">Xem ảnh đã chọn</i></button>
       <button class="btn btn--solid gl-bar__send" type="button"><span data-icon="send"></span>Gửi cho Hào</button>
     </div>
-    <p class="gl-done" hidden>Đã gửi cho Hào rồi nhé, cảm ơn bạn! Bạn vẫn đổi ý được, chọn lại rồi bấm Gửi lần nữa.</p>
+    <p class="gl-done" hidden>Đã gửi cho Hào rồi nhé, cảm ơn bạn!<br>Bạn vẫn đổi ý được, chọn lại rồi bấm Gửi lần nữa.</p>
   </main>
 
 <?php xh_part_footer(); ?>
