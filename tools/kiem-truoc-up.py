@@ -69,6 +69,8 @@ def check():
         bad = [f'{u} → {c}' for u in PAGES if (c := code(DEV + u)) != 200]
         if bad:
             errs.append('Trang không trả 200 trên dev: ' + ', '.join(bad))
+        if code(DEV + '/giao-anh/khongcomanay0/') != 404:
+            errs.append('Giao ảnh: mã sai không trả 404')
         if code(DEV + '/khong-co-trang-nay-xh/') != 404:
             errs.append('Trang không tồn tại không trả 404')
 

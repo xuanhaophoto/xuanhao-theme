@@ -4,7 +4,7 @@
 
 **Goal:** Khách mở link riêng, chọn/tải ảnh bản web, gửi danh sách; anh nhận danh sách đúng tên file; ảnh gốc giao qua link Drive.
 
-**Architecture:** Loại nội dung `xh_gallery` (VI, trong wp-admin) + thư mục ảnh `ABSPATH/giao-anh/<token>/{v,t}/*.jpg` NGOÀI Thư viện WP (danh sách ảnh = quét thư mục, không ghi DB). Trang `/giao-anh/<token>/` render lưới + JS; lưu nháp/gửi qua 2 endpoint REST. Công cụ Python tạo bản xem + up FTP như `them-anh-album.py` / `up-portfolio.py`.
+**Architecture:** Loại nội dung `xh_gallery` (VI, trong wp-admin) + thư mục ảnh `ABSPATH/anh-giao/<token>/{v,t}/*.jpg` NGOÀI Thư viện WP (danh sách ảnh = quét thư mục, không ghi DB). Trang `/giao-anh/<token>/` render lưới + JS; lưu nháp/gửi qua 2 endpoint REST. Công cụ Python tạo bản xem + up FTP như `them-anh-album.py` / `up-portfolio.py`.
 
 **Tech Stack:** WordPress theme PHP 8.4, Vite JS/CSS (theme hiện có), Python 3.10 + Pillow, `tools/deploy.py` FTP, WP-CLI `eval-file` để kiểm (theme chưa có bộ test tự động → "test" là script `tools/test-giao-anh.php` chạy bằng WP-CLI, in PASS/FAIL).
 
@@ -69,7 +69,7 @@
 
 **Interfaces:**
 - `them-anh-giao.py <thư mục khách> <token>` → ghi `<thư mục khách>/_web/<token>/v/*.jpg` và `t/*.jpg`; in số ảnh, tổng MB, danh sách tên trùng sau khi đổi đuôi (dừng nếu trùng).
-- `up-giao-anh.py <token> [--dry] [--xoa]` → up `v/` + `t/` + một `.htaccess` (`Options -Indexes`) vào FTP `/giao-anh/<token>/` (dùng `deploy.read_env()` + `deploy.connect()`, `cwd('/')`, tự nối lại khi host ngắt như `up-portfolio.py`); `--xoa` xoá đệ quy thư mục đó.
+- `up-giao-anh.py <token> [--dry] [--xoa]` → up `v/` + `t/` + một `.htaccess` (`Options -Indexes`) vào FTP `/anh-giao/<token>/` (dùng `deploy.read_env()` + `deploy.connect()`, `cwd('/')`, tự nối lại khi host ngắt như `up-portfolio.py`); `--xoa` xoá đệ quy thư mục đó.
 
 - [ ] **Step 1: Test** (script nhỏ trong scratchpad hoặc `tools/test-them-anh-giao.py`): tạo 2 ảnh giả (một ảnh có EXIF xoay 90°, một tên `Ảnh 01.JPG`) → chạy tool → assert `v/Ảnh 01.jpg` cạnh dài ≤ 1920, `t/` ≤ 600, ảnh xoay đúng chiều (cao > rộng sau xoay), không có file EXIF GPS.
 - [ ] **Step 2: Chạy → FAIL. Step 3: Cài `them-anh-giao.py`** (Pillow, `ImageOps.exif_transpose`, JPEG q82 / q78 cho `t/`, bỏ metadata). **Step 4: Chạy → PASS.**
