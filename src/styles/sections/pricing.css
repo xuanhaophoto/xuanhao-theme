@@ -2,7 +2,7 @@
 .pricing > .sec-head { margin-bottom: 40px; } /* + khoảng cách 16 của khối cha = 56 */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 36px); width: 100%; align-items: stretch; text-align: left; }
 .plan { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 40px 32px 32px; border-radius: var(--r-lg); background: var(--glass); border: 1px solid rgba(42,33,24,.1); top: 0; transition: top .45s var(--ease), box-shadow .45s; /* nhấc thẻ bằng top để không giành transform với GSAP */ }
-.plan:hover { top: -8px; box-shadow: 0 24px 50px rgba(42,33,24,.14); }
+.plan:hover { top: -6px; box-shadow: 0 1px 2px rgba(42,33,24,.04), 0 6px 14px -6px rgba(42,33,24,.09), 0 22px 44px -22px rgba(42,33,24,.22); } /* bóng nhiều lớp mềm, gọn trong 22px hai bên + 44px dưới (anh chỉnh 2.12) */
 .plan > [data-icon] .ico { width: 34px; height: 34px; color: var(--label); }
 .plan h3 { font-family: var(--font-display); font-size: clamp(24px, 2vw, 30px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 /* giá: nhãn GIÁ TỪ riêng một dòng, số lớn đứng một mình, ₫ nâng lên ngang đầu số, kẻ mảnh ngăn với danh sách */
@@ -16,6 +16,7 @@
 .plan li::before { content: ''; position: absolute; left: 0; top: .72em; width: 10px; height: 1.5px; background: var(--accent); }
 .plan .btn { margin-top: auto; align-self: center; justify-content: center; min-width: min(100%, 190px); padding: 0 36px; }
 .plan--hot { background: var(--paper-2); border-color: rgba(228,156,35,.55); box-shadow: inset 0 3px 0 0 var(--accent); } /* vạch cam trên đầu thẻ nổi bật: bóng trong theo đúng góc bo */
+.plan--hot:hover { box-shadow: inset 0 3px 0 0 var(--accent), 0 1px 2px rgba(42,33,24,.04), 0 8px 16px -8px rgba(228,156,35,.22), 0 22px 44px -22px rgba(127,74,14,.28); }
 /* (đã bỏ ::before vạch cam — thay bằng inset shadow ở .plan--hot) */
 .plan h3 { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; } /* tên đậm, biến thể (tự chuẩn bị / trọn gói) xuống dòng, cùng cỡ nhưng chữ mảnh */
 .plan__variant { display: block; font-weight: 300; letter-spacing: -0.015em; color: rgba(42,33,24,.55); }
