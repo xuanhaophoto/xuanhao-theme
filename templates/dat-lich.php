@@ -166,7 +166,7 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
           <div class="dl-sum__price" hidden><dt>Giá từ</dt><dd data-sum="price"></dd></div>
           <div><dt>Ngày dự kiến</dt><dd data-sum="date" data-none="Chưa chọn">Chưa chọn</dd></div>
         </dl>
-        <div class="dl-sum__more" data-lenis-prevent hidden></div>
+        <div class="dl-sum__more dl-more" data-lenis-prevent hidden></div>
         <p class="dl-sum__hint">Giá ghi là giá từ; mình báo giá chính xác sau khi nghe bạn kể.</p>
         <div class="dl-sum__btns">
           <a class="btn btn--solid" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Nhắn Zalo</a>

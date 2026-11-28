@@ -106,18 +106,22 @@
 .dl-sum__list > div[hidden] { display: none; }
 .dl-pw { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .dl-pw > .dl-plan { flex: 1; }
-.dl-more { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.dl-more__h { margin: 4px 0 0; font-size: var(--fs-label); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
-.dl-more ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.dl-more { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.dl-more__h { margin: 6px 0 0; font-size: var(--fs-label); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
+.dl-more ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
 .dl-more li { position: relative; padding-left: 16px; font-weight: 500; color: var(--ink); }
 .dl-more li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .dl-more__no li { color: var(--ink-2); }
 .dl-more__no li::before { background: rgba(42,33,24,.3); }
-.dl-more__time { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; font-weight: 600; color: var(--ink); }
+.dl-more__time { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding-top: 12px; border-top: 1px solid rgba(42,33,24,.08); font-weight: 600; color: var(--ink); }
 .dl-more__time .ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--label); }
 /* máy tính: chi tiết nằm ở thẻ tóm tắt; điện thoại: bung dưới gói đã chọn */
 .dl-pw > .dl-more { display: none; }
-.dl-sum__more { max-height: 42vh; overflow-y: auto; padding: 14px 0 2px; border-top: 1px solid rgba(42,33,24,.08); animation: nsel-in .3s var(--ease); }
+.dl-sum__more { max-height: 52vh; overflow-y: auto; padding: 14px 6px 2px 0; border-top: 1px solid rgba(42,33,24,.08); animation: nsel-in .3s var(--ease); scrollbar-width: thin; scrollbar-color: rgba(42,33,24,.22) transparent; }
+.dl-sum__more::-webkit-scrollbar { width: 4px; }
+.dl-sum__more::-webkit-scrollbar-track { background: transparent; }
+.dl-sum__more::-webkit-scrollbar-thumb { background: rgba(42,33,24,.22); border-radius: 4px; }
+.dl-sum__more::-webkit-scrollbar-thumb:hover { background: rgba(42,33,24,.4); }
 .dl-sum__more[hidden] { display: none; }
 .dl-sum dt { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .dl-sum dd { margin: 0; text-align: right; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); opacity: .7; }
