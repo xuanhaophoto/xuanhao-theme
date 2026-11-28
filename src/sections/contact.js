@@ -23,7 +23,16 @@ export function initContact(gsap, ScrollTrigger, { lenis }) {
   });
 
 
-  gsap.from(sec.querySelectorAll('.contact__id > *:not(.avatar)'), { y: 20, opacity: 0, filter: 'blur(8px)', duration: 0.6, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 70%', once: true } });
+  // màn kết: dòng 2 câu chốt tô màu nhấn; tên → câu chốt (trồi từng dòng) → câu phụ → nút → hàng liên hệ
+  const big = sec.querySelector('.contact__big');
+  const lines = big.innerHTML.split(/<br\s*\/?>/i);
+  big.innerHTML = lines.map((l, i) => `<span class="w${i === lines.length - 1 ? ' w--acc' : ''}" style="display:inline-block;overflow:hidden;vertical-align:top;padding:.12em .04em .2em;margin:-.12em -.04em -.2em"><span style="display:inline-block">${l.trim()}</span></span>`).join('<br />');
+  gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 70%', once: true } })
+    .from(sec.querySelector('.contact__who-t'), { x: -16, opacity: 0, duration: 0.6, ease: 'power2.out' })
+    .from(big.querySelectorAll('.w > span'), { yPercent: 120, duration: 1.1, ease: 'expo.out', stagger: 0.12, onComplete() { big.querySelectorAll('.w').forEach((w) => { w.style.overflow = 'visible'; }); } }, 0.1)
+    .from(sec.querySelector('.contact__lead'), { y: 18, opacity: 0, filter: 'blur(8px)', duration: 0.7, ease: 'power3.out' }, 0.55)
+    .fromTo(sec.querySelector('.contact__cta'), { clipPath: 'inset(50% 0% 50% 0% round 999px)', y: 20, opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 999px)', y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', clearProps: 'clipPath,transform,opacity' }, 0.75)
+    .from(sec.querySelectorAll('.contact__links .btn'), { y: 16, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' }, 0.95);
 
   // link cũ kiểu /?dv=photo&goi=2 → trang Đặt lịch riêng
   const qs = new URLSearchParams(location.search);

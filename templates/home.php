@@ -285,9 +285,9 @@
     </section>
 
     <!-- 08 LIÊN HỆ -->
-    <section class="contact section" id="lien-he" data-scene="08" data-name="LIÊN HỆ" data-hud="100|1/250|1.8|85mm">
-      <div class="contact__id">
-        <div class="avatar" data-vf data-vf-pad="16" data-vf-thin data-vf-corner="16">
+    <section class="contact contact--end section" id="lien-he" data-scene="08" data-name="LIÊN HỆ" data-hud="100|1/250|1.8|85mm">
+      <div class="contact__who">
+        <div class="avatar" data-vf data-vf-pad="10" data-vf-thin data-vf-corner="12">
           <svg class="avatar__ring" viewBox="0 0 200 200" aria-hidden="true">
             <circle class="avatar__dash" cx="100" cy="100" r="96"/>
             <circle class="avatar__main" cx="100" cy="100" r="88"/>
@@ -295,22 +295,18 @@
           </svg>
           <img src="/img/avatar-circle.webp" alt="Xuân Hào" loading="lazy" width="640" height="640" />
         </div>
-        <h2 class="contact__name">Xuân Hào</h2>
-        <p class="sub">Giữ trọn khoảnh khắc, kể trọn câu chuyện.</p>
-        <p class="label">ĐẶT LỊCH CHỤP · QUAY</p>
-        <div class="contact__links">
-          <a class="btn btn--solid" href="tel:0772529177"><span data-icon="phone"></span>077 2529 177</a>
-          <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Zalo</a>
-          <a class="btn" href="https://m.me/xuanhaophoto" target="_blank" rel="noopener"><span data-icon="messenger"></span>Messenger</a>
+        <div class="contact__who-t">
+          <h2 class="contact__name">Xuân Hào</h2>
+          <p class="label">NHIẾP ẢNH · QUAY DỰNG · WEBSITE</p>
         </div>
-        <a class="contact__mail" href="mailto:xuanhaophoto@gmail.com">xuanhaophoto@gmail.com</a>
       </div>
-      <div class="contact__book">
-        <p class="label">ĐẶT LỊCH</p>
-        <h3 class="contact__book-title">Kể mình nghe<br />câu chuyện của bạn.</h3>
-        <p class="form__hint"><span class="form__dot"></span>Phản hồi trong 24 giờ</p>
-        <p class="contact__book-text">Chọn dịch vụ, chọn gói, để lại liên hệ.<br />Ba bước ngắn, chưa đến một phút.</p>
-        <a class="btn btn--solid contact__book-btn" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch ngay<span data-icon="arrow"></span></a>
+      <p class="contact__big">Giữ trọn khoảnh khắc,<br />kể trọn câu chuyện.</p>
+      <p class="sub contact__lead">Chọn dịch vụ, chọn gói, để lại liên hệ.<br />Mình phản hồi trong 24 giờ.</p>
+      <a class="btn btn--solid contact__cta" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch ngay<span data-icon="arrow"></span></a>
+      <div class="contact__links">
+        <a class="btn" href="tel:0772529177"><span data-icon="phone"></span>077 2529 177</a>
+        <a class="btn" href="https://zalo.me/0772529177" target="_blank" rel="noopener"><span data-icon="zalo"></span>Zalo</a>
+        <a class="btn" href="https://m.me/xuanhaophoto" target="_blank" rel="noopener"><span data-icon="messenger"></span>Messenger</a>
       </div>
     </section>
   </main>

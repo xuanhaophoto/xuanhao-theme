@@ -1,11 +1,41 @@
-<!-- Footer dùng chung cho MỌI trang. Sửa ở đây là mọi trang đổi theo (chỗ đặt: dòng chú thích "@footer" trước thẻ script cuối trang). -->
+<!-- Footer dùng chung cho MỌI trang. Sửa ở đây là mọi trang đổi theo (chỗ đặt: dòng chú thích "@footer" trước thẻ script cuối trang). Mã thời gian "END" dừng lại khi cuộn tới footer: core/totop.js -->
   <footer class="footer" data-rise="children">
-    <a class="footer__l" data-l href="/" aria-label="Xuân Hào, về trang chủ"><img src="/img/logo.svg" alt="" width="22" height="31" /> © 2026 Xuân Hào</a>
-    <nav class="footer__social" aria-label="Mạng xã hội">
-      <a data-l href="/">Home</a>
-      <a href="https://www.facebook.com/xuanhaophoto/" target="_blank" rel="noopener">Facebook</a>
-      <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
-      <a href="https://www.tiktok.com/@xuanhaophoto" target="_blank" rel="noopener">TikTok</a>
-    </nav>
-    <button class="to-top" type="button"><span>Về đầu trang</span><span class="to-top__ico" data-icon="arrow-down"></span></button>
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="footer__l" data-l href="/" aria-label="Xuân Hào, về trang chủ"><img src="/img/logo.svg" alt="" width="22" height="31" /></a>
+        <p class="footer__tag">Nhiếp ảnh, quay dựng,<br />làm website tại TP.HCM.</p>
+        <a class="btn btn--solid footer__book" data-l href="/dat-lich/"><span data-icon="calendar"></span>Đặt lịch</a>
+      </div>
+      <nav class="footer__col" aria-label="Dịch vụ">
+        <p class="footer__h">Dịch vụ</p>
+        <a data-l href="/nhiep-anh/">Nhiếp ảnh</a>
+        <a data-l href="/quay-dung/">Quay dựng</a>
+        <a data-l href="/thiet-ke-website/">Thiết kế website</a>
+        <a data-l href="/bang-gia/">Bảng giá</a>
+      </nav>
+      <nav class="footer__col" aria-label="Khám phá">
+        <p class="footer__h">Khám phá</p>
+        <a data-l href="/about/">Về mình</a>
+        <a data-l href="/portfolio/">Portfolio</a>
+        <a data-l href="/podcast/">Podcast</a>
+        <a data-l href="/tai-nguyen/">Tài nguyên</a>
+      </nav>
+      <div class="footer__col">
+        <p class="footer__h">Liên hệ</p>
+        <a href="tel:0772529177">077 2529 177</a>
+        <a href="https://zalo.me/0772529177" target="_blank" rel="noopener">Zalo</a>
+        <a href="https://m.me/xuanhaophoto" target="_blank" rel="noopener">Messenger</a>
+        <a href="mailto:xuanhaophoto@gmail.com">xuanhaophoto@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer__bar">
+      <span class="footer__copy">© 2026 Xuân Hào</span>
+      <nav class="footer__social" aria-label="Mạng xã hội">
+        <a href="https://www.facebook.com/xuanhaophoto/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.tiktok.com/@xuanhaophoto" target="_blank" rel="noopener">TikTok</a>
+      </nav>
+      <span class="footer__end" aria-hidden="true"><i></i>END · <b class="footer__tc">00:00:00:00</b></span>
+      <button class="to-top" type="button"><span>Về đầu trang</span><span class="to-top__ico" data-icon="arrow-down"></span></button>
+    </div>
   </footer>

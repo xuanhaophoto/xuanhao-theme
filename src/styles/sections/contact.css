@@ -94,8 +94,17 @@
 .nsel__list li[aria-selected="true"] em { color: var(--label); }
 .field.is-error .nsel__btn { border-bottom-color: #b5412a; }
 
-/* ---------- Trang chủ: khối mời sang trang Đặt lịch (thay form cũ) ---------- */
-.contact__book { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: clamp(28px, 4vw, 56px); border-radius: var(--r-lg); background: var(--glass); border: 1px solid rgba(42,33,24,.08); text-align: center; }
-.contact__book-title { font-family: var(--font-display); font-size: clamp(28px, 2.8vw, 42px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-.contact__book-text { color: var(--ink-2); line-height: 1.6; }
-.contact__book-btn { white-space: nowrap; justify-content: center; margin-top: 8px; }
+/* ---------- Trang chủ: màn kết (thay form cũ) — tên + avatar nhỏ, câu chốt lớn tràn ngang, nút Đặt lịch, hàng liên hệ; tất cả canh giữa ---------- */
+.contact.contact--end { display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 30px); text-align: center; padding-block: clamp(96px, 12vw, 180px); }
+.contact--end .contact__who { display: inline-flex; align-items: center; gap: 18px; text-align: left; }
+.contact--end .avatar { width: 92px; margin: 0; flex: none; }
+.contact--end .contact__name { font-size: clamp(22px, 1.8vw, 28px); font-weight: 800; }
+.contact--end .contact__who-t { display: flex; flex-direction: column; gap: 4px; }
+.contact--end .contact__who-t .label { margin: 0; }
+.contact__big { margin: 0; font-family: var(--font-display); font-size: clamp(40px, 7vw, 120px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.08; color: var(--ink); white-space: nowrap; }
+.contact__big .w--acc > span, .contact__big em { color: var(--label); font-style: normal; }
+.contact--end .contact__lead { max-width: 32em; margin: 0; color: var(--ink); opacity: .82; font-weight: 500; }
+.contact--end .contact__cta { height: 60px; padding: 0 34px; font-size: 16px; white-space: nowrap; justify-content: center; }
+.contact--end .contact__links { margin: 0; }
+.contact--end .contact__links .btn { white-space: nowrap; }
+@media (max-width: 620px) { .contact__big { font-size: 9.4vw; } .contact--end .avatar { width: 72px; } }
