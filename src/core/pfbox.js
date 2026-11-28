@@ -54,7 +54,12 @@ export function createPfbox(gsap, { reduced = false, lenis = null, onSet = null 
   }
   setFull(false);
   fsBtn.addEventListener('click', () => setFull(!lb.classList.contains('is-full')));
-  const onFs = () => { if (!fsEl() && lb.classList.contains('is-full')) setFull(false); }; // bấm Esc của trình duyệt → thoát luôn chế độ tràn
+  // toàn màn thật chỉ vẽ phần tử .pfbox → con trỏ AF (.cursor nằm ngoài) bị mất: dời nó vào trong khung lúc toàn màn, thoát thì trả về chỗ cũ
+  const cur = document.querySelector('.cursor'), curHome = cur && [cur.parentNode, cur.nextSibling];
+  const onFs = () => {
+    if (cur) { if (fsEl() === lb) lb.append(cur); else if (cur.parentNode === lb) curHome[0].insertBefore(cur, curHome[1]); }
+    if (!fsEl() && lb.classList.contains('is-full')) setFull(false); // bấm Esc của trình duyệt → thoát luôn chế độ tràn
+  };
   document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
   lb.addEventListener('pointermove', wake); lb.addEventListener('pointerdown', wake);
 
