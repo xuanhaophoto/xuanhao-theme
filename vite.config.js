@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
 
 const PORT = 5174; // 5173 để dành cho xuanhao-landing
 const HOT = new URL('./hot', import.meta.url);
@@ -18,18 +21,52 @@ const hotFile = () => ({
   },
 });
 
+// Xem trên điện thoại (giống Prepros): Vite mở cho mạng nhà (server.host), in địa chỉ LAN + mã QR ra màn hình và ghi `dev-qr.png`.
+// Điện thoại cùng Wi-Fi quét mã là vào. Sửa CSS/JS: tự cập nhật; sửa PHP/HTML/JSON (template, chữ, i18n): tự tải lại trang.
+const lanIp = () => {
+  const all = Object.entries(os.networkInterfaces()).flatMap(([name, list]) => (list || []).map((x) => ({ name, ...x })));
+  const v4 = all.filter((x) => x.family === 'IPv4' && !x.internal && !/vEthernet|VirtualBox|VMware|WSL|Bluetooth/i.test(x.name));
+  return (v4.find((x) => x.address.startsWith('192.168.')) || v4.find((x) => /^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(x.address)) || v4[0])?.address;
+};
+const phonePreview = () => ({
+  name: 'xh-phone-preview',
+  configureServer(server) {
+    server.httpServer?.once('listening', async () => {
+      const ip = lanIp();
+      if (!ip) return;
+      const url = `http://${ip}:${PORT}/`;
+      try {
+        await QRCode.toFile(fileURLToPath(new URL('./dev-qr.png', import.meta.url)), url, { width: 420, margin: 2 });
+        const txt = await QRCode.toString(url, { type: 'terminal', small: true });
+        console.log(`
+  Xem trên điện thoại (cùng Wi-Fi): ${url}
+${txt}  (mã QR cũng lưu ở dev-qr.png)
+`);
+      } catch (e) { console.log(`
+  Xem trên điện thoại (cùng Wi-Fi): ${url}
+`); }
+    });
+    // sửa file PHP / HTML / JSON của theme → tải lại trang trên mọi máy đang xem
+    server.watcher.add(['templates', 'inc', 'parts', 'i18n'].map((d) => fileURLToPath(new URL(`./${d}`, import.meta.url))));
+    server.watcher.on('change', (f) => { if (/[\\/](templates|inc|parts|i18n)[\\/].+\.(php|html|json)$/.test(f)) server.ws.send({ type: 'full-reload', path: '*' }); });
+  },
+});
+
 export default defineConfig(({ command }) => ({
   // bản build nằm trong theme → đường dẫn file tính từ thư mục theme trên web
   base: command === 'build' ? '/wp-content/themes/xuanhao/dist/' : '/',
   publicDir: false, // ảnh/video trong public/ nằm ở gốc web (/img, /video) — trên máy là liên kết, trên host đã có sẵn
-  plugins: [hotFile()],
+  plugins: [hotFile(), phonePreview()],
   server: {
-    port: PORT, strictPort: true, cors: true, origin: `http://localhost:${PORT}`,
+    port: PORT, strictPort: true, cors: true,
+    host: true, // mở cho mạng nhà để điện thoại xem được (không đặt origin: đường dẫn file đi theo địa chỉ đang mở, localhost hay 192.168.x.x)
     // Mở localhost:5174 = xem WordPress (xuanhao.local) qua Vite, cùng một địa chỉ nên JS/CSS dev nạp được
     proxy: {
       '^/(?!@vite|@id|@fs|src/|node_modules/|__vite).*': {
         target: 'http://xuanhao.local', changeOrigin: true,
-        headers: { 'X-Forwarded-Host': `localhost:${PORT}` },
+        // báo cho WordPress địa chỉ đang mở (tên riêng X-XH-Dev-Host vì nginx của Local tự ghi đè X-Forwarded-Host thành xuanhao.local)
+        // (localhost:5174 hoặc 192.168.x.x:5174) để link trong trang trỏ đúng chỗ
+        configure: (proxy) => proxy.on('proxyReq', (req, inc) => req.setHeader('X-XH-Dev-Host', inc.headers.host || `localhost:${PORT}`)),
       },
     },
   },

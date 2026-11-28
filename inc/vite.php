@@ -13,7 +13,14 @@ function xh_is_dev(): bool {
   return $dev;
 }
 
+// địa chỉ đang xem qua Vite: localhost:5174 trên máy, hoặc 192.168.x.x:5174 từ điện thoại cùng Wi-Fi ('' = không qua Vite)
+function xh_dev_host(): string {
+  $h = (string) ($_SERVER['HTTP_X_XH_DEV_HOST'] ?? '');
+  return preg_match('/^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):5174$/', $h) ? $h : '';
+}
+
 function xh_dev_origin(): string {
+  if (xh_dev_host() !== '') return 'http://' . xh_dev_host();
   return rtrim(trim((string) @file_get_contents(get_stylesheet_directory() . '/hot')), '/');
 }
 
@@ -58,9 +65,13 @@ function xh_vite_js(string $entry): void {
   echo '<script type="module" src="' . esc_url($base . $m[$entry]['file']) . '"></script>' . "\n";
 }
 
-// Dev: xem qua localhost:5174 (Vite chuyển tiếp sang xuanhao.local) → link trong trang trỏ về đúng localhost:5174
-if (is_file(dirname(__DIR__) . '/hot') && filemtime(dirname(__DIR__) . '/hot') > time() - 15 && ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? '') === 'localhost:5174') {
-  $xh_dev = fn() => 'http://localhost:5174';
+// Dev: xem qua Vite (localhost:5174 trên máy, 192.168.x.x:5174 trên điện thoại) → link trong trang trỏ về đúng địa chỉ đang mở
+if (is_file(dirname(__DIR__) . '/hot') && filemtime(dirname(__DIR__) . '/hot') > time() - 15 && xh_dev_host() !== '') {
+  $xh_dev = fn() => 'http://' . xh_dev_host();
   add_filter('option_home', $xh_dev);
   add_filter('option_siteurl', $xh_dev);
+  // ảnh trong Thư viện (uploads) vẫn ghi sẵn http://xuanhao.local → đổi theo địa chỉ đang mở, để điện thoại (không biết xuanhao.local) vẫn tải được
+  add_filter('redirect_canonical', '__return_false'); // WP thấy tên máy (xuanhao.local) khác địa chỉ đang mở → tự chuyển hướng sai (/ → xuanhao.local:5174)
+  $xh_local = 'http://' . ($_SERVER['HTTP_HOST'] ?? 'xuanhao.local');
+  if ($xh_local !== $xh_dev()) add_action('template_redirect', fn() => ob_start(fn($h) => str_replace([$xh_local, str_replace('/', '\/', $xh_local)], [$xh_dev(), str_replace('/', '\/', $xh_dev())], $h)), 0);
 }
