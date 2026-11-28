@@ -1,0 +1,44 @@
+/* Trang Giao ảnh cho khách (templates/giao-anh.php) — dùng nền tối + lưới của album (album.css, portfolio.css, pfbox.css) */
+.gl-hero { --ink: #f4ebdc; --ink-2: #cbb89c; --label: #e8a948; color: var(--ink); position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: clamp(120px, 18vh, 190px) var(--pad-x) clamp(28px, 5vw, 56px); }
+.gl-hero__label { margin: 0; color: var(--accent); font-weight: 600; font-size: var(--fs-label); letter-spacing: .22em; text-transform: uppercase; }
+.gl-hero__title { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 6vw, 88px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; }
+.gl-hero__sub { margin: 0; max-width: 34em; font-size: var(--fs-lead); font-weight: 300; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.gl-hero__sub b { color: var(--accent); font-weight: 700; }
+.gl-hero__hint { margin: 0; font-size: var(--fs-label); color: var(--ink-2); }
+.gl-hero__drive { margin-top: 6px; }
+
+/* thẻ ảnh: tim chọn + nút tải ở góc */
+.gl-item { cursor: pointer; }
+.gl-heart, .gl-dl { position: absolute; z-index: 3; top: 8px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #f4ebdc; background: rgba(13,9,6,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(244,235,220,.25); transition: background-color .25s, color .25s, scale .25s var(--ease); }
+.gl-heart { right: 8px; }
+.gl-dl { right: 54px; }
+.gl-heart .ico, .gl-dl .ico { width: 18px; height: 18px; }
+.gl-heart:hover, .gl-dl:hover { scale: 1.08; }
+.gl-heart.is-on, .gl-pick.is-on { background: var(--accent); color: #1d1610; box-shadow: none; }
+.gl-heart.is-on .ico path, .gl-pick.is-on .ico path { fill: currentColor; }
+.gl-item.is-picked::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent); border-radius: inherit; }
+
+/* thanh đếm + nút Gửi: nổi dưới màn (không dính mép để iPhone không tô dải màu) */
+.gl-bar { position: sticky; bottom: 14px; z-index: 20; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 18px; width: fit-content; max-width: calc(100% - 8px); margin: 28px auto 0; padding: 10px 12px 10px 22px; border-radius: var(--r-pill); background: rgba(17,12,8,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(244,235,220,.16), 0 14px 40px -16px rgba(0,0,0,.8); color: #f4ebdc; }
+.gl-bar__count { margin: 0; font-size: var(--fs-label); font-weight: 500; letter-spacing: .04em; }
+.gl-bar__count b { color: var(--accent); font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.gl-bar__state { margin-left: 8px; color: var(--ink-2); font-size: .9em; }
+.gl-done { margin: 22px auto 0; max-width: 32em; text-align: center; color: var(--ink); font-size: var(--fs-lead); font-weight: 300; line-height: 1.6; text-wrap: pretty; }
+.gl-toast { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; z-index: 200; padding: 12px 20px; border-radius: var(--r-pill); background: #f4ebdc; color: #1d1610; font-weight: 600; font-size: var(--fs-label); box-shadow: 0 14px 40px -12px rgba(0,0,0,.7); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.gl-toast.is-on { opacity: 1; }
+
+/* khung xem ảnh lớn: nút Chọn + ô ghi chú */
+.gl-pick { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: var(--r-pill); color: #f4ebdc; box-shadow: inset 0 0 0 1px rgba(244,235,220,.3); font-weight: 600; font-size: var(--fs-label); letter-spacing: .08em; text-transform: uppercase; transition: background-color .25s, color .25s; }
+.gl-pick .ico { width: 18px; height: 18px; }
+.gl-pick i { font-style: normal; }
+.pfbox__top .gl-pick { margin-left: auto; }
+.gl-note { flex: 0 1 280px; min-width: 0; height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 0; background: rgba(244,235,220,.08); box-shadow: inset 0 0 0 1px rgba(244,235,220,.18); color: #f4ebdc; font: inherit; font-size: 14px; outline: none; }
+.gl-note::placeholder { color: rgba(244,235,220,.5); }
+.gl-note:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.gl-note:disabled { opacity: .45; }
+@media (max-width: 720px) {
+  .gl-note { flex: none; width: 100%; }
+  .gl-pick i { display: none; }
+  .gl-pick { padding: 0 11px; }
+  .gl-bar { padding-left: 16px; }
+}

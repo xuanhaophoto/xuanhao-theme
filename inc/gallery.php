@@ -1,5 +1,5 @@
 <?php
-// Giao ảnh cho khách chọn ảnh: mỗi bộ ảnh = 1 mục "Giao ảnh" trong wp-admin + thư mục ảnh ABSPATH/giao-anh/<mã>/{v,t}/*.jpg
+// Giao ảnh cho khách chọn ảnh: mỗi bộ ảnh = 1 mục "Giao ảnh" trong wp-admin + thư mục ảnh ABSPATH/anh-giao/<mã>/{v,t}/*.jpg (khác đường dẫn trang /giao-anh/<mã>/: thư mục trùng đường dẫn trang thì máy chủ trả 403, không chạy WordPress)
 // (v = bản xem/tải 1920px, t = ảnh nhỏ cho lưới; NGOÀI Thư viện WordPress). Danh sách ảnh = quét thư mục, không ghi database.
 // Trang khách: /giao-anh/<mã>/ (xem routing.php + templates/giao-anh.php). Thiết kế: docs/superpowers/specs/2026-11-29-giao-anh-khach-chon-design.md
 if (!defined('ABSPATH')) exit;
@@ -17,7 +17,7 @@ add_action('init', function () {
 add_filter('xh_dashboard_links', fn($l) => array_merge($l, [['Giao ảnh', admin_url('edit.php?post_type=xh_gallery'), 'Bộ ảnh cho khách chọn + tải']]));
 
 // ---------- hàm lõi ----------
-function xh_gallery_dir(string $token): string { return rtrim(ABSPATH, '/\\') . '/giao-anh/' . $token; }
+function xh_gallery_dir(string $token): string { return rtrim(ABSPATH, '/\\') . '/anh-giao/' . $token; }
 
 // Bộ ảnh theo mã: null nếu sai mã, không phải Đã đăng, hoặc hết hạn.
 function xh_gallery_by_token(string $token): ?WP_Post {
@@ -62,7 +62,7 @@ add_action('add_meta_boxes_xh_gallery', function () {
     echo '<tr><th>Tải bản web</th><td><label><input type="checkbox" name="xh_allow_dl" value="1"' . ($allow ? ' checked' : '') . '> Cho khách tải từng ảnh (bản 1920px)</label></td></tr>';
     echo '<tr><th><label for="xh_expires">Hạn xem</label></th><td><input type="date" id="xh_expires" name="xh_expires" value="' . esc_attr($m('expires')) . '"> <span class="description">Quá hạn, link báo không tìm thấy. Để trống = không hạn.</span></td></tr>';
     $n = $token ? count(xh_gallery_photos($token)) : 0;
-    echo '<tr><th>Ảnh trên host</th><td>' . ($token ? "<b>$n</b> ảnh trong <code>/giao-anh/$token/v/</code>" . ($n ? '' : ' — chưa có, hãy chạy <code>tools/them-anh-giao.py</code> rồi <code>tools/up-giao-anh.py</code> với mã này') : '—') . '</td></tr>';
+    echo '<tr><th>Ảnh trên host</th><td>' . ($token ? "<b>$n</b> ảnh trong <code>/anh-giao/$token/v/</code>" . ($n ? '' : ' — chưa có, hãy chạy <code>tools/them-anh-giao.py</code> rồi <code>tools/up-giao-anh.py</code> với mã này') : '—') . '</td></tr>';
     echo '</tbody></table>';
   }, 'xh_gallery', 'normal', 'high');
 });

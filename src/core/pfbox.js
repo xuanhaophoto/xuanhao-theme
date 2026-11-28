@@ -1,8 +1,9 @@
 // Xem ảnh lớn kiểu phòng chiếu (dùng chung trang chủ + Portfolio): khung AF, dải ảnh nhỏ bên dưới, phím mũi tên, vuốt ngang trên điện thoại.
 // Khung HTML .pfbox đặt sẵn trong trang (để dịch EN/JP được), kiểu ở styles/pfbox.css.
 // Dùng: const box = createPfbox(gsap, { reduced, lenis }); box.open(items, index)
-// items: [{ src (ảnh nhỏ), full (ảnh lớn), alt, cat (chữ thể loại), meta (thông số) }]
-export function createPfbox(gsap, { reduced = false, lenis = null } = {}) {
+// items: [{ src (ảnh nhỏ), full (ảnh lớn), alt, cat (chữ thể loại), meta (thông số), dl?, zoom?, dlName? (tên file khi tải) }]
+// onSet(d, k): gọi mỗi khi đổi ảnh (trang Giao ảnh dùng để gắn nút chọn)
+export function createPfbox(gsap, { reduced = false, lenis = null, onSet = null } = {}) {
   const lb = document.querySelector('.pfbox');
   if (!lb) return { open() {} };
   const img = lb.querySelector('.pfbox__stage img');
@@ -43,8 +44,9 @@ export function createPfbox(gsap, { reduced = false, lenis = null } = {}) {
     lb.querySelector('.pfbox__cat').textContent = d.cat || '';
     lb.querySelector('.pfbox__meta').textContent = d.meta || '';
     const dl = lb.querySelector('.pfbox__dl'); // nút tải ảnh (chỉ trang có dữ liệu dl)
-    if (dl) { dl.hidden = !d.dl; if (d.dl) { dl.href = d.dl; dl.download = 'XuanHao-' + d.dl.split('/').pop(); } }
+    if (dl) { dl.hidden = !d.dl; if (d.dl) { dl.href = d.dl; dl.download = d.dlName || 'XuanHao-' + d.dl.split('/').pop(); } }
     lb.querySelector('.pfbox__count').textContent = `${pad(k + 1)} / ${pad(seq.length)}`;
+    onSet?.(d, k); // trang Giao ảnh: cập nhật nút chọn + ô ghi chú theo ảnh đang xem
     [...strip.children].forEach((t, j) => t.classList.toggle('is-on', j === k));
     const t = strip.children[k];
     if (t) strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });

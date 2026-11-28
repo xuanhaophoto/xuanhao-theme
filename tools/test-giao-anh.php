@@ -7,7 +7,7 @@ $fails = 0;
 function t(string $name, bool $ok): void { global $fails; echo ($ok ? 'PASS ' : 'FAIL ') . $name . "\n"; if (!$ok) $fails++; }
 
 $token = 'testtoken001';
-$dir = ABSPATH . 'giao-anh/' . $token;
+$dir = ABSPATH . 'anh-giao/' . $token;
 @mkdir("$dir/v", 0775, true); @mkdir("$dir/t", 0775, true);
 foreach (['IMG_10.jpg', 'IMG_2.jpg', 'Ảnh 01.jpg', 'img_1.JPG'] as $f) { file_put_contents("$dir/v/$f", 'x'); file_put_contents("$dir/t/$f", 'x'); }
 file_put_contents("$dir/v/.htaccess", 'x');
