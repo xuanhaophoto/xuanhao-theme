@@ -588,13 +588,15 @@ qSoft?.addEventListener('input', () => {
   applyAll();
 });
 qSoft?.addEventListener('change', () => Hist.commit());
+const MCAP = { sculpt: 0.55, skin: 0.7, even: 0.35, glow: 0.1, denoise: 0.2, vib: 0.3, redu: 0.5, sharp: 0.38, skinDet: 0.12 };
 function applyPreset(name, int) {
   const all = name === 'miracle', def = all ? preset.vals : PRESETS[name]; // Miracle: giá trị máy tính riêng cho ảnh này, đặt lại MỌI thanh
   sliders.forEach((s) => {
     const k = keyOf(s), g = s.closest('.ce-group').dataset.g;
     if (!all && !(k in def) && !['skin', 'face', 'makeup'].includes(g)) return; // chỉ đụng tới nhóm da/mặt/trang điểm và các thanh kiểu này nhắc tới; sáng/màu của anh giữ nguyên
     const z0 = zeroOf(s); let v = z0;
-    if (k in def && !(s.hasAttribute('data-face') && !hasFaces)) v = /Soft$/.test(k) ? def[k] : z0 + (def[k] - z0) * int; // độ toả giữ nguyên, không nhân Cường độ
+    if (k in def && !(s.hasAttribute('data-face') && !hasFaces)) v = /Soft$/.test(k) || (all && k === 'keep') ? def[k] : z0 + (def[k] - z0) * int; // độ toả (và Giữ kết cấu của Miracle) giữ nguyên, không nhân Cường độ
+    if (all && k in MCAP) v = Math.min(MCAP[k], v); // Miracle mạnh tới đâu da cũng không bệch, không nhựa
     s.value = Math.min(+s.max, Math.max(+s.min, v)); showVal(s);
   });
   if (hasFaces) { // màu son / má đi kèm kiểu
@@ -704,10 +706,10 @@ const MagicFx = (() => {
       apply(); ed.renderNow();
       const ix = Math.max(vr.left, vr.left + Z.x), iy = Math.max(vr.top, vr.top + Z.y), iw = Math.min(vr.right, vr.left + Z.x + Z.dw * Z.z) - ix, ih = Math.min(vr.bottom, vr.top + Z.y + Z.dh * Z.z) - iy; // phần ảnh đang thấy
       const mB = $('.ce-mbtn'), ob = mB?.getBoundingClientRect(), ox = ob && ob.width ? ob.left + ob.width / 2 : ix + iw / 2, oy = ob && ob.width ? ob.top + ob.height / 2 : iy + ih;
-      fx.width = W * dpr; fx.height = H * dpr; fx.hidden = false; const x = fx.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fx.width = W * dpr; fx.height = H * dpr; fx.style.transition = ''; fx.style.opacity = '1'; fx.hidden = false; const x = fx.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast');
       // hạt sáng bay vào ảnh
-      const P = [], B = [], T0 = performance.now(), REV = 520, RT = 1700, END = 2900;
+      const P = [], B = [], T0 = performance.now(), REV = 520, RT = 1700, END = 2300;
       for (let k = 0; k < 120; k++) {
         const tx = ix + iw / 2 + gauss() * iw * 0.48, ty = iy + ih / 2 + gauss() * ih * 0.48, side = Math.random() < 0.5 ? -1 : 1;
         P.push({ sx: ox + (Math.random() - 0.5) * 30, sy: oy + (Math.random() - 0.5) * 30, tx, ty, cx: (ox + tx) / 2 + side * (80 + Math.random() * 220), cy: Math.min(oy, ty) - 60 - Math.random() * 160,
@@ -737,7 +739,7 @@ const MagicFx = (() => {
           const e = rv0 < 0.5 ? 4 * rv0 ** 3 : 1 - (-2 * rv0 + 2) ** 3 / 2, R = e * Rmax;
           ov.style.webkitMask = ov.style.mask = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R + 50}px)`;
           const vx = Z.x + cx * z, vy = Z.y + cy * z, rr = (R + 20) * z; ring.hidden = false;
-          ring.style.cssText = `left:${vx - rr}px;top:${vy - rr}px;width:${2 * rr}px;height:${2 * rr}px;opacity:${rv0 < 0.85 ? 1 : (1 - rv0) / 0.15}`;
+          ring.style.cssText = `left:${vx - rr}px;top:${vy - rr}px;width:${2 * rr}px;height:${2 * rr}px;opacity:${rv0 < 0.6 ? 1 : Math.pow((1 - rv0) / 0.4, 1.5)}`;
           for (let q = 0; q < 3; q++) { const a = Math.random() * 6.28; B.push({ x: vr.left + vx + Math.cos(a) * rr, y: vr.top + vy + Math.sin(a) * rr, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5 - 0.3, t0: t, life: 700, s: 2 + Math.random() * 2.5, c: COLS[(Math.random() * 4) | 0] }); }
         } else if (rv0 > 1) { ov.hidden = true; ring.hidden = true; }
         // 5) dải sáng satin quét chéo qua ảnh
@@ -748,11 +750,17 @@ const MagicFx = (() => {
           g.addColorStop(0, 'rgba(255,240,215,0)'); g.addColorStop(0.5, 'rgba(255,240,215,.75)'); g.addColorStop(1, 'rgba(255,200,230,0)'); x.fillStyle = g; x.fillRect(ix, iy, iw, ih); x.restore();
         }
         // 6) sao lấp lánh khắp ảnh
-        if (t > 1100 && t < END - 500 && Math.random() < 0.55) B.push({ star: true, x: ix + Math.random() * iw, y: iy + Math.random() * ih, t0: t, life: 650 + Math.random() * 500, s: 3 + Math.random() * 6, c: COLS[(Math.random() * COLS.length) | 0], rot: Math.random() });
+        const spawn = 0.6 * (1 - Math.min(1, Math.max(0, (t - 1500) / 800))); // sao lấp lánh thưa dần rồi thôi (không tắt cái rụp)
+        if (t > 1100 && Math.random() < spawn) B.push({ star: true, x: ix + Math.random() * iw, y: iy + Math.random() * ih, t0: t, life: 650 + Math.random() * 500, s: 3 + Math.random() * 6, c: COLS[(Math.random() * COLS.length) | 0], rot: Math.random() });
         for (const b of B) { if (!b.star) continue; const a = (t - b.t0) / b.life; if (a < 0 || a >= 1) continue; star4(x, b.x, b.y, b.s * Math.sin(a * Math.PI), b.rot + a * 0.8, Math.sin(a * Math.PI), b.c); }
         x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-        if (t < END) requestAnimationFrame(step);
-        else { fx.hidden = true; ov.hidden = true; ring.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); canvas.classList.remove('is-bloom'); }
+        const alive = P.some((p) => !p.done) || B.some((b) => t - b.t0 < b.life);
+        if (t < END || alive) requestAnimationFrame(step);
+        else { // mọi hạt, mọi ngôi sao đã tàn hết → cả lớp phép mờ dần 0,8 giây rồi mới tắt
+          ov.hidden = true; ring.hidden = true; view.classList.remove('is-magic');
+          fx.style.transition = 'opacity .8s ease'; fx.style.opacity = '0';
+          setTimeout(() => { fx.hidden = true; fx.style.transition = ''; fx.style.opacity = ''; x.clearRect(0, 0, W, H); canvas.classList.remove('is-bloom'); }, 820);
+        }
       };
       view.classList.add('is-magic'); canvas.classList.remove('is-bloom'); void canvas.offsetWidth; canvas.classList.add('is-bloom');
       requestAnimationFrame(step);
@@ -810,24 +818,24 @@ mBtn?.addEventListener('click', () => {
   if (L.highlights < -0.05 || L.shadows > 0.05) did.push('Cứu vùng sáng, tối');
   if (Math.abs(L.temp || 0) > 0.02 || Math.abs(L.tint || 0) > 0.02) did.push('Cân màu trắng');
   // màu: ảnh nhạt thì thêm sống động nhiều, ảnh đã rực thì giữ
-  v.vib = (L.vib || 0) + (A.sat < 0.18 ? 0.22 : A.sat < 0.32 ? 0.12 : A.sat > 0.5 ? -0.02 : 0.05);
+  v.vib = (L.vib || 0) * 0.5 + (A.sat < 0.18 ? 0.16 : A.sat < 0.32 ? 0.08 : A.sat > 0.5 ? -0.02 : 0.03);
   if (A.sat > 0.55) v.sat = -0.06;
   did.push(A.sat < 0.32 ? 'Màu tươi hơn' : 'Giữ màu tự nhiên');
   // sương mờ: đen bị bạc → khử mờ
   if (A.haze > 0.1) { v.dehaze = Math.min(0.35, (A.haze - 0.08) * 2); did.push('Khử sương mờ'); }
   // nhiễu: tuỳ mức đo được
-  v.denoise = Math.min(0.6, Math.max(0, (A.noise - 0.006) * 28)); if (v.denoise > 0.08) did.push('Khử nhiễu hạt');
+  v.denoise = A.noise > 0.014 ? Math.min(0.18, (A.noise - 0.014) * 12) : 0; // chỉ khử khi ảnh thật sự nhiễu, và nhẹ (khử nhiều = ảnh mờ) if (v.denoise > 0.08) did.push('Khử nhiễu hạt');
   // độ nét + chiều sâu: ảnh mềm thì làm nét nhiều hơn; có người thì nhẹ tay (da)
-  v.sharp = A.sharpQ < 0.08 ? 0.3 : A.sharpQ < 0.14 ? 0.18 : 0.08;
-  v.clarity = A.faces ? 0.05 : A.spread < 0.6 ? 0.2 : 0.12;
+  v.sharp = A.sharpQ < 0.08 ? 0.32 : A.sharpQ < 0.14 ? 0.22 : 0.14; // làm nét đầu ra như thợ chỉnh: ảnh sau Miracle luôn nét hơn ảnh gốc
+  v.clarity = A.faces ? 0.09 : A.spread < 0.6 ? 0.2 : 0.12;
   if (A.spread < 0.5 && !A.faces) v.clarity += 0.05;
   did.push(A.sharpQ < 0.14 ? 'Làm nét rõ' : 'Nét vừa phải');
   if (hasFaces) { // da + khuôn mặt theo đo đạc
     const rough = Math.min(1, Math.max(0, (A.tex - 0.02) / 0.05)), redness = A.skinCr != null ? Math.min(1, Math.max(0, (A.red - A.skinCr - 0.005) / 0.03)) : 0.3;
     const close = A.big > 0.12; // mặt đủ lớn để trang điểm, tạo khối
-    Object.assign(v, { skin: 0.3 + rough * 0.25, keep: 0.72 - rough * 0.1, even: 0.28 + rough * 0.15, redu: 0.15 + redness * 0.35, glow: 0.14, skinDet: 0.12 }); // mịn nhưng giữ kết cấu da thật
+    Object.assign(v, { skin: 0.4 + rough * 0.25, keep: 0.5, even: 0.18 + rough * 0.12, redu: 0.12 + redness * 0.3, glow: 0.02, skinDet: 0.06 }); // nền da mịn đều, kết cấu thật giữ nguyên
     did.push(rough > 0.5 ? 'Làm mịn da kỹ' : 'Làm mịn da nhẹ');
-    if (close) { Object.assign(v, { eyes: 0.22, teeth: 0.2, sculpt: 0.45, sculptSoft: 0.7 }); did.push('Sáng mắt, trắng răng', 'Tạo khối mặt'); }
+    if (close) { Object.assign(v, { eyes: 0.22, teeth: 0.2, sculpt: 0.4, sculptSoft: 0.6 }); did.push('Sáng mắt, trắng răng', 'Tạo khối mặt'); }
     if (close && A.faces <= 2) { Object.assign(v, { jaw: 0.1, eyeBig: 0.05 }); did.push('Thon mặt nhẹ'); }
   }
   MagicFx.play(() => {

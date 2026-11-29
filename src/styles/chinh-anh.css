@@ -1059,3 +1059,10 @@ html.ce-locked .ce-magic { display: none; }
 .ce-canvas.is-bloom { animation: ce-bloom 2.4s ease-in-out; }
 @keyframes ce-bloom { 0%, 100% { filter: none; } 30% { filter: brightness(1.16) saturate(1.18); } 60% { filter: brightness(1.08) saturate(1.1); } }
 @media (prefers-reduced-motion: reduce) { .ce-ed .ce-mstage .ce-mbtn__ic, .ce-canvas.is-bloom, .ce-mstage .ce-mbtn.is-cast { animation: none; } }
+
+/* ảnh tắt phát sáng TỪ TỪ khi hết phép (không tắt cái rụp) */
+.ce-ed .ce-canvas { transition: box-shadow 1.6s ease; }
+.ce-view.is-magic .ce-canvas { transition: box-shadow .6s ease; }
+
+/* sao toả ở đầu thanh (kéo 100%) không làm bảng hiện thanh cuộn ngang */
+.ce-pbody { overflow-x: hidden; }
