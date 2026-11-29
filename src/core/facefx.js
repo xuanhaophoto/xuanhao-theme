@@ -25,14 +25,112 @@ function soften(c, k) {
 }
 const path = (x, pts, idx) => { idx.forEach((i, k) => (k ? x.lineTo(pts[i][0], pts[i][1]) : x.moveTo(pts[i][0], pts[i][1]))); x.closePath(); };
 
-// Cr (độ đỏ, thang 0..1) của từng điểm ảnh trên ảnh gốc thu về cỡ mặt nạ — để vùng môi bám đúng màu môi thật
-function crMap(src, w, h) {
-  if (!src) return null;
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
-  const d = x.getImageData(0, 0, w, h).data, out = new Float32Array(w * h);
-  for (let i = 0, k = 0; i < out.length; i++, k += 4) out[i] = (0.5 * d[k] - 0.419 * d[k + 1] - 0.081 * d[k + 2]) / 255 + 0.5;
+// ---------- MÔI: nhận diện như thợ retouch tách vùng (không chỉ tô theo khung điểm mốc) ----------
+// 1) Khung môi từ điểm mốc → "khoảng cách có dấu" tới mép khung (trong +, ngoài −) = niềm tin vị trí.
+// 2) Học màu từ chính ảnh: màu MÔI lấy ở lõi khung, màu DA lấy ở vành quanh miệng (trung vị, chống lệch) → mỗi điểm ảnh
+//    được chấm "giống môi hay giống da" theo màu Lab. Màu môi tách bạch khỏi da → tin màu nhiều; môi nhạt gần màu da → tin khung.
+// 3) Cộng 2 nguồn (logit) → xác suất môi; lọc dẫn hướng theo ảnh (guided filter) cho mép bám đúng mép môi thật, mượt, không răng cưa.
+// Làm ở độ phân giải gốc vùng miệng (miệng rộng tối đa ~520px) rồi thu về mặt nạ → mép khử răng cưa tự nhiên.
+const SRGB_LIN = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+const labF = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+function chamfer(bin, W, H) { // khoảng cách (px) từ mỗi điểm có bin=1 tới điểm bin=0 gần nhất (chamfer 3-4)
+  const D = new Float32Array(W * H), BIG = 1e9;
+  for (let i = 0; i < D.length; i++) D[i] = bin[i] ? BIG : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!D[i]) continue; let d = D[i];
+    if (x > 0) d = Math.min(d, D[i - 1] + 1); if (y > 0) { d = Math.min(d, D[i - W] + 1); if (x > 0) d = Math.min(d, D[i - W - 1] + 1.414); if (x < W - 1) d = Math.min(d, D[i - W + 1] + 1.414); } D[i] = d; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (!D[i]) continue; let d = D[i];
+    if (x < W - 1) d = Math.min(d, D[i + 1] + 1); if (y < H - 1) { d = Math.min(d, D[i + W] + 1); if (x < W - 1) d = Math.min(d, D[i + W + 1] + 1.414); if (x > 0) d = Math.min(d, D[i + W - 1] + 1.414); } D[i] = d; }
+  return D;
+}
+function boxMean(src, W, H, r) { // trung bình hộp (2r+1)² bằng ảnh tích phân, mép tự co
+  const I = new Float64Array((W + 1) * (H + 1)), out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += src[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + s; } }
+  for (let y = 0; y < H; y++) { const ya = Math.max(0, y - r), yb = Math.min(H, y + r + 1);
+    for (let x = 0; x < W; x++) { const xa = Math.max(0, x - r), xb = Math.min(W, x + r + 1);
+      out[y * W + x] = (I[yb * (W + 1) + xb] - I[ya * (W + 1) + xb] - I[yb * (W + 1) + xa] + I[ya * (W + 1) + xa]) / ((yb - ya) * (xb - xa)); } }
   return out;
+}
+function guided(I, p, W, H, r, eps) { // lọc dẫn hướng (He et al.): mép của p bám theo mép của ảnh dẫn I
+  const n = W * H, Ip = new Float32Array(n), II = new Float32Array(n);
+  for (let i = 0; i < n; i++) { Ip[i] = I[i] * p[i]; II[i] = I[i] * I[i]; }
+  const mI = boxMean(I, W, H, r), mp = boxMean(p, W, H, r), mIp = boxMean(Ip, W, H, r), mII = boxMean(II, W, H, r), A = new Float32Array(n), B = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const v = mII[i] - mI[i] * mI[i]; A[i] = (mIp[i] - mI[i] * mp[i]) / (v + eps); B[i] = mp[i] - A[i] * mI[i]; }
+  const mA = boxMean(A, W, H, r), mB = boxMean(B, W, H, r), q = new Float32Array(n);
+  for (let i = 0; i < n; i++) q[i] = Math.min(1, Math.max(0, mA[i] * I[i] + mB[i]));
+  return q;
+}
+// Vẽ mặt nạ môi của một khuôn mặt lên lipCtx (toạ độ mặt nạ = toạ độ gốc × sc). Trả về [Σ độ sáng môi, Σ trọng số] để tính độ sáng môi trung bình.
+function drawLips(src, f, cw, ch, sc, lipCtx) {
+  const Ps = f.map(([x, y]) => [x * cw, y * ch]), mw = dist(Ps[61], Ps[291]) || 1;
+  const xs = LIPS_OUT.map((i) => Ps[i][0]), ys = LIPS_OUT.map((i) => Ps[i][1]), pad = 0.24 * mw;
+  const X0 = Math.max(0, Math.floor(Math.min(...xs) - pad)), Y0 = Math.max(0, Math.floor(Math.min(...ys) - pad)), X1 = Math.min(cw, Math.ceil(Math.max(...xs) + pad)), Y1 = Math.min(ch, Math.ceil(Math.max(...ys) + pad));
+  if (X1 - X0 < 4 || Y1 - Y0 < 4) return [0, 0];
+  const k = Math.min(1, 520 / mw), W = Math.max(4, Math.round((X1 - X0) * k)), H = Math.max(4, Math.round((Y1 - Y0) * k)), mwR = mw * k;
+  const T = (p) => [(p[0] - X0) * k, (p[1] - Y0) * k];
+  // khung môi (ngoài trừ trong) → nhị phân
+  const rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d', { willReadFrequently: true });
+  rx.fillStyle = '#fff'; rx.beginPath(); for (const loop of [LIPS_OUT, LIPS_IN]) loop.forEach((i, j) => { const q = T(Ps[i]); j ? rx.lineTo(q[0], q[1]) : rx.moveTo(q[0], q[1]); });
+  rx.fill('evenodd'); const rb = rx.getImageData(0, 0, W, H).data, n = W * H, bin = new Uint8Array(n), nbin = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { bin[i] = rb[i * 4] > 127 ? 1 : 0; nbin[i] = 1 - bin[i]; }
+  rx.fillStyle = '#000'; rx.fillRect(0, 0, W, H); rx.fillStyle = '#fff'; rx.beginPath(); LIPS_IN.forEach((i, j) => { const q = T(Ps[i]); j ? rx.lineTo(q[0], q[1]) : rx.moveTo(q[0], q[1]); }); rx.fill();
+  const ib = rx.getImageData(0, 0, W, H).data, inner = new Uint8Array(n); for (let i = 0; i < n; i++) inner[i] = ib[i * 4] > 127 ? 1 : 0; // lòng miệng (răng, lưỡi, khoang tối)
+  const dInner = chamfer(inner, W, H);
+  const dIn = chamfer(bin, W, H), dOut = chamfer(nbin, W, H), sd = new Float32Array(n);
+  for (let i = 0; i < n; i++) sd[i] = (bin[i] ? dIn[i] - 0.5 : -(dOut[i] - 0.5)) / mwR; // khoảng cách có dấu, theo bề rộng miệng
+  // ảnh vùng miệng → Lab (làm mịn 3×3 trước để hạt nhiễu không thành lỗ chỗ)
+  const ic = document.createElement('canvas'); ic.width = W; ic.height = H; const ix = ic.getContext('2d', { willReadFrequently: true });
+  ix.imageSmoothingQuality = 'high'; ix.drawImage(src, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, W, H);
+  const px = ix.getImageData(0, 0, W, H).data, Lc = new Float32Array(n), Ac = new Float32Array(n), Bc = new Float32Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = SRGB_LIN[px[i * 4]], g = SRGB_LIN[px[i * 4 + 1]], b = SRGB_LIN[px[i * 4 + 2]];
+    const fx = labF((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), fy = labF(0.2126 * r + 0.7152 * g + 0.0722 * b), fz = labF((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089);
+    Lc[i] = 116 * fy - 16; Ac[i] = 500 * (fx - fy); Bc[i] = 200 * (fy - fz); Y[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
+  }
+  const F = [boxMean(Ac, W, H, 1), boxMean(Bc, W, H, 1), boxMean(Lc, W, H, 1)], WT = [1, 0.55, 0.3]; // a* (đỏ) quan trọng nhất, rồi b*, độ sáng ít
+  // mẫu: lõi môi trên, lõi môi dưới (2 màu riêng — môi trên thường tối, nâu hơn môi dưới) và vành da quanh miệng
+  const [ax, ay] = T(Ps[61]), [bx, by] = T(Ps[291]), [ux, uy] = T(Ps[0]), side = (x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax), upS = Math.sign(side(ux, uy)) || -1;
+  const cores = [[], []], ring = [];
+  for (let i = 0; i < n; i++) { if (sd[i] > 0.03) cores[Math.sign(side(i % W, (i / W) | 0)) === upS ? 0 : 1].push(i); else if (sd[i] < -0.08 && sd[i] > -0.22) ring.push(i); }
+  const robust = (idx, ch) => { const v = idx.map((i) => F[ch][i]).sort((a, b) => a - b), m = v[v.length >> 1], dev = v.map((x) => Math.abs(x - m)).sort((a, b) => a - b); return [m, Math.max(ch === 2 ? 3 : 1.6, 1.4826 * dev[dev.length >> 1])]; };
+  let conf = 0, Ss = null; const Ls = [];
+  if (ring.length > 30) {
+    Ss = [0, 1, 2].map((c) => robust(ring, c));
+    for (const cr of cores) if (cr.length > 20) { const S = [0, 1, 2].map((c) => robust(cr, c)); if (S[0][0] > 6 && S[0][0] > Ss[0][0] - 3) Ls.push(S); } // lõi bị che (hoa, tay…) → màu không ra màu môi → bỏ
+    for (const Sl of Ls) { // màu môi tách khỏi da bao nhiêu (lấy môi tách rõ nhất)
+      let sep = 0; for (let c = 0; c < 3; c++) sep += WT[c] * (Sl[c][0] - Ss[c][0]) ** 2 / ((Sl[c][1] ** 2 + Ss[c][1] ** 2) / 2);
+      const t = Math.min(1, Math.max(0, (Math.sqrt(sep) - 0.7) / 1.6)); conf = Math.max(conf, t * t * (3 - 2 * t));
+    }
+  }
+  const p = new Float32Array(n), G = new Float32Array(n), Sl = Ls[0];
+  let dz = 0; // khoảng cách (theo độ lệch chuẩn) tới màu môi gần nhất
+  const ll = (S, i, s, lip) => { let r = 0, d = 0; for (let c = 0; c < 3; c++) { const v = F[c][i]; if (lip && c === 2 && v > S[2][0] && s > 0) continue; // vệt bóng trên môi: không vì sáng mà loại
+    const z = (v - S[c][0]) / S[c][1], zc = Math.min(4, Math.abs(z)); r += WT[c] * (-0.5 * zc * zc - Math.log(S[c][1])); d += WT[c] * z * z; } if (lip) dz = Math.min(dz, Math.sqrt(d)); return r; };
+  for (let i = 0; i < n; i++) {
+    const s = sd[i];
+    let prior = Math.max(-6, Math.min(6, s / 0.06)); if (s < -0.05) prior -= (-0.05 - s) / 0.02; // càng xa khung càng chắc không phải môi
+    if (inner[i]) prior -= 1 + dInner[i] / mwR / 0.02;                     // trong lòng miệng: chắc chắn hơn nữa là không phải môi
+    let llr = 0, proj = 0;
+    if (conf > 0) {
+      dz = Infinity; const lsk = ll(Ss, i, s, false); let best = -Infinity;
+      for (const S of Ls) {
+        let lr = ll(S, i, s, true), q = 0; best = Math.max(best, lr);
+        let num = 0, den = 0; for (let c = 0; c < 3; c++) { const dmu = S[c][0] - Ss[c][0], w2 = WT[c] / ((S[c][1] ** 2 + Ss[c][1] ** 2) / 2); num += w2 * (F[c][i] - Ss[c][0]) * dmu; den += w2 * dmu * dmu; }
+        q = den > 0 ? num / den : 0; proj = Math.max(proj, q);
+      }
+      llr = best - lsk - Math.max(0, dz - 3) * 1.5; // không giống màu môi nào (răng, lưỡi, khoang miệng, tóc…) → không phải môi
+    }
+    let lg = conf * Math.max(-6, Math.min(6, llr * 0.7)) + prior;
+    const av = F[0][i]; if (av < 6 && F[2][i] > 18) lg -= (6 - av) * 0.9;   // không có sắc đỏ/hồng/nâu của môi (răng, cánh hoa, tóc, nền…) → không tô; khe tối giữa 2 môi vẫn giữ
+    p[i] = 1 / (1 + Math.exp(-lg));
+    G[i] = conf > 0.3 ? Math.max(-0.5, Math.min(1.5, proj)) : Lc[i] / 100; // ảnh dẫn: "độ giống môi" theo màu (hoặc độ sáng khi môi nhạt)
+  }
+  const q = guided(G, p, W, H, Math.max(2, Math.round(mwR * 0.018)), conf > 0.3 ? 0.012 : 0.0015);
+  const out = rx.createImageData(W, H); let sY = 0, sW = 0;
+  for (let i = 0; i < n; i++) { const v = Math.round(q[i] * 255); out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = v; out.data[i * 4 + 3] = 255; if (q[i] > 0.5) { sY += Y[i] * q[i]; sW += q[i]; } }
+  rx.putImageData(out, 0, 0);
+  lipCtx.save(); lipCtx.globalCompositeOperation = 'lighten'; lipCtx.imageSmoothingQuality = 'high';
+  lipCtx.drawImage(rc, X0 * sc, Y0 * sc, (X1 - X0) * sc, (Y1 - Y0) * sc); lipCtx.restore();
+  return [sY, sW];
 }
 
 export function buildMasks(faces, cw, ch, src = null) {
@@ -41,17 +139,12 @@ export function buildMasks(faces, cw, ch, src = null) {
   const [lipC, lip] = mk(w, h), [teethC, teeth] = mk(w, h), [scleraC, sclera] = mk(w, h), [browC, brow] = mk(w, h), [blushC, blush] = mk(w, h), [shadowC, shadow] = mk(w, h);
   const sctx = src ? src.getContext('2d', { willReadFrequently: true }) : null; // đọc độ sáng má để biết hướng sáng
   const [hlC, hl] = mk(w, h), [ctC, ct] = mk(w, h), [nsC, ns] = mk(w, h), [hnC, hn] = mk(w, h); // ns = khối tối 2 bên sống mũi (làm mềm ít hơn để rõ nét mũi) // Khối sáng tối: hl = vùng bắt sáng, ct = vùng tạo khối tối
-  const [protC, prot] = mk(w, h), [faceC, faceM] = mk(w, h), [bandC, band] = mk(w, h); // prot: vùng bảo vệ khi làm mịn da (mắt, chân mày, môi) · faceM: bên trong khuôn mặt
+  const [protC, prot] = mk(w, h), [faceC, faceM] = mk(w, h); let lipY = 0, lipW = 0; // prot: vùng bảo vệ khi làm mịn da (mắt, chân mày, môi) · faceM: bên trong khuôn mặt
   for (const f of faces) {
     const P = f.map(([x, y]) => [x * cw * sc, y * ch * sc]);
     const Fw = dist(P[234], P[454]);
-    // môi 2 lớp: lõi (gọt vào 1,2% bề rộng mặt) luôn tô; vùng tìm (nở ra 2,4%) chỉ tô chỗ có màu môi → mép son bám đúng môi thật dù điểm mặt lệch chút
-    lip.fillStyle = '#fff'; lip.beginPath(); path(lip, P, LIPS_OUT); path(lip, P, LIPS_IN); lip.fill('evenodd');
-    lip.strokeStyle = '#000'; lip.lineWidth = Math.max(1.2, Fw * 0.024); lip.lineJoin = 'round';
-    lip.beginPath(); path(lip, P, LIPS_OUT); lip.stroke(); lip.beginPath(); path(lip, P, LIPS_IN); lip.stroke();
-    band.fillStyle = band.strokeStyle = '#fff'; band.lineWidth = Math.max(2, Fw * 0.048); band.lineJoin = 'round';
-    band.beginPath(); path(band, P, LIPS_OUT); band.fill(); band.stroke();
-    band.fillStyle = band.strokeStyle = '#000'; band.lineWidth = Math.max(1, Fw * 0.012); band.beginPath(); path(band, P, LIPS_IN); band.fill(); band.stroke(); // không tràn vào răng
+    if (src) { const r = drawLips(src, f, cw, ch, sc, lip); lipY += r[0]; lipW += r[1]; } // môi: khung điểm mốc + màu thật của môi (xem drawLips)
+    else { lip.fillStyle = '#fff'; lip.beginPath(); path(lip, P, LIPS_OUT); path(lip, P, LIPS_IN); lip.fill('evenodd'); }
     prot.fillStyle = prot.strokeStyle = '#fff'; prot.lineWidth = Fw * 0.03; prot.lineJoin = 'round'; // bảo vệ mắt, chân mày, môi (nở ra 1,5% mỗi bên)
     for (const loop of [EYE_R, EYE_L, BROW_R, BROW_L, LIPS_OUT]) { prot.beginPath(); path(prot, P, loop); prot.fill(); prot.stroke(); }
     faceM.fillStyle = '#fff'; faceM.beginPath(); path(faceM, P, FACE_OVAL); faceM.fill();
@@ -121,15 +214,7 @@ export function buildMasks(faces, cw, ch, src = null) {
   soften(hlC, 12); soften(ctC, 14); soften(nsC, 5); soften(hnC, 4); // khối sáng tối: rất mềm, không có mép
   soften(teethC, 2); soften(scleraC, 2); soften(browC, 2); soften(blushC, 4); soften(shadowC, 6); soften(protC, 3); soften(faceC, 10); // môi KHÔNG làm mềm thêm: giữ mép gọn
   const data = (x) => x.getImageData(0, 0, w, h).data;
-  const dl = data(lip), dband = data(band), cr = crMap(src, w, h), sk = src ? sampleSkin(src, faces) : null;
-  if (cr && sk) { // vùng tìm: điểm nào đỏ hơn da rõ rệt (son, môi thật) thì tính là môi
-    const lo = sk[1] + 0.012, hi = sk[1] + 0.05;
-    for (let i = 0, n = w * h; i < n; i++) {
-      const b = dband[i * 4]; if (!b) continue;
-      const t = Math.min(1, Math.max(0, (cr[i] - lo) / (hi - lo))), v = t * t * (3 - 2 * t) * b;
-      if (v > dl[i * 4]) dl[i * 4] = v;
-    }
-  }
+  const dl = data(lip);
   const dt = data(teeth), ds = data(sclera), db = data(brow), dbl = data(blush), dsh = data(shadow), dp = data(prot), df = data(faceM);
   const dhl = data(hl), dct = data(ct), dns = data(ns), dhn = data(hn);
   const A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), C = new Uint8Array(w * h * 4);
@@ -139,7 +224,7 @@ export function buildMasks(faces, cw, ch, src = null) {
     B[k] = dbl[k]; B[k + 1] = dsh[k]; B[k + 2] = dp[k]; B[k + 3] = df[k]; // B.b = bảo vệ, B.a = trong khuôn mặt
     const inF = df[k] / 255, pr = 1 - dp[k] / 255; C[k] = Math.max(dhl[k] * inF * pr, dhn[k] * inF); C[k + 1] = Math.max(dct[k] * Math.min(1, inF * 1.6) * pr, dns[k] * Math.min(1, inF * 1.6)); // khối sáng tối chỉ trong mặt, tránh mắt/môi/chân mày
   }
-  return { A, B, C, w, h };
+  return { A, B, C, w, h, lipL: lipW > 0 ? lipY / lipW : 0.45 }; // lipL = độ sáng trung bình của môi (để tô son giữ nguyên vân, sáng tối)
 }
 
 // Màu da mẫu (Cb, Cr, thang 0..1) lấy trung vị trên má và trán của các khuôn mặt — để mặt nạ da tự thích ứng với màu da của người trong ảnh.

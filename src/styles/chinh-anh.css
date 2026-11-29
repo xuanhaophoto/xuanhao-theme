@@ -1066,3 +1066,19 @@ html.ce-locked .ce-magic { display: none; }
 
 /* sao toả ở đầu thanh (kéo 100%) không làm bảng hiện thanh cuộn ngang */
 .ce-pbody { overflow-x: hidden; }
+
+/* tay nắm kéo bảng công cụ lên / xuống trên điện thoại (chạm = mở rộng / thu lại) */
+.ce-grip { display: none; }
+@media (max-width: 900px) {
+  .ce-panel::before { display: none; }
+  .ce-grip { display: flex; flex: none; justify-content: center; align-items: center; height: 22px; margin: 0 auto; width: 120px; touch-action: none; cursor: grab; position: relative; z-index: 2; }
+  .ce-grip::before { content: ''; width: 40px; height: 4px; border-radius: 4px; background: rgba(244,235,220,.3); transition: background .2s, width .2s; }
+  .ce-grip.is-drag::before, .ce-grip:active::before { width: 52px; background: rgba(255,210,140,.75); }
+  .ce-panel.is-sized { max-height: none; height: var(--ph); }
+  .ce-panel.is-dragging { transition: none; }
+}
+
+/* điện thoại: bỏ dòng tiêu đề bảng (biểu tượng + tên tab) — tab đang chọn ở hàng dưới đã sáng lên, nhường chỗ cho thanh chỉnh */
+@media (max-width: 900px) {
+  .ce-panel .ce-phead { display: none; }
+}

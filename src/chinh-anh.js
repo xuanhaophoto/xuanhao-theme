@@ -286,6 +286,8 @@ const Z = (() => {
     k === 'fit' ? api.fit() : at(cx, cy, z * (k === 'in' ? 1.5 : 1 / 1.5));
   });
   addEventListener('resize', () => { if (!view.hidden && canvas.width > 1) { size(); apply(); } });
+  // khung làm việc đổi cỡ (kéo tay nắm bảng công cụ trên điện thoại, mở/đóng bảng…) → ảnh co giãn theo ngay, giữ đúng tâm
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!view.hidden && canvas.width > 1) { size(); apply(); } }).observe(view);
   return api;
 })();
 
@@ -433,11 +435,23 @@ const Heal = (() => {
 
 // Cọ chỉnh dáng đã gỡ (29.11, anh Hào bảo xoá). Giữ vỏ rỗng để code chung (zoom, xoá mụn) không phải sửa.
 function syncLiq() {}
+// ---------- Tay nắm kéo bảng công cụ (điện thoại): kéo lên/xuống đổi chiều cao, chạm = mở rộng / thu về ----------
+(() => {
+  const g = document.createElement('div'); g.className = 'ce-grip'; g.setAttribute('role', 'separator'); g.setAttribute('aria-label', 'Kéo để đổi chiều cao bảng công cụ'); panel.prepend(g);
+  let y0 = 0, h0 = 0, moved = false, id = null;
+  const lim = (h) => Math.max(110, Math.min(innerHeight * 0.72, h)); // luôn chừa chỗ cho ảnh phía trên
+  const setH = (h) => { panel.classList.add('is-sized'); panel.style.setProperty('--ph', Math.round(lim(h)) + 'px'); };
+  g.addEventListener('pointerdown', (e) => { id = e.pointerId; g.setPointerCapture(id); y0 = e.clientY; h0 = panel.getBoundingClientRect().height; moved = false; g.classList.add('is-drag'); panel.classList.add('is-dragging'); e.preventDefault(); });
+  g.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = y0 - e.clientY; if (Math.abs(d) > 4) moved = true; if (moved) setH(h0 + d); });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; g.classList.remove('is-drag'); panel.classList.remove('is-dragging');
+    if (!moved) setH(h0 < innerHeight * 0.45 ? innerHeight * 0.6 : innerHeight * 0.36); }; // chạm: thấp → cao, cao → thấp
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+})();
 // ---------- Cọ sửa vùng trang điểm: tô thêm / xoá bớt vùng máy nhận sai (môi, răng, mắt, chân mày, má) ----------
 // Bật cọ: vùng đang áp hiện màu hồng trên ảnh để thấy rõ chỗ cần sửa. Nét cọ lưu theo ảnh, Hoàn tác được.
 const Brush = (() => {
   const ring = $('.ce-brushring');
-  let on = false, ch = null, mode = 'add', size = 44, sec = null;
+  let on = false, ch = null, mode = 'add', size = 44, soft = 0.5, sec = null; // soft: Độ mềm cọ 0 (mép sắc) → 1 (mép rất mềm)
   const nr = () => size / 2 / (Z.dw * Z.z) * (ed.crop ? ed.crop[2] : 1); // bán kính theo bề rộng ảnh gốc (vòng trên màn hình giữ nguyên cỡ dù zoom)
   const pt = (e) => { const r = view.getBoundingClientRect(); return toSrc([(e.clientX - r.left - Z.x) / (Z.dw * Z.z), (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]); };
   const place = (e) => { const r = view.getBoundingClientRect(); ring.style.width = ring.style.height = size + 'px'; ring.style.transform = `translate(${e.clientX - r.left - size / 2}px, ${e.clientY - r.top - size / 2}px)`; ring.classList.toggle('is-erase', mode === 'erase'); };
@@ -445,7 +459,7 @@ const Brush = (() => {
     const mine = on && b.closest('.ce-sec') === sec;
     b.classList.toggle('is-on', mine);
     b.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(mine && x.dataset.m === mode)));
-    b.querySelector('.ce-mkb__size').hidden = !mine;
+    b.querySelectorAll('.ce-mkb__size').forEach((r) => { r.hidden = !mine; });
   });
   const api = {
     get on() { return on; },
@@ -456,8 +470,9 @@ const Brush = (() => {
       ui();
     },
     setSize(v) { size = v; },
+    setSoft(v) { soft = v; },
     hover(e) { if (on && e.pointerType !== 'touch') { ring.hidden = false; place(e); } },
-    down(e) { place(e); ed.mkBegin(ch, mode, nr()); ed.mkPoint(...pt(e)); },
+    down(e) { place(e); ed.mkBegin(ch, mode + '|' + soft, nr()); ed.mkPoint(...pt(e)); }, // độ mềm lưu kèm nét cọ (Hoàn tác dựng lại đúng)
     move(e) { place(e); ed.mkPoint(...pt(e)); },
     up() { ed.mkEnd(); Hist.commit(); markSecs(); },
     get ch() { return ch; },
@@ -480,6 +495,7 @@ mkSecs.forEach((sec, k) => {
     <div class="ce-mkb__btns"><button type="button" class="ce-mkb__b" data-m="add" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c1.5 0 3-1 3-3a2 2 0 0 1 4 0c0 2-2 4-7 3z"/><path d="m10 15 9-9a1.6 1.6 0 0 0-2.3-2.3l-9 9"/></svg>Tô thêm</button>
     <button type="button" class="ce-mkb__b" data-m="erase" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4 10-10 6 6-8 8z"/><path d="M11 21h9"/><path d="m9 11 6 6"/></svg>Xoá bớt</button></div>
     <div class="ce-row ce-mkb__size" hidden><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="160" step="1" value="44" disabled /></div>
+    <div class="ce-row ce-mkb__size" hidden><label>Độ mềm cọ</label><output>50</output><input class="ce-mkb__soft" type="range" min="0" max="100" step="1" value="50" disabled /></div>
   </div>`);
   const box = body.querySelector('.ce-mkb'), tgt = () => box.querySelector('.ce-mkb__tg .is-on')?.dataset.t || tg[0];
   box.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
@@ -492,8 +508,9 @@ mkSecs.forEach((sec, k) => {
     box.querySelectorAll('.ce-mkb__tg button').forEach((o) => o.classList.toggle('is-on', o === b));
     if (Brush.on && sec.contains(box) && box.classList.contains('is-on')) Brush.set(true, { ch: b.dataset.t, sec });
   }));
-  const sz = box.querySelector('input'); paint(sz);
+  const sz = box.querySelector('input'), sf = box.querySelector('.ce-mkb__soft'); paint(sz); paint(sf);
   sz.addEventListener('input', () => { Brush.setSize(+sz.value); sz.parentElement.querySelector('output').textContent = sz.value; paint(sz); });
+  sf.addEventListener('input', () => { Brush.setSoft(+sf.value / 100); sf.parentElement.querySelector('output').textContent = sf.value; paint(sf); });
   h.addEventListener('click', () => { // solo: mở thẻ này, đóng các thẻ khác
     const open = !sec.classList.contains('is-open');
     mkSecs.forEach((o) => { const v = o === sec && open; o.classList.toggle('is-open', v); o.querySelector('.ce-sec__h').setAttribute('aria-expanded', String(v)); });
@@ -1038,8 +1055,11 @@ const Blend = (() => {
     try {
       if (!tEd) { tCv = document.createElement('canvas'); tEd = createEditor(tCv); if (!tEd) return; }
       if (tEd._ver !== my) {
-        const src = ed.source, c = ed.crop || [0, 0, 1, 1], k = 220 / Math.max(src.width * c[2], src.height * c[3]);
-        const sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(src.width * c[2] * k)); sc.height = Math.max(1, Math.round(src.height * c[3] * k));
+        const src = ed.source, c = ed.crop || [0, 0, 1, 1], cw = src.width * c[2], chh = src.height * c[3];
+        // ảnh mẫu đủ nét cho ô (ảnh lấp đầy ô 4:3 nên cạnh NGẮN phải ≥ bề rộng ô × mật độ điểm ảnh màn hình) — trước đây 220px nên điện thoại thấy vỡ
+        const cell = wrap.querySelector('.ce-blend__img')?.getBoundingClientRect().width || 180, need = Math.min(720, Math.max(260, Math.ceil(cell * Math.min(3, devicePixelRatio || 1))));
+        const k = Math.min(1, Math.max(need / Math.min(cw, chh * 4 / 3) , 260 / Math.max(cw, chh)));
+        const sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(cw * k)); sc.height = Math.max(1, Math.round(chh * k)); const x2 = sc.getContext('2d'); x2.imageSmoothingQuality = 'high';
         sc.getContext('2d').drawImage(src, c[0] * src.width, c[1] * src.height, c[2] * src.width, c[3] * src.height, 0, 0, sc.width, sc.height);
         const blob = await new Promise((r) => sc.toBlob(r, 'image/jpeg', 0.88)); await tEd.load(blob); tEd._ver = my;
       }
@@ -1047,7 +1067,7 @@ const Blend = (() => {
         if (my !== ver) break;
         if (thumbs.has(b.id)) continue;
         tEd.reset(); tEd.set(blendValues(b, 1)); const cvp = blendCurve(b, 1); tEd.setCurve(cvp ? curveLut({ m: cvp }) : null); tEd.renderNow();
-        thumbs.set(b.id, tCv.toDataURL('image/jpeg', 0.82));
+        thumbs.set(b.id, tCv.toDataURL('image/jpeg', 0.86));
         const img = wrap.querySelector(`[data-b="${b.id}"] .ce-blend__img`); if (img) img.innerHTML = `<img alt="" src="${thumbs.get(b.id)}">`;
         await new Promise((r) => requestAnimationFrame(r)); // nhường cho giao diện, không đứng hình
       }

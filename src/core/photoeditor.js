@@ -32,7 +32,7 @@ void main(){
 
 const FS_MAIN = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs, texR; uniform float useSm, useD, useMk, dbg; uniform vec3 lipColor, uRef;
 uniform float exposure, contrast, highlights, shadows, temp, tint, sat, vib, sharp, skin, glow, keep, even, redu, warm, skinR, lips, teeth, blush, lid, brow, eyes;
-uniform float lipSoft, clarity, dehaze, vignette, grain, grainSize; uniform vec2 lipR;
+uniform float lipL, lipSoft, clarity, dehaze, vignette, grain, grainSize; uniform vec2 lipR;
 uniform float mids, teethB, teethSoft, eyeSoft, browSoft, blushSoft; uniform vec3 blushColor;
 uniform float lipTone, blushTone, browTone, lidTone; uniform vec3 browColor; // Đậm nhạt từng màu trang điểm · màu chân mày
 uniform float skinDet, sculpt, sculptSoft, denoise, useCurve, mkOn, useLocal; uniform vec4 mkView; uniform vec2 mkViewB; // chi tiết da · khối sáng tối · khử noise · đường cong · xem vùng cọ
@@ -172,9 +172,14 @@ void main(){
     float em = mix(a.b, aS.b, eyeSoft) * eyes * smoothstep(.45, .68, l0) * (1. - smoothstep(.2, .45, s0)); // lòng trắng mắt
     c = mix(c, vec3(min(1., l0 * 1.08 + .08)), em * .8);
     float ar = mix(a.r, aS.r, lipSoft), e = .22 + lipSoft * .3, lmk = smoothstep(.5 - e, .5 + e, ar); // mép môi: sắc (Độ toả 0) → mềm
-    float l1 = l0 - max(l0 - .6, 0.) * .7;                                                    // son lì: bớt vệt bóng
-    vec3 tone = lipColor * clamp(l1 * 1.35 + .22, .15, 1.2);                                  // giữ sáng tối của môi, đổi màu
-    c = mix(c, clamp(shade(tone, lipTone), 0., 1.), lmk * lips * .8);
+    // son như thợ retouch: độ sáng mới = độ sáng của màu son × (độ sáng điểm này / độ sáng trung bình của môi)
+    // → giữ nguyên vân môi, nếp, khối căng mọng, vệt bóng; chỉ đổi MÀU. Vệt bóng sáng ngả trắng tự nhiên, không bị nhuộm phẳng.
+    vec3 lc0 = clamp(shade(lipColor, lipTone), .002, 1.); float Lc = max(.02, luma(lc0));
+    float rt = l0 / max(.04, lipL), Lt = min(.97, Lc * pow(rt, .9) + max(0., l0 - lipL) * .12);
+    vec3 tone = lc0 * (Lt / Lc); float mx = max(tone.r, max(tone.g, tone.b));
+    if (mx > 1.) tone = mix(tone, vec3(Lt), (mx - 1.) / max(mx - Lt, .001));               // vượt trần: bớt bão hoà vừa đủ, giữ đúng độ sáng (không xám, không cháy)
+    tone = mix(tone, vec3(Lt), smoothstep(.78, .98, l0) * .55);                                // vệt bóng thật trên môi ngả trắng tự nhiên
+    c = mix(c, clamp(tone, 0., 1.), lmk * lips * .9);
     vec3 bw = browColor / max(.04, luma(browColor)) * (.3 + luma(browColor) * .4);              // chân mày: sắc theo màu chọn, màu sáng thì tô nhẹ hơn
     c = mix(c, clamp(shade(c * bw, browTone), 0., 1.), mix(a.a, aS.a, browSoft) * brow * .85);
     float bm = mix(b.r, bL.r * 1.15, blushSoft);                                              // má hồng: Độ toả càng cao càng loang rộng
@@ -261,7 +266,7 @@ export function createEditor(canvas) {
     const U = {}; names.forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     return { prog, U };
   };
-  const main = make(FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'mkOn', 'mkView', 'mkViewB', ...Object.keys(DEFAULTS)]);
+  const main = make(FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', ...Object.keys(DEFAULTS)]);
   const smooth = make(FS_SMOOTH, ['tex', 'px', 'rad', 'sig']);
   if (!main || !smooth) return null;
   const buf = gl.createBuffer();
@@ -298,7 +303,7 @@ export function createEditor(canvas) {
   let gw = 1, gh = 1, grid = new Float32Array(2), hasWarp = false, dirtyD = false, gridSnap = null;
   let auto = new Float32Array(2), hasAuto = false, autoP = {};
   let work = null, pristine = null, heals = []; // Xoá mụn: ảnh đang làm việc (ImageData), bản gốc nguyên vẹn, danh sách nốt đã xoá [nx, ny, nr]
-  let browColor = [0.357, 0.239, 0.18], blushColor = [0.95, 0.62, 0.62], lipR = [0.002, 0.002], faces = [], srcCanvas = null, lipColor = [0.78, 0.06, 0.18], hasMasks = false, skinRef = [0, 0, 0];
+  let lipL = 0.45, browColor = [0.357, 0.239, 0.18], blushColor = [0.95, 0.62, 0.62], lipR = [0.002, 0.002], faces = [], srcCanvas = null, lipColor = [0.78, 0.06, 0.18], hasMasks = false, skinRef = [0, 0, 0];
   const LIM = 0.4;
   const uploadD = () => {
     const a = new Uint8Array(gw * gh * 4);
@@ -378,7 +383,7 @@ export function createEditor(canvas) {
     gl.uniform1f(main.U.useD, !original && (hasWarp || hasAuto) ? 1 : 0);
     gl.uniform1f(main.U.useMk, !original && hasMasks && MAKEUP.some((k) => p[k] > 0) ? 1 : 0);
     gl.uniform3f(main.U.lipColor, lipColor[0], lipColor[1], lipColor[2]);
-    gl.uniform2f(main.U.lipR, lipR[0], lipR[1]);
+    gl.uniform2f(main.U.lipR, lipR[0], lipR[1]); gl.uniform1f(main.U.lipL, lipL);
     gl.uniform3f(main.U.blushColor, blushColor[0], blushColor[1], blushColor[2]);
     gl.uniform3f(main.U.browColor, browColor[0], browColor[1], browColor[2]);
     gl.uniform3f(main.U.uRef, skinRef[0], skinRef[1], skinRef[2]);
@@ -458,6 +463,7 @@ export function createEditor(canvas) {
         const mw = list.reduce((a, f) => a + Math.hypot(f[61][0] - f[291][0], (f[61][1] - f[291][1]) * sh / sw), 0) / list.length;
         lipR = [mw * 0.06, mw * 0.06 * sw / sh];
         faceWpx = Math.max(...list.map((f) => Math.hypot((f[454][0] - f[234][0]) * sw, (f[454][1] - f[234][1]) * sh)));
+        lipL = m.lipL || 0.45;
         mkBase = [m.A, m.B]; mkCur = [Uint8Array.from(m.A), Uint8Array.from(m.B)]; mkW = m.w; mkH = m.h;
         for (const st of mkStrokes) this._mkReplay(st);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -559,12 +565,17 @@ export function createEditor(canvas) {
       }
     },
     _mkDab(st, nx, ny, up) { // một chấm cọ mềm lên kênh của vùng
-      const [ti, ch] = MKCH[st[0]], a = mkCur[ti], R = Math.max(1.5, st[2] * mkW), cx = nx * mkW, cy = ny * mkH, add = st[1] === 'add';
+      const [md, sv] = st[1].split('|'), add = md === 'add', soft = sv == null ? 1 : +sv; // cọ mềm: phần toả lan ra ngoài vòng cọ (mức 100: rộng gấp đôi) (vòng = chỗ còn ~nửa đậm)
+      const [ti, ch] = MKCH[st[0]], a = mkCur[ti], R = Math.max(1.5, st[2] * mkW * (1 + 1.1 * soft * soft)), cx = nx * mkW, cy = ny * mkH;
+      // Độ mềm cọ: cọ cứng = lõi đặc gần kín vòng, mép gọn; cọ mềm = đầu cọ Gaussian như cọ mềm Photoshop (đậm ở tâm, toả dần tới mép vòng),
+      // lượng sơn mỗi chấm ít đi để tô chồng lên nhau mượt, không thành vệt
+      const core = (1 - soft) * 0.9, flow = 0.45 + 0.5 * (1 - soft), kk = 1.5 + 0.5 * soft, e0 = Math.exp(-kk * kk);
+      const edge = Math.max(0.5 / R, 1 - core);
       const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(mkW - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(mkH - 1, Math.ceil(cy + R));
       if (x1 < x0 || y1 < y0) return;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const t = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / R; if (t >= 1) continue;
-        const f = (1 - t * t) * (1 - t * t) * 0.55, k = (y * mkW + x) * 4 + ch;
+        const u = Math.max(0, (t - core) / edge), f = (Math.exp(-u * u * kk * kk) - e0) / (1 - e0) * flow, k = (y * mkW + x) * 4 + ch;
         a[k] = add ? a[k] + (255 - a[k]) * f : a[k] * (1 - f);
       }
       if (!up) return;
