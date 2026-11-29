@@ -20,17 +20,18 @@ export function initFinale(gsap, ScrollTrigger, { mm, mobile }) {
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const narrow = () => innerWidth <= 640; // điện thoại: thẻ xếp dọc, bay lên thẳng, không nghiêng
     const blur = (px) => (mobile ? {} : { filter: `blur(${px}px)` }); // iPhone: bỏ blur cho khỏi giật
+    // LUẬT: chỉ dùng fromTo (giá trị đầu + cuối rõ ràng), KHÔNG dùng .from(): iPhone co thanh địa chỉ → resize → tl.invalidate() lúc đang ở trạng thái ẩn → .from() ghi nhầm "ẩn" làm trạng thái cuối → chữ mất hẳn.
     const tl = gsap.timeline({ paused: true })
-      .from(num, { opacity: 0, scale: 0.5, duration: 0.6, ease: 'back.out(2)' }, 0)
-      .from(leadT, { opacity: 0, x: 30, ...blur(8), duration: 0.6, ease: 'power3.out' }, 0.12)
+      .fromTo(num, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 0)
+      .fromTo(leadT, { opacity: 0, x: 30, ...blur(8) }, { opacity: 1, x: 0, ...blur(0), duration: 0.6, ease: 'power3.out' }, 0.12)
       .fromTo(cards,
         { opacity: 0, x: (i) => (narrow() ? 0 : [-140, 0, 140][i]), y: (i) => (narrow() ? 36 : [50, 110, 50][i]), rotation: (i) => (narrow() ? 0 : [-16, 0, 16][i]), scale: 0.9 },
         { opacity: 1, x: 0, y: (i) => (narrow() ? 0 : [12, 0, 12][i]), rotation: (i) => (narrow() ? 0 : [-4, 0, 4][i]), scale: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 0.3)
       .fromTo(frame, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' }, 0.95)
-      .from(chars, { opacity: 0, y: 24, ...blur(14), duration: 0.5, stagger: 0.03, ease: 'power3.out' }, 1.05)
+      .fromTo(chars, { opacity: 0, y: 24, ...blur(14) }, { opacity: 1, y: 0, ...blur(0), duration: 0.5, stagger: 0.03, ease: 'power3.out' }, 1.05)
       .to(corners, { borderColor: '#e49c23', duration: 0.15 }, 1.7)
       .fromTo(lock, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.7)
-      .from(under, { scaleX: 0, duration: 0.4, ease: 'power2.out' }, 1.75);
+      .fromTo(under, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, 1.75);
     const play = () => { if (tl.progress() === 0) tl.play(); };
     const st1 = ScrollTrigger.create({ trigger: sec, start: 'top 70%', end: 'bottom 30%', onEnter: play, onEnterBack: play });
     const st2 = ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeave: () => tl.pause(0), onLeaveBack: () => tl.pause(0) });
