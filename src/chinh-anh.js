@@ -17,9 +17,10 @@ const $ = (s) => document.querySelector(s);
 const drop = $('.ce-drop'), view = $('.ce-view'), canvas = $('.ce-canvas'), tag = $('.ce-tag'), app = $('.ce-app');
 const fileIn = $('#ce-file'), msg = $('.ce-msg'), actions = $('.ce-actions'), panel = $('.ce-panel'), zoomRow = $('.ce-zoom'), bar2 = $('.ce-bar2');
 const sliders = [...panel.querySelectorAll('input[data-k], input[data-f]')]; // data-k: tham số shader · data-f: chỉnh khuôn mặt tự động
-const liqUI = [...panel.querySelectorAll('.ce-toggle, .ce-tool, [data-b], [data-liq]')]; // nhóm Chỉnh dáng bằng cọ
 const quickUI = [...panel.querySelectorAll('.ce-preset, .ce-auto, [data-p], .ce-skinview, .ce-healbtn, [data-hs]')]; // Làm đẹp nhanh + xem vùng da
 const lipBtns = [...panel.querySelectorAll('[data-lip]')]; // 3 màu son gợi ý
+const blushBtns = [...panel.querySelectorAll('[data-blush]')], customBlush = $('#ce-blushcustom'); // 3 màu má gợi ý + tự chọn
+const browBtns = [...panel.querySelectorAll('[data-brow]')], customBrow = $('#ce-browcustom'); // 3 màu chân mày gợi ý + tự chọn
 const customLip = $('#ce-lipcustom'), undoB = $('[data-h="undo"]'), redoB = $('[data-h="redo"]');
 const MAX_MB = 40;
 let fileName = 'anh', hasFaces = false, loadId = 0, imgOn = false;
@@ -33,38 +34,103 @@ if (!ed) say('Trình duyệt của bạn chưa hỗ trợ chỉnh ảnh. Hãy th
 const fmt = (k, v) => (k === 'exposure' ? (v > 0 ? '+' : '') + v.toFixed(2) : Math.round(v * 100));
 const paint = (s) => { // tô từ 0 (hoặc từ trái nếu thanh không âm) tới vị trí núm
   const min = +s.min, max = +s.max, p = ((+s.value - min) / (max - min)) * 100, z = min < 0 ? (-min / (max - min)) * 100 : 0;
-  s.style.setProperty('--lo', Math.min(p, z) + '%'); s.style.setProperty('--hi', Math.max(p, z) + '%');
+  const row = s.closest('.ce-row') || s;
+  for (const el of [s, row]) { el.style.setProperty('--lo', Math.min(p, z) + '%'); el.style.setProperty('--hi', Math.max(p, z) + '%'); }
+  row.classList.toggle('is-neg', p < z);
 };
 const keyOf = (s) => s.dataset.k || s.dataset.f;
 const zeroOf = (s) => (s.dataset.k ? DEFAULTS[s.dataset.k] : 0);
 const showVal = (s) => {
-  s.parentElement.querySelector('output').textContent = fmt(keyOf(s), +s.value); paint(s);
+  const o = s.closest('.ce-row')?.querySelector('output'); if (o) o.textContent = fmt(keyOf(s), +s.value); // thanh ẩn của vòng màu không có ô số
+  paint(s);
   s.closest('.ce-row')?.classList.toggle('is-lit', Math.abs(+s.value - zeroOf(s)) > 1e-6); // đã kéo khỏi mặc định → núm giữ ánh sáng lung linh
+  if (/^[hsl]\d$/.test(s.dataset.k || '')) markMix(+s.dataset.k[1]);
+  if (s.classList.contains('ce-wheel__x') || s.classList.contains('ce-wheel__y')) placePuck(s.closest('.ce-wheel'));
 };
 sliders.forEach((s) => { s.value = zeroOf(s); showVal(s); });
 panel.querySelectorAll('input[type="range"]').forEach(paint);
 
-// ---------- nhóm công cụ: Solo (mở từng nhóm) / Full (mở nhiều nhóm) ----------
+// ---------- Trộn màu: chọn 1 trong 8 dải màu → hiện 3 thanh Sắc độ / Bão hoà / Độ sáng của dải đó; chấm màu nào đã chỉnh thì có vòng sáng ----------
+function markMix(i) {
+  const set = document.querySelector(`.ce-mixset[data-set="${i}"]`), dot = document.querySelector(`.ce-mixdot[data-mix="${i}"]`);
+  if (set && dot) dot.classList.toggle('is-edited', [...set.querySelectorAll('input')].some((x) => +x.value !== 0));
+}
+document.querySelectorAll('.ce-mixdot').forEach((d) => d.addEventListener('click', () => {
+  const i = d.dataset.mix;
+  document.querySelectorAll('.ce-mixdot').forEach((o) => { const on = o === d; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
+  document.querySelectorAll('.ce-mixset').forEach((o) => o.classList.toggle('is-on', o.dataset.set === i));
+  const nm = document.querySelector('.ce-mixname'); nm.querySelector('span').textContent = d.getAttribute('aria-label'); nm.querySelector('i').style.setProperty('--c', d.style.getPropertyValue('--c'));
+}));
+
+// ---------- Phối màu: 3 vòng màu. Núm kéo trên vòng ghi vào 2 thanh ẩn X, Y (nên Hoàn tác, chép/dán, đặt lại… dùng chung như mọi thanh) ----------
+function placePuck(w) {
+  const x = +w.querySelector('.ce-wheel__x').value, y = +w.querySelector('.ce-wheel__y').value, pk = w.querySelector('.ce-wheel__puck');
+  pk.style.left = 50 + x * 50 + '%'; pk.style.top = 50 + y * 50 + '%';
+  const on = Math.hypot(x, y) > 0.004; w.classList.toggle('is-lit', on);
+  const hue = (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360, amt = Math.min(1, Math.hypot(x, y));
+  const pc = on ? `hsl(${hue} 85% ${70 - amt * 18}%)` : '#f4ebdc';
+  pk.style.setProperty('--pc', pc);
+  const tab = document.querySelector(`.ce-wz__b[data-zone="${w.dataset.zone}"]`); // chấm màu trên nút vùng: thấy ngay vùng nào đã phủ màu gì
+  if (tab) { tab.classList.toggle('is-lit', on); tab.style.setProperty('--pc', pc); }
+  const info = w.querySelector('.ce-wheel__info span');
+  if (info) info.textContent = on ? `Sắc ${Math.round(hue)}° · Độ đậm ${Math.round(amt * 100)}` : 'Chưa phủ màu';
+}
+document.querySelectorAll('.ce-wz__b').forEach((b) => b.addEventListener('click', () => { // chọn vùng → hiện đúng vòng màu của vùng đó
+  document.querySelectorAll('.ce-wz__b').forEach((o) => { const on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('.ce-wheel').forEach((w) => w.classList.toggle('is-on', w.dataset.zone === b.dataset.zone));
+}));
+document.querySelectorAll('.ce-wheel').forEach((w) => {
+  const disc = w.querySelector('.ce-wheel__disc'), ix = w.querySelector('.ce-wheel__x'), iy = w.querySelector('.ce-wheel__y');
+  const setXY = (x, y, done) => {
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    ix.value = x; iy.value = y;
+    for (const el of [ix, iy]) el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (done) ix.dispatchEvent(new Event('change', { bubbles: true })); // ghi vào lịch sử Hoàn tác
+  };
+  const at = (e) => { const r = disc.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1]; };
+  let drag = false;
+  disc.addEventListener('pointerdown', (e) => { if (ix.disabled) return; drag = true; disc.setPointerCapture(e.pointerId); w.classList.add('is-drag'); setXY(...at(e)); });
+  disc.addEventListener('pointermove', (e) => { if (drag) setXY(...at(e)); });
+  const end = () => { if (!drag) return; drag = false; w.classList.remove('is-drag'); setXY(+ix.value, +iy.value, true); };
+  disc.addEventListener('pointerup', end); disc.addEventListener('pointercancel', end);
+  disc.addEventListener('dblclick', () => { if (!ix.disabled) setXY(0, 0, true); });
+  w.querySelector('.ce-wheel__clr')?.addEventListener('click', () => { if (!ix.disabled) setXY(0, 0, true); });
+  disc.addEventListener('keydown', (e) => { // phím mũi tên: nhích núm
+    const d = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key]; if (!d || ix.disabled) return;
+    e.preventDefault(); setXY(+ix.value + d[0], +iy.value + d[1], true);
+  });
+  placePuck(w);
+});
+
+// ---------- nhóm công cụ (kiểu Pixlr): cột biểu tượng, bấm một nút = mở đúng nhóm đó trong bảng; bấm lại nút đang mở hoặc "Xong" = thu bảng ----------
 const groups = [...panel.querySelectorAll('.ce-group')];
-let mode = localStorage.getItem('ce-mode') === 'full' ? 'full' : 'solo';
+const rails = [...document.querySelectorAll('.ce-rb')];
+const ptitle = $('.ce-ptitle'), picon = $('.ce-picon');
+const railInd = document.createElement('i'); railInd.className = 'ce-rail__ind'; $('.ce-rail').prepend(railInd);
+const moveInd = () => { const b = rails.find((r) => r.getAttribute('aria-pressed') === 'true'); if (b) railInd.style.transform = `translateY(${b.offsetTop + (b.offsetHeight - 30) / 2}px)`; };
+addEventListener('resize', moveInd);
+let curG = groups[0];
 const setOpen = (g, open) => {
   g.classList.toggle('is-open', open); g.classList.remove('is-settled'); clearTimeout(g._t);
   g.querySelector('.ce-ghead').setAttribute('aria-expanded', String(open));
   if (open) g._t = setTimeout(() => g.classList.add('is-settled'), 380); // mở xong mới cho hiệu ứng sao bay ra ngoài mép nhóm
 };
-const setMode = (m) => {
-  mode = m; localStorage.setItem('ce-mode', m);
-  panel.querySelectorAll('.ce-mode').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  if (m === 'solo') { const first = groups.find((g) => g.classList.contains('is-open')); groups.forEach((g) => setOpen(g, g === first)); } // về Solo: chỉ giữ nhóm mở đầu tiên
-  else groups.forEach((g) => setOpen(g, true)); // sang Full: mở hết
+const showGroup = (g) => {
+  curG = g; groups.forEach((o) => setOpen(o, o === g));
+  rails.forEach((r) => r.setAttribute('aria-pressed', String(r.dataset.go === g.dataset.g)));
+  const i = groups.indexOf(g);
+  ptitle.textContent = g.querySelector('.ce-ghead .label').textContent.toLowerCase().replace(/^./, (c) => c.toUpperCase()); // tên nhóm (template viết hoa toàn bộ)
+  picon.innerHTML = rails[i]?.querySelector('svg')?.outerHTML || ''; moveInd(); // biểu tượng nhóm cạnh tên
+  panel.querySelector('.ce-pbody').scrollTop = 0;
 };
-panel.querySelectorAll('.ce-mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-groups.forEach((g) => g.querySelector('.ce-ghead').addEventListener('click', () => {
-  const open = !g.classList.contains('is-open');
-  if (open && mode === 'solo') groups.forEach((o) => setOpen(o, false));
-  setOpen(g, open);
+const setPanel = (on) => { app.classList.toggle('is-closed', !on); requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
+rails.forEach((r) => r.addEventListener('click', () => {
+  const g = groups.find((o) => o.dataset.g === r.dataset.go);
+  if (g === curG && !app.classList.contains('is-closed')) { setPanel(false); return; } // bấm lại nhóm đang mở: thu bảng cho ảnh rộng hơn
+  showGroup(g); setPanel(true);
 }));
-setOpen(groups[0], true); setMode(mode); // lúc đầu mở nhóm đầu tiên (Làm đẹp nhanh)
+$('.ce-done').addEventListener('click', () => setPanel(false));
+showGroup(groups[0]);
 
 // ---------- bật/tắt công cụ theo trạng thái ảnh + khuôn mặt ----------
 const filmBtns = [...document.querySelectorAll('[data-film]')];
@@ -74,13 +140,16 @@ const syncEnable = () => {
   lipBtns.forEach((b) => { b.disabled = !imgOn || !hasFaces; });
   customLip.disabled = !imgOn || !hasFaces;
   customLip.closest('.ce-custom').classList.toggle('is-disabled', customLip.disabled);
-  liqUI.forEach((b) => { b.disabled = !imgOn; });
+  blushBtns.forEach((b) => { b.disabled = !imgOn || !hasFaces; });
+  customBlush.disabled = !imgOn || !hasFaces; customBlush.closest('.ce-custom').classList.toggle('is-disabled', customBlush.disabled);
+  browBtns.forEach((b) => { b.disabled = !imgOn || !hasFaces; });
+  customBrow.disabled = !imgOn || !hasFaces; customBrow.closest('.ce-custom').classList.toggle('is-disabled', customBrow.disabled);
+  document.querySelectorAll('.ce-wheel__clr').forEach((b) => { b.disabled = !imgOn; });
   quickUI.forEach((b) => { b.disabled = !imgOn; });
   filmBtns.forEach((b) => { b.disabled = !imgOn || (b.dataset.film === 'paste' && !clip); });
   // các hàng nút dưới khung luôn hiện (để khách thấy trước có những gì), chưa có ảnh thì mờ và không bấm được; "Thêm ảnh" và "Toàn màn hình" luôn dùng được
-  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), $('.ce-reset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; });
+  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-reset'), $('.ce-greset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; });
   if (!imgOn) { $('.ce-zval').textContent = '–'; undoB.disabled = redoB.disabled = true; }
-  if (imgOn) syncLiq();
 };
 const faceNote = (t) => panel.querySelectorAll('[data-need="face"]').forEach((p) => { p.textContent = t; p.hidden = false; });
 // đẩy giá trị của mọi thanh vào bộ xử lý
@@ -94,7 +163,7 @@ const zero = () => {
   clearPreset(); applyAll();
 };
 
-// ---------- zoom: bấm đúp = phóng to/thu về · kéo = di chuyển · Ctrl/⌘ + lăn chuột hoặc 2 ngón = phóng/thu · nút + − ----------
+// ---------- zoom: bấm đúp = phóng to/thu về · kéo = di chuyển · lăn chuột hoặc 2 ngón = phóng/thu · nút + − ----------
 // Khung làm việc `.ce-view` chiếm cả cột bên trái (cao cố định), ảnh nằm giữa khung. Phóng to thì ảnh phủ kín toàn khung.
 // Ảnh vẽ ở cỡ thật (tối đa 4096px) nên phóng to vẫn nét; chỉ CSS co giãn canvas (overflow ẩn).
 const Z = (() => {
@@ -172,8 +241,10 @@ const Z = (() => {
   };
   ['pointerup', 'pointercancel'].forEach((ev) => view.addEventListener(ev, up));
   view.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey && !e.metaKey) return; // lăn thường vẫn cuộn trang
-    e.preventDefault(); const [px, py] = rel(e); at(px, py, z * Math.exp(-e.deltaY * 0.01));
+    e.preventDefault(); // khung chỉnh phủ kín màn hình, không còn trang để cuộn → lăn chuột = phóng/thu tại điểm con trỏ
+    const pinch = e.ctrlKey || e.metaKey; // chụm 2 ngón trên touchpad (trình duyệt báo như Ctrl + lăn): số nhỏ, mịn
+    const d = Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 33 : 1)));
+    const [px, py] = rel(e); at(px, py, z * Math.exp(-d * (pinch ? 0.01 : 0.0035)));
   }, { passive: false });
   zoomRow.addEventListener('click', (e) => {
     const b = e.target.closest('[data-z]'); if (!b) return;
@@ -184,23 +255,25 @@ const Z = (() => {
   return api;
 })();
 
-// ---------- Toàn màn hình: chỉ còn khung chỉnh sửa (ảnh + dải phim + công cụ), che hết phần còn lại của web ----------
-const fsBtn = $('.ce-fsbtn');
-const setFull = (on) => {
-  // toàn màn hình: tắt con trỏ khung ngắm của web (nằm ngoài khung nên bị ẩn, và chạy theo chuột có độ trễ), dùng con trỏ thường của máy cho mượt — CSS: html.ce-locked
-  app.classList.toggle('is-full', on); fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.textContent = on ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+// ---------- Chế độ chỉnh (kiểu Pixlr): có ảnh là khung .ce-ed phủ kín màn hình, che phần còn lại của web; "Thoát" về màn đầu, ảnh vẫn giữ ----------
+const resumeB = $('.ce-resume');
+function setEdit(on) {
+  if (on) requestAnimationFrame(moveInd);
+  // trong khung chỉnh: tắt con trỏ khung ngắm của web, dùng con trỏ thường của máy cho mượt — CSS: html.ce-locked
+  app.classList.toggle('is-edit', on);
   document.documentElement.classList.toggle('ce-locked', on); // khoá cuộn trang phía dưới
   window.__lenis?.[on ? 'stop' : 'start']?.();
+  if (!on && document.fullscreenElement) document.exitFullscreen?.();
+  resumeB.hidden = on || !items.length;
+  if (!on && items.length) resumeB.textContent = `Tiếp tục chỉnh ${items.length > 1 ? items.length + ' ảnh' : 'ảnh'}`;
   requestAnimationFrame(() => requestAnimationFrame(() => dispatchEvent(new Event('resize')))); // đo lại khung ảnh sau khi bố cục đổi
-};
-fsBtn.addEventListener('click', () => {
-  const on = !app.classList.contains('is-full');
-  setFull(on);
-  if (on) app.requestFullscreen?.().catch(() => {}); // máy nào hỗ trợ thì ẩn luôn thanh trình duyệt; iPhone không hỗ trợ thì vẫn che kín như cũ
-  else if (document.fullscreenElement) document.exitFullscreen?.();
-});
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && app.classList.contains('is-full')) setFull(false); }); // người dùng bấm Esc của trình duyệt
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.classList.contains('is-full') && !document.fullscreenElement) setFull(false); });
+}
+$('.ce-exit').addEventListener('click', () => setEdit(false));
+resumeB.addEventListener('click', () => setEdit(true));
+const fsBtn = $('.ce-fsbtn');
+fsBtn.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen?.(); else app.requestFullscreen?.().catch(() => {}); });
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.textContent = on ? 'Thoát toàn màn hình' : 'Toàn màn hình'; });
+if (!document.fullscreenEnabled) fsBtn.hidden = true; // iPhone: không có toàn màn hình thật
 
 // ---------- So sánh trước/sau: thanh chia kéo ngang hoặc dọc. Ảnh gốc nằm trong canvas 2D `.ce-orig` chồng lên, cắt bằng clip-path ----------
 const Cmp = (() => {
@@ -269,7 +342,7 @@ const Pick = (() => {
       const [fd, fx] = await Promise.all([import('./core/facedetect.js'), import('./core/facefx.js')]);
       const faces = await fn(fd);
       if (my !== loadId) return;
-      if (!faces.length) { say('Vẫn chưa nhận ra khuôn mặt (góc mặt quá khó, thường là mặt nhìn ngang hẳn). Bạn vẫn dùng được Làn da và cọ Chỉnh dáng.', true); return; }
+      if (!faces.length) { say('Vẫn chưa nhận ra khuôn mặt (góc mặt quá khó, thường là mặt nhìn ngang hẳn). Bạn vẫn dùng được Làn da, Ánh sáng và Màu sắc.', true); return; }
       it.faces = faces; ed.setFaces(faces, fx); hasFaces = true; applyAll(); syncEnable();
       faceNote(`Đã nhận ${faces.length} khuôn mặt. Kéo thanh để chỉnh.`); pickBtns.forEach((b) => { b.hidden = true; });
       say('Đã nhận ra khuôn mặt. Giờ dùng được các nhóm Khuôn mặt và Trang điểm.');
@@ -324,41 +397,10 @@ const Heal = (() => {
   return api;
 })();
 
-// ---------- Chỉnh dáng: cọ liquify (Đẩy / Co / Phình / Hoàn lại). Bản đồ biến dạng nằm trong core/photoeditor.js ----------
-function syncLiq() { $('[data-liq="clear"]').disabled = !ed?.hasWarp; }
-const Brush = (() => {
-  const ring = $('.ce-brushring'), toggle = $('.ce-toggle');
-  let on = false, tool = 'push', size = 120, str = 0.5, held = false, pos = null, loop = 0;
-  const uv = (e) => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left - Z.x) / (Z.dw * Z.z), 1 - (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]; }; // toạ độ trên ảnh (v hướng lên như GL)
-  const rU = () => size / 2 / (Z.dw * Z.z); // bán kính cọ theo bề rộng ảnh: cọ giữ nguyên cỡ trên màn hình dù đang zoom
-  const place = (e) => { const r = view.getBoundingClientRect(); ring.style.width = ring.style.height = size + 'px'; ring.style.transform = `translate(${e.clientX - r.left - size / 2}px, ${e.clientY - r.top - size / 2}px)`; };
-  const tick = () => { if (!held) return; ed.dab(tool, pos[0], pos[1], rU(), str); loop = requestAnimationFrame(tick); };
-  const api = {
-    get on() { return on; },
-    set(v) {
-      on = v; toggle.setAttribute('aria-pressed', String(v)); toggle.textContent = v ? 'Tắt cọ (quay về xem / zoom)' : 'Bật cọ chỉnh dáng';
-      view.classList.toggle('is-brush', v || Heal.on); ring.hidden = true;
-    },
-    hover(e) { if (on && e.pointerType !== 'touch') { ring.hidden = false; place(e); } },
-    down(e) { held = true; pos = uv(e); place(e); if (tool !== 'push') loop = requestAnimationFrame(tick); },
-    move(e) { const p = uv(e); place(e); if (tool === 'push') ed.push(pos[0], pos[1], p[0], p[1], rU(), str); pos = p; },
-    up() { held = false; cancelAnimationFrame(loop); ed.endStroke(); syncLiq(); Hist.commit(); },
-  };
-  toggle.addEventListener('click', () => { if (!on) { Heal.set(false); Pick.off(); } api.set(!on); });
-  view.addEventListener('pointerleave', () => { ring.hidden = true; });
-  panel.querySelectorAll('.ce-tool').forEach((b) => b.addEventListener('click', () => {
-    tool = b.dataset.tool;
-    panel.querySelectorAll('.ce-tool').forEach((o) => { const is = o === b; o.classList.toggle('is-on', is); o.setAttribute('aria-checked', String(is)); });
-    if (!on) { Heal.set(false); Pick.off(); api.set(true); } // chọn kiểu cọ = muốn dùng luôn
-  }));
-  panel.querySelectorAll('[data-b]').forEach((s) => s.addEventListener('input', () => {
-    const v = +s.value; s.parentElement.querySelector('output').textContent = s.dataset.b === 'size' ? v : Math.round(v * 100);
-    paint(s);
-    if (s.dataset.b === 'size') size = v; else str = v;
-  }));
-  panel.querySelector('[data-liq="clear"]').addEventListener('click', () => { ed.clearWarp(); syncLiq(); Hist.commit(); });
-  return api;
-})();
+// Cọ chỉnh dáng đã gỡ (29.11, anh Hào bảo xoá). Giữ vỏ rỗng để code chung (zoom, xoá mụn) không phải sửa.
+function syncLiq() {}
+const Brush = { on: false, set() {}, hover() {}, down() {}, move() {}, up() {} };
+view.addEventListener('pointerleave', () => { $('.ce-brushring').hidden = true; });
 
 // ---------- Màu son: 3 màu gợi ý (đỏ, cam, đỏ gạch lì) + ô chọn màu tự do ----------
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -368,7 +410,7 @@ const applyLip = (st) => { // st = { hex, custom }: cập nhật bộ xử lý +
   ed.setLipColor(hexRgb(lipState.hex));
   lipBtns.forEach((b) => b.classList.toggle('is-on', !lipState.custom && b.dataset.lip === lipState.hex));
   const cu = customLip.closest('.ce-custom'); cu.classList.toggle('is-on', lipState.custom);
-  if (lipState.custom) { customLip.value = lipState.hex; $('.ce-custom__hex').textContent = lipState.hex.toUpperCase(); customLip.parentElement.style.setProperty('--cc', lipState.hex); }
+  if (lipState.custom) { customLip.value = lipState.hex; cu.querySelector('.ce-custom__hex').textContent = lipState.hex.toUpperCase(); customLip.parentElement.style.setProperty('--cc', lipState.hex); }
 };
 const lipOn = () => { const lips = $('#ce-lips'); if (!+lips.value) { lips.value = 0.6; showVal(lips); ed.set({ lips: 0.6 }); } }; // chọn màu mà thanh còn 0 → bật vừa phải để thấy ngay
 if (ed) ed.setLipColor(hexRgb(lipState.hex));
@@ -376,11 +418,46 @@ lipBtns.forEach((b) => b.addEventListener('click', () => { applyLip({ hex: b.dat
 customLip.addEventListener('input', () => { applyLip({ hex: customLip.value, custom: true }); lipOn(); });
 customLip.addEventListener('change', () => Hist.commit());
 
+// ---------- Màu má hồng: 3 màu gợi ý (đào, hồng, san hô) + ô chọn màu tự do — cách làm giống màu son ----------
+const blushState = { hex: blushBtns[0].dataset.blush, custom: false };
+const applyBlush = (st) => {
+  Object.assign(blushState, st);
+  ed.setBlushColor(hexRgb(blushState.hex));
+  blushBtns.forEach((b) => b.classList.toggle('is-on', !blushState.custom && b.dataset.blush === blushState.hex));
+  const cu = customBlush.closest('.ce-custom'); cu.classList.toggle('is-on', blushState.custom);
+  if (blushState.custom) { customBlush.value = blushState.hex; cu.querySelector('.ce-custom__hex').textContent = blushState.hex.toUpperCase(); customBlush.parentElement.style.setProperty('--cc', blushState.hex); }
+};
+const blushOn = () => { const b = $('#ce-blush'); if (!+b.value) { b.value = 0.5; showVal(b); ed.set({ blush: 0.5 }); } };
+if (ed) ed.setBlushColor(hexRgb(blushState.hex));
+blushBtns.forEach((b) => b.addEventListener('click', () => { applyBlush({ hex: b.dataset.blush, custom: false }); blushOn(); Hist.commit(); }));
+customBlush.addEventListener('input', () => { applyBlush({ hex: customBlush.value, custom: true }); blushOn(); });
+customBlush.addEventListener('change', () => Hist.commit());
+
+// ---------- Màu chân mày: 3 màu gợi ý (nâu, nâu đen, nâu tây) + tự chọn — cách làm giống màu son / má ----------
+const browState = { hex: browBtns[0].dataset.brow, custom: false };
+const applyBrow = (st) => {
+  Object.assign(browState, st);
+  ed.setBrowColor(hexRgb(browState.hex));
+  browBtns.forEach((b) => b.classList.toggle('is-on', !browState.custom && b.dataset.brow === browState.hex));
+  const cu = customBrow.closest('.ce-custom'); cu.classList.toggle('is-on', browState.custom);
+  if (browState.custom) { customBrow.value = browState.hex; cu.querySelector('.ce-custom__hex').textContent = browState.hex.toUpperCase(); customBrow.parentElement.style.setProperty('--cc', browState.hex); }
+};
+const browOn = () => { const b = $('#ce-brow'); if (!+b.value) { b.value = 0.5; showVal(b); ed.set({ brow: 0.5 }); } };
+if (ed) ed.setBrowColor(hexRgb(browState.hex));
+browBtns.forEach((b) => b.addEventListener('click', () => { applyBrow({ hex: b.dataset.brow, custom: false }); browOn(); Hist.commit(); }));
+customBrow.addEventListener('input', () => { applyBrow({ hex: customBrow.value, custom: true }); browOn(); });
+customBrow.addEventListener('change', () => Hist.commit());
+
 // ---------- Kiểu làm đẹp nhanh + Tự động chỉnh sáng ----------
+// Mỗi kiểu = da + trang điểm nhẹ + ánh sáng hợp kiểu; *Soft = độ toả mép (không nhân theo Cường độ); lipHex / blushHex = màu son / má đi kèm.
+// Tự nhiên: như da thật đẹp, gần như không thấy trang điểm. Mềm mại: da mịn mờ, tông ấm hồng, sáng dịu (kiểu Hàn). Rạng rỡ: da căng bóng sáng, má + môi tươi, mắt sáng.
 const PRESETS = {
-  natural: { skin: 0.35, keep: 0.5, even: 0.25, redu: 0.2, glow: 0.08 },
-  soft: { skin: 0.6, keep: 0.3, even: 0.4, redu: 0.3, glow: 0.15, shadows: 0.15, contrast: -0.05, vib: 0.1 },
-  glow: { skin: 0.45, keep: 0.4, even: 0.35, glow: 0.3, exposure: 0.15, highlights: -0.1, vib: 0.2, lips: 0.35, blush: 0.3, eyes: 0.3 },
+  natural: { skin: 0.36, keep: 0.55, even: 0.3, redu: 0.25, glow: 0.12, eyes: 0.18, teeth: 0.2, lips: 0.14, blush: 0.1,
+    lipSoft: 0.6, blushSoft: 0.75, eyeSoft: 0.5, browSoft: 0.5, lipHex: '#c0505e', blushHex: '#f29a9a' },
+  soft: { skin: 0.58, keep: 0.38, even: 0.45, redu: 0.3, glow: 0.2, warm: 0.12, eyes: 0.22, teeth: 0.25, lips: 0.24, blush: 0.26, brow: 0.08,
+    lipSoft: 0.72, blushSoft: 0.85, eyeSoft: 0.6, browSoft: 0.6, lipHex: '#d46a7c', blushHex: '#f2a0c0' },
+  glow: { skin: 0.46, keep: 0.45, even: 0.38, redu: 0.25, glow: 0.38, eyes: 0.35, teeth: 0.3, teethB: 0.22, lips: 0.38, blush: 0.32, brow: 0.15, lid: 0.12,
+    lipSoft: 0.45, blushSoft: 0.65, eyeSoft: 0.45, browSoft: 0.45, lipHex: '#cc3550', blushHex: '#f5a07a' },
 };
 const presetBtns = [...panel.querySelectorAll('.ce-preset')], intS = $('#ce-int');
 let preset = null; // { name, int } đang áp dụng
@@ -390,16 +467,29 @@ function showPreset() {
   intS.closest('.ce-row').classList.toggle('is-lit', !!preset); // đang áp một kiểu → núm Cường độ sáng và toả sao như các thanh khác
 }
 function clearPreset() { preset = null; showPreset(); }
+// Độ mềm viền (Làm đẹp nhanh): một thanh điều khiển cùng lúc Độ toả son, má, mắt, chân mày
+const qSoft = $('#ce-qsoft'), SOFT_KEYS = ['lipSoft', 'blushSoft', 'eyeSoft', 'browSoft'];
+function syncSoft() { const v = +$('#ce-lipSoft').value; qSoft.value = v; qSoft.parentElement.querySelector('output').textContent = Math.round(v * 100); paint(qSoft); }
+qSoft.addEventListener('input', () => {
+  const v = +qSoft.value; qSoft.parentElement.querySelector('output').textContent = Math.round(v * 100); paint(qSoft);
+  SOFT_KEYS.forEach((k) => { const el = $('#ce-' + k); el.value = k === 'blushSoft' ? Math.min(1, v + 0.15) : v; showVal(el); }); // má luôn loang hơn môi một chút
+  applyAll();
+});
+qSoft.addEventListener('change', () => Hist.commit());
 function applyPreset(name, int) {
   const def = PRESETS[name];
   sliders.forEach((s) => {
     const k = keyOf(s), g = s.closest('.ce-group').dataset.g;
     if (!(k in def) && !['skin', 'face', 'makeup'].includes(g)) return; // chỉ đụng tới nhóm da/mặt/trang điểm và các thanh kiểu này nhắc tới; sáng/màu của anh giữ nguyên
     const z0 = zeroOf(s); let v = z0;
-    if (k in def && !(s.hasAttribute('data-face') && !hasFaces)) v = z0 + (def[k] - z0) * int;
+    if (k in def && !(s.hasAttribute('data-face') && !hasFaces)) v = /Soft$/.test(k) ? def[k] : z0 + (def[k] - z0) * int; // độ toả giữ nguyên, không nhân Cường độ
     s.value = Math.min(+s.max, Math.max(+s.min, v)); showVal(s);
   });
-  applyAll();
+  if (hasFaces) { // màu son / má đi kèm kiểu
+    if (def.lipHex) applyLip({ hex: def.lipHex, custom: !lipBtns.some((b) => b.dataset.lip === def.lipHex) });
+    if (def.blushHex) applyBlush({ hex: def.blushHex, custom: !blushBtns.some((b) => b.dataset.blush === def.blushHex) });
+  }
+  syncSoft(); applyAll();
 }
 presetBtns.forEach((b) => b.addEventListener('click', () => {
   preset = { name: b.dataset.preset, int: +intS.value || 1 }; showPreset();
@@ -429,12 +519,12 @@ $('.ce-auto').addEventListener('click', () => {
 });
 
 // ---------- Trạng thái của một ảnh = giá trị mọi thanh + màu son + nét cọ + kiểu có sẵn; dùng cho Hoàn tác, đổi ảnh, sao chép/dán ----------
-const snapState = () => ({ v: sliders.map((s) => s.value), grid: ed.hasWarp ? ed.getGrid() : null, heals: ed.heals, lip: { ...lipState }, pre: preset ? { ...preset } : null });
-const blankState = () => ({ v: sliders.map((s) => String(zeroOf(s))), grid: null, heals: [], lip: { ...lipState }, pre: null });
+const snapState = () => ({ v: sliders.map((s) => s.value), grid: ed.hasWarp ? ed.getGrid() : null, heals: ed.heals, lip: { ...lipState }, blush: { ...blushState }, brow: { ...browState }, pre: preset ? { ...preset } : null });
+const blankState = () => ({ v: sliders.map((s) => String(zeroOf(s))), grid: null, heals: [], lip: { ...lipState }, blush: { ...blushState }, brow: { ...browState }, pre: null });
 const applyState = (s) => {
   sliders.forEach((el, i) => { el.value = s.v[i]; showVal(el); });
   preset = s.pre ? { ...s.pre } : null; showPreset();
-  applyLip(s.lip); applyAll();
+  applyLip(s.lip); if (s.blush) applyBlush(s.blush); if (s.brow) applyBrow(s.brow); syncSoft(); applyAll();
   if (s.grid) ed.setGrid(s.grid); else ed.clearWarp();
   ed.setHeals(s.heals || []);
   syncLiq();
@@ -513,7 +603,8 @@ async function showItem(it) {
   try { size = await ed.load(it.file); } catch (e) { say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
   if (my !== loadId) return; // đã chuyển sang ảnh khác trong lúc chờ
   fileName = it.name;
-  drop.hidden = true; view.hidden = false; film.hidden = false;
+  view.hidden = false; film.hidden = false;
+  if (!app.classList.contains('is-edit')) setEdit(true);
   hasFaces = false; imgOn = true;
   Brush.set(false); Heal.set(false); Pick.off(); pickBtns.forEach((b) => { b.hidden = true; }); Cmp.setOn(false); Cmp.load(ed.source); $('.ce-skinview').setAttribute('aria-pressed', 'false'); ed.showMask(false);
   let fx = null;
@@ -565,7 +656,7 @@ function removeItem(i) {
   const wasCur = i === cur;
   items.splice(i, 1);
   if (!items.length) { // hết ảnh: về màn hình chọn ảnh
-    cur = -1; imgOn = false; loadId++; view.hidden = true; drop.hidden = false; film.hidden = true; say(''); syncEnable(); return;
+    cur = -1; imgOn = false; loadId++; view.hidden = true; film.hidden = true; say(''); syncEnable(); setEdit(false); return;
   }
   if (i < cur) cur--;
   renderFilm();
@@ -582,7 +673,7 @@ list.addEventListener('click', (e) => {
 // sao chép / dán hiệu ứng (như Copy/Paste Settings của Camera Raw): chép giá trị mọi thanh + màu son, KHÔNG chép nét cọ (mỗi ảnh một dáng)
 film.querySelector('[data-film="copy"]').addEventListener('click', () => {
   const s = snapState();
-  clip = { v: Object.fromEntries(sliders.map((el, i) => [keyOf(el), s.v[i]])), lip: { ...s.lip } };
+  clip = { v: Object.fromEntries(sliders.map((el, i) => [keyOf(el), s.v[i]])), lip: { ...s.lip }, blush: { ...s.blush }, brow: { ...s.brow } };
   syncEnable(); say('Đã sao chép hiệu ứng. Tích chọn các ảnh cần dán (hoặc chọn ảnh khác) rồi bấm Dán hiệu ứng.');
 });
 film.querySelector('[data-film="paste"]').addEventListener('click', () => {
@@ -592,10 +683,10 @@ film.querySelector('[data-film="paste"]').addEventListener('click', () => {
   for (const i of targets) {
     if (i === cur) {
       sliders.forEach((el) => { const k = keyOf(el); if (k in clip.v) { el.value = clip.v[k]; showVal(el); } });
-      clearPreset(); applyLip(clip.lip); applyAll(); Hist.commit();
+      clearPreset(); applyLip(clip.lip); if (clip.blush) applyBlush(clip.blush); if (clip.brow) applyBrow(clip.brow); syncSoft(); applyAll(); Hist.commit();
     } else { // ảnh khác: ghi vào trạng thái của ảnh đó, áp dụng khi mở ảnh
       const it = items[i]; it.st = it.st || blankState();
-      it.st = { ...it.st, v: it.st.v.map((val, k) => (keyOf(sliders[k]) in clip.v ? clip.v[keyOf(sliders[k])] : val)), lip: { ...clip.lip }, pre: null };
+      it.st = { ...it.st, v: it.st.v.map((val, k) => (keyOf(sliders[k]) in clip.v ? clip.v[keyOf(sliders[k])] : val)), lip: { ...clip.lip }, blush: clip.blush ? { ...clip.blush } : it.st.blush, pre: null };
       it.hist = null;
     }
   }
@@ -653,10 +744,14 @@ film.querySelector('[data-film="zip"]').addEventListener('click', async () => {
 fileIn.addEventListener('change', () => { addFiles([...fileIn.files]); fileIn.value = ''; });
 
 // kéo thả ảnh vào khung (nhiều ảnh cùng lúc)
-const stage = $('.ce-stage');
+const stage = app; // thả ảnh vào ô màn đầu hoặc vào khung chỉnh đều được
 ['dragenter', 'dragover'].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.add('is-over'); }));
 ['dragleave', 'drop'].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.remove('is-over'); }));
 stage.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
+addEventListener('paste', (e) => { // dán ảnh vừa chụp màn hình / chép từ web (Ctrl+V)
+  const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
 
 // thanh chỉnh: kéo = áp ngay; thả tay = lưu một bước lịch sử; bấm đúp = về mặc định
 const applyOne = (s) => (s.dataset.f ? ed.setAuto({ [s.dataset.f]: +s.value }) : ed.set({ [s.dataset.k]: +s.value }));
@@ -677,6 +772,8 @@ const idle = []; // các thanh có hiệu ứng, để núm đã kéo thỉnh th
 panel.querySelectorAll('.ce-row').forEach((row) => {
   const inp = row.querySelector('input[type="range"]'); if (!inp) return;
   const fx = document.createElement('i'); fx.className = 'ce-fx'; fx.setAttribute('aria-hidden', 'true'); row.append(fx);
+  if (!inp.title) inp.title = 'Bấm đúp để đưa thanh này về mặc định';
+  const en = document.createElement('i'); en.className = 'ce-energy'; en.setAttribute('aria-hidden', 'true'); row.insertBefore(en, inp); // dòng năng lượng chảy trong phần đã kéo
   let lastT = 0, lastV = +inp.value, alive = 0;
   const thumbX = () => 9 + (inp.clientWidth - 18) * ((+inp.value - +inp.min) / (+inp.max - +inp.min)); // tâm núm (núm rộng 18px)
   const star = (x, far = 1) => { // một ngôi sao: hiện dần, trôi nhẹ ra xa theo hướng ngẫu nhiên, xoay chậm, mờ dần
@@ -727,7 +824,12 @@ if (!calmFx) setInterval(() => {
   for (const r of idle) if (r.row.classList.contains('is-lit') && !r.row.classList.contains('is-drag') && r.row.offsetParent) { r.star(r.thumbX()); if (Math.random() < 0.5) r.star(r.thumbX()); }
 }, 600);
 
-$('.ce-reset').addEventListener('click', () => { zero(); ed.clearWarp(); ed.setHeals([]); syncLiq(); Hist.commit(); }); // đặt lại tất cả (vẫn hoàn tác được)
+document.querySelectorAll('.ce-reset').forEach((b) => b.addEventListener('click', () => { zero(); ed.clearWarp(); ed.setHeals([]); syncLiq(); Hist.commit(); })); // đặt lại tất cả (vẫn hoàn tác được)
+$('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh của nhóm đang mở về mặc định
+  if (curG.dataset.g === 'quick') clearPreset();
+  curG.querySelectorAll('input[data-k], input[data-f]').forEach((s) => { s.value = zeroOf(s); showVal(s); });
+  applyAll(); Hist.commit();
+});
 
 // xem ảnh gốc: giữ chuột/ngón tay trên ảnh (xử lý trong khối zoom) hoặc giữ phím \ (như Lightroom)
 const peek = (on) => { if (!imgOn) return; ed.showOriginal(on); tag.hidden = !on; };
@@ -741,3 +843,40 @@ $('.ce-save').addEventListener('click', async () => {
   download(blob, `${fileName}-xuanhao.jpg`);
   say('Đã lưu ảnh về máy.');
 });
+
+// ---------- Nền "phép thuật": sao lấp lánh trôi lên rất chậm, thỉnh thoảng một vệt sao băng ----------
+(() => {
+  const cv = $('.ce-stars'); if (!cv) return;
+  const cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['255,246,228', '255,246,228', '255,246,228', '255,214,140', '206,186,255', '255,190,220'];
+  let W = 0, H = 0, stars = [], shoot = null;
+  const init = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 7000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + 0.3, p: Math.random() * 6.3, s: 0.5 + Math.random() * 1.6, c: COLORS[(Math.random() * COLORS.length) | 0], v: Math.random() * 0.05 + 0.01 }));
+  };
+  const draw = (t) => {
+    cx.clearRect(0, 0, W, H);
+    for (const st of stars) {
+      const a = 0.2 + 0.8 * Math.abs(Math.sin(st.p + (t / 1000) * st.s));
+      cx.fillStyle = `rgba(${st.c},${a})`; cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 6.283); cx.fill();
+      if (st.r > 1.15 && a > 0.8) { // sao to đang sáng: thêm tia chữ thập
+        const l = st.r * 5 * a; cx.strokeStyle = `rgba(${st.c},${(a - 0.8) * 3})`; cx.lineWidth = 0.6;
+        cx.beginPath(); cx.moveTo(st.x - l, st.y); cx.lineTo(st.x + l, st.y); cx.moveTo(st.x, st.y - l); cx.lineTo(st.x, st.y + l); cx.stroke();
+      }
+      if (!calm) { st.y -= st.v; if (st.y < -3) { st.y = H + 3; st.x = Math.random() * W; } }
+    }
+    if (calm) return;
+    if (!shoot && Math.random() < 0.004) shoot = { x: W * (0.1 + Math.random() * 0.7), y: H * Math.random() * 0.35, k: 0 };
+    if (shoot) {
+      shoot.k += 0.022; const k = shoot.k, len = 140, dx = 7 * k * 60, x = shoot.x + dx, y = shoot.y + dx * 0.42;
+      const g = cx.createLinearGradient(x - len, y - len * 0.42, x, y); const al = Math.sin(Math.min(1, k) * Math.PI);
+      g.addColorStop(0, 'rgba(255,220,150,0)'); g.addColorStop(1, `rgba(255,246,228,${al})`);
+      cx.strokeStyle = g; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(x - len, y - len * 0.42); cx.lineTo(x, y); cx.stroke();
+      if (k >= 1) shoot = null;
+    }
+  };
+  const loop = (t) => { if (!document.hidden && !app.classList.contains('is-edit')) draw(t); requestAnimationFrame(loop); }; // trong khung chỉnh nền trung tính, sao nghỉ
+  init(); addEventListener('resize', () => { init(); if (calm) draw(0); });
+  if (calm) draw(0); else requestAnimationFrame(loop);
+})();

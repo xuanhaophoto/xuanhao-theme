@@ -1,52 +1,146 @@
-// Nhận diện khuôn mặt bằng MediaPipe Face Landmarker (Google), chạy ngay trên máy khách: ảnh không rời máy.
+// Nhận diện khuôn mặt bằng MediaPipe (Google), chạy ngay trên máy khách: ảnh không rời máy.
 // Trả về, cho mỗi khuôn mặt, 478 điểm [x, y] đã chuẩn hoá (0..1, gốc ở góc trên trái ảnh GỐC).
-// Bộ dò của MediaPipe nhìn ảnh rất nhỏ (~128px) và chỉ quen mặt gần thẳng đứng → mặt nghiêng nhiều hoặc mặt nhỏ trong ảnh toàn thân hay bị bỏ sót.
-// Nên dò nhiều lượt: cả ảnh → xoay ảnh vài góc → cắt từng vùng phóng to; điểm tìm được đổi ngược về toạ độ ảnh gốc.
+//
+// Làm lại 30.11 (bản cũ dò thẳng cả ảnh → ảnh đông người chỉ bắt 1–2 mặt, mặt xa bị lệch, hay nhận nhầm váy/áo/bụi cây):
+//  1) DÒ KHUNG MẶT: bộ dò nhanh (face_detector.tflite, tách từ gói face_landmarker.task) quét cả ảnh + từng ô ở 3 cỡ
+//     (mặt to → mặt rất nhỏ trong ảnh nhóm), thêm 2 góc nghiêng ±30° cho đầu ngửa/nghiêng; gộp các khung trùng.
+//  2) ĐẶT ĐIỂM MẶT: với từng khung, cắt sát quanh mặt trên ảnh ĐỦ NÉT, xoay cho hai mắt nằm ngang, rồi mới chạy bộ 478 điểm
+//     → mặt xa vẫn được nhìn to và thẳng nên điểm mặt khớp hơn nhiều.
+//  3) KIỂM TRA: điểm mặt phải nằm đúng khung đã dò và vùng trán/mũi/má phải có màu da (YCbCr) → loại váy đỏ, áo, bụi cây…
 // Thư viện + mô hình chỉ tải khi khách mở ảnh đầu tiên (import động), file nằm trong theme (Vite phát ra dist/assets).
 import wasmLoader from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinary from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 import modelUrl from '../assets/face_landmarker.task?url';
+import detUrl from '../assets/face_detector.tflite?url';
 
-let landmarker = null;
-let chain = Promise.resolve(); // MediaPipe chỉ chạy được MỘT ảnh một lúc (hai lệnh sát nhau bị lỗi "timestamp mismatch") → xếp hàng
-const BASE = 1280; // cạnh dài ảnh đem dò (nhanh mà vẫn đủ chi tiết)
-const ANGLES = [-25, 25, -50, 50, -90, 90]; // các góc thử xoay khi chưa thấy mặt
-
-async function lm() {
-  if (!landmarker) {
-    const { FaceLandmarker } = await import('@mediapipe/tasks-vision');
-    landmarker = await FaceLandmarker.createFromOptions(
-      { wasmLoaderPath: wasmLoader, wasmBinaryPath: wasmBinary },
-      { baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 5, minFaceDetectionConfidence: 0.3, minFacePresenceConfidence: 0.3 },
-    );
-  }
-  return landmarker;
-}
+let det = null, lmk = null;
+let chain = Promise.resolve(); // MediaPipe chỉ chạy được MỘT ảnh một lúc → xếp hàng
 const queued = (fn) => { const p = chain.then(fn); chain = p.catch(() => {}); return p; };
 
-const scaled = (src, long) => { // bản thu nhỏ (cạnh dài ≤ long) để dò cho nhanh
-  const k = Math.min(1, long / Math.max(src.width, src.height));
-  if (k === 1) return src;
-  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
-  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
-};
-// dò trên một vùng (sx, sy, sw, sh) của ảnh `src`, xoay `deg` độ; trả điểm theo toạ độ 0..1 của `src`
-function detectRegion(L, src, sx, sy, sw, sh, deg, out = 900) {
+async function models() {
+  if (!det) {
+    const { FaceDetector, FaceLandmarker } = await import('@mediapipe/tasks-vision');
+    const files = { wasmLoaderPath: wasmLoader, wasmBinaryPath: wasmBinary };
+    det = await FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: detUrl, delegate: 'CPU' }, runningMode: 'IMAGE', minDetectionConfidence: 0.55, minSuppressionThreshold: 0.3 });
+    lmk = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 3, minFaceDetectionConfidence: 0.3, minFacePresenceConfidence: 0.4 });
+  }
+}
+
+// vẽ vùng (sx, sy, sw, sh) của `src`, xoay `deg` độ, cạnh dài = `out` px. Trả canvas + hàm đổi điểm (px trên canvas) về toạ độ px của `src`
+function region(src, sx, sy, sw, sh, deg, out) {
   const k = out / Math.max(sw, sh), w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
   const r = (deg * Math.PI) / 180, cos = Math.cos(r), sin = Math.sin(r);
   const W = Math.ceil(Math.abs(w * cos) + Math.abs(h * sin)), H = Math.ceil(Math.abs(w * sin) + Math.abs(h * cos));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
   x.translate(W / 2, H / 2); x.rotate(r); x.drawImage(src, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
-  const faces = L.detect(c).faceLandmarks || [];
-  return faces.map((f) => f.map((p) => {
-    const dx = p.x * W - W / 2, dy = p.y * H - H / 2;              // điểm trên ảnh đã xoay, lấy tâm làm gốc
-    const ux = dx * cos + dy * sin, uy = -dx * sin + dy * cos;       // xoay ngược về
-    return [(sx + (ux + w / 2) / k) / src.width, (sy + (uy + h / 2) / k) / src.height];
-  }));
+  const back = (px, py) => { // điểm trên ảnh đã xoay → toạ độ ảnh gốc (xoay ngược quanh tâm)
+    const dx = px - W / 2, dy = py - H / 2, ux = dx * cos + dy * sin, uy = -dx * sin + dy * cos;
+    return [sx + (ux + w / 2) / k, sy + (uy + h / 2) / k];
+  };
+  return { c, back, W, H };
 }
-// bỏ khuôn mặt trùng (cùng một người tìm thấy ở hai vùng cắt): so vị trí đầu mũi
-function dedupe(list) {
+
+// ---------- 1) dò khung mặt ----------
+function detectBoxes(src, sx, sy, sw, sh, deg, out, list) {
+  const { c, back, W, H } = region(src, sx, sy, sw, sh, deg, out);
+  for (const d of det.detect(c).detections || []) {
+    const b = d.boundingBox, kp = d.keypoints || [];
+    const ctr = back(b.originX + b.width / 2, b.originY + b.height / 2);
+    const scale = Math.max(sw, sh) / out; // px canvas → px ảnh gốc
+    const eyes = kp.length >= 2 ? [back(kp[0].x * W, kp[0].y * H), back(kp[1].x * W, kp[1].y * H)] : null;
+    list.push({ cx: ctr[0], cy: ctr[1], s: Math.max(b.width, b.height) * scale, score: d.categories?.[0]?.score || 0, eyes });
+  }
+}
+function mergeBoxes(list) { // gộp khung trùng (cùng một mặt thấy ở nhiều ô/cỡ): giữ khung điểm cao hơn
+  list.sort((a, b) => b.score - a.score);
+  const out = [];
+  for (const f of list) if (!out.some((g) => Math.hypot(g.cx - f.cx, g.cy - f.cy) < Math.max(g.s, f.s) * 0.5)) out.push(f);
+  return out;
+}
+function findBoxes(src) {
+  const W = src.width, H = src.height, list = [];
+  for (const a of [0, -30, 30]) detectBoxes(src, 0, 0, W, H, a, 640, list); // cả ảnh (mặt to), thêm 2 góc nghiêng
+  const tiles = (frac, angles) => { // chia ô vuông chồng nhau 35% để mặt nào cũng nằm trọn trong ít nhất một ô
+    const s = Math.min(W, H) * frac, step = s * 0.65;
+    for (let y = 0; ; y += step) {
+      const yy = Math.min(y, H - s);
+      for (let x = 0; ; x += step) { const xx = Math.min(x, W - s); for (const a of angles) detectBoxes(src, xx, yy, s, s, a, 256, list); if (x + s >= W) break; }
+      if (y + s >= H) break;
+    }
+  };
+  tiles(0.55, [0, -30, 30]); // mặt vừa (chân dung nửa người, đầu nghiêng)
+  tiles(0.32, [0]);          // mặt nhỏ (toàn thân, nhóm vài người)
+  tiles(0.19, [0]);          // mặt rất nhỏ (ảnh nhóm đông, sự kiện)
+  return mergeBoxes(list);
+}
+
+// ---------- 3) kiểm tra màu da quanh trán, sống mũi, hai má ----------
+const SKIN_PTS = [10, 151, 9, 8, 168, 6, 197, 195, 5, 4, 1, 50, 280, 101, 330, 36, 266, 205, 425, 187, 411, 123, 352, 117, 346, 118, 347, 108, 337, 69, 299];
+function skinRatio(src, pts) { // pts: px ảnh gốc. Tỉ lệ điểm có màu da theo YCbCr (rộng tay để không loại da sạm/ánh đèn ấm)
+  const x = src.getContext ? src.getContext('2d', { willReadFrequently: true }) : null;
+  if (!x) return 1;
+  let ok = 0, n = 0;
+  for (const i of SKIN_PTS) {
+    const [px, py] = pts[i]; if (px < 1 || py < 1 || px >= src.width - 2 || py >= src.height - 2) continue;
+    const d = x.getImageData(Math.round(px) - 1, Math.round(py) - 1, 3, 3).data; let r = 0, g = 0, b = 0;
+    for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+    r /= 9; g /= 9; b /= 9; n++;
+    const Y = 0.299 * r + 0.587 * g + 0.114 * b, Cr = 128 + 0.5 * r - 0.4187 * g - 0.0813 * b, Cb = 128 - 0.1687 * r - 0.3313 * g + 0.5 * b;
+    if (Y > 35 && Cr >= 129 && Cr <= 182 && Cb >= 70 && Cb <= 135 && r > b) ok++;
+  }
+  return n ? ok / n : 0;
+}
+
+// ---------- 2) đặt 478 điểm mặt trong khung đã dò: cắt sát, xoay thẳng, chạy bộ điểm mặt ----------
+function landmarksIn(src, box, rolls, minSkin) {
+  const side = Math.min(Math.max(src.width, src.height), box.s * 2.3);
+  const sx = box.cx - side / 2, sy = box.cy - side / 2;
+  for (const deg of rolls) {
+    const { c, back, W, H } = region(src, sx, sy, side, side, deg, 512);
+    const faces = lmk.detect(c).faceLandmarks || [];
+    let best = null, bd = Infinity;
+    for (const f of faces) {
+      const pts = f.map((p) => back(p.x * W, p.y * H));
+      const nose = pts[1], d = Math.hypot(nose[0] - box.cx, nose[1] - box.cy);
+      if (d < bd) { bd = d; best = pts; }
+    }
+    if (!best || bd > box.s * 0.75) continue; // điểm mặt không nằm trong khung đã dò → bỏ
+    const size = Math.hypot(best[10][0] - best[152][0], best[10][1] - best[152][1]);
+    if (size < box.s * 0.45 || size > box.s * 2.6) continue; // cỡ mặt lệch hẳn cỡ khung → nhận nhầm
+    if (skinRatio(src, best) < minSkin) continue; // vùng trán/mũi/má không phải màu da → váy, áo, bụi cây…
+    const small = size < 70; // mặt nhỏ (ảnh nhóm): phóng to lên bị mờ nên bộ dò chấm điểm thấp hơn → hạ ngưỡng, bù bằng kiểm tra vùng mắt
+    if (small && !eyesDarker(src, best)) continue; // mặt nhỏ: vùng mắt phải tối hơn má (loại quả đèn, bóng tròn sáng đều)
+    if (!confirm(src, best, minSkin < 0.4 ? 0.55 : small ? 0.55 : 0.72)) continue; // xác nhận lần 2: cắt sát lại, xoay thẳng, bộ dò phải thấy mặt thật ở giữa
+    return best;
+  }
+  return null;
+}
+// độ sáng trung bình quanh các điểm (ô 3×3 px)
+function lumAt(src, pts, ids) {
+  const x = src.getContext('2d', { willReadFrequently: true }); let sum = 0, n = 0;
+  for (const i of ids) { const [px, py] = pts[i]; if (px < 1 || py < 1 || px >= src.width - 2 || py >= src.height - 2) continue; const d = x.getImageData(Math.round(px) - 1, Math.round(py) - 1, 3, 3).data; for (let k = 0; k < d.length; k += 4) sum += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; n += 9; }
+  return n ? sum / n : 0;
+}
+// mắt (đồng tử + mí) tối hơn má/trán rõ rệt — đúng với mặt thật, sai với đèn tròn, bóng sáng
+const eyesDarker = (src, pts) => lumAt(src, pts, [468, 473, 159, 386, 145, 374]) < lumAt(src, pts, [50, 280, 205, 425, 151]) * 0.9;
+// xác nhận lần 2: lấy khung theo chính các điểm mặt vừa đặt, xoay cho 2 mắt nằm ngang, dò lại khung mặt.
+// Mặt thật luôn được bộ dò nhận lại với điểm cao ngay giữa ô; bàn tay, lá cây, đèn chùm… thì không.
+function confirm(src, pts, minScore) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const s = Math.max(x1 - x0, y1 - y0) * 1.9, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const deg = (-Math.atan2(pts[263][1] - pts[33][1], pts[263][0] - pts[33][0]) * 180) / Math.PI;
+  const { c, W, H } = region(src, cx - s / 2, cy - s / 2, s, s, deg, 256);
+  return (det.detect(c).detections || []).some((d) => {
+    const b = d.boundingBox, dx = b.originX + b.width / 2 - W / 2, dy = b.originY + b.height / 2 - H / 2;
+    return (d.categories?.[0]?.score || 0) >= minScore && Math.hypot(dx, dy) < W * 0.22 && b.width > W * 0.2;
+  });
+}
+const rollOf = (box) => (box.eyes ? (-Math.atan2(box.eyes[1][1] - box.eyes[0][1], box.eyes[1][0] - box.eyes[0][0]) * 180) / Math.PI : 0); // xoay bao nhiêu để 2 mắt nằm ngang
+
+function norm(src, pts) { return pts.map(([x, y]) => [x / src.width, y / src.height]); }
+function dedupe(list) { // bỏ mặt trùng: so vị trí đầu mũi
   const out = [];
   for (const f of list) {
     const size = Math.hypot(f[10][0] - f[152][0], f[10][1] - f[152][1]);
@@ -54,45 +148,44 @@ function dedupe(list) {
   }
   return out;
 }
+// ảnh làm việc: cạnh dài ≤ 2048 (đủ nét cho mặt nhỏ, không quá nặng); luôn là canvas để đọc được màu
+function workCanvas(src, long = 2048) {
+  const k = Math.min(1, long / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c;
+}
 
 async function findFaces(canvas) {
-  const L = await lm(), src = scaled(canvas, BASE), W = src.width, H = src.height;
-  let faces = dedupe(detectRegion(L, src, 0, 0, W, H, 0, Math.max(W, H))); // 1) cả ảnh, đứng thẳng
-  if (faces.length) return faces;
-  for (const a of ANGLES) { faces = dedupe(detectRegion(L, src, 0, 0, W, H, a, 1000)); if (faces.length) return faces; } // 2) mặt nghiêng: xoay ảnh
-  // 3) mặt nhỏ (ảnh toàn thân, ảnh nhóm): cắt từng vùng trên ảnh ĐỦ NÉT rồi phóng to. Vùng lớn thử cả nghiêng nhẹ; chưa thấy thì chia vùng nhỏ hơn
-  const CW = canvas.width, CH = canvas.height, found = [];
-  const grid = (frac, angles) => {
-    const s = Math.min(CW, CH) * frac, step = s * 0.7, xs = [], ys = [];
-    for (let x = 0; ; x += step) { xs.push(Math.min(x, CW - s)); if (x + s >= CW) break; }
-    for (let y = 0; ; y += step) { ys.push(Math.min(y, CH - s)); if (y + s >= CH) break; }
-    for (const y of ys) for (const x of xs) for (const a of angles) { const f = detectRegion(L, canvas, x, y, s, s, a, 900); if (f.length) { found.push(...f); break; } }
-  };
-  grid(0.6, [0, -30, 30]);
-  if (!found.length) grid(0.32, [0]);
-  return dedupe(found);
-}
-// khách chỉ giúp: dò quanh điểm (nx, ny) (0..1) với vài cỡ vùng và nhiều góc xoay, trên ảnh đủ nét
-async function findAround(canvas, nx, ny) {
-  const L = await lm(), W = canvas.width, H = canvas.height;
-  for (const frac of [0.2, 0.35, 0.55, 0.85]) {
-    const s = Math.min(W, H) * frac, x = Math.min(W - s, Math.max(0, nx * W - s / 2)), y = Math.min(H - s, Math.max(0, ny * H - s / 2));
-    for (const a of [0, -25, 25, -50, 50, -90, 90, 180]) { const f = detectRegion(L, canvas, x, y, s, s, a, 900); if (f.length) return dedupe(f); }
+  await models();
+  const src = workCanvas(canvas);
+  const boxes = findBoxes(src).slice(0, 16); // tối đa 16 mặt (ảnh nhóm), ưu tiên khung chắc chắn nhất
+  const faces = [];
+  for (const b of boxes) {
+    const r = rollOf(b);
+    const pts = landmarksIn(src, b, [r, r - 20, r + 20], 0.45);
+    if (pts) faces.push(pts);
   }
-  return [];
+  return dedupe(faces).map((f) => norm(src, f));
 }
 
-// khách khoanh vùng (x0, y0, x1, y1 theo 0..1): cắt vùng vuông quanh đó (rộng dần) và thử nhiều góc xoay
-async function findInBox(canvas, x0, y0, x1, y1) {
-  const L = await lm(), W = canvas.width, H = canvas.height;
-  const cx = ((x0 + x1) / 2) * W, cy = ((y0 + y1) / 2) * H, side = Math.max((x1 - x0) * W, (y1 - y0) * H);
-  for (const k of [1.3, 1.0, 1.8]) {
-    const s = Math.min(Math.min(W, H), side * k), x = Math.min(W - s, Math.max(0, cx - s / 2)), y = Math.min(H - s, Math.max(0, cy - s / 2));
-    for (const a of [0, -25, 25, -50, 50, -90, 90, 180]) { const f = detectRegion(L, canvas, x, y, s, s, a, 900); if (f.length) return dedupe(f); }
+// khách chỉ giúp (bấm 1 chấm hoặc khoanh vùng): dò khung trong vùng đó trước, không có thì thử thẳng bộ điểm mặt với nhiều góc xoay
+async function findNear(canvas, cx, cy, side) {
+  await models();
+  const src = workCanvas(canvas), W = src.width, H = src.height;
+  const px = cx * W, py = cy * H;
+  for (const k of [1, 1.6, 2.4]) {
+    const s = Math.min(Math.min(W, H), side * Math.min(W, H) * k), sx = Math.min(W - s, Math.max(0, px - s / 2)), sy = Math.min(H - s, Math.max(0, py - s / 2));
+    const list = [];
+    for (const a of [0, -30, 30, -60, 60, -90, 90]) detectBoxes(src, sx, sy, s, s, a, 320, list);
+    const boxes = mergeBoxes(list).sort((a, b) => Math.hypot(a.cx - px, a.cy - py) - Math.hypot(b.cx - px, b.cy - py));
+    for (const b of boxes.slice(0, 3)) { const r = rollOf(b), pts = landmarksIn(src, b, [r, r - 25, r + 25], 0.3); if (pts) return [norm(src, pts)]; }
+    // bộ dò khung không thấy (mặt nghiêng hẳn): coi cả vùng là khung, thử bộ điểm mặt nhiều góc
+    const pts = landmarksIn(src, { cx: sx + s / 2, cy: sy + s / 2, s: s / 2.3 }, [0, -25, 25, -50, 50, -90, 90], 0.3);
+    if (pts) return [norm(src, pts)];
   }
   return [];
 }
 
 export const detectFaces = (canvas) => queued(() => findFaces(canvas));
-export const detectInBox = (canvas, x0, y0, x1, y1) => queued(() => findInBox(canvas, x0, y0, x1, y1));
-export const detectAround = (canvas, nx, ny) => queued(() => findAround(canvas, nx, ny));
+export const detectInBox = (canvas, x0, y0, x1, y1) => queued(() => findNear(canvas, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, (y1 - y0) * canvas.height / canvas.width) * canvas.width / Math.min(canvas.width, canvas.height) * 1.3));
+export const detectAround = (canvas, nx, ny) => queued(() => findNear(canvas, nx, ny, 0.25));
