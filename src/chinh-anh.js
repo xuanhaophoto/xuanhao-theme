@@ -204,7 +204,7 @@ const Z = (() => {
   const hooks = [];
   const val = $('.ce-zval');
   const W = () => view.clientWidth, H = () => view.clientHeight;
-  const maxZ = () => Math.min(10, Math.max(4, canvas.width / Math.max(1, dw)));
+  const maxZ = () => Math.min(48, Math.max(8, (canvas.width / Math.max(1, dw)) * 8)); // phóng tới 800% điểm ảnh thật (soi từng sợi lông mi, sửa vùng thật chính xác)
   const size = () => { // cỡ ảnh khi "vừa khung"
     const s = Math.min(W() / canvas.width, H() / canvas.height);
     dw = canvas.width * s; dh = canvas.height * s;
@@ -217,6 +217,7 @@ const Z = (() => {
     y = sh <= H() ? (H() - sh) / 2 : Math.min(0, Math.max(H() - sh, y));
     canvas.style.transform = `translate(${x}px, ${y}px) scale(${z})`;
     view.classList.toggle('is-zoomed', z > 1.001);
+    view.classList.toggle('is-deep', (dw * z) / Math.max(1, canvas.width) > 2.01); // trên 200%: hiện điểm ảnh sắc nét như Photoshop
     val.textContent = Math.round((dw * z) / Math.max(1, canvas.width) * 100) + '%'; // % so với cỡ ảnh thật
     hooks.forEach((f) => f());
   };
@@ -675,30 +676,85 @@ $('.ce-auto').addEventListener('click', () => {
 
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả (sáng, màu, da, khối, khuôn mặt) + hiệu ứng phép thuật lan từ tâm ảnh ----------
 const MagicFx = (() => {
+  // Màn phép thuật (~2,8 giây): quả cầu nạp phép → hơn trăm hạt sáng bay theo đường cong từ quả cầu vào ảnh, chạm ảnh thì toé sao
+  // → chớp sáng → ảnh mới lan từ tâm (vòng sáng + sao rơi dọc vòng) → dải sáng satin quét chéo qua ảnh → sao lấp lánh khắp ảnh rồi tắt dần.
   const ov = document.createElement('canvas'); ov.className = 'ce-magicfx'; ov.hidden = true;
   const ring = document.createElement('i'); ring.className = 'ce-magicring'; ring.hidden = true;
   view.append(ov, ring);
+  const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = ['255,228,165', '255,196,120', '255,150,196', '205,165,255', '255,255,255'];
+  const sprite = (rgb) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.35)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; };
+  const SPR = COLS.map(sprite);
+  const star4 = (x, cx, cy, r, rot, a, rgb) => { // sao 4 cánh có quầng
+    x.save(); x.translate(cx, cy); x.rotate(rot); x.globalAlpha = a;
+    x.drawImage(SPR[COLS.indexOf(rgb)] || SPR[0], -r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -r * 1.9); x.quadraticCurveTo(r * 0.16, -r * 0.16, r * 1.9, 0); x.quadraticCurveTo(r * 0.16, r * 0.16, 0, r * 1.9); x.quadraticCurveTo(-r * 0.16, r * 0.16, -r * 1.9, 0); x.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r * 1.9); x.fill();
+    x.restore();
+  };
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; // phân bố dồn về giữa
   return {
     play(apply) {
       if (calm || !ed.loaded) { apply(); return; }
-      ov.width = canvas.width; ov.height = canvas.height; ov.getContext('2d').drawImage(canvas, 0, 0); // ảnh TRƯỚC
+      const vr = view.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      // ảnh TRƯỚC phủ lên ảnh mới, khoét dần từ tâm
+      ov.width = canvas.width; ov.height = canvas.height; ov.getContext('2d').drawImage(canvas, 0, 0);
       ov.style.width = canvas.style.width; ov.style.height = canvas.style.height; ov.style.transform = canvas.style.transform; ov.style.webkitMask = ov.style.mask = 'none'; ov.hidden = false;
       apply(); ed.renderNow();
-      const dw = Z.dw, dh = Z.dh, z = Z.z, cx = dw / 2, cy = dh / 2, Rmax = Math.hypot(dw, dh) / 2 + 60, T = 1500, t0 = performance.now();
-      view.classList.add('is-magic'); ring.hidden = false;
+      const ix = Math.max(vr.left, vr.left + Z.x), iy = Math.max(vr.top, vr.top + Z.y), iw = Math.min(vr.right, vr.left + Z.x + Z.dw * Z.z) - ix, ih = Math.min(vr.bottom, vr.top + Z.y + Z.dh * Z.z) - iy; // phần ảnh đang thấy
+      const mB = $('.ce-mbtn'), ob = mB?.getBoundingClientRect(), ox = ob && ob.width ? ob.left + ob.width / 2 : ix + iw / 2, oy = ob && ob.width ? ob.top + ob.height / 2 : iy + ih;
+      fx.width = W * dpr; fx.height = H * dpr; fx.hidden = false; const x = fx.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast');
+      // hạt sáng bay vào ảnh
+      const P = [], B = [], T0 = performance.now(), REV = 520, RT = 1700, END = 2900;
+      for (let k = 0; k < 120; k++) {
+        const tx = ix + iw / 2 + gauss() * iw * 0.48, ty = iy + ih / 2 + gauss() * ih * 0.48, side = Math.random() < 0.5 ? -1 : 1;
+        P.push({ sx: ox + (Math.random() - 0.5) * 30, sy: oy + (Math.random() - 0.5) * 30, tx, ty, cx: (ox + tx) / 2 + side * (80 + Math.random() * 220), cy: Math.min(oy, ty) - 60 - Math.random() * 160,
+          d0: Math.random() * 260, dur: 380 + Math.random() * 320, s: 2 + Math.random() * 4, c: COLS[(Math.random() * COLS.length) | 0], hit: false });
+      }
+      const dw = Z.dw, dh = Z.dh, z = Z.z, cx = dw / 2, cy = dh / 2, Rmax = Math.hypot(dw, dh) / 2 + 60;
+      ring.hidden = true; let flashA = 0;
       const step = (now) => {
-        const t = Math.min(1, (now - t0) / T), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, R = e * Rmax;
-        const m = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R + 46}px)`; ov.style.webkitMask = ov.style.mask = m;
-        const vx = Z.x + cx * z, vy = Z.y + cy * z, rv = (R + 18) * z;
-        ring.style.cssText = `left:${vx - rv}px;top:${vy - rv}px;width:${2 * rv}px;height:${2 * rv}px;opacity:${t < 0.85 ? 1 : (1 - t) / 0.15}`;
-        if (Math.random() < 0.75) { // sao lấp lánh rơi dọc vòng phép
-          const a = Math.random() * Math.PI * 2, sp = document.createElement('i'); sp.className = 'ce-mspark';
-          sp.style.cssText = `left:${vx + Math.cos(a) * rv}px;top:${vy + Math.sin(a) * rv}px;--h:${[42, 330, 280, 50][Math.floor(Math.random() * 4)]}`;
-          view.append(sp); setTimeout(() => sp.remove(), 900);
+        const t = now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+        // 1) hạt bay theo đường cong, có đuôi
+        for (const p of P) {
+          const u = (t - p.d0) / p.dur; if (u < 0 || p.done) continue;
+          if (u >= 1) { if (!p.hit) { p.hit = true; flashA = Math.min(0.5, flashA + 0.012); for (let q = 0; q < 3; q++) { const a = Math.random() * 6.28, v = 0.6 + Math.random() * 1.6; B.push({ x: p.tx, y: p.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.4, t0: t, life: 500 + Math.random() * 400, s: 1.5 + Math.random() * 2.5, c: p.c }); } } p.done = true; continue; }
+          for (let k = 0; k < 7; k++) {
+            const v = Math.max(0, u - k * 0.035), e = 1 - (1 - v) * (1 - v), q = 1 - e;
+            const px = q * q * p.sx + 2 * q * e * p.cx + e * e * p.tx, py = q * q * p.sy + 2 * q * e * p.cy + e * e * p.ty, r = p.s * (1 - k / 8) * 2.4;
+            x.globalAlpha = (1 - k / 7) * 0.9; x.drawImage(SPR[COLS.indexOf(p.c)], px - r, py - r, 2 * r, 2 * r);
+          }
         }
-        if (t < 1) requestAnimationFrame(step); else { ov.hidden = true; ring.hidden = true; view.classList.remove('is-magic'); }
+        // 2) tia toé khi chạm ảnh
+        for (const b of B) { const a = (t - b.t0) / b.life; if (a >= 1) continue; const px = b.x + b.vx * (t - b.t0) * 0.06, py = b.y + b.vy * (t - b.t0) * 0.06 + a * a * 10; x.globalAlpha = 1 - a; const r = b.s * 2.2 * (1 - a * 0.5); x.drawImage(SPR[COLS.indexOf(b.c)], px - r, py - r, 2 * r, 2 * r); }
+        // 3) chớp sáng nhẹ trên ảnh khi hạt chạm
+        if (flashA > 0.003) { x.globalAlpha = flashA; const g = x.createRadialGradient(ix + iw / 2, iy + ih / 2, 0, ix + iw / 2, iy + ih / 2, Math.max(iw, ih) * 0.7); g.addColorStop(0, 'rgba(255,240,210,.9)'); g.addColorStop(1, 'rgba(255,200,220,0)'); x.fillStyle = g; x.fillRect(ix, iy, iw, ih); flashA *= 0.9; }
+        // 4) ảnh mới lan từ tâm + vòng sáng
+        const rv0 = (t - REV) / RT;
+        if (rv0 >= 0 && rv0 <= 1) {
+          const e = rv0 < 0.5 ? 4 * rv0 ** 3 : 1 - (-2 * rv0 + 2) ** 3 / 2, R = e * Rmax;
+          ov.style.webkitMask = ov.style.mask = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R + 50}px)`;
+          const vx = Z.x + cx * z, vy = Z.y + cy * z, rr = (R + 20) * z; ring.hidden = false;
+          ring.style.cssText = `left:${vx - rr}px;top:${vy - rr}px;width:${2 * rr}px;height:${2 * rr}px;opacity:${rv0 < 0.85 ? 1 : (1 - rv0) / 0.15}`;
+          for (let q = 0; q < 3; q++) { const a = Math.random() * 6.28; B.push({ x: vr.left + vx + Math.cos(a) * rr, y: vr.top + vy + Math.sin(a) * rr, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5 - 0.3, t0: t, life: 700, s: 2 + Math.random() * 2.5, c: COLS[(Math.random() * 4) | 0] }); }
+        } else if (rv0 > 1) { ov.hidden = true; ring.hidden = true; }
+        // 5) dải sáng satin quét chéo qua ảnh
+        const sw = (t - 1250) / 900;
+        if (sw > 0 && sw < 1) {
+          x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip(); x.globalAlpha = Math.sin(sw * Math.PI) * 0.55;
+          const bx = ix - iw * 0.4 + sw * iw * 1.8, g = x.createLinearGradient(bx - 140, iy, bx + 140, iy + ih * 0.35);
+          g.addColorStop(0, 'rgba(255,240,215,0)'); g.addColorStop(0.5, 'rgba(255,240,215,.75)'); g.addColorStop(1, 'rgba(255,200,230,0)'); x.fillStyle = g; x.fillRect(ix, iy, iw, ih); x.restore();
+        }
+        // 6) sao lấp lánh khắp ảnh
+        if (t > 1100 && t < END - 500 && Math.random() < 0.55) B.push({ star: true, x: ix + Math.random() * iw, y: iy + Math.random() * ih, t0: t, life: 650 + Math.random() * 500, s: 3 + Math.random() * 6, c: COLS[(Math.random() * COLS.length) | 0], rot: Math.random() });
+        for (const b of B) { if (!b.star) continue; const a = (t - b.t0) / b.life; if (a < 0 || a >= 1) continue; star4(x, b.x, b.y, b.s * Math.sin(a * Math.PI), b.rot + a * 0.8, Math.sin(a * Math.PI), b.c); }
+        x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+        if (t < END) requestAnimationFrame(step);
+        else { fx.hidden = true; ov.hidden = true; ring.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); canvas.classList.remove('is-bloom'); }
       };
+      view.classList.add('is-magic'); canvas.classList.remove('is-bloom'); void canvas.offsetWidth; canvas.classList.add('is-bloom');
       requestAnimationFrame(step);
     },
   };
@@ -769,7 +825,7 @@ mBtn?.addEventListener('click', () => {
   if (hasFaces) { // da + khuôn mặt theo đo đạc
     const rough = Math.min(1, Math.max(0, (A.tex - 0.02) / 0.05)), redness = A.skinCr != null ? Math.min(1, Math.max(0, (A.red - A.skinCr - 0.005) / 0.03)) : 0.3;
     const close = A.big > 0.12; // mặt đủ lớn để trang điểm, tạo khối
-    Object.assign(v, { skin: 0.3 + rough * 0.3, keep: 0.55 - rough * 0.12, even: 0.25 + rough * 0.15, redu: 0.15 + redness * 0.35, glow: 0.14, skinDet: 0.08 });
+    Object.assign(v, { skin: 0.3 + rough * 0.25, keep: 0.72 - rough * 0.1, even: 0.28 + rough * 0.15, redu: 0.15 + redness * 0.35, glow: 0.14, skinDet: 0.12 }); // mịn nhưng giữ kết cấu da thật
     did.push(rough > 0.5 ? 'Làm mịn da kỹ' : 'Làm mịn da nhẹ');
     if (close) { Object.assign(v, { eyes: 0.22, teeth: 0.2, sculpt: 0.45, sculptSoft: 0.7 }); did.push('Sáng mắt, trắng răng', 'Tạo khối mặt'); }
     if (close && A.faces <= 2) { Object.assign(v, { jaw: 0.1, eyeBig: 0.05 }); did.push('Thon mặt nhẹ'); }

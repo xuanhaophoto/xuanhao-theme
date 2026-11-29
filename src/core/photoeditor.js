@@ -139,9 +139,21 @@ void main(){
       vec3 s = texture2D(tex, uv + vec2(cos(a), sin(a)) * r * px).rgb; vec3 d = s - c;
       float w = exp(-dot(d, d) / .0032); fine += s * w; fw += w;
     }
-    vec3 hp = c - fine / fw;                                                 // chi tiết nhỏ (lỗ chân lông, hạt da)
-    vec3 target = S + hp * keep;
+    vec3 F1 = fine / fw, hp = c - F1;                                        // dải 1: chi tiết rất nhỏ (hạt da, lông tơ)
+    // dải 2: kết cấu da (lỗ chân lông, vân da) cỡ 2,6 lần — tách tần số như thợ retouch: bỏ mảng loang/mụn (tần số thấp), GIỮ kết cấu (tần số cao)
+    vec3 F2 = F1; float f2w = 1.; float r2 = r * 2.6;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * .7853982 + .3927;
+      vec3 s = texture2D(tex, uv + vec2(cos(a), sin(a)) * r2 * px).rgb; vec3 d = s - c;
+      float w = exp(-dot(d, d) / .0045); F2 += s * w; f2w += w;
+    }
+    vec3 mid = F1 - F2 / f2w;
+    float kp = .45 + .7 * keep;                                                 // Giữ kết cấu: 0 → còn 45% hạt da, 1 → giữ đủ (nhỉnh hơn chút cho da có "hồn")
+    vec3 target = S + hp * kp + mid * (.4 + .65 * keep);
     c = mix(c, target, m * skin);
+    // hạt da tự nhiên rất mịn trên vùng đã làm mịn (chống "da nhựa"), theo đúng điểm ảnh gốc
+    float gn = fract(sin(dot(floor(vuv / px), vec2(12.9898, 78.233))) * 43758.5453) - .5;
+    c += gn * .022 * m * skin * (.4 + .6 * keep) * smoothstep(.15, .5, luma(c));
     c += hp * skinDet * 2.2 * m;                                            // Chi tiết da: làm nét hạt da, lỗ chân lông (chỉ trên da)                                           // Mịn da + Giữ kết cấu
     if (even > 0.) { vec3 L = texture2D(sm3, uv).rgb; c += ((L - luma(L)) - (c - luma(c))) * even * m * .9; } // Đều màu da: kéo màu về mức trung bình vùng rộng, giữ nguyên sáng tối
     float exc = max(0., c.r - c.g - .10); c.r -= exc * redu * m * .75;       // Giảm đỏ (mụn đỏ, da kích ứng)

@@ -1043,3 +1043,19 @@ html.ce-locked .ce-magic { display: none; }
 .ce-ed .ce-rb[data-go="quick"] > span { background: linear-gradient(90deg, #ffe3a1, #ee9ab8, #c9a7ff); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
 .ce-ed .ce-rb[data-go="quick"][aria-pressed="true"] svg { box-shadow: 0 8px 24px -6px rgba(238,122,160,.95), 0 0 34px -2px rgba(246,196,110,.85), inset 0 0 0 1px rgba(255,255,255,.5); }
 @media (prefers-reduced-motion: reduce) { .ce-mstage__aur, .ce-mstage .ce-mbtn, .ce-mbtn__ring { animation: none; } }
+
+/* zoom sâu (trên 200% điểm ảnh thật): hiện từng điểm ảnh sắc nét như Photoshop */
+.ce-view.is-deep .ce-canvas, .ce-view.is-deep .ce-orig { image-rendering: pixelated; }
+
+/* ---------- 2.12 (4) — màn phép thuật Miracle: lớp hạt sáng toàn khung + quả cầu nạp phép + ảnh bừng sáng ---------- */
+.ce-fxlayer { position: fixed; inset: 0; z-index: 400; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; }
+.ce-fxlayer[hidden] { display: none; }
+.ce-ed .ce-mstage .ce-mbtn__ic { fill: #fffaf0; stroke: none; filter: drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(255,214,150,.8)); animation: ce-twk 3.2s ease-in-out infinite; }
+.ce-mstage .ce-mbtn:disabled .ce-mbtn__ic { animation: none; }
+@keyframes ce-twk { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.08) rotate(8deg); } }
+.ce-mstage .ce-mbtn.is-cast { animation: ce-cast .9s cubic-bezier(.2,.8,.2,1); }
+.ce-mstage .ce-mbtn.is-cast .ce-mbtn__ring { animation: ce-mring .7s ease-out 2; }
+@keyframes ce-cast { 0% { transform: scale(1); } 25% { transform: scale(.9); filter: brightness(1.3); } 55% { transform: scale(1.16); filter: brightness(1.6) saturate(1.3); box-shadow: 0 0 0 14px rgba(255,236,200,.15), 0 0 120px 20px rgba(246,196,110,.9), 0 0 60px rgba(238,122,160,.9); } 100% { transform: scale(1); } }
+.ce-canvas.is-bloom { animation: ce-bloom 2.4s ease-in-out; }
+@keyframes ce-bloom { 0%, 100% { filter: none; } 30% { filter: brightness(1.16) saturate(1.18); } 60% { filter: brightness(1.08) saturate(1.1); } }
+@media (prefers-reduced-motion: reduce) { .ce-ed .ce-mstage .ce-mbtn__ic, .ce-canvas.is-bloom, .ce-mstage .ce-mbtn.is-cast { animation: none; } }
