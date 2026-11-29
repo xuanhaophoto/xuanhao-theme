@@ -7,6 +7,7 @@ $svcs = [
   'video' => ['film', 'Quay phim', 'Reel, phóng sự, combo'],
   'web' => ['browser', 'Website', 'Landing page, giới thiệu'],
 ];
+$gIco = ['tet' => 'p-blossom', 'canhan' => 'p-portrait', 'tiec' => 'p-rings', 'dn' => 'p-building', 'web' => 'p-landing']; // icon thẻ nhóm (hướng C, anh chọn 2.12)
 $plansBySvc = ['photo' => [], 'video' => [], 'web' => []]; // dịch vụ → [nhóm → [gói…]]
 foreach (xh_plan_groups() as $g => $list) $plansBySvc[XH_PRICING_GROUP_META[$g][3]][$g] = $list;
 $lang = xh_lang();
@@ -87,21 +88,22 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
           <!-- Bước 2 -->
           <div class="dl-step" data-step="2" hidden>
             <h2 class="dl-step__title" tabindex="-1">Bạn thích gói nào?</h2>
-            <p class="dl-step__hint">Chưa chắc cũng không sao, mình sẽ tư vấn giúp bạn.</p>
 <?php foreach ($plansBySvc as $svc => $byGroup): ?>
             <div class="dl-plans" data-svc="<?php echo $svc; ?>" hidden>
-              <label class="dl-plan dl-plan--none"><input type="radio" name="package" value="" checked disabled /><span class="dl-plan__t"><b>Chưa chắc, cần tư vấn</b></span></label>
 <?php if (!$byGroup): ?>
               <p class="dl-plans__note">Quay dựng báo giá theo nội dung từng việc. Bạn cứ để lại thông tin ở bước sau, mình gửi báo giá trong 24 giờ.</p>
 <?php endif; ?>
 <?php if (count($byGroup) > 1): ?>
+              <p class="dl-chips__hint">Chọn nhóm để xem các gói.</p>
               <nav class="dl-chips" aria-label="Nhóm gói">
-<?php foreach ($byGroup as $g => $list): ?>
-                <button type="button" class="dl-chip" aria-pressed="false" data-jump="dl-g-<?php echo $g; ?>"><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></button>
+<?php foreach ($byGroup as $g => $list):
+  $min = min(array_map(fn($p) => (int) get_post_meta($p->ID, 'price', true) ?: PHP_INT_MAX, $list)); // giá thấp nhất của nhóm
+?>
+                <button type="button" class="dl-chip" aria-pressed="false" data-jump="dl-g-<?php echo $g; ?>"><span class="dl-chip__ico" data-icon="<?php echo $gIco[$g] ?? 'camera'; ?>"></span><b><?php echo xh_text(XH_PLAN_GROUPS[$g]); ?></b><small><?php if ($min < PHP_INT_MAX): ?><i>Giá từ</i><?php echo number_format($min, 0, ',', '.'); ?>₫<?php else: ?>Báo giá riêng<?php endif; ?></small><span class="dl-chip__tick" data-icon="check"></span></button>
 <?php endforeach; ?>
               </nav>
-              <p class="dl-chips__hint">Chọn nhóm để xem các gói.</p>
 <?php endif; ?>
+              <label class="dl-plan dl-plan--none"><input type="radio" name="package" value="" checked disabled /><span class="dl-none__ico" data-icon="question"></span><span class="dl-plan__t"><b>Chưa chắc, cần tư vấn</b><small>Chưa chắc cũng không sao, mình sẽ tư vấn giúp bạn.</small></span></label>
 <?php foreach ($byGroup as $g => $list): ?>
               <section class="dl-group" id="dl-g-<?php echo $g; ?>"<?php echo count($byGroup) > 1 ? ' hidden' : ''; ?>>
 <?php if (count($byGroup) > 1): ?>
@@ -134,7 +136,7 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
             </div>
 <?php endforeach; ?>
             <div class="field dl-date"><input id="f-date" type="text" readonly autocomplete="off" placeholder=" " /><label for="f-date">Ngày dự kiến (không bắt buộc)</label><i></i><input type="hidden" name="date" /></div>
-            <div class="dl-nav"><button class="btn" type="button" data-go="1">Quay lại</button><button class="btn btn--solid" type="button" data-next="3">Tiếp tục</button></div>
+            <div class="dl-nav"><button class="btn dl-back" type="button" data-go="1"><span data-icon="arrow-left"></span>Quay lại</button><button class="btn btn--solid dl-fwd" type="button" data-next="3">Tiếp tục<span data-icon="arrow"></span></button></div>
           </div>
 
           <!-- Bước 3 -->
@@ -156,7 +158,7 @@ $li = fn($arr) => implode('', array_map(fn($f) => '<li>' . implode('<br>', array
             </div>
             <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
             <input type="hidden" name="ts" /><input type="hidden" name="lang" />
-            <div class="dl-nav"><button class="btn" type="button" data-go="2">Quay lại</button><button class="btn btn--solid form__send dl-send" type="submit"><span data-icon="shutter"></span><span class="form__send-t">Gửi yêu cầu</span></button></div>
+            <div class="dl-nav"><button class="btn dl-back" type="button" data-go="2"><span data-icon="arrow-left"></span>Quay lại</button><button class="btn btn--solid form__send dl-send" type="submit"><span data-icon="shutter"></span><span class="form__send-t">Gửi yêu cầu</span></button></div>
             <p class="form__msg" role="status" aria-live="polite"></p>
             <p class="form__privacy">Thông tin chỉ dùng để liên hệ lại với bạn.</p>
           </div>

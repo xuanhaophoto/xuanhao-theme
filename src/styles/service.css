@@ -117,8 +117,8 @@
 
 .qd-steps .bg-steps__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .qd-price .h2 { white-space: nowrap; font-size: min(var(--fs-h2), 6.2vw); }
-.qd-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1000px) { .qd-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.qd-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 3 thẻ (2.12: bỏ thẻ Quà Tết + Reel) → 3 cột, không hụt ô */
+@media (max-width: 1000px) { .qd-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .qd-tl__ruler { display: none; }
   .qd-tl__stage { padding: 0 0 0 18px; }

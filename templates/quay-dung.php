@@ -67,7 +67,7 @@ $desc = 'Quay dựng video ngắn ở TP.HCM: reel dọc bán hàng và Tết, v
       <div class="sec-head"><p class="label">MÌNH QUAY GÌ</p><h2 class="h2">Ba loại video,<br />đúng thứ bạn cần.</h2></div>
 <?php
 $clips = [
-  ['15–30 giây', 'Reel dọc bán hàng', 'Quà Tết, món ăn, sản phẩm.', 'Dọc 9:16, sẵn sàng đăng TikTok và Reels. Có trong gói Quà Tết và gói Món ăn / Sản phẩm.'],
+  ['15–30 giây', 'Reel dọc bán hàng', 'Món ăn, sản phẩm.', 'Dọc 9:16, sẵn sàng đăng TikTok và Reels. Có trong gói Món ăn / Sản phẩm.'],
   ['30–60 giây', 'Video giới thiệu', 'Cho thương hiệu, cho dịch vụ.', 'Một đoạn ngắn nói rõ bạn là ai và làm gì. Nằm trong gói website Cao cấp, hoặc làm riêng theo yêu cầu.'],
   ['60 giây', 'Reel cảm xúc cưới', 'Giữ lại ngày đẹp nhất.', 'Quay ngay lúc chụp ngoại cảnh, dựng thành một đoạn ngắn để cả nhà xem đi xem lại. Thêm vào gói cưới.'],
 ];
@@ -108,7 +108,6 @@ $clips = [
 $byTitle = [];
 foreach (xh_plans() as $p) $byTitle[trim($p->post_title)] = $p;
 $cards = [
-  ['Quà Tết + Reel bán hàng', 'goi-tet', 'p-gift', 'Quà Tết + Reel', 'Chụp quà Tết kèm 1 reel dọc 15–30 giây.'],
   ['Món ăn / Sản phẩm + Reel', 'doanh-nghiep', 'p-dish', 'Món ăn / Sản phẩm + Reel', 'Chụp món hoặc sản phẩm kèm 1 reel dọc.'],
 ];
 foreach ($cards as [$title, $anchor, $ico, $name, $d]) {

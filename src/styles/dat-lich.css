@@ -24,7 +24,7 @@
 .dl-prog li { display: flex; }
 .dl-prog button { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: var(--r-pill); border: 1.5px solid var(--line); font: 700 var(--fs-small) var(--font); color: var(--ink-2); white-space: nowrap; transition: border-color .3s, background .3s, color .3s; }
 .dl-prog button:disabled { opacity: .55; }
-.dl-prog i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(42,33,24,.07); font-style: normal; font-weight: 800; font-size: 13px; transition: background .3s, color .3s; }
+.dl-prog i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; aspect-ratio: 1; border-radius: 50%; /* flex:none: không cho co lại thành hình bầu dục khi nút hẹp */ background: rgba(42,33,24,.07); font-style: normal; font-weight: 800; font-size: 13px; transition: background .3s, color .3s; }
 .dl-prog button.is-on { border-color: var(--accent); background: rgba(228,156,35,.12); color: var(--ink); }
 .dl-prog button.is-on i { background: var(--accent); color: var(--ink); }
 .dl-prog button.is-done i { background: var(--ink); color: var(--paper-1); }
@@ -43,13 +43,25 @@ html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-
 
 /* gói: chia nhóm, 2 cột trên máy tính; thẻ chỉ tên + giá (thời gian giao nằm ở thẻ tóm tắt) */
 .dl-plans { display: flex; flex-direction: column; gap: 10px; }
-.dl-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 2px; }
-.dl-chip { height: 36px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px solid var(--line); font: 700 13px var(--font); color: var(--ink-2); white-space: nowrap; transition: border-color .3s, background .3s, color .3s; }
-.dl-chip:hover { border-color: var(--accent); background: rgba(228,156,35,.12); color: var(--ink); }
-.dl .dl-chip.is-on { border-color: var(--ink); background: var(--ink); color: var(--paper-1, #f4ebdc); } /* nhóm đang mở (chip = tab) */
+/* nhóm gói = lưới 2×2 thẻ icon lớn (hướng C, anh chọn 2.12): icon riêng + tên + giá từ; chọn → nền cam + dấu tick */
+.dl-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 2px 0 0; } /* máy tính: 4 thẻ ngang hàng (anh chỉnh 2.12); ≤620px về 2×2 */
+.dl-chip { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 132px; padding: 18px 14px 16px; border-radius: var(--r-lg); border: 1.5px solid var(--line); background: rgba(255,255,255,.4); text-align: left; font: inherit; color: var(--ink); transition: border-color .3s, background .3s, box-shadow .3s, translate .3s var(--ease); }
+.dl-chip__ico { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: auto; border-radius: 50%; background: rgba(228,156,35,.14); color: var(--label); transition: background .3s, color .3s; }
+.dl-chip__ico .ico { width: 26px; height: 26px; }
+.dl-chip b { margin-top: 14px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; text-wrap: balance; } /* tên dài (EN/JA) xuống 2 dòng cân đối */
+.dl-chip small { font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--ink-2); white-space: nowrap; }
+.dl-chip small i { display: block; font-style: normal; font-weight: 500; font-size: 12px; } /* "Giá từ" 1 dòng, số tiền 1 dòng → không tràn thẻ ở EN/JA */
+.dl-chip__tick { position: absolute; top: 14px; right: 14px; opacity: 0; scale: .6; transition: opacity .25s, scale .35s var(--ease); }
+.dl-chip__tick .ico { width: 22px; height: 22px; }
+.dl-chip:hover { border-color: rgba(228,156,35,.7); translate: 0 -2px; box-shadow: 0 16px 30px -20px rgba(42,33,24,.45); }
+.dl .dl-chip.is-on { border-color: var(--accent); background: var(--accent); box-shadow: 0 18px 34px -18px rgba(228,156,35,.75); } /* nhóm đang mở (thẻ = tab) */
+.dl .dl-chip.is-on .dl-chip__ico { background: rgba(42,33,24,.12); color: var(--ink); }
+.dl .dl-chip.is-on small { color: rgba(42,33,24,.75); }
+.dl .dl-chip.is-on .dl-chip__tick { opacity: 1; scale: 1; }
+.dl .dl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dl .dl-chips + .dl-group .dl-group__t, .dl .dl-chips ~ .dl-group .dl-group__t { display: none; } /* có tab thì bỏ tiêu đề nhóm trùng */
 .dl .dl-group[hidden] { display: none; } /* .dl-group có display:flex → phải ẩn hẳn, không thì vẫn chiếm chỗ */
-.dl .dl-chips__hint { margin: 2px 0 0; text-align: center; font-size: 13px; color: var(--ink-2); }
+.dl .dl-chips__hint { margin: -8px 0 0; text-align: center; font-size: var(--fs-small); color: var(--ink-2); }
 .dl .dl-plans.is-picked .dl-chips__hint { display: none; }
 .dl-group { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; scroll-margin-top: 110px; }
 .dl-group__t { font-size: var(--fs-label); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
@@ -69,7 +81,14 @@ html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-
 .dl-plan:has(input:checked) { border-color: var(--accent); background: rgba(228,156,35,.1); }
 .dl-plan:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dl-plan.is-hot::before { content: ''; position: absolute; left: -1.5px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--accent); }
-.dl-plan--none { flex-direction: row; background: transparent; border-style: dashed; }
+/* dải "Chưa chắc, cần tư vấn": ngang, nét đứt, icon dấu hỏi; chọn → viền cam nét liền */
+.dl .dl-plan--none { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 14px 18px; background: transparent; border-style: dashed; border-color: rgba(42,33,24,.28); }
+.dl-none__ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(42,33,24,.06); color: var(--label); transition: background .3s, color .3s; }
+.dl-none__ico .ico { width: 22px; height: 22px; }
+.dl .dl-plan--none .dl-plan__t b { font-size: var(--fs-small); font-weight: 800; }
+.dl .dl-plan--none .dl-plan__t small { font-size: 13px; }
+.dl .dl-plan--none:has(input:checked) { border-style: solid; border-color: var(--accent); background: rgba(228,156,35,.1); }
+.dl .dl-plan--none:has(input:checked) .dl-none__ico { background: var(--accent); color: var(--ink); }
 .dl-date { margin-top: 4px; }
 
 /* ---------- Lịch chọn ngày (core/datepick.js) ---------- */
@@ -103,6 +122,9 @@ html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-
 .dl-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
 .dl-nav .btn { white-space: nowrap; justify-content: center; min-width: 140px; }
 .dl .dl-send { height: 52px; min-width: 200px; }
+.dl-nav .ico { flex: none; width: 18px; height: 18px; transition: translate .3s var(--ease); }
+.dl-back:hover .ico { translate: -3px 0; }
+.dl-fwd:hover .ico { translate: 3px 0; }
 .dl-step .form__msg { margin: 0; }
 .dl-step .form__privacy { margin: -4px 0 0; }
 
@@ -162,11 +184,14 @@ html[lang="ja"] .dl .dl-step__title, html[lang="ja"] .dl .dl-done__title { word-
   .dl-prog i { width: 28px; height: 28px; }
   .dl-fields { grid-template-columns: 1fr; }
   .dl-group__grid { grid-template-columns: 1fr; }
+  .dl-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dl-chip { min-height: 0; padding: 16px 14px 14px; } /* lề 14px: "Doanh nghiệp" vừa 1 dòng ở 375–390px */
+  .dl-chip__tick { top: 12px; right: 12px; }
   .dl-plan { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 12px 14px; }
   .dl-plan__t { flex: 1; }
   .dl-nav .btn { flex: 1 1 140px; }
 }
-@media (max-width: 400px) { .dl-prog button span { display: none; } .dl-prog button { padding: 0 5px; } }
+@media (max-width: 400px) { .dl-prog button span { display: none; } .dl-prog button { width: 44px; padding: 0; justify-content: center; } } /* chỉ còn số → nút vuông 44×44 để viền ngoài tròn đều (trước 38×44 thành bầu dục) */
 
 /* web dùng con trỏ khung ngắm riêng (core/cursor.js): ẩn con trỏ mũi tên/bàn tay của hệ điều hành trên mọi ô chọn của trang */
 html.has-cursor .dl *, html.has-cursor .dl *::before, html.has-cursor .dl *::after { cursor: none; }
