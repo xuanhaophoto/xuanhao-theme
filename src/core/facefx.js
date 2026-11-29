@@ -39,6 +39,7 @@ export function buildMasks(faces, cw, ch, src = null) {
   const sc = Math.min(1, MASK_LONG / Math.max(cw, ch));
   const w = Math.max(2, Math.round(cw * sc)), h = Math.max(2, Math.round(ch * sc));
   const [lipC, lip] = mk(w, h), [teethC, teeth] = mk(w, h), [scleraC, sclera] = mk(w, h), [browC, brow] = mk(w, h), [blushC, blush] = mk(w, h), [shadowC, shadow] = mk(w, h);
+  const [hlC, hl] = mk(w, h), [ctC, ct] = mk(w, h); // Khối sáng tối: hl = vùng bắt sáng, ct = vùng tạo khối tối
   const [protC, prot] = mk(w, h), [faceC, faceM] = mk(w, h), [bandC, band] = mk(w, h); // prot: vùng bảo vệ khi làm mịn da (mắt, chân mày, môi) · faceM: bên trong khuôn mặt
   for (const f of faces) {
     const P = f.map(([x, y]) => [x * cw * sc, y * ch * sc]);
@@ -54,6 +55,26 @@ export function buildMasks(faces, cw, ch, src = null) {
     for (const loop of [EYE_R, EYE_L, BROW_R, BROW_L, LIPS_OUT]) { prot.beginPath(); path(prot, P, loop); prot.fill(); prot.stroke(); }
     faceM.fillStyle = '#fff'; faceM.beginPath(); path(faceM, P, FACE_OVAL); faceM.fill();
     teeth.fillStyle = '#fff'; teeth.beginPath(); path(teeth, P, LIPS_IN); teeth.fill();
+    // ---- khối sáng tối (kiểu contour + highlight của trang điểm), vẽ bằng nhiều chấm phấn mờ chồng nhau như cọ phun (không vẽ nét) ----
+    const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const blob = (x, pt, r, a = 0.9) => { if (a <= 0.01) return; const g = x.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.55, `rgba(255,255,255,${a * 0.45})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r); };
+    const spray = (x, a, b, r, al, n = 7) => { for (let k = 0; k <= n; k++) { const t = k / n; blob(x, L(a, b, t), r * (1 - 0.35 * Math.abs(t - 0.5) * 2), al); } }; // dải phấn: dày giữa, mỏng 2 đầu
+    // mặt quay nghiêng: bên má bị khuất (mũi gần mép mặt bên đó) thì giảm dần khối của bên đó, tránh vệt sai chỗ
+    const dR = dist(P[1], P[234]), dL = dist(P[1], P[454]), sm = (t) => Math.min(1, Math.max(0, (t - 0.32) / 0.12)), vR = sm(dR / (dR + dL)), vL = sm(dL / (dR + dL)), vM = Math.min(vR, vL) * 0.6 + 0.4;
+    // bắt sáng
+    spray(hl, P[168], P[195], Fw * 0.04, 0.5 * vM, 6);                                   // sống mũi (dừng trước chóp mũi)
+    blob(hl, L(P[151], P[9], 0.25), Fw * 0.16, 0.6);                                       // giữa trán
+    blob(hl, L(P[145], P[205], 0.55), Fw * 0.1, 0.7 * vR); blob(hl, L(P[374], P[425], 0.55), Fw * 0.1, 0.7 * vL); // đỉnh gò má dưới mắt
+    blob(hl, L(P[152], P[17], 0.45), Fw * 0.065, 0.55);                                       // cằm
+    // tạo khối tối: hõm dưới gò má (từ gần tai chéo về phía khoé miệng, dừng ở giữa má) + viền hàm
+    for (const [side, mouth, eyeOut, v] of [[P[234], P[61], P[33], vR], [P[454], P[291], P[263], vL]]) {
+      if (v < 0.05) continue;
+      const a = L(L(side, eyeOut, 0.06), mouth, 0.04), b = L(side, mouth, 0.38);
+      spray(ct, a, b, Fw * 0.065, 0.42 * v, 8);
+    }
+    for (const [ids, v] of [[[132, 58, 172, 136, 150], vR], [[361, 288, 397, 365, 379], vL]]) // viền hàm: chấm dọc mép hàm, nhẹ
+      if (v > 0.05) for (let k = 0; k < ids.length - 1; k++) spray(ct, P[ids[k]], P[ids[k + 1]], Fw * 0.05, 0.28 * v, 3);
+    blob(ct, L(P[54], P[21], 0.5), Fw * 0.09, 0.32 * vR); blob(ct, L(P[284], P[251], 0.5), Fw * 0.09, 0.32 * vL);         // thái dương
     for (const [eye, iris] of [[EYE_R, 468], [EYE_L, 473]]) {
       sclera.fillStyle = '#fff'; sclera.beginPath(); path(sclera, P, eye); sclera.fill();
       const r = (dist(P[iris], P[iris + 1]) + dist(P[iris], P[iris + 2]) + dist(P[iris], P[iris + 3]) + dist(P[iris], P[iris + 4])) / 4;
@@ -72,6 +93,7 @@ export function buildMasks(faces, cw, ch, src = null) {
       shadow.fillStyle = '#000'; shadow.beginPath(); path(shadow, P, eye); shadow.fill();
     }
   }
+  soften(hlC, 12); soften(ctC, 14); // khối sáng tối: rất mềm, không có mép
   soften(teethC, 2); soften(scleraC, 2); soften(browC, 2); soften(blushC, 4); soften(shadowC, 6); soften(protC, 3); soften(faceC, 10); // môi KHÔNG làm mềm thêm: giữ mép gọn
   const data = (x) => x.getImageData(0, 0, w, h).data;
   const dl = data(lip), dband = data(band), cr = crMap(src, w, h), sk = src ? sampleSkin(src, faces) : null;
@@ -84,13 +106,15 @@ export function buildMasks(faces, cw, ch, src = null) {
     }
   }
   const dt = data(teeth), ds = data(sclera), db = data(brow), dbl = data(blush), dsh = data(shadow), dp = data(prot), df = data(faceM);
-  const A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4);
+  const dhl = data(hl), dct = data(ct);
+  const A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), C = new Uint8Array(w * h * 4);
   for (let i = 0, n = w * h; i < n; i++) {
     const k = i * 4;
     A[k] = dl[k]; A[k + 1] = dt[k]; A[k + 2] = ds[k]; A[k + 3] = db[k];
     B[k] = dbl[k]; B[k + 1] = dsh[k]; B[k + 2] = dp[k]; B[k + 3] = df[k]; // B.b = bảo vệ, B.a = trong khuôn mặt
+    const inF = df[k] / 255, pr = 1 - dp[k] / 255; C[k] = dhl[k] * inF * pr; C[k + 1] = dct[k] * Math.min(1, inF * 1.6) * pr; // khối sáng tối chỉ trong mặt, tránh mắt/môi/chân mày
   }
-  return { A, B, w, h };
+  return { A, B, C, w, h };
 }
 
 // Màu da mẫu (Cb, Cr, thang 0..1) lấy trung vị trên má và trán của các khuôn mặt — để mặt nạ da tự thích ứng với màu da của người trong ảnh.

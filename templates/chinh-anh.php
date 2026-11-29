@@ -3,16 +3,19 @@
    so sánh trước/sau, hoàn tác/làm lại. Chỉ tiếng Việt, không cho Google lập chỉ mục. Khoá cho thành viên: làm ở bước đăng ký / đăng nhập.
    Mỗi thanh: [khoá, tên, min, max, bước, nhóm thuộc tính, mặc định]; 'k' = tham số shader (photoeditor), 'f' = chỉnh khuôn mặt tự động (facefx). */
 $groups = [
-  ['quick', 'Làm đẹp nhanh', []],
-  ['skin', 'Làn da', [['skin', 'Mịn da', 0, 1, 0.01, 'k', 0], ['keep', 'Giữ kết cấu da', 0, 1, 0.01, 'k', 0.35], ['even', 'Đều màu da', 0, 1, 0.01, 'k', 0], ['redu', 'Giảm đỏ da', 0, 1, 0.01, 'k', 0], ['glow', 'Sáng da', 0, 1, 0.01, 'k', 0], ['warm', 'Ấm da', -1, 1, 0.01, 'k', 0], ['skinR', 'Phạm vi da', -1, 1, 0.01, 'k', 0]]],
+  ['quick', 'Làm đẹp Miracle', []],
+  ['blend', 'Blend màu nhanh', []],
+  ['crop', 'Cắt ảnh', []],
+  ['skin', 'Làn da', [['skin', 'Mịn da', 0, 1, 0.01, 'k', 0], ['keep', 'Giữ kết cấu da', 0, 1, 0.01, 'k', 0.35], ['skinDet', 'Chi tiết da (làm nét hạt da)', 0, 1, 0.01, 'k', 0], ['even', 'Đều màu da', 0, 1, 0.01, 'k', 0], ['redu', 'Giảm đỏ da', 0, 1, 0.01, 'k', 0], ['glow', 'Sáng da', 0, 1, 0.01, 'k', 0], ['warm', 'Ấm da', -1, 1, 0.01, 'k', 0], ['sculpt', 'Khối sáng tối khuôn mặt', 0, 1, 0.01, 'k', 0], ['sculptSoft', 'Độ toả khối', 0, 1, 0.01, 'k', 0.5], ['skinR', 'Phạm vi da', -1, 1, 0.01, 'k', 0]]],
   ['face', 'Khuôn mặt', [['jaw', 'Thon mặt', -1, 1, 0.01, 'f', 0], ['chin', 'Cằm V-line', -1, 1, 0.01, 'f', 0], ['eyeBig', 'Mắt to', -1, 1, 0.01, 'f', 0], ['nose', 'Mũi thon', -1, 1, 0.01, 'f', 0], ['smile', 'Nụ cười', -1, 1, 0.01, 'f', 0]]],
   // Trang điểm chia 5 phần (dòng '#' = tiêu đề phần); phần nào cũng có thanh Độ toả để mép mềm khi vùng nhận diện lệch chút
   ['makeup', 'Trang điểm', [['#', 'Môi', 0, 0, 0, '', 0], ['lips', 'Son môi', 0, 1, 0.01, 'k', 0], ['lipTone', 'Đậm nhạt son', -1, 1, 0.01, 'k', 0], ['lipSoft', 'Độ toả son', 0, 1, 0.01, 'k', 0.3], ['#', 'Răng', 0, 0, 0, '', 0], ['teeth', 'Trắng răng (khử ố vàng)', 0, 1, 0.01, 'k', 0], ['teethB', 'Sáng răng', 0, 1, 0.01, 'k', 0], ['teethSoft', 'Độ toả răng', 0, 1, 0.01, 'k', 0.3], ['#', 'Mắt', 0, 0, 0, '', 0], ['eyes', 'Sáng mắt', 0, 1, 0.01, 'k', 0], ['lid', 'Phấn mắt', 0, 1, 0.01, 'k', 0], ['lidTone', 'Đậm nhạt phấn mắt', -1, 1, 0.01, 'k', 0], ['eyeSoft', 'Độ toả mắt', 0, 1, 0.01, 'k', 0.3], ['#', 'Chân mày', 0, 0, 0, '', 0], ['brow', 'Tô chân mày', 0, 1, 0.01, 'k', 0], ['browTone', 'Đậm nhạt chân mày', -1, 1, 0.01, 'k', 0], ['browSoft', 'Độ toả chân mày', 0, 1, 0.01, 'k', 0.3], ['#', 'Má hồng', 0, 0, 0, '', 0], ['blush', 'Má hồng', 0, 1, 0.01, 'k', 0], ['blushTone', 'Đậm nhạt má', -1, 1, 0.01, 'k', 0], ['blushSoft', 'Độ toả má', 0, 1, 0.01, 'k', 0.5]]],
   ['light', 'Ánh sáng', [['exposure', 'Độ sáng', -2, 2, 0.01, 'k', 0], ['contrast', 'Tương phản', -1, 1, 0.01, 'k', 0], ['highlights', 'Vùng sáng', -1, 1, 0.01, 'k', 0], ['mids', 'Vùng trung tính', -1, 1, 0.01, 'k', 0], ['shadows', 'Vùng tối', -1, 1, 0.01, 'k', 0]]],
+  ['curve', 'Đường cong', []],
   ['color', 'Màu sắc', [['temp', 'Nhiệt màu', -1, 1, 0.01, 'k', 0], ['tint', 'Sắc xanh – hồng', -1, 1, 0.01, 'k', 0], ['sat', 'Bão hoà', -1, 1, 0.01, 'k', 0], ['vib', 'Sống động', -1, 1, 0.01, 'k', 0]]],
   ['mix', 'Trộn màu', []],
   ['grade', 'Phối màu', []],
-  ['detail', 'Chi tiết', [['sharp', 'Làm nét', 0, 1, 0.01, 'k', 0], ['clarity', 'Rõ nét (Clarity)', -1, 1, 0.01, 'k', 0], ['dehaze', 'Khử mờ', -1, 1, 0.01, 'k', 0], ['vignette', 'Viền tối', -1, 1, 0.01, 'k', 0], ['grain', 'Hạt phim', 0, 1, 0.01, 'k', 0], ['grainSize', 'Cỡ hạt', 0, 1, 0.01, 'k', 0.3]]],
+  ['detail', 'Chi tiết', [['sharp', 'Làm nét', 0, 1, 0.01, 'k', 0], ['clarity', 'Rõ nét (Clarity)', -1, 1, 0.01, 'k', 0], ['denoise', 'Khử noise (nhiễu hạt)', 0, 1, 0.01, 'k', 0], ['dehaze', 'Khử mờ (sương)', -1, 1, 0.01, 'k', 0], ['vignette', 'Viền tối', -1, 1, 0.01, 'k', 0], ['grain', 'Hạt phim', 0, 1, 0.01, 'k', 0], ['grainSize', 'Cỡ hạt', 0, 1, 0.01, 'k', 0.3]]],
 ];
 // 3 màu son gợi ý phong cách Chanel (màu ước lượng bằng mắt, không phải mã màu chính hãng): đỏ, cam, và một màu lì (matte) đỏ gạch
 $chanel = [['#c8102e', 'Đỏ lụa'], ['#ee5a2e', 'San hô'], ['#a0382f', 'Gạch lì']];
@@ -23,7 +26,7 @@ $cbox = ['lips' => ['lip', 'Màu son', $chanel, 'ce-lipcustom', '#d33a5c', ''], 
 $presets = [['natural', 'Tự nhiên', 'Da mịn nhẹ, vẫn như thật'], ['soft', 'Mềm mại', 'Da mịn, sáng dịu'], ['glow', 'Rạng rỡ', 'Sáng da, má hồng, môi nhẹ']];
 // 8 dải màu của Trộn màu: [tên, màu hiển thị]
 $mixc = [['Đỏ', '#e5484d'], ['Cam', '#f2853a'], ['Vàng', '#f2c94c'], ['Xanh lá', '#4fbf6a'], ['Xanh ngọc', '#38c6c6'], ['Xanh dương', '#3d7ff2'], ['Tím', '#9065f0'], ['Hồng', '#e25cc0']];
-$short = ['quick' => 'Nhanh', 'mix' => 'Trộn màu', 'grade' => 'Phối màu', 'skin' => 'Làn da', 'face' => 'Khuôn mặt', 'makeup' => 'Trang điểm', 'light' => 'Ánh sáng', 'color' => 'Màu sắc', 'detail' => 'Chi tiết'];
+$short = ['quick' => 'Miracle', 'blend' => 'Blend màu', 'crop' => 'Cắt ảnh', 'curve' => 'Đường cong', 'mix' => 'Trộn màu', 'grade' => 'Phối màu', 'skin' => 'Làn da', 'face' => 'Khuôn mặt', 'makeup' => 'Trang điểm', 'light' => 'Ánh sáng', 'color' => 'Màu sắc', 'detail' => 'Chi tiết'];
 $svg = fn($d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
 $icons = [
   'quick' => $svg('<path d="m12 3 2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>'),
@@ -35,7 +38,15 @@ $icons = [
   'mix' => $svg('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2-.5-1.3.4-2.6 1.8-2.6H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/><circle cx="17" cy="11" r="1.2"/>'),
   'grade' => $svg('<circle cx="12" cy="7.5" r="4.5"/><circle cx="7" cy="16" r="4.5"/><circle cx="17" cy="16" r="4.5"/>'),
   'detail' => $svg('<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
+  'blend' => $svg('<path d="M12 3c3.5 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-6 6-10z"/><path d="M9 14.5a3 3 0 0 0 3 2.5"/>'),
+  'crop' => $svg('<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/>'),
+  'curve' => $svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M6 18c4 0 5-12 12-12"/>'),
 ];
+// Cắt ảnh: [mã, tên, rộng, cao, ghi chú] — 0 × 0 = kéo tự do, -1 = theo tỉ lệ ảnh gốc
+$ratios = [['free', 'Tự do', 0, 0, 'Kéo tuỳ ý'], ['orig', 'Gốc', -1, -1, 'Như ảnh'], ['1x1', '1:1', 1, 1, 'Vuông'], ['4x5', '4:5', 4, 5, 'Instagram'], ['3x4', '3:4', 3, 4, 'Điện thoại'], ['2x3', '2:3', 2, 3, 'In 10×15'],
+  ['5x7', '5:7', 5, 7, 'In 13×18'], ['9x16', '9:16', 9, 16, 'Story'], ['16x9', '16:9', 16, 9, 'YouTube'], ['3x2', '3:2', 3, 2, 'Máy ảnh'], ['4x3', '4:3', 4, 3, 'Màn hình'], ['191x100', '1.91:1', 191, 100, 'Facebook']];
+$bcats = [['portrait', 'Chân dung'], ['landscape', 'Phong cảnh'], ['event', 'Sự kiện'], ['product', 'Sản phẩm'], ['food', 'Đồ ăn']]; // Blend màu nhanh: 5 loại × 10 kiểu (định nghĩa trong src/core/blends.js)
+$secKey = ['Môi' => 'lip', 'Răng' => 'teeth', 'Mắt' => 'eye', 'Chân mày' => 'brow', 'Má hồng' => 'blush']; // phần trang điểm → vùng cọ sửa
 ?>
 <!doctype html>
 <html lang="vi">
@@ -79,7 +90,7 @@ $icons = [
       </div>
       <input id="ce-file" class="ce-file" type="file" accept="image/jpeg,image/png,image/webp" multiple />
 
-      <div class="ce-ed" role="region" aria-label="Khung chỉnh ảnh">
+      <div class="ce-ed" role="region" aria-label="Khung chỉnh ảnh" data-lenis-prevent>
         <!-- thanh trên: thoát · tên · bản thử nghiệm · toàn màn hình · mở ảnh khác -->
         <header class="ce-top">
           <button type="button" class="ce-exit" title="Thoát khung chỉnh (ảnh vẫn được giữ)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Thoát</span></button>
@@ -93,7 +104,7 @@ $icons = [
         <!-- cột biểu tượng: mỗi nút mở một nhóm công cụ (máy tính: bên trái · điện thoại: hàng cuộn ngang dưới cùng) -->
         <nav class="ce-rail" aria-label="Nhóm công cụ">
 <?php foreach ($groups as [$gid, $gname]): ?>
-          <button type="button" class="ce-rb" data-go="<?php echo $gid; ?>" aria-pressed="false"><?php echo $icons[$gid]; ?><span><?php echo esc_html($short[$gid]); ?></span></button>
+          <button type="button" class="ce-rb" data-go="<?php echo $gid; ?>" aria-pressed="false" title="<?php echo esc_attr($gname); ?>"><?php echo $icons[$gid]; ?><span><?php echo esc_html($short[$gid]); ?></span></button>
 <?php endforeach; ?>
         </nav>
 
@@ -107,6 +118,7 @@ $icons = [
               <span class="ce-cmp__tag ce-cmp__tag--a">TRƯỚC</span><span class="ce-cmp__tag ce-cmp__tag--b">SAU</span>
             </div>
             <span class="ce-tag" hidden>ẢNH GỐC</span><i class="ce-brushring" aria-hidden="true" hidden></i><i class="ce-pickbox" aria-hidden="true" hidden></i>
+            <div class="ce-crop" hidden><i class="ce-crop__g" aria-hidden="true"></i><b data-h="nw"></b><b data-h="ne"></b><b data-h="sw"></b><b data-h="se"></b><b data-h="n"></b><b data-h="s"></b><b data-h="w"></b><b data-h="e"></b></div>
           </div>
           <p class="ce-msg" role="status" aria-live="polite"></p>
         </section>
@@ -160,20 +172,60 @@ $icons = [
             <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
 <?php endif; ?>
 <?php if ($gid === 'quick'): ?>
-            <div class="ce-presets" role="group" aria-label="Kiểu làm đẹp">
-<?php foreach ($presets as [$pid, $pn, $pd]): ?>
-              <button type="button" class="ce-preset" data-preset="<?php echo $pid; ?>" title="<?php echo esc_attr($pd); ?>" disabled><i class="ce-preset__sw" aria-hidden="true"></i><b><?php echo esc_html($pn); ?></b></button>
+            <div class="ce-miracle">
+              <div class="ce-mstage">
+                <i class="ce-mstage__aur" aria-hidden="true"></i><i class="ce-mstage__aur ce-mstage__aur--2" aria-hidden="true"></i>
+                <button type="button" class="ce-mbtn" disabled aria-label="Làm đẹp Miracle: một chạm, máy tự làm ảnh đẹp nhất">
+                  <i class="ce-mbtn__ring" aria-hidden="true"></i><i class="ce-mbtn__ring ce-mbtn__ring--2" aria-hidden="true"></i>
+                  <svg class="ce-mbtn__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m13 7 2-2 4 4-2 2z"/><path d="M6 4v3M4.5 5.5h3M19 14v3M17.5 15.5h3M10 2.5v1.5"/></svg>
+                </button>
+                <p class="ce-mtitle"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span></p>
+                <p class="ce-msub">Chạm một lần, ảnh đẹp nhất</p>
+              </div>
+              <p class="ce-mnote">Máy đọc ảnh như một thợ chỉnh ảnh,<br>tự cân sáng, màu, nhiễu, độ nét và da.</p>
+              <ul class="ce-mdid" hidden aria-label="Những gì phép thuật đã làm"></ul>
+              <div class="ce-row ce-mint" hidden>
+                <label for="ce-int">Mức phép thuật</label><output for="ce-int">100</output>
+                <input id="ce-int" type="range" min="0" max="1.5" step="0.01" value="1" data-p="int" disabled />
+              </div>
+            </div>
+<?php elseif ($gid === 'blend'): ?>
+            <div class="ce-bcats" role="tablist" aria-label="Loại ảnh">
+<?php foreach ($bcats as $i => [$bc, $bn]): ?>
+              <button type="button" class="ce-bcat<?php echo $i === 0 ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $i === 0 ? 'true' : 'false'; ?>" data-cat="<?php echo $bc; ?>" disabled><?php echo esc_html($bn); ?></button>
 <?php endforeach; ?>
             </div>
+            <div class="ce-blends" role="list"></div>
             <div class="ce-row">
-              <label for="ce-int">Cường độ</label><output for="ce-int">100</output>
-              <input id="ce-int" type="range" min="0" max="1.5" step="0.01" value="1" data-p="int" disabled />
+              <label for="ce-bint">Độ mạnh</label><output for="ce-bint">100</output>
+              <input id="ce-bint" type="range" min="0" max="1.5" step="0.01" value="1" data-p="bint" disabled />
             </div>
-            <div class="ce-row">
-              <label for="ce-qsoft">Độ mềm viền (môi, má, mắt)</label><output for="ce-qsoft">40</output>
-              <input id="ce-qsoft" type="range" min="0" max="1" step="0.01" value="0.4" data-p="soft" title="Làm mềm mép son, má hồng, phấn mắt, chân mày cùng lúc" disabled />
+            <button type="button" class="ce-wheel__clr ce-blend__off" disabled>Bỏ màu blend</button>
+<?php elseif ($gid === 'crop'): ?>
+            <p class="ce-note2">Kéo khung trên ảnh để chọn phần giữ lại, kéo góc để đổi cỡ. Đóng bảng hoặc sang nhóm khác là ảnh được cắt.</p>
+            <div class="ce-ratios" role="radiogroup" aria-label="Tỉ lệ khung cắt">
+<?php foreach ($ratios as [$rid, $rn, $rw, $rh, $rnote]): $bw = $rw > 0 ? 22 * min(1, $rw / $rh) : 20; $bh = $rh > 0 ? 22 * min(1, $rh / $rw) : 20; ?>
+              <button type="button" class="ce-ratio<?php echo $rid === 'free' ? ' is-on' : ''; ?>" role="radio" aria-checked="<?php echo $rid === 'free' ? 'true' : 'false'; ?>" data-r="<?php echo $rid; ?>" data-w="<?php echo $rw; ?>" data-h="<?php echo $rh; ?>" disabled><i class="ce-ratio__box<?php echo $rw <= 0 ? ' is-' . $rid : ''; ?>" style="width: <?php echo round($bw); ?>px; height: <?php echo round($bh); ?>px" aria-hidden="true"></i><b><?php echo esc_html($rn); ?></b><small><?php echo esc_html($rnote); ?></small></button>
+<?php endforeach; ?>
             </div>
-            <button type="button" class="ce-auto" title="Web đo ảnh rồi tự cân lại độ sáng, tương phản, vùng sáng và vùng tối" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m13 7 2-2 4 4-2 2z"/><path d="M6 4v3M4.5 5.5h3M19 14v3M17.5 15.5h3M10 2.5v1.5"/></svg>Tự động chỉnh sáng</button>
+            <div class="ce-crop-acts">
+              <button type="button" class="ce-zbtn" data-crop="flip" disabled>Đổi dọc ↔ ngang</button>
+              <button type="button" class="ce-zbtn" data-crop="reset" disabled>Bỏ cắt</button>
+            </div>
+<?php elseif ($gid === 'curve'): ?>
+            <div class="ce-cvch" role="tablist" aria-label="Kênh màu">
+<?php foreach ([['m', 'RGB', '#f4ebdc'], ['r', 'Đỏ', '#ff5d5d'], ['g', 'Lục', '#5fd47a'], ['b', 'Lam', '#5d8dff']] as $i => [$ch, $cn, $cc]): ?>
+              <button type="button" class="ce-cvch__b<?php echo $i === 0 ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $i === 0 ? 'true' : 'false'; ?>" data-ch="<?php echo $ch; ?>" style="--c: <?php echo $cc; ?>" disabled><i aria-hidden="true"></i><?php echo esc_html($cn); ?></button>
+<?php endforeach; ?>
+            </div>
+            <div class="ce-curve"><canvas class="ce-curve__cv" width="480" height="480" aria-label="Đường cong: bấm để thêm điểm, kéo để uốn, kéo điểm ra ngoài khung để xoá"></canvas></div>
+            <p class="ce-curve__info">Bấm để thêm điểm · kéo điểm ra ngoài để xoá</p>
+            <div class="ce-cvpre" role="group" aria-label="Đường cong có sẵn">
+<?php foreach ([['s', 'Tương phản S'], ['fade', 'Phim mờ'], ['lift', 'Sáng dịu'], ['deep', 'Đậm sâu']] as [$cp, $cpn]): ?>
+              <button type="button" class="ce-zbtn" data-cv="<?php echo $cp; ?>" disabled><?php echo esc_html($cpn); ?></button>
+<?php endforeach; ?>
+            </div>
+            <button type="button" class="ce-wheel__clr ce-curve__reset" disabled>Đặt lại kênh đang chọn</button>
 <?php elseif ($gid === 'grade'): ?>
 <?php $zones = [['Sh', 'Vùng tối', 'Tối'], ['Mi', 'Trung tính', 'Trung tính'], ['Hi', 'Vùng sáng', 'Sáng']]; ?>
             <div class="ce-sec ce-sec--grade"><p class="ce-sec__t">Vòng màu</p>
@@ -219,16 +271,18 @@ $icons = [
 <?php endforeach; ?>
             </div>
 <?php endforeach; ?>
-<?php else: $sec = false; foreach ($list as [$key, $name, $min, $max, $step, $attr, $def]): ?>
+<?php else: if ($gid === 'light'): ?>
+            <button type="button" class="ce-auto" title="Đo ảnh (và khuôn mặt nếu có) rồi tự cân độ sáng, tương phản, vùng sáng, vùng tối và cân màu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11"/><path d="m13 7 2-2 4 4-2 2z"/><path d="M6 4v3M4.5 5.5h3M19 14v3M17.5 15.5h3M10 2.5v1.5"/></svg>Tự động chỉnh sáng</button>
+<?php endif; $sec = false; foreach ($list as [$key, $name, $min, $max, $step, $attr, $def]): ?>
 <?php if ($key === '#'): ?>
 <?php if ($sec): ?>            </div>
 <?php endif; $sec = true; ?>
-            <div class="ce-sec"><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
+            <div class="ce-sec"<?php echo isset($secKey[$name]) && $gid === 'makeup' ? ' data-sec="' . $secKey[$name] . '"' : ''; ?>><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
 <?php continue; endif; ?>
             <div class="ce-row">
               <label for="ce-<?php echo $key; ?>"><?php echo esc_html($name); ?></label>
               <output for="ce-<?php echo $key; ?>">0</output>
-              <input id="ce-<?php echo $key; ?>" type="range" min="<?php echo $min; ?>" max="<?php echo $max; ?>" step="<?php echo $step; ?>" value="<?php echo $def; ?>" data-<?php echo $attr; ?>="<?php echo $key; ?>"<?php echo ($gid === 'face' || $gid === 'makeup') ? ' data-face' : ''; ?> disabled />
+              <input id="ce-<?php echo $key; ?>" type="range" min="<?php echo $min; ?>" max="<?php echo $max; ?>" step="<?php echo $step; ?>" value="<?php echo $def; ?>" data-<?php echo $attr; ?>="<?php echo $key; ?>"<?php echo ($gid === 'face' || $gid === 'makeup' || $key === 'sculpt' || $key === 'sculptSoft') ? ' data-face' : ''; ?> disabled />
             </div>
 <?php if (isset($cbox[$key])): [$da, $ct, $cl, $cid, $c0, $cc] = $cbox[$key]; ?>
             <div class="ce-colorbox<?php echo $cc; ?>" role="group" aria-label="Chọn <?php echo esc_attr(mb_strtolower($ct)); ?>">
