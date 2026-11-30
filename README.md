@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+**ĐÃ LÊN HOST (1.12, đợt 3): Tour hướng dẫn + lời chào Miracle Glow (`src/core/tour.js`): chào khi vào trang sau màn curtain, 8 bước (Chọn ảnh → Miracle tự bấm giúp khách → nhóm công cụ → kéo thử thanh Độ sáng → so sánh → hoàn tác → nhiều ảnh → tải về) + lời cảm ơn; nút "Hướng dẫn" xem lại, `?tour=1` ép hiện; viền glow vàng–hồng–tím. Quay lại: `python -X utf8 tools/deploy.py --version host-2026-11-30-1520`.**
+
 **ĐÃ LÊN HOST (1.12, đợt 2): Khuôn mặt thêm Miệng nhỏ–rộng + Độ dày môi/môi trên/môi dưới, 4 thẻ gập mở; Rõ nét + Làm nét viết lại (kim tự tháp Gaussian, unsharp chỉ trên độ sáng); Viền tối thêm Độ toả + Độ bo, rìa smootherstep; bóp/phình mặt dùng Catmull-Rom (hết mờ) + bù nét vùng phóng to; Miracle cân trắng nhẹ tay (60%, ±0,3). Cần ≥10 texture unit (glow + rõ nét). Quay lại: `python -X utf8 tools/deploy.py --version host-2026-11-30-1432`.**
 
 **ĐÃ LÊN HOST (1.12) — đợt 2.16 + 2.16g: Đánh khối, Ghép ảnh (Trước/Sau + Nhiều ảnh), Màu sắc gộp, hạt phim + glow bông viết lại, tab Kiểu màu, menu phim + Ctrl+C/V hiệu ứng, thanh đáy mới, nhãn/thanh kéo Trước-Sau kiểu app. Quay lại bản trước: `python -X utf8 tools/deploy.py --version host-2026-11-30-0957`.**

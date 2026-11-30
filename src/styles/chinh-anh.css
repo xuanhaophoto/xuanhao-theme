@@ -588,7 +588,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 }
 @media (prefers-reduced-motion: reduce) { .ce-preset[data-preset="glow"] .ce-preset__sw::after { animation: none; } }
 /* trong khung chỉnh: ẩn màn đầu, menu và chân trang của web phía sau (khung trong suốt chỉ để lộ trời sao + quầng màu) */
-html.ce-locked .ce-head, html.ce-locked .ce-start, html.ce-locked body > :not(main):not(.ce-magic) { visibility: hidden; }
+html.ce-locked .ce-head, html.ce-locked .ce-start, html.ce-locked body > :not(main):not(.ce-magic):not(.ce-tour) { visibility: hidden; }
 
 /* =====================================================================================================
    30.11 (3) — TÊN APP "MIRACLE GLOW" (chữ thiết kế riêng, chỉ Manrope) · màu son ô tròn bóng · Trộn màu 8 dải
@@ -1255,3 +1255,78 @@ html.ce-locked .ce-magic { display: none; }
   .ce-more summary { padding: 0 10px; }
   .ce-zval { min-width: 3.6em; }
 }
+/* ---------- Nút "Hướng dẫn" trên thanh trên ---------- */
+.ce-top .ce-helpbtn { height: 38px; padding: 0 16px 0 13px; border-color: rgba(244,235,220,.28); background: rgba(244,235,220,.08); }
+.ce-top .ce-helpbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .ce-top .ce-helpbtn:hover { background: rgba(246,196,110,.14); border-color: rgba(246,196,110,.6); color: #f6c46e; } }
+@media (max-width: 1020px) { .ce-top .ce-helpbtn { padding: 0; width: 38px; justify-content: center; } .ce-top .ce-helpbtn span { display: none; } }
+/* ---------- Tour hướng dẫn: thẻ kính tối, viền màu GLOW (vàng · hồng · tím như logo), chữ Manrope ---------- */
+.ce-tour, .ce-tour * { cursor: auto !important; } .ce-tour button { cursor: pointer !important; } /* html.has-cursor ẩn con trỏ thường: trả lại con trỏ cho tour */
+.ce-tour { position: fixed; inset: 0; z-index: 2147483000; font-family: var(--font); --g1: #f6b545; --g2: #ff9fc8; --g3: #b693ff; }
+.ce-tour[hidden] { display: none; }
+.ce-tour__shade { position: absolute; inset: 0; background: transparent; transition: background .3s; }
+.ce-tour.is-center .ce-tour__shade { background: radial-gradient(60% 55% at 50% 50%, rgba(60,30,70,.55), rgba(8,5,12,.84)); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.ce-tour__spot { position: absolute; left: 0; top: 0; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(8,5,12,var(--dim, .66)), 0 0 30px 2px rgba(255,159,200,.4); transition: transform .35s cubic-bezier(.2,.7,.2,1), width .35s, height .35s, opacity .2s; }
+.ce-tour__spot::before, .ce-tour__card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: linear-gradient(110deg, var(--g1), var(--g2), var(--g3), var(--g1)); background-size: 260% 100%; animation: mg-shine 6s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ce-tour__card { position: absolute; width: min(352px, calc(100vw - 24px)); padding: 22px 22px 18px; border-radius: 24px; color: #f4ebdc; text-align: center; isolation: isolate;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255,159,200,.12), transparent 55%), radial-gradient(100% 80% at 100% 100%, rgba(182,147,255,.14), transparent 55%), linear-gradient(165deg, rgba(34,22,30,.97), rgba(16,11,20,.98));
+  box-shadow: 0 30px 70px -18px rgba(0,0,0,.9), 0 0 46px -8px rgba(255,159,200,.35), 0 0 70px -14px rgba(182,147,255,.45);
+  opacity: 0; transform: translateY(8px) scale(.98); transition: opacity .3s, transform .3s, left .35s cubic-bezier(.2,.7,.2,1), top .35s cubic-bezier(.2,.7,.2,1); }
+.ce-tour.is-on .ce-tour__card { opacity: 1; transform: none; }
+.ce-tour__n { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 0 0 8px; font: 700 12px var(--font); color: rgba(244,235,220,.55); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.ce-tour__n b { font: 800 30px/1 var(--font); letter-spacing: -.03em; background: linear-gradient(100deg, var(--g1), var(--g2) 55%, var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ce-tour__t { margin: 0 0 8px; font: 800 20px/1.25 var(--font); letter-spacing: -.02em; color: #fff6e8; }
+.ce-tour__p { margin: 0 0 16px; font: 500 13.5px/1.65 var(--font); color: rgba(244,235,220,.8); }
+.ce-tour__dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 16px; }
+.ce-tour__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(244,235,220,.2); transition: width .25s, background .25s; }
+.ce-tour__dots i.is-on { width: 22px; border-radius: 3px; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); box-shadow: 0 0 10px rgba(255,159,200,.7); }
+.ce-tour__btns { display: flex; justify-content: center; gap: 8px; }
+.ce-tour__btns button { height: 40px; padding: 0 20px; border-radius: 999px; font: 800 13px var(--font); white-space: nowrap; border: 1px solid rgba(244,235,220,.2); background: rgba(244,235,220,.06); color: #f4ebdc; transition: border-color .2s, background .2s, filter .2s; }
+.ce-tour__btns button[hidden], .ce-tour__n[hidden], .ce-tour__dots[hidden] { display: none; }
+.ce-tour__btns .ce-tour__skip { border-color: transparent; background: transparent; color: rgba(244,235,220,.6); padding: 0 12px; }
+.ce-tour__btns .ce-tour__next { border: 0; color: #2a1608; background: linear-gradient(100deg, #ffe08a, #ff9fc8 60%, #c9a8ff); box-shadow: 0 10px 24px -10px rgba(255,159,200,.9), inset 0 1px 0 rgba(255,255,255,.5); }
+.ce-tour__btns button:focus-visible { outline: 2px solid #fff3cf; outline-offset: 2px; }
+@media (hover: hover) { .ce-tour__btns button:hover { border-color: rgba(255,159,200,.6); } .ce-tour__btns .ce-tour__skip:hover { color: #fff; border-color: transparent; } .ce-tour__btns .ce-tour__next:hover { filter: brightness(1.07); } }
+/* lời chào: thẻ lớn, tên Miracle Glow là tâm điểm (cùng kiểu chữ logo) */
+.ce-tour.is-first .ce-tour__card { width: min(440px, calc(100vw - 24px)); padding: 40px 34px 28px; border-radius: 30px; }
+.ce-tour.is-first .ce-tour__card::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 22%; width: 80%; height: 50%; translate: -50% 0; background: radial-gradient(closest-side, rgba(255,170,120,.28), rgba(182,147,255,.16) 60%, transparent); filter: blur(24px); }
+.ce-tour.is-first .ce-tour__n { display: block; margin: 0 0 6px; font: 700 12px var(--font); letter-spacing: .24em; text-transform: uppercase; color: rgba(244,235,220,.6); }
+.ce-tour.is-first .ce-tour__t { margin: 0 0 14px; font-size: clamp(40px, 12vw, 56px); line-height: 1.05; }
+.ce-tour.is-first .ce-tour__t .mg-word { padding-right: .32em; margin-right: -.32em; }
+.ce-tour.is-first .ce-tour__p { margin-bottom: 24px; font-size: 14.5px; }
+.ce-tour.is-first .ce-tour__btns button { height: 44px; padding: 0 24px; }
+@media (prefers-reduced-motion: reduce) { .ce-tour *, .ce-tour { transition: none !important; } .ce-tour__card::before, .ce-tour__spot::before { animation: none !important; } }
+.ce-tour__p, .ce-tour__t { text-wrap: balance; }
+.ce-tour.is-fin .ce-tour__t { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 14px; line-height: 1.05; color: #fff6e8; }
+.ce-tour__thx { font: 700 15px var(--font); letter-spacing: .02em; color: rgba(244,235,220,.8); }
+.ce-tour.is-fin .ce-tour__t .mg-word { font-size: clamp(40px, 12vw, 52px); padding-right: .32em; margin-right: -.32em; }
+.ce-tour.is-fin .ce-tour__n { color: #f6c46e; }
+/* hiệu ứng Miracle khi lời chào / lời cảm ơn mở ra: thẻ nở từ mờ, quầng glow toả, sao lấp lánh bung quanh thẻ */
+.ce-tour__fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ce-tour__fx i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: var(--c); opacity: 0;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 6px var(--c)); animation: ce-tour-spark 2.6s var(--d) ease-out both, ce-twinkle 1.8s calc(var(--d) + 1s) ease-in-out infinite; }
+@keyframes ce-tour-spark { 0% { opacity: 0; transform: scale(0) rotate(-30deg); } 25% { opacity: 1; transform: scale(1.25) rotate(0); } 100% { opacity: .85; transform: scale(1) rotate(20deg); } }
+.ce-tour.is-first .ce-tour__card { transform: translateY(18px) scale(.92); filter: blur(8px); transition: opacity .6s, transform .8s cubic-bezier(.2,.9,.25,1.1), filter .7s, left .35s, top .35s; }
+.ce-tour.is-first.is-on .ce-tour__card { transform: none; filter: none; }
+.ce-tour.is-first.is-on .ce-tour__card::after { animation: ce-tour-bloom 1.8s ease-out both; }
+@keyframes ce-tour-bloom { 0% { opacity: 0; transform: scale(.4); } 45% { opacity: 1; transform: scale(1.5); } 100% { opacity: .8; transform: scale(1); } }
+.ce-tour.is-first .ce-tour__t .mg-g::after { animation-duration: 1.4s; }
+@media (prefers-reduced-motion: reduce) { .ce-tour__fx { display: none; } .ce-tour.is-first .ce-tour__card { filter: none; } }
+.ce-tour.is-wait { pointer-events: none; } .ce-tour.is-wait .ce-tour__card { pointer-events: auto; } /* chờ chọn ảnh: bấm vào ô chọn ảnh / kéo thả ảnh phải hoạt động */
+/* lời chào / cảm ơn: nở từ GIỮA màn hình (không trượt từ góc), có vòng sáng Miracle toả ra từ tâm */
+.ce-tour__card.is-snap { transition: none !important; }
+.ce-tour.is-first .ce-tour__card { transform: scale(.55); filter: blur(10px); transform-origin: 50% 50%; transition: opacity .5s, transform .9s cubic-bezier(.18,1.05,.3,1.12), filter .7s, left .35s cubic-bezier(.2,.7,.2,1), top .35s cubic-bezier(.2,.7,.2,1); }
+.ce-tour.is-first.is-on .ce-tour__card { transform: none; filter: none; }
+.ce-tour.is-first::before { content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,255,255,0) 62%, rgba(255,214,150,.55) 70%, rgba(255,159,200,.4) 80%, rgba(182,147,255,.25) 90%, transparent); }
+.ce-tour.is-first.is-on::before { animation: ce-tour-ring 1.5s cubic-bezier(.15,.7,.25,1) both; }
+@keyframes ce-tour-ring { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(14); } }
+@media (prefers-reduced-motion: reduce) { .ce-tour.is-first.is-on::before { animation: none; } .ce-tour.is-first .ce-tour__card { transform: none; } }
+.ce-tour__spot { transition: transform .35s cubic-bezier(.2,.7,.2,1), width .35s, height .35s, opacity .2s, box-shadow .4s; }
+.ce-tour__btns button:disabled, .ce-tour__btns .is-lock { opacity: .45; filter: saturate(.5); cursor: default !important; pointer-events: none; }
+.ce-tour__spot::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid rgba(255,214,150,0); pointer-events: none; }
+.ce-tour__spot.is-pulse::after { animation: ce-tour-pulse 1.2s ease-out infinite; }
+@keyframes ce-tour-pulse { 0% { opacity: 1; inset: -2px; border-color: rgba(255,214,150,.9); } 100% { opacity: 0; inset: -22px; border-color: rgba(255,159,200,0); } }
+.ce-mbtn.tour-press { transform: scale(.92) !important; filter: brightness(1.35) drop-shadow(0 0 22px rgba(255,200,140,.9)); transition: transform .25s, filter .25s; }

@@ -11,8 +11,9 @@ import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung c�
 import './styles/chinh-anh.css';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
+import { initTour } from './core/tour.js';
 
-initPfShell();
+const shell = initPfShell();
 
 const $ = (s) => document.querySelector(s);
 const drop = $('.ce-drop'), view = $('.ce-view'), canvas = $('.ce-canvas'), tag = $('.ce-tag'), app = $('.ce-app');
@@ -1985,3 +1986,4 @@ const Collage = (() => {
   init(); addEventListener('resize', () => { init(); if (calm) draw(0); });
   if (calm) draw(0); else requestAnimationFrame(loop);
 })();
+initTour(app, shell.curtainOpened); // lời chào + tour hướng dẫn (lần đầu) · nút "Hướng dẫn" xem lại
