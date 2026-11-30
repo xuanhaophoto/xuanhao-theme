@@ -684,11 +684,72 @@ function autoLight() {
     set.temp = +Math.max(-0.1, Math.min(0.12, ((b - r) / Math.max(g, 0.05)) * 0.5)).toFixed(2); // chỉ cân ~1/3 độ lệch: giữ không khí ấm/lạnh chủ ý của ảnh
     set.tint = +Math.max(-0.1, Math.min(0.1, ((g - (r + b) / 2) / Math.max(g, 0.05)) * 1)).toFixed(2);
   }
+  // Cân màu theo DA khi có mặt (2.14): da người nằm trong vùng màu quen thuộc (Lab a* 10–19, b* 12–24, góc 45–57°). Da lệch ra ngoài = ảnh bị ám màu.
+  // Thử lưới (nhiệt màu, sắc) bằng đúng công thức của shader → chọn cặp đưa da về vùng quen mà ít đổi nhất; điểm gần xám (áo trắng, tường) làm bằng chứng phụ.
+  if (fl.length) {
+    const sk = skinProbe(d, W, H, fl, cr);
+    if (sk) {
+      const ne = neutralProbe(d, W * H);
+      // Sắc (xanh lá–hồng) do điểm gần xám quyết định trước; rồi Nhiệt màu (ấm–lạnh) do DA quyết định (cộng áo trắng/tường)
+      let ti = 0;
+      if (ne && Math.abs(labGain(ne, wbGain(0, 0))[1]) > 3) { let bc = Infinity; for (let q = -0.6; q <= 0.601; q += 0.04) { const c = Math.max(0, Math.abs(labGain(ne, wbGain(0, q))[1]) - 1.5) + 0.4 * Math.abs(q); if (c < bc) { bc = c; ti = q; } } } // chỉ nhìn trục xanh lá–hồng (a*) của điểm xám; ấm–lạnh để nhiệt màu lo
+      let bt = null;
+      for (let t = -0.5; t <= 0.501; t += 0.02) {
+        const g = wbGain(t, ti), cost = skinCost(labGain(sk.lin, g)) + (ne ? neutCost(labGain(ne, g)) : 0) + 1.5 * Math.abs(t);
+        if (!bt || cost < bt.cost) bt = { cost, t };
+      }
+      {
+        set.temp = +bt.t.toFixed(2); set.tint = +ti.toFixed(2);
+        const C = Math.hypot(...labGain(sk.lin, wbGain(bt.t, ti)).slice(1)); // độ đậm màu da sau cân màu: nhạt quá → tăng bão hoà, gắt quá → giảm
+        set.sat = C < 17 ? +Math.min(0.9, (Math.min(2.1, 17 / Math.max(C, 6)) - 1) * 0.95).toFixed(2) : C > 31 ? +Math.max(-0.25, 30 / C - 1).toFixed(2) : 0;
+      }
+    }
+  }
   return set;
+}
+// ---- phụ trợ cân màu theo da ----
+const toLin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+function labLin([R, G, B]) { // tuyến tính (sRGB/D65) → Lab
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+  const X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+}
+const wbGain = (t, ti) => [(1 + t * 0.28) * (1 + ti * 0.06), 1 - ti * 0.12, (1 - t * 0.28) * (1 + ti * 0.06)]; // y hệt shader: nhiệt màu + sắc
+function labGain(lin, g) { // áp gain rồi chuẩn hoá độ sáng → chỉ xem lệch MÀU
+  const o = [lin[0] * g[0], lin[1] * g[1], lin[2] * g[2]], y1 = 0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2], k = 0.3 / Math.max(y1, 1e-6); // đưa về cùng độ sáng (L≈62): đo màu công bằng với ảnh tối/sáng
+  return labLin([o[0] * k, o[1] * k, o[2] * k]);
+}
+function skinCost(lab) { // da quen thuộc: góc màu 46–56° và không quá đậm (C ≤ 29). Da nhạt (C thấp) KHÔNG phạt: đó là chuyện bão hoà, không phải ám màu
+  const a = lab[1], b = lab[2], h = (Math.atan2(b, a) * 180) / Math.PI;
+  return 0.9 * Math.max(0, 48 - h, h - 55.5) + 0.5 * Math.max(0, Math.hypot(a, b) - 29) + (a < 4 ? 4 - a : 0);
+}
+const neutCost = (lab) => 0.2 * Math.max(0, Math.hypot(lab[1], lab[2]) - 2); // áo trắng/tường phải ra xám (bằng chứng phụ, nhẹ tay vì có thể là áo be)
+function skinProbe(d, W, H, fl, cr) { // trung vị màu da (tuyến tính) ở trán, hai má, sống mũi của mọi khuôn mặt
+  const R = [], G = [], B = []; let tot = 0;
+  for (const f of fl) {
+    const fw = Math.abs(f[454][0] - f[234][0]) / cr[2], rr = Math.max(2, Math.round(fw * W * 0.03));
+    for (const ci of [151, 117, 346, 205, 425, 50, 280, 4]) {
+      const px = Math.round(((f[ci][0] - cr[0]) / cr[2]) * W), py = Math.round(((f[ci][1] - cr[1]) / cr[3]) * H);
+      for (let y = py - rr; y <= py + rr; y++) for (let x = px - rr; x <= px + rr; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue; tot++; const k = (y * W + x) * 4, r = toLin(d[k] / 255), g = toLin(d[k + 1] / 255), b = toLin(d[k + 2] / 255), yy = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (yy < 0.04 || yy > 0.85 || d[k] > 245 || d[k + 1] > 245 || d[k + 2] > 245) continue; const lab = labLin([r, g, b]); if (lab[1] > 30 || lab[1] < -2) continue; // bỏ tóc, bóng, môi, má hồng đậm
+        R.push(r); G.push(g); B.push(b);
+      }
+    }
+  }
+  if (R.length < 30 || R.length < tot * 0.6) return null; // quá nhiều điểm cháy/tối/tóc → đo da không tin được, thôi
+  const md = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+  return { lin: [md(R), md(G), md(B)] };
+}
+function neutralProbe(d, n) { // trung vị các điểm gần xám (độ sáng vừa, màu rất nhạt)
+  const R = [], G = [], B = [];
+  for (let i = 0, k = 0; i < n; i++, k += 4) { const r = toLin(d[k] / 255), g = toLin(d[k + 1] / 255), b = toLin(d[k + 2] / 255), y = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (y < 0.1 || y > 0.85) continue; const lab = labLin([r, g, b]); if (Math.hypot(lab[1], lab[2]) < 16) { R.push(r); G.push(g); B.push(b); } }
+  if (R.length < n * 0.04) return null; const md = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+  return [md(R), md(G), md(B)];
 }
 $('.ce-auto').addEventListener('click', () => {
   const set = autoLight();
-  for (const k of ['exposure', 'contrast', 'highlights', 'shadows', 'temp', 'tint', 'vib']) { const s = $('#ce-' + k); s.value = set[k] ?? 0; showVal(s); }
+  for (const k of ['exposure', 'contrast', 'highlights', 'shadows', 'temp', 'tint', 'sat', 'vib']) { if (k === 'sat' && set.sat == null) continue; const s = $('#ce-' + k); s.value = set[k] ?? 0; showVal(s); }
   clearPreset(); applyAll(); Hist.commit();
   say(`Đã tự chỉnh sáng (độ sáng ${set.exposure > 0 ? '+' : ''}${set.exposure.toFixed(2)}). Không ưng thì bấm Hoàn tác.`);
 });
@@ -836,7 +897,7 @@ mBtn?.addEventListener('click', () => {
   if (Math.abs(L.temp || 0) > 0.02 || Math.abs(L.tint || 0) > 0.02) did.push('Cân màu trắng');
   // màu: ảnh nhạt thì thêm sống động nhiều, ảnh đã rực thì giữ
   v.vib = (L.vib || 0) * 0.5 + (A.sat < 0.18 ? 0.16 : A.sat < 0.32 ? 0.08 : A.sat > 0.5 ? -0.02 : 0.03);
-  if (A.sat > 0.55) v.sat = -0.06;
+  if (L.sat != null) v.sat = L.sat; else if (A.sat > 0.55) v.sat = -0.06; // có mặt: bão hoà theo màu da
   did.push(A.sat < 0.32 ? 'Màu tươi hơn' : 'Giữ màu tự nhiên');
   // sương mờ: đen bị bạc → khử mờ
   if (A.haze > 0.1) { v.dehaze = Math.min(0.35, (A.haze - 0.08) * 2); did.push('Khử sương mờ'); }
