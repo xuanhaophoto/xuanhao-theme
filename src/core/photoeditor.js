@@ -64,7 +64,7 @@ uniform sampler2D bl, cb;
 
 uniform float mids, teethB, teethSoft, eyeSoft, browSoft, blushSoft; uniform vec3 blushColor;
 uniform float lipTone, blushTone, browTone, lidTone; uniform vec3 browColor; // Đậm nhạt từng màu trang điểm · màu chân mày
-uniform float skinDet, sculpt, sculptSoft, denoise, useCurve, mkOn, useLocal, ctView; uniform vec4 mkView; uniform vec2 mkViewB; // chi tiết da · khối sáng tối · khử noise · đường cong · xem vùng cọ
+uniform float skinDet, sculpt, sculptSoft, sculptHand, sculptHandSoft, sculptLi, sculptDa, handLi, handDa, handOn, denoise, useCurve, mkOn, useLocal, ctView; uniform vec4 mkView; uniform vec2 mkViewB; // chi tiết da · khối sáng tối · khử noise · đường cong · xem vùng cọ
 uniform float useGrade, gShX, gShY, gShL, gMiX, gMiY, gMiL, gHiX, gHiY, gHiL, gBal;
 uniform float useMix, h0, h1, h2, h3, h4, h5, h6, h7, s0, s1, s2, s3, s4, s5, s6, s7, l0, l1, l2, l3, l4, l5, l6, l7;
 vec3 rgb2hsv(vec3 c) { vec4 K = vec4(0., -1. / 3., 2. / 3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
@@ -221,14 +221,14 @@ void main(){
     vec2 far = lipR * 5.;
     float near = a.r + a.g + a.b + a.a + b.r + b.g + texture2D(mA, uv + vec2(far.x, 0.)).r + texture2D(mA, uv - vec2(far.x, 0.)).a + texture2D(mB, uv + vec2(0., far.y)).r + texture2D(mB, uv - vec2(0., far.y)).g;
     float nr = near > .003 ? 1. : 0.; // ngoài vùng mặt thì khỏi nhoè
-    if (sculpt > 0.) { // Khối sáng tối: R = vùng bắt sáng (sống mũi, trán, gò má, cằm) · G = vùng tạo khối tối (hõm má, viền hàm)
-      vec4 sq = blurG(mC, uv, lipR * (.4 + 5. * sculptSoft)); // Độ toả khối = độ nhoè Gaussian: càng cao càng bông mịn (R/G = khối tự động, B/A = phần đánh thêm bằng cọ)
-      vec2 sc = vec2(sq.r + 2. * sq.b, sq.g + 2. * sq.a); // phần tô chồng (B/A) có sức gấp đôi → tô thêm là sáng/tối thêm
+    if (sculpt > 0. || handOn > .5) { // Khối sáng tối: R = vùng bắt sáng (sống mũi, trán, gò má, cằm) · G = vùng tạo khối tối (hõm má, viền hàm)
+      vec4 sq = sculpt > 0. ? blurG(mC, uv, lipR * (.4 + 5. * sculptSoft)) : vec4(0.), sq2 = handOn > .5 ? texture2D(mC, uv) : vec4(0.); // nét cọ (B/A) đã mềm sẵn từ lúc vẽ (Độ toả nét cọ tính trên CPU) → đọc thẳng, không nhoè vòng (hết vệt) // Độ toả khối = độ nhoè Gaussian: càng cao càng bông mịn (R/G = khối tự động, B/A = phần đánh thêm bằng cọ)
+      vec2 sc = vec2(sq.r * sculpt * 2. * sculptLi + 2. * sq2.b * sculptHand * 2. * handLi, sq.g * sculpt * 2. * sculptDa + 2. * sq2.a * sculptHand * 2. * handDa); // Độ sáng / Độ tối của từng mask: 0.5 = giữ nguyên, 0 = tắt, 1 = gấp đôi; // MASK 1 (R/G, khối tự động): Mức khối + Độ toả khối · MASK 2 (B/A, nét cọ): Mức + Độ toả riêng, blur riêng
       float sk = skinMask(c, mbv);                                     // chỉ tô lên DA (không lem ra tóc, nền, môi, mắt) → không còn vệt xám
       float lc = luma(c);
-      float hk = sc.r * sk * sculpt * (1. - smoothstep(.8, .98, lc)); c += (1. - c) * (1. - exp(-.55 * hk)) + c * hk * .1; // bắt sáng như ánh phấn highlight (nâng rõ vùng trung tính, chỗ đã sáng thì thôi)
+      float hk = sc.r * sk * (1. - smoothstep(.8, .98, lc)); c += (1. - c) * (1. - exp(-.55 * hk)) + c * hk * .1; // bắt sáng như ánh phấn highlight (nâng rõ vùng trung tính, chỗ đã sáng thì thôi)
       vec3 tan = c * vec3(.8, .69, .6);                                                    // khối tối: như phấn tạo khối nâu ấm (giữ sắc da, không xám)
-      float dk = sc.g * sk * sculpt * 1.05; c *= pow(vec3(.8, .69, .6), vec3(dk)); c = shoulder(c); } // dk > 1 = đã tô chồng → tối thêm
+      float dk = sc.g * sk * 1.05; c *= pow(vec3(.8, .69, .6), vec3(dk)); c = shoulder(c); } // dk > 1 = đã tô chồng → tối thêm
     float l0 = luma(c), s0 = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
     float tg = smx(mA, uv, a, 1.4, teethSoft * nr).g * smoothstep(.40, .62, l0) * (1. - smoothstep(.18, .42, s0)); // răng: chỉ chỗ sáng và ít màu (bỏ khoang miệng, lưỡi)
     c = mix(c, vec3(l0) * vec3(.985, 1., 1.035), tg * teeth * .85);                       // Trắng răng: khử ố vàng (giữ độ sáng)
@@ -317,13 +317,13 @@ void main(){
   }
   c = clamp(shoulder(c), 0., 1.);
   if (mkOn > .5) { float v = clamp(dot(texture2D(mA, uv), mkView) + dot(texture2D(mB, uv).rg, mkViewB) , 0., 1.); c = mix(c, vec3(1., .28, .62), v * .55);
-    if (ctView > .5) { vec4 q = texture2D(mC, uv); float k = min(1., sculpt * 2.), hi = min(1., q.r + q.b) * k, sh = min(1., q.g + q.a) * k; c = mix(c, vec3(1., .78, .25), hi * .62); c = mix(c, vec3(.25, .45, 1.), sh * .62); } } // Xem vùng đánh khối: vàng = chỗ sáng, xanh = chỗ tối (cả nét cọ và khối tự động) // đang dùng cọ sửa vùng: tô hồng vùng đang được áp
+    if (ctView > .5) { vec4 q = texture2D(mC, uv); float ka = min(1., sculpt * 2.), kh = min(1., sculptHand * 2.), hi = min(1., q.r * ka * min(1., sculptLi * 2.) + q.b * kh * min(1., handLi * 2.)), sh = min(1., q.g * ka * min(1., sculptDa * 2.) + q.a * kh * min(1., handDa * 2.)); c = mix(c, vec3(1., .78, .25), hi * .62); c = mix(c, vec3(.25, .45, 1.), sh * .62); } } // Xem vùng đánh khối: vàng = chỗ sáng, xanh = chỗ tối (cả nét cọ và khối tự động) // đang dùng cọ sửa vùng: tô hồng vùng đang được áp
   gl_FragColor = vec4(c, 1.); // chốt cuối giữ sắc
 }`;
 
 // mặc định của từng thanh (khớp tên uniform float trong shader chính). keep = Giữ kết cấu mặc định 35%.
 export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, skin: 0, glow: 0, keep: 0.35, even: 0, redu: 0, warm: 0, skinR: 0, lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
-  skinDet: 0, sculpt: 0, sculptSoft: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
+  skinDet: 0, sculpt: 0, sculptSoft: 0.5, sculptHand: 0.5, sculptHandSoft: 0.5, sculptLi: 0.5, sculptDa: 0.5, handLi: 0.5, handDa: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
   lipTone: 0, blushTone: 0, browTone: 0, lidTone: 0, // Đậm nhạt màu son · má · chân mày · phấn mắt
   mids: 0, teethB: 0, teethSoft: 0.3, eyeSoft: 0.3, browSoft: 0.3, blushSoft: 0.5, // vùng trung tính · răng sáng · các thanh Độ toả
   lipSoft: 0.3, clarity: 0, dehaze: 0, vignette: 0, vigSoft: 0.5, vigRound: 0.5, grain: 0, grainSize: 0.3, bloom: 0, bloomR: 0.5, bloomT: 0.5, // + Glow bông: độ mạnh · độ lan · ngưỡng vùng sáng
@@ -351,7 +351,7 @@ export function createEditor(canvas) {
     return { prog, U };
   };
   const canBloom = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 10; // glow + rõ nét cần 10 bộ texture; máy nào chỉ có 8 thì bỏ glow, các chức năng khác vẫn chạy
-  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'bl', 'cb', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
+  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'bl', 'cb', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
   const blur = make(FS_BL, ['tex', 'dir', 'thr', 'sig', 'mode']);
   const blUp = make(FS_BLU, ['a', 'b', 'bsz', 'wa', 'wb']);
   const smooth = make(FS_SMOOTH, ['tex', 'px', 'rad', 'sig']);
@@ -383,6 +383,12 @@ export function createEditor(canvas) {
   let sw = 1, sh = 1, crop = null, useCurve = false, faceWpx = 0, smDs = 1; // faceWpx = bề rộng mặt lớn nhất (px ảnh gốc) → cỡ làm mịn + cỡ kết cấu da // cỡ ảnh gốc · vùng cắt [x, y, rộng, cao] (0..1, gốc trên trái) · có đường cong
   // cọ sửa vùng trang điểm: mặt nạ gốc (máy dựng) + bản đang dùng (gốc + các nét cọ) — vẽ lại từ gốc khi Hoàn tác
   let mkSnap = null, mkBase = null, mkCur = null, mkW = 0, mkH = 0, mkStrokes = [], mkStroke = null, mkViewCh = null;
+  let ctBuf = null, ctBox = null, ctT = 0; // cọ đánh khối: độ phủ lớn nhất của nét đang vẽ tại từng điểm (0..1) + vùng đã chạm
+  const isCt = (st) => st && (st[0] === 'hi' || st[0] === 'sh' || st[0] === 'hs');
+  const ctReset = () => { // xoá bộ đệm nét (chỉ vùng nét trước đã chạm)
+    if (!ctBuf || ctBuf.length !== mkW * mkH) { ctBuf = new Float32Array(mkW * mkH); ctBox = null; return; }
+    if (ctBox) for (let y = ctBox[1]; y <= ctBox[3]; y++) ctBuf.fill(0, y * mkW + ctBox[0], y * mkW + ctBox[2] + 1);
+    ctBox = null; };
   const MKCH = { lip: [0, 0], teeth: [0, 1], sclera: [0, 2], brow: [0, 3], blush: [1, 0], lid: [1, 1], hi: [2, 0], sh: [2, 1], hs: [2, 0] }; // hi/sh = cọ ĐÁNH SÁNG / ĐÁNH TỐI sửa thẳng vào khối tự động (mC.R = vùng bắt sáng, mC.G = vùng tối) → cùng độ toả, cùng cách áp · hs = xoá cả hai // [mặt nạ A/B, kênh]
   let clKey = '', clSig = '', clLv = [], clOut = null; // Rõ nét: kim tự tháp làm mờ cả ảnh (không lọc ngưỡng)
   let blKey = '', blSig = '', blLv = [], blOut = null, bloomColor = [1, 0.85, 0.66], bloomA = 0.7; // Glow bông: khoá để làm lại khi đổi độ lan / ảnh đổi · màu glow · mức nhuộm màu
@@ -525,6 +531,7 @@ export function createEditor(canvas) {
     const cr = crop || [0, 0, 1, 1]; gl.uniform4f(main.U.crop, cr[0], 1 - cr[1] - cr[3], cr[2], cr[3]); // vùng cắt đổi sang uv GL (y hướng lên)
     gl.uniform1f(main.U.useCurve, !original && useCurve ? 1 : 0);
     gl.uniform1f(main.U.useLocal, local ? 1 : 0);
+    const hand = !original && [...mkStrokes, mkStroke].some((st) => st && (st[0] === 'hi' || st[0] === 'sh')); gl.uniform1f(main.U.handOn, hand ? 1 : 0); // có nét cọ đánh khối → bật mask 2
     const mv = MKCH[mkViewCh]; gl.uniform1f(main.U.mkOn, !original && (mv || mkViewCh === 'ct') && hasMasks ? 1 : 0); gl.uniform1f(main.U.ctView, mkViewCh === 'ct' ? 1 : 0);
     gl.uniform4f(main.U.mkView, ...[0, 1, 2, 3].map((i) => (mv && mv[0] === 0 && mv[1] === i ? 1 : 0))); gl.uniform2f(main.U.mkViewB, mv && mv[0] === 1 && mv[1] === 0 ? 1 : 0, mv && mv[0] === 1 && mv[1] === 1 ? 1 : 0);
         gl.uniform1i(main.U.tex, 0); gl.uniform1i(main.U.sm, 1); gl.uniform1i(main.U.dsp, 2); gl.uniform1i(main.U.mA, 3); gl.uniform1i(main.U.mB, 4); gl.uniform1i(main.U.sm3, 5);
@@ -532,7 +539,7 @@ export function createEditor(canvas) {
     const tr = faceWpx ? faceWpx * 0.0045 : Math.max(2, 3.5 * h / 1600); gl.uniform2f(main.U.texR, tr / w, tr / h); // cỡ kết cấu da (px ảnh gốc)
     gl.uniform2f(main.U.gs, gw, gh);
     gl.uniform1f(main.U.useD, !original && (hasWarp || hasAuto) ? 1 : 0);
-    gl.uniform1f(main.U.useMk, !original && hasMasks && MAKEUP.some((k) => p[k] > 0) ? 1 : 0);
+    gl.uniform1f(main.U.useMk, !original && hasMasks && (MAKEUP.some((k) => p[k] > 0) || hand) ? 1 : 0);
     gl.uniform3f(main.U.lipColor, lipColor[0], lipColor[1], lipColor[2]);
     gl.uniform2f(main.U.lipR, lipR[0], lipR[1]); gl.uniform1f(main.U.lipL, lipL);
     gl.uniform3f(main.U.blushColor, blushColor[0], blushColor[1], blushColor[2]);
@@ -575,7 +582,10 @@ export function createEditor(canvas) {
       draw();
       return { width: w, height: h };
     },
-    set(patch) { params = { ...params, ...patch }; schedule(); },
+    set(patch) {
+      const ts0 = params.sculptHandSoft; params = { ...params, ...patch }; schedule();
+      if (params.sculptHandSoft !== ts0 && mkStrokes.some(isCt)) { clearTimeout(ctT); ctT = setTimeout(() => this._mkRebuild(), 30); } // đổi Độ toả nét cọ → vẽ lại các nét khối với độ toả mới
+    },
     reset() { params = { ...DEFAULTS }; schedule(); },
     showOriginal(on) { cancelAnimationFrame(raf); draw(on); },
     showMask(on) { dbgMask = on; draw(); }, // xem vùng được coi là da (trắng = da)
@@ -686,10 +696,15 @@ export function createEditor(canvas) {
     get hasMaskEdit() { return !!mkCur; },
     get mkStrokes() { return mkStrokes; },
     setMkView(ch) { mkViewCh = ch; schedule(); },
-    mkBegin(ch, mode, nr) { if (!mkCur || !MKCH[ch]) return; mkStroke = [ch, mode, nr]; mkSnap = mkCur[2].slice(); }, // mkSnap = mặt nạ khối lúc bắt đầu nét: nét này chỉ "tô chồng" lên chỗ đã đậm TRƯỚC nét
+    mkBegin(ch, mode, nr) { if (!mkCur || !MKCH[ch]) return; mkStroke = [ch, mode, nr]; mkSnap = mkCur[2].slice(); if (isCt(mkStroke)) ctReset(); }, // mkSnap = mặt nạ khối lúc bắt đầu nét: nét này chỉ "tô chồng" lên chỗ đã đậm TRƯỚC nét
     mkPoint(nx, ny) {
       if (!mkStroke) return;
       const n = mkStroke.length, R = mkStroke[2];
+      if (isCt(mkStroke)) { // đánh khối: nét = ống mềm liền quanh đường kéo (không chấm rời)
+        if (n > 3) { const px = mkStroke[n - 2], py = mkStroke[n - 1]; if (Math.hypot((nx - px) * mkW, (ny - py) * mkH) < 0.4) return; this._ctSeg(mkStroke, px, py, nx, ny, true); }
+        else this._ctSeg(mkStroke, nx, ny, nx, ny, true);
+        mkStroke.push(nx, ny); return;
+      }
       if (n > 3) { // chấm thêm dọc đường kéo cho nét liền
         const px = mkStroke[n - 2], py = mkStroke[n - 1], d = Math.hypot((nx - px) * sw, (ny - py) * sh), step = R * sw * 0.3;
         if (d < step) return;
@@ -701,7 +716,10 @@ export function createEditor(canvas) {
     mkEnd() { if (mkStroke && mkStroke.length > 3) mkStrokes = [...mkStrokes, mkStroke]; mkStroke = null; return mkStrokes; },
     setMkStrokes(list) { // Hoàn tác / đổi ảnh: dựng lại từ mặt nạ gốc
       if (list === mkStrokes) return;
-      mkStrokes = list.slice(); if (!mkBase) return;
+      mkStrokes = list.slice(); this._mkRebuild();
+    },
+    _mkRebuild() {
+      if (!mkBase) return;
       mkCur = [Uint8Array.from(mkBase[0]), Uint8Array.from(mkBase[1]), Uint8Array.from(mkBase[2])];
       for (const st of mkStrokes) this._mkReplay(st);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -710,6 +728,7 @@ export function createEditor(canvas) {
     },
     _mkReplay(st) { // vẽ lại một nét đã lưu đúng như lúc tô (cùng khoảng cách chấm)
       mkSnap = mkCur[2].slice(); // như lúc tô: chỉ "tô chồng" lên phần đã có trước nét này
+      if (isCt(st)) { ctReset(); let qx = st[3], qy = st[4]; this._ctSeg(st, qx, qy, qx, qy, false); for (let i = 5; i < st.length; i += 2) { this._ctSeg(st, qx, qy, st[i], st[i + 1], false); qx = st[i]; qy = st[i + 1]; } return; }
       let px = st[3], py = st[4]; this._mkDab(st, px, py, false);
       for (let i = 5; i < st.length; i += 2) {
         const nx = st[i], ny = st[i + 1], d = Math.hypot((nx - px) * sw, (ny - py) * sh), k = Math.ceil(d / (st[2] * sw * 0.3));
@@ -732,7 +751,7 @@ export function createEditor(canvas) {
         const u = Math.max(0, (t - core) / edge), f = (Math.exp(-u * u * kk * kk) - e0) / (1 - e0) * flow;
         if (isC) { const k = (y * mkW + x) * 4; // đánh khối: kênh chính (khối tự động) đầy rồi thì phần tô chồng dồn sang kênh phụ → tô thêm là sáng/tối thêm
           if (st[0] === 'hs') { for (let c = 0; c < 4; c++) a[k + c] *= (1 - f); }
-          else { const ch = MKCH[st[0]][1], q = mkSnap[k + ch] / 255; a[k + ch] += (255 - a[k + ch]) * f; a[k + ch + 2] += (255 - a[k + ch + 2]) * f * Math.min(1, q * 1.5) * 0.6; }
+          else { const j = k + MKCH[st[0]][1] + 2; a[j] += (255 - a[j]) * f; } // nét cọ ghi vào MASK 2 (kênh B = sáng, A = tối), tách khỏi khối tự động (R/G)
           continue; }
         for (const [, ch] of tg) { const k = (y * mkW + x) * 4 + ch; a[k] = add ? a[k] + (255 - a[k]) * f : a[k] * (1 - f); }
       }
@@ -741,6 +760,39 @@ export function createEditor(canvas) {
       for (let y = 0; y < h; y++) sub.set(a.subarray(((y0 + y) * mkW + x0) * 4, ((y0 + y) * mkW + x1 + 1) * 4), y * w * 4);
       gl.activeTexture([gl.TEXTURE3, gl.TEXTURE4, gl.TEXTURE6][ti]); gl.bindTexture(gl.TEXTURE_2D, [mATex, mBTex, mCTex][ti]);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, mkH - y0 - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, sub);
+      schedule();
+    },
+    // Cọ đánh khối kiểu airbrush: mỗi điểm lấy độ phủ LỚN NHẤT trong cả nét (không cộng dồn từng chấm → không vệt/hạt),
+    // mặt cắt nét = lõi đặc (cọ cứng) + đuôi Gaussian (Độ mềm cọ × Độ toả nét cọ), rồi trộn 1 lần lên mặt nạ lúc bắt đầu nét.
+    // Một nét phủ tối đa 55% → đánh chồng 2–3 nét mới đậm dần. Xoá: trả về 0 mềm theo đúng mặt cắt đó, chỉ loại đang chọn (sáng hoặc tối).
+    _ctSeg(st, ax, ay, bx, by, up) {
+      const [md, sv] = st[1].split('|'), soft = sv == null ? 1 : +sv, erase = md === 'erase', all = st[0] === 'hs', c = st[0] === 'sh' ? 1 : 0;
+      const R = Math.max(1.5, st[2] * mkW), ts = params.sculptHandSoft ?? 0.5; // độ toả tính theo CỠ MẶT (như khối tự động) cộng độ mềm của cọ → zoom sâu, cọ nhỏ vẫn mềm, không thành đường kẻ
+      const rc = R * (1 - soft) * 0.85, s = Math.max(0.7, Math.hypot(R * (0.2 + 0.45 * soft), lipR[0] * mkW * (0.4 + 5 * ts) * 0.6)), reach = rc + 3 * s, OP = 0.55;
+      const Ax = ax * mkW, Ay = ay * mkH, Bx = bx * mkW, By = by * mkH, dx = Bx - Ax, dy = By - Ay, L2 = dx * dx + dy * dy;
+      const x0 = Math.max(0, Math.floor(Math.min(Ax, Bx) - reach)), x1 = Math.min(mkW - 1, Math.ceil(Math.max(Ax, Bx) + reach));
+      const y0 = Math.max(0, Math.floor(Math.min(Ay, By) - reach)), y1 = Math.min(mkH - 1, Math.ceil(Math.max(Ay, By) + reach));
+      if (x1 < x0 || y1 < y0) return;
+      const a = mkCur[2], sn = mkSnap, r2 = reach * reach, is2 = 0.5 / (s * s);
+      for (let y = y0; y <= y1; y++) {
+        const py = y + 0.5;
+        for (let x = x0; x <= x1; x++) {
+          const px = x + 0.5; let t = L2 > 0 ? ((px - Ax) * dx + (py - Ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = Ax + t * dx - px, ey = Ay + t * dy - py, d2 = ex * ex + ey * ey; if (d2 >= r2) continue;
+          const d = Math.sqrt(d2), p = d <= rc ? 1 : Math.exp(-(d - rc) * (d - rc) * is2), i = y * mkW + x;
+          if (p <= ctBuf[i]) continue;
+          ctBuf[i] = p; const k = i * 4;
+          if (all) { for (let q = 0; q < 4; q++) a[k + q] = sn[k + q] * (1 - p); }
+          else if (erase) { a[k + c] = sn[k + c] * (1 - p); a[k + c + 2] = sn[k + c + 2] * (1 - p); } // xoá đúng loại: sáng (R+B) hoặc tối (G+A), cả khối tự động lẫn nét cọ
+          else { const j = k + c + 2; a[j] = sn[j] + (255 - sn[j]) * p * OP; }
+        }
+      }
+      ctBox = ctBox ? [Math.min(ctBox[0], x0), Math.min(ctBox[1], y0), Math.max(ctBox[2], x1), Math.max(ctBox[3], y1)] : [x0, y0, x1, y1];
+      if (!up) return;
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, sub = new Uint8Array(w * h * 4);
+      for (let y = 0; y < h; y++) sub.set(a.subarray(((y0 + y) * mkW + x0) * 4, ((y0 + y) * mkW + x1 + 1) * 4), y * w * 4);
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, mCTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, mkH - y0 - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, sub);
       schedule();
     },

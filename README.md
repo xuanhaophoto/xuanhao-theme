@@ -1,5 +1,38 @@
 # Theme WordPress "Xuân Hào"
 
+## CẬP NHẬT 1.12 (tối) — MIRACLE GLOW: ĐÁNH KHỐI 2 MASK + CỌ AIRBRUSH (ĐÃ LÊN HOST, xem tag mới nhất `git tag`)
+Gộp luôn các việc "chưa lên host" ở mục bàn giao bên dưới (Lịch sử, Thon nửa mặt trên, Làm mềm viền mặt). Thêm:
+- **Đánh khối 2 mask** (`photoeditor.js`): mask 1 = khối tự động (kênh R/G của `mC`, blurG) với Độ mạnh / Độ toả / **Độ sáng / Độ tối của khối**; mask 2 = nét cọ (kênh B/A) với 4 thanh riêng `sculptHand`, `sculptHandSoft`, `handLi`, `handDa` (template chinh-anh.php; JS dời 4 hàng vào hộp cọ). Thanh 0.5 = giữ nguyên, 0 = tắt, 1 = gấp đôi.
+- **Cọ khối kiểu airbrush** (`_ctSeg`): nét = ống liền, mỗi điểm lấy độ phủ LỚN NHẤT trong nét (bộ đệm `ctBuf`), mặt cắt lõi + đuôi Gaussian, σ = hypot(độ mềm cọ, cỡ miệng `lipR` × Độ toả nét cọ) → zoom sâu không thành đường kẻ; 1 nét tối đa 55%. Shader đọc B/A thẳng (không blurG). Đổi Độ toả nét cọ → `_mkRebuild()` vẽ lại (~0,13s/3 nét).
+- **Xoá đúng loại**: nút "Xoá vùng sáng/tối" (data-x, theo cọ vừa dùng) + phím **X** đổi Đánh ↔ Xoá (cọ trang điểm: Tô thêm ↔ Xoá bớt). Xoá ảnh hưởng cả khối tự động lẫn nét cọ, chỉ loại đang chọn.
+- **Ctrl+Z / Lịch sử không còn đặt lại zoom** (`nav.hist` + `Crop.set` chỉ dựng lại khung khi khung cắt đổi).
+- Bảng chuột phải của cọ: thanh trượt cùng kiểu bảng công cụ; vòng cọ có vòng ngoài = độ toả, đổi trực tiếp khi kéo.
+- Tour thêm bước "Lịch sử chỉnh sửa". Icon nhóm công cụ (thường + rê) và nút Lịch sử: vàng `#ffd27a` phát sáng; nhóm đang chọn giữ ô vàng cũ.
+- CHƯA: thử iPhone thật; anh chưa duyệt độ mềm nét cọ trên ảnh mặt lớn.
+
+## GHI CHÚ BÀN GIAO — MIRACLE GLOW /chinh-anh/ (1.12, phiên dài; ĐỌC TRƯỚC KHI LÀM TIẾP)
+
+**Trạng thái:** host đang chạy tag `host-2026-11-30-1555` (commit `3125921`). Từ đó có thêm các việc dưới đây — **CHƯA commit, CHƯA lên host** (4 file đang sửa: `src/chinh-anh.js`, `src/core/facefx.js`, `src/styles/chinh-anh.css`, `templates/chinh-anh.php`). Anh Hào chỉ bảo "up" mới được up (`python -X utf8 tools/deploy.py --dry` rồi chạy thật, như mục CẬP NHẬT cũ).
+
+**Đã làm xong, chưa lên host:**
+1. **Tab Lịch sử** (`const History` trong `src/chinh-anh.js`, CSS khối `.ce-histtab` / `.ce-hp`): nút bám mép phải khung chỉnh (đặt trong `.ce-ed`, KHÔNG trong `.ce-view`), bấm ra bảng sát lề phải, danh sách bước mới nhất ở trên, bấm một bước → `Hist.goTo(n)` quay về trạng thái đó (nối Ctrl+Z/Y). Tên bước tự đoán bằng cách so snapshot (hàm `label`). Thanh cuộn TỰ VẼ (`.ce-hp__bar`; thanh gốc bị ẩn). Đường kẻ mép trái bảng = đúng đường `--line` của bảng công cụ bên trái (1px vàng → hồng → tím), KHÔNG glow; nút Lịch sử bo góc trái, KHÔNG viền (anh Hào đã chốt hai điều này).
+2. **Khuôn mặt:** `Thon mặt` + `Cằm V-line` để NGUYÊN như cũ. Thêm 2 thanh riêng trong thẻ "Dáng mặt": **Thon nửa mặt trên** (`faceTop`, -1..1, thái dương → gò má) và **Làm mềm viền mặt** (`contSm`, 0..1, làm trơn các chỗ gấp khúc ở viền mặt cho người má đầy). Cả hai ở `buildAuto` trong `src/core/facefx.js` (khai trong `AUTO_KEYS` + template).
+3. Cân trắng Miracle nhẹ tay (60%, ±0,3) đã lên host rồi — anh bảo tối ưu thêm sau.
+
+**Việc còn mở / anh Hào đang chờ:**
+- `faceTop` ở vùng NGANG MẮT vẫn còn nhẹ trên ảnh bé gái (rìa mặt bị tóc/tai che); `contSm` rất nhẹ trên ảnh viền bị che. Anh hỏi "có cần thêm thanh không" — em trả lời: chưa cần, nhưng đã hỏi "bóp mạnh hơn vùng ngang mắt không" (chờ anh trả lời). Còn thấy một chỗ "cục" nhẹ ở má khi bóp mạnh ảnh bé gái.
+- Anh khen icon hồng phát sáng của nút Lịch sử → đã đề xuất làm tương tự cho **icon nhóm đang chọn + rê chuột** ở thanh công cụ trái (chỉ nhóm chọn, không cả 12 icon). Anh chưa bảo làm.
+- Chưa thêm bước giới thiệu **Lịch sử** vào tour (`src/core/tour.js`).
+- Thứ tự đã đề xuất tiếp: PWA (cài như app), sau đó đăng ký thành viên + trả phí (đăng nhập trước, khoá thật ở máy chủ).
+
+**Bẫy / luật anh dặn trong phiên này (đã ghi memory `miracle-design-sync`):**
+- UI mới của app phải cùng phong cách Miracle Glow (glow vàng #f6b545 → hồng #ff9fc8 → tím #b693ff, Manrope, wordmark "Miracle" mảnh + "Glow" đậm gradient), nhưng ĐƯỜNG KẺ/viền thì phẳng như bảng trái, không glow chạy.
+- **Trước khi đặt tên class mới:** grep trùng. Lần đầu bảng Lịch sử đặt `.ce-hist` trùng nhóm Hoàn tác/Làm lại có sẵn → panel hiện sai.
+- Khi vào chế độ chỉnh (`html.ce-locked`) trang ẩn mọi phần tử con của body trừ `main`/`.ce-magic`/`.ce-tour`; overlay mới gắn vào body phải thêm ngoại lệ. Bấm lại nhóm đang mở ở cột trái sẽ ĐÓNG bảng (tour dùng `openGroup()` để tránh).
+- Trình duyệt thử headless (CDP, `--use-angle=swiftshader`) ẨN thanh cuộn gốc và chạy rAF chậm khi chụp — đừng tin vào đó để kiểm thanh cuộn/độ mượt animation.
+- Tour: `?tour=1` ép hiện từ đầu; nút "Hướng dẫn" xem lại; lần đầu hiện sau màn curtain (`initPfShell().curtainOpened`).
+- Cách test đã dùng: script CDP trong scratchpad (`thu-*.mjs`), ảnh thử copy vào `public/img/_t/` rồi XOÁ sau khi test (đừng để lọt vào repo); kiểm cỡ 1900×720, 1440, 390.
+
 **ĐÃ LÊN HOST (1.12, đợt 3): Tour hướng dẫn + lời chào Miracle Glow (`src/core/tour.js`): chào khi vào trang sau màn curtain, 8 bước (Chọn ảnh → Miracle tự bấm giúp khách → nhóm công cụ → kéo thử thanh Độ sáng → so sánh → hoàn tác → nhiều ảnh → tải về) + lời cảm ơn; nút "Hướng dẫn" xem lại, `?tour=1` ép hiện; viền glow vàng–hồng–tím. Quay lại: `python -X utf8 tools/deploy.py --version host-2026-11-30-1520`.**
 
 **ĐÃ LÊN HOST (1.12, đợt 2): Khuôn mặt thêm Miệng nhỏ–rộng + Độ dày môi/môi trên/môi dưới, 4 thẻ gập mở; Rõ nét + Làm nét viết lại (kim tự tháp Gaussian, unsharp chỉ trên độ sáng); Viền tối thêm Độ toả + Độ bo, rìa smootherstep; bóp/phình mặt dùng Catmull-Rom (hết mờ) + bù nét vùng phóng to; Miracle cân trắng nhẹ tay (60%, ±0,3). Cần ≥10 texture unit (glow + rõ nét). Quay lại: `python -X utf8 tools/deploy.py --version host-2026-11-30-1432`.**

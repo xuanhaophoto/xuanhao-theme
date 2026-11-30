@@ -1,4 +1,4 @@
-// Tour hướng dẫn trang Chỉnh ảnh: lời chào (lần đầu) + 8 bước chỉ vào đúng nút trên giao diện.
+// Tour hướng dẫn trang Chỉnh ảnh: lời chào (lần đầu) + 9 bước chỉ vào đúng nút trên giao diện.
 // - Lần đầu VÀO TRANG hiện ngay lời chào (chưa cần chọn ảnh); thêm ?tour=1 vào địa chỉ để xem lại từ đầu. Bấm "Bắt đầu" để xem tour hoặc "Để sau" (nhớ trong localStorage, không hiện lại). Mở lại bất cứ lúc nào bằng nút "Hướng dẫn" trên thanh trên.
 // - Chưa có ảnh: tour dừng ở bước "Chọn ảnh" và tự đi tiếp khi ảnh vừa mở (khung chỉnh bật).
 // - Bước nào mà nút không có trên màn hình (ví dụ điện thoại) thì tự bỏ qua. Phím: → / Enter đi tiếp, ← lùi, Esc thoát.
@@ -35,6 +35,7 @@ const STEPS = [
       await move(v0 + A, v0 - A, 1300); await ctx.sleep(200); if (!ctx.alive()) { set(v0); return; }
       await move(v0 - A, v0, 850); set(v0); ctx.say('Xong, mình trả về như cũ rồi. Giờ đến lượt bạn: kéo thử thanh Độ sáng xem nhé. Số bên phải là mức đang chỉnh.'); ctx.lock(false); } },
   { id: 'compare', sel: '.ce-cmpbtn', pos: 'top', title: 'So sánh Trước / Sau', text: 'Bấm để kéo thanh chia, xem ảnh gốc và ảnh đã chỉnh cạnh nhau.' },
+  { id: 'history', sel: '.ce-histtab', pos: 'left', title: 'Lịch sử chỉnh sửa', text: 'Nút Lịch sử nằm sát mép phải khung ảnh. Bấm để xem từng bước bạn đã làm, bấm vào một bước để quay về đúng lúc đó.' },
   { id: 'undo', sel: () => document.querySelector('[data-h="undo"]')?.parentElement, pos: 'top', title: 'Làm sai không sao', text: 'Ctrl+Z để quay lại, Ctrl+Y để làm lại. “Đặt lại ảnh” xoá hết chỉnh sửa của ảnh đang mở.' },
   { id: 'multi', sel: '.ce-more summary', pos: 'top', title: 'Nhiều ảnh cùng lúc', text: 'Thêm nhiều ảnh trên dải phim, Ctrl+C rồi Ctrl+V để chép hiệu ứng sang ảnh khác, hoặc ghép thành một ảnh.' },
   { id: 'save', sel: '.ce-save', pos: 'top', title: 'Tải ảnh về', text: 'Chỉnh xong thì bấm ở đây để tải ảnh đã chỉnh về máy.' },

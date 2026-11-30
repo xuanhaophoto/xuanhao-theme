@@ -250,13 +250,19 @@ export function sampleSkin(canvas, faces) {
 // Mỗi thanh = vài "điểm kéo" bám theo điểm khuôn mặt thật (hàm, cằm, khoé miệng, cánh mũi). Trường dịch chuyển là TRUNG BÌNH CÓ TRỌNG SỐ (Shepard) của các điểm kéo
 // (không cộng dồn) nên mịn, không gồ ghề, và mức kéo tối đa đúng bằng mức đã định. Có "cổng" để không động tới mắt, mũi, miệng khi thon hàm.
 // out: Float32Array(gw*gh*2) theo quy ước của photoeditor (ảnh ra tại u lấy từ u + d). Toạ độ lưới: x sang phải, y hướng LÊN (GL).
-export const AUTO_KEYS = ['jaw', 'chin', 'eyeBig', 'nose', 'smile', 'mouthW', 'lipT', 'lipU', 'lipD'];
+export const AUTO_KEYS = ['jaw', 'faceTop', 'contSm', 'chin', 'eyeBig', 'nose', 'smile', 'mouthW', 'lipT', 'lipU', 'lipD'];
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // đường hàm từ tai tới gần cằm, kèm hệ số kéo vào (lớn nhất ở góc hàm, nhỏ dần về tai và cằm)
 const JAW_R = [[234, 0.0], [93, 0.3], [132, 0.65], [58, 1.0], [172, 1.0], [136, 0.85], [150, 0.6], [149, 0.4], [176, 0.22], [148, 0.1]];
 const JAW_L = [[454, 0.0], [323, 0.3], [361, 0.65], [288, 1.0], [397, 1.0], [365, 0.85], [379, 0.6], [378, 0.4], [400, 0.22], [377, 0.1]];
+
+// nửa TRÊN mặt (thái dương, gò má, tới sát trán): hệ số kéo vào, lớn nhất ở gò má
+const TOP_R = [[109, 0.2], [67, 0.5], [103, 0.75], [54, 0.95], [21, 1.0], [162, 1.0], [127, 1.0], [234, 0.8], [93, 0.5], [132, 0.22], [58, 0.07]];
+const TOP_L = [[338, 0.2], [297, 0.5], [332, 0.75], [284, 0.95], [251, 1.0], [389, 1.0], [356, 1.0], [454, 0.8], [323, 0.5], [361, 0.22], [288, 0.07]];
+// viền mặt khép kín (theo thứ tự) + hệ số "được làm mượt": trán 0 (tóc), thái dương nhẹ, gò má → cằm đầy đủ
+const OVAL = [[10, 0], [338, 0], [297, 0.15], [332, 0.4], [284, 0.7], [251, 0.9], [389, 1], [356, 1], [454, 1], [323, 1], [361, 1], [288, 1], [397, 1], [365, 1], [379, 1], [378, 1], [400, 1], [377, 1], [152, 1], [148, 1], [176, 1], [149, 1], [150, 1], [136, 1], [172, 1], [58, 1], [132, 1], [93, 1], [234, 1], [127, 1], [162, 1], [21, 0.9], [54, 0.7], [103, 0.4], [67, 0.15], [109, 0]];
 
 export function buildAuto(faces, p, gw, gh, cw, ch, out) {
   out.fill(0);
@@ -310,6 +316,30 @@ export function buildAuto(faces, p, gw, gh, cw, ch, out) {
       shepard(hs, 0.12 * S, (qx, qy) => {
         let d = 1e9; for (const c of core) d = Math.min(d, Math.hypot(qx - c[0], qy - c[1]));
         return sstep(0.07 * S, 0.16 * S, d) * sstep(eyeT, eyeT + 0.16 * Fh, along(qx, qy));
+      });
+    }
+    if (p.faceTop) { // Thon nửa TRÊN mặt (thái dương → gò má), thanh riêng cho cân với Thon mặt (nửa dưới): kéo viền vào phía trục giữa. Cổng: tránh mắt, chân mày; chỉ từ trán xuống quá mắt một chút
+      const A = 0.08 * S * p.faceTop, hs = [];
+      for (const [list, vis] of [[TOP_R, visR], [TOP_L, visL]]) for (const [i, k] of list) { const [dx, dy] = inward(i); hs.push([P[i][0], P[i][1], dx * A * k * vis, dy * A * k * vis]); }
+      for (const i of [172, 136, 150, 149, 176, 148, 152, 400, 377, 378, 379, 365, 397]) hs.push([P[i][0], P[i][1], 0, 0]); // neo đứng yên ở hàm dưới: hết cục ở chỗ nối với nửa dưới
+      const core = [33, 133, 362, 263, 159, 386, 145, 374, 168, 107, 336, 105, 334].map((i) => P[i]);
+      shepard(hs, 0.16 * S, (qx, qy) => {
+        let d = 1e9; for (const c of core) d = Math.min(d, Math.hypot(qx - c[0], qy - c[1]));
+        return sstep(0.06 * S, 0.14 * S, d) * (1 - sstep(eyeT + 0.2 * Fh, eyeT + 0.7 * Fh, along(qx, qy)));
+      });
+    }
+    if (p.contSm) { // làm mềm đường viền mặt: kéo từng điểm viền về đường cong trơn (gọt chỗ gấp khúc, góc cạnh, gồ ghề), không đổi độ rộng mặt nhiều
+      const n = OVAL.length; let Q = OVAL.map(([i]) => [P[i][0], P[i][1]]);
+      for (let it = 0; it < 12; it++) Q = Q.map((_, j) => [0.25 * Q[(j + n - 1) % n][0] + 0.5 * Q[j][0] + 0.25 * Q[(j + 1) % n][0], 0.25 * Q[(j + n - 1) % n][1] + 0.5 * Q[j][1] + 0.25 * Q[(j + 1) % n][1]]);
+      const hs = [], cap = 0.06 * S;
+      OVAL.forEach(([i, k], j) => {
+        if (!k) return; const side = dist(P[i], P[234]) < dist(P[i], P[454]) ? visR : visL; let vx = (Q[j][0] - P[i][0]) * p.contSm * 4, vy = (Q[j][1] - P[i][1]) * p.contSm * 4; const m = Math.hypot(vx, vy); if (m > cap) { vx *= cap / m; vy *= cap / m; }
+        hs.push([P[i][0], P[i][1], vx * k * side, vy * k * side]);
+      });
+      const core = [61, 291, 17, 0, 13, 14, 1, 129, 358, 33, 133, 362, 263, 159, 386, 145, 374].map((i) => P[i]);
+      shepard(hs, 0.07 * S, (qx, qy) => {
+        let d = 1e9; for (const c of core) d = Math.min(d, Math.hypot(qx - c[0], qy - c[1]));
+        return sstep(0.08 * S, 0.17 * S, d);
       });
     }
     if (p.chin) { // Cằm V-line: + = gọt hàm dưới thành chữ V (mỗi điểm hàm kéo về đường thẳng góc hàm → đỉnh cằm), cằm thon nhẹ, GIỮ độ dài cằm · − = hàm tròn đầy hơn
