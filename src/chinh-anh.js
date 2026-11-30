@@ -487,7 +487,7 @@ const Brush = (() => {
   return api;
 })();
 // Trang điểm: mỗi phần (Môi, Răng, Mắt, Chân mày, Má hồng) là một thẻ đóng/mở — chỉ mở một thẻ một lúc, vào lần đầu mở sẵn Môi
-const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'] }; // phần → vùng cọ
+const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'], fshape: [], feyenose: [], fmouth: [] }; // phần → vùng cọ (thẻ khuôn mặt không có cọ → rỗng)
 const mkSecs = [...panel.querySelectorAll('.ce-group[data-g="makeup"] .ce-sec[data-sec], .ce-group[data-g="skin"] .ce-sec[data-sec], .ce-group[data-g="face"] .ce-sec[data-sec]')];
 const isFirst = (sec) => sec.closest('.ce-group').querySelector('.ce-sec[data-sec]') === sec; // thẻ đầu mỗi nhóm mở sẵn
 function soloOpen(sec) { // mở thẻ này, đóng các thẻ khác CÙNG nhóm
@@ -557,6 +557,7 @@ function buildSkin(sec) { // thẻ Làn da: các thanh da + nút xem vùng da + 
 mkSecs.forEach((sec, k) => {
   if (sec.dataset.sec === 'skin') { buildSkin(sec); return; }
   if (sec.dataset.sec === 'contour') { buildContour(sec); return; }
+  if (!MKSEC[sec.dataset.sec].length) { mkHead(sec); return; } // thẻ thanh trượt thuần (Dáng mặt, Mắt & mũi, Miệng & môi): chỉ gập/mở
   const t = sec.querySelector('.ce-sec__t'), body = document.createElement('div'); body.className = 'ce-sec__body';
   while (t.nextSibling) body.append(t.nextSibling);
   const h = document.createElement('button'); h.type = 'button'; h.className = 'ce-sec__h'; h.setAttribute('aria-expanded', String(isFirst(sec)));
@@ -593,7 +594,7 @@ mkReady = true;
 function markSecs() {
   const strokes = ed?.mkStrokes || [];
   mkSecs.forEach((sec) => {
-    const ed1 = [...sec.querySelectorAll('input[data-k]')].some((x) => Math.abs(+x.value - zeroOf(x)) > 1e-6) || strokes.some((st) => MKSEC[sec.dataset.sec].includes(st[0]));
+    const ed1 = [...sec.querySelectorAll('input[data-k], input[data-f]')].some((x) => Math.abs(+x.value - zeroOf(x)) > 1e-6) || strokes.some((st) => MKSEC[sec.dataset.sec].includes(st[0]));
     sec.classList.toggle('is-edited', ed1);
   });
 }
@@ -813,13 +814,13 @@ function autoLight() {
       let ti = 0;
       if (ne && Math.abs(labGain(ne, wbGain(0, 0))[1]) > 3) { let bc = Infinity; for (let q = -0.6; q <= 0.601; q += 0.04) { const c = Math.max(0, Math.abs(labGain(ne, wbGain(0, q))[1]) - 1.5) + 0.4 * Math.abs(q); if (c < bc) { bc = c; ti = q; } } } // chỉ nhìn trục xanh lá–hồng (a*) của điểm xám; ấm–lạnh để nhiệt màu lo
       let bt = null;
-      for (let t = -0.5; t <= 0.501; t += 0.02) {
-        const g = wbGain(t, ti), cost = skinCost(labGain(sk.lin, g)) + (ne ? neutCost(labGain(ne, g)) : 0) + 1.5 * Math.abs(t);
+      for (let t = -0.3; t <= 0.301; t += 0.02) { // giới hạn ±0,3 và phạt độ lệch mạnh: da hồng nhạt/trang điểm hồng không bị đẩy tới mức ngả vàng
+        const g = wbGain(t, ti), cost = skinCost(labGain(sk.lin, g)) + (ne ? neutCost(labGain(ne, g)) : 0) + 4 * Math.abs(t);
         if (!bt || cost < bt.cost) bt = { cost, t };
       }
       {
-        set.temp = +bt.t.toFixed(2); set.tint = +ti.toFixed(2);
-        const C = Math.hypot(...labGain(sk.lin, wbGain(bt.t, ti)).slice(1)); // độ đậm màu da sau cân màu: nhạt quá → tăng bão hoà, gắt quá → giảm
+        set.temp = +(bt.t * 0.6).toFixed(2); set.tint = +(ti * 0.8).toFixed(2); // chỉ cân ~60% độ lệch đo được: giữ không khí ấm/lạnh chủ ý, không đẩy ảnh sang ngả vàng
+        const C = Math.hypot(...labGain(sk.lin, wbGain(set.temp, set.tint)).slice(1)); // độ đậm màu da sau cân màu: nhạt quá → tăng bão hoà, gắt quá → giảm
         set.sat = C < 17 ? +Math.min(0.9, (Math.min(2.1, 17 / Math.max(C, 6)) - 1) * 0.95).toFixed(2) : C > 31 ? +Math.max(-0.25, 30 / C - 1).toFixed(2) : 0;
       }
     }

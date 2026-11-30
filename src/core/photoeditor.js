@@ -57,9 +57,9 @@ void main(){
 
 const FS_MAIN = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs, texR; uniform float useSm, useD, useMk, dbg; uniform vec3 lipColor, uRef;
 uniform float exposure, contrast, highlights, shadows, temp, tint, sat, vib, sharp, skin, glow, keep, even, redu, warm, skinR, lips, teeth, blush, lid, brow, eyes;
-uniform float lipL, lipSoft, clarity, dehaze, vignette, grain, grainSize, bloom, bloomR, bloomT, bloomA; uniform vec2 lipR; uniform vec3 bloomColor;
+uniform float lipL, lipSoft, clarity, dehaze, vignette, vigSoft, vigRound, grain, grainSize, bloom, bloomR, bloomT, bloomA; uniform vec2 lipR; uniform vec3 bloomColor;
 #ifdef HAS_BL
-uniform sampler2D bl;
+uniform sampler2D bl, cb;
 #endif
 
 uniform float mids, teethB, teethSoft, eyeSoft, browSoft, blushSoft; uniform vec3 blushColor;
@@ -153,9 +153,20 @@ float skinMask(vec3 c, vec4 mb){
   float mf = mb.a * (1. - smoothstep(r0 * 2.4, r1 * 2.4, d)) * lg;
   return max(mc, mf) * (1. - mb.b);
 }
+// lấy mẫu Catmull-Rom (5 lần đọc): giữ nét khi ảnh bị kéo/phình (nội suy tuyến tính làm mờ đúng chỗ biến dạng)
+vec3 crm(vec2 u){
+  vec2 sz = 1. / px, p = u * sz, tc = floor(p - .5) + .5, f = p - tc, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = f2 - .5 * (f3 + f), w1 = 1.5 * f3 - 2.5 * f2 + 1., w3 = .5 * (f3 - f2), w2 = 1. - w0 - w1 - w3, w12 = w1 + w2;
+  vec2 t0 = (tc - 1.) / sz, t3 = (tc + 2.) / sz, t12 = (tc + w2 / w12) / sz;
+  vec3 r = texture2D(tex, vec2(t12.x, t0.y)).rgb * (w12.x * w0.y) + texture2D(tex, vec2(t0.x, t12.y)).rgb * (w0.x * w12.y) + texture2D(tex, t12).rgb * (w12.x * w12.y)
+         + texture2D(tex, vec2(t3.x, t12.y)).rgb * (w3.x * w12.y) + texture2D(tex, vec2(t12.x, t3.y)).rgb * (w12.x * w3.y);
+  return max(r / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.);
+}
 void main(){
-  vec2 uv = useD > .5 ? warp(vuv) : vuv;               // điểm ảnh gốc cần lấy (đã tính biến dạng)
-  vec3 c = texture2D(tex, uv).rgb;
+  vec2 uv = useD > .5 ? warp(vuv) : vuv;
+  float mag = 0.; // vùng bị phóng to (mắt to…): ảnh gốc bị kéo giãn → bù thêm làm nét
+  if (useD > .5) { vec2 a = (warp(vuv + vec2(px.x * 4., 0.)) - uv) / (px.x * 4.), b = (warp(vuv + vec2(0., px.y * 4.)) - uv) / (px.y * 4.); mag = clamp((1. - sqrt(abs(a.x * b.y - a.y * b.x))) * 5., 0., 1.); }               // điểm ảnh gốc cần lấy (đã tính biến dạng)
+  vec3 c = useD > .5 ? crm(uv) : texture2D(tex, uv).rgb;
   if (denoise > 0.) { // Khử noise: trung bình giữ cạnh 12 điểm quanh; nhiễu màu (lốm đốm xanh đỏ) khử mạnh hơn nhiễu sáng để ảnh không bị bệt
     vec3 acc = c; float ws = 1., sg = .03 + .07 * denoise, rr = 1. + denoise * 2.2;
     for (int i = 0; i < 12; i++) { float a = float(i) * .5236; vec2 o = vec2(cos(a), sin(a)) * rr * (mod(float(i), 2.) < .5 ? 1. : .55);
@@ -167,13 +178,23 @@ void main(){
   float m = 0.;
   if (useSm > .5) m = skinMask(texture2D(sm, uv).rgb, mbv);
   if (dbg > .5) { gl_FragColor = vec4(vec3(m), 1.); return; }
-  if (sharp > 0.) { // làm nét: cộng phần chênh giữa điểm ảnh và 4 điểm xung quanh (ít hơn trên da)
-    // làm nét theo độ phân giải (ảnh càng lớn bán kính càng lớn, ~1px ở ảnh 1600 → 2,5px ở ảnh 4000), 8 điểm; mắt, mi, chân mày, môi nét thêm
-    float rs = max(1., .6 / (px.y * 1600.)); vec3 b = vec3(0.);
-    for (int i = 0; i < 8; i++) { float a = float(i) * .7853982; vec2 o = vec2(cos(a), sin(a)) * px; b += texture2D(tex, uv + o * rs).rgb + texture2D(tex, uv + o * rs * .5).rgb; } b *= .5; // 2 vòng → nhân làm nét mượt, sợi mảnh không bị chấm chấm
-    float lw = smoothstep(.02, .14, luma(c)) * (1. - smoothstep(.9, 1., luma(c)));         // không làm nét chỗ đen kịt / cháy trắng (tránh viền)
-    vec3 dd = c - b / 8.; dd /= 1. + length(dd) * 7.;                                      // nén biên độ: cạnh mạnh (tóc, mi) không bị gai/viền trắng, chi tiết nhỏ vẫn rõ
-    c += dd * sharp * 1.9 * lw * (1. - m * min(1., skin * 1.6) * .85 + mbv.b * .6);
+  float shp = sharp + mag * .5;
+  if (shp > 0.) { // Làm nét kiểu unsharp-mask chuyên nghiệp: chỉ trên độ sáng (không viền màu), Gaussian thật 3 vòng, cổng nhiễu (không khuếch đại hạt), nén cạnh mạnh, chặn quá đà theo min/max lân cận (không quầng sáng)
+    float rs = max(1., .6 / (px.y * 1600.)), y0 = luma(useD > .5 ? crm(uv) : texture2D(tex, uv).rgb), ys = y0, wsum = 1., mn = y0, mx = y0;
+    for (int j = 0; j < 3; j++) {
+      float rr = (j == 0 ? .6 : (j == 1 ? 1.2 : 2.1)) * rs, wr = exp(-.5 * rr * rr / (rs * rs * .8));
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * .7853982 + float(j) * .3927; float q = luma(texture2D(tex, uv + vec2(cos(a), sin(a)) * px * rr).rgb);
+        ys += q * wr; wsum += wr; mn = min(mn, q); mx = max(mx, q);
+      }
+    }
+    float d = y0 - ys / wsum, ad = abs(d);
+    float lw = smoothstep(.02, .16, y0) * (1. - smoothstep(.88, 1., y0));                  // không làm nét chỗ đen kịt / cháy trắng
+    d *= mix(.3, 1., smoothstep(.002, .03, ad));                                           // cổng nhiễu: chênh lệch rất nhỏ (hạt) chỉ nét nhẹ
+    d /= 1. + ad * 4.5;                                                                    // nén cạnh mạnh (tóc, mi, viền) → không gai
+    float k = shp * 2.2 * lw * (1. - m * min(1., skin * 1.6) * .85 + mbv.b * .6);
+    float yn = clamp(y0 + d * k, mn - .02, mx + .02);                                      // không vượt quá sáng nhất/tối nhất xung quanh → hết quầng
+    c += yn - y0;
   }
   if (useSm > .5) {
     vec3 S = texture2D(sm, uv).rgb;                                         // da đã làm mịn (cỡ vừa)
@@ -255,11 +276,15 @@ void main(){
   c = mix(vec3(luma(c)), c, 1. + sat * (sat > 0. ? 1. - .55 * smoothstep(.25, .8, sp) : 1.)); // bão hoà: màu đã đậm thì tăng ít → không bị gắt, bết màu
   if (useMix > .5) c = mixer(clamp(c, 0., 1.));                     // trộn màu từng dải
   if (useGrade > .5) c = grade(clamp(c, 0., 1.));                   // phối màu 3 vùng
-  if (clarity != 0.) { // Rõ nét (Clarity): tăng/giảm tương phản chi tiết vừa, chủ yếu ở vùng trung tính (không cháy vùng sáng, không bết vùng tối)
-    vec2 r = px * max(4., 1.6 / max(px.x, px.y) / 400.); float b = 0.;
-    for (int i = 0; i < 8; i++) { float t = float(i) * .7854; b += dot(texture2D(tex, uv + vec2(cos(t), sin(t)) * r).rgb, vec3(.299, .587, .114)); }
-    float lc = dot(c, vec3(.299, .587, .114)), d = dot(texture2D(tex, uv).rgb, vec3(.299, .587, .114)) - b / 8.;
-    c += d * clarity * 1.1 * (1. - abs(lc * 2. - 1.) * .7);
+  if (clarity != 0.) { // Rõ nét: nền = bản làm mờ Gaussian nhiều cấp (mịn, không răng cưa). + : tăng tương phản chi tiết vừa (nén cạnh mạnh, ưu tiên vùng trung tính) · − : mờ mềm như Gaussian blur
+#ifdef HAS_BL
+    vec3 lo = useD > .5 ? crm(uv) : texture2D(tex, uv).rgb, Bc = texture2D(cb, uv).rgb;
+    if (clarity > 0.) {
+      float d = dot(lo - Bc, vec3(.299, .587, .114)); d /= 1. + abs(d) * 4.;
+      float lc = luma(c), wt = smoothstep(.04, .4, lc) * (1. - smoothstep(.72, 1., lc)) * (1. - .55 * m * min(1., skin * 2.)); // chỉ vùng trung tính; ít hơn trên da; không ép đen bóng tối / không cháy vùng sáng
+      c += d * clarity * 1.15 * wt;
+    } else c += (Bc - lo) * (-clarity) * .8;
+#endif
   }
   if (dehaze != 0.) { // Khử mờ: + kéo lớp sương mù (đen sâu hơn, màu đậm hơn) · − thêm sương mờ ảo
     if (dehaze > 0.) { c = (c - .07 * dehaze) / (1. - .09 * dehaze); c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1. + .22 * dehaze); }
@@ -275,9 +300,13 @@ void main(){
     c = mix(c, c + (B - c) * .5, bloom * (1. - bloomT) * .22); // ngưỡng thấp: thêm màn sương mơ nhẹ
   }
 #endif
-  if (vignette != 0.) { // Viền tối (−: viền sáng) quanh khung, theo tỉ lệ ảnh
-    vec2 q = (ouv - .5) * vec2(1., crop.w * px.x / (crop.z * px.y)); float v = smoothstep(.25, .85, length(q) * 1.25);
-    c *= 1. - vignette * .62 * v;
+  if (vignette != 0.) { // Viền tối (−: viền sáng): độ toả (vigSoft) · độ bo (vigRound: 0 = vuông góc, 0,5 = bầu dục theo khung, 1 = tròn). Rìa smootherstep (không lộ vòng), có dither
+    float asp = crop.w * px.x / (crop.z * px.y), rd = vigRound, nn = mix(7., 2., smoothstep(0., .5, rd));
+    vec2 q = abs((ouv - .5) * 2.); q.y *= mix(1., 1. / asp, smoothstep(.5, 1., rd));
+    float dd = pow(pow(max(q.x, 1e-4), nn) + pow(max(q.y, 1e-4), nn), 1. / nn) / pow(2., 1. / nn), wd = .3 + .9 * vigSoft;
+    float t = clamp((dd - (.7 - wd * .5)) / wd, 0., 1.), v = t * t * t * (t * (t * 6. - 15.) + 10.);
+    if (vignette > 0.) c *= 1. - vignette * .6 * v; else c = 1. - (1. - c) * (1. + vignette * .75 * v);
+    c += (gh(gl_FragCoord.xy) - .5) / 255. * v;
   }
   if (grain > 0.) { // Hạt phim: hạt mịn 1 lớp gắn vào điểm ảnh gốc (không có hạt tụ → không bẩn ảnh), yếu ở bóng tối và vùng cháy sáng, chỉ chút hạt màu
     vec2 gp = vuv / px / (1. + grainSize * 2.4);
@@ -297,7 +326,7 @@ export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, t
   skinDet: 0, sculpt: 0, sculptSoft: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
   lipTone: 0, blushTone: 0, browTone: 0, lidTone: 0, // Đậm nhạt màu son · má · chân mày · phấn mắt
   mids: 0, teethB: 0, teethSoft: 0.3, eyeSoft: 0.3, browSoft: 0.3, blushSoft: 0.5, // vùng trung tính · răng sáng · các thanh Độ toả
-  lipSoft: 0.3, clarity: 0, dehaze: 0, vignette: 0, grain: 0, grainSize: 0.3, bloom: 0, bloomR: 0.5, bloomT: 0.5, // + Glow bông: độ mạnh · độ lan · ngưỡng vùng sáng
+  lipSoft: 0.3, clarity: 0, dehaze: 0, vignette: 0, vigSoft: 0.5, vigRound: 0.5, grain: 0, grainSize: 0.3, bloom: 0, bloomR: 0.5, bloomT: 0.5, // + Glow bông: độ mạnh · độ lan · ngưỡng vùng sáng
    // Độ toả son · Chi tiết
   gShX: 0, gShY: 0, gShL: 0, gMiX: 0, gMiY: 0, gMiL: 0, gHiX: 0, gHiY: 0, gHiL: 0, gBal: 0, // Phối màu
   ...Object.fromEntries(['h', 's', 'l'].flatMap((t) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [t + i, 0]))) }; // Trộn màu: h = sắc độ, s = bão hoà, l = độ sáng của 8 dải
@@ -321,8 +350,8 @@ export function createEditor(canvas) {
     const U = {}; names.forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     return { prog, U };
   };
-  const canBloom = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 9; // glow cần 9 bộ texture; máy nào chỉ có 8 thì bỏ glow, các chức năng khác vẫn chạy
-  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'bl', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
+  const canBloom = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 10; // glow + rõ nét cần 10 bộ texture; máy nào chỉ có 8 thì bỏ glow, các chức năng khác vẫn chạy
+  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'bl', 'cb', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
   const blur = make(FS_BL, ['tex', 'dir', 'thr', 'sig', 'mode']);
   const blUp = make(FS_BLU, ['a', 'b', 'bsz', 'wa', 'wb']);
   const smooth = make(FS_SMOOTH, ['tex', 'px', 'rad', 'sig']);
@@ -355,6 +384,7 @@ export function createEditor(canvas) {
   // cọ sửa vùng trang điểm: mặt nạ gốc (máy dựng) + bản đang dùng (gốc + các nét cọ) — vẽ lại từ gốc khi Hoàn tác
   let mkSnap = null, mkBase = null, mkCur = null, mkW = 0, mkH = 0, mkStrokes = [], mkStroke = null, mkViewCh = null;
   const MKCH = { lip: [0, 0], teeth: [0, 1], sclera: [0, 2], brow: [0, 3], blush: [1, 0], lid: [1, 1], hi: [2, 0], sh: [2, 1], hs: [2, 0] }; // hi/sh = cọ ĐÁNH SÁNG / ĐÁNH TỐI sửa thẳng vào khối tự động (mC.R = vùng bắt sáng, mC.G = vùng tối) → cùng độ toả, cùng cách áp · hs = xoá cả hai // [mặt nạ A/B, kênh]
+  let clKey = '', clSig = '', clLv = [], clOut = null; // Rõ nét: kim tự tháp làm mờ cả ảnh (không lọc ngưỡng)
   let blKey = '', blSig = '', blLv = [], blOut = null, bloomColor = [1, 0.85, 0.66], bloomA = 0.7; // Glow bông: khoá để làm lại khi đổi độ lan / ảnh đổi · màu glow · mức nhuộm màu
   let loaded = false, raf = 0, smKey = -1, smDone3 = false, dbgMask = false;
 
@@ -440,6 +470,28 @@ export function createEditor(canvas) {
     blOut = blLv[0].B; blKey = p.bloomR + '|' + p.bloomT;
   };
 
+  const runClar = (p, w, h) => { // cùng cách làm với Glow nhưng không lọc sáng: nền mờ = tổng các cấp Gaussian quanh cỡ đã chọn (+ : cỡ ~2–4% cạnh dài, − : nhỏ hơn cho mờ mịn)
+    const ds0 = Math.max(2, Math.round(Math.max(w, h) / 1024)), sizes = []; let cw = Math.ceil(w / ds0), ch = Math.ceil(h / ds0);
+    while (sizes.length < 7 && Math.min(cw, ch) >= 6) { sizes.push([cw, ch]); cw = Math.ceil(cw / 2); ch = Math.ceil(ch / 2); }
+    const key = sizes.map((z) => z.join('x')).join(',');
+    if (key !== clSig) {
+      for (const l of clLv) { gl.deleteTexture(l.A); gl.deleteTexture(l.B); }
+      clLv = sizes.map(([W, H]) => { const A = mkTex(), B = mkTex(); for (const t of [A, B]) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); } return { A, B, W, H }; }); clSig = key;
+    }
+    const L = clLv.length, SG = 1.6;
+    for (let l = 0; l < L; l++) {
+      const c = clLv[l], q = clLv[l - 1];
+      if (l === 0) blPass(tex, c.A, c.W, c.H, 1 / w, 1 / h, 1, 0, ds0 / 4, 0); else blPass(q.A, c.A, c.W, c.H, 1 / q.W, 1 / q.H, 1, 0, 0.5, 0);
+      blPass(c.A, c.B, c.W, c.H, 1 / c.W, 0, 0, SG, 0, 0); blPass(c.B, c.A, c.W, c.H, 0, 1 / c.H, 0, SG, 0, 0);
+    }
+    const ctr = Math.min(L - 1, p.clarity > 0 ? 3.2 : 0.4), wt = clLv.map((_, l) => Math.exp(-((l - ctr) ** 2) / (2 * 0.7 * 0.7)) + 0.005), ws = wt.reduce((a, b) => a + b, 0);
+    for (let l = L - 1; l >= 0; l--) {
+      const c = clLv[l], n = clLv[l + 1], wl = wt[l] / ws;
+      if (n) upPass(c.A, n.B, c.B, c.W, c.H, n.W, n.H, wl, 1); else upPass(c.A, c.A, c.B, c.W, c.H, 1, 1, wl, 0);
+    }
+    clOut = clLv[0].B; clKey = p.clarity > 0 ? 'p' : 'n';
+  };
+
   const draw = (original = false) => {
     if (!loaded) return;
     const p = original ? DEFAULTS : params;
@@ -455,6 +507,7 @@ export function createEditor(canvas) {
     if (((needSm && p.even > 0) || local) && !smDone3) { runSmooth(sm3Tex, COARSE.rad, COARSE.sig, w, h); smDone3 = true; } // cỡ lớn: chỉ cần 1 lần cho mỗi ảnh
     const useBl = canBloom && !original && p.bloom > 0;
     if (useBl && blKey !== p.bloomR + '|' + p.bloomT) runBloom(p, w, h);
+    if (canBloom && !original && p.clarity !== 0 && clKey !== (p.clarity > 0 ? 'p' : 'n')) runClar(p, w, h);
     if (dirtyD) uploadD();
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(main.prog);
@@ -467,7 +520,7 @@ export function createEditor(canvas) {
     gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, mCTex);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, lutTex);
     gl.uniform1i(main.U.mC, 6); gl.uniform1i(main.U.lut, 7);
-    if (canBloom) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, blOut || tex); gl.uniform1i(main.U.bl, 8); gl.activeTexture(gl.TEXTURE0); }
+    if (canBloom) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, blOut || tex); gl.uniform1i(main.U.bl, 8); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, clOut || tex); gl.uniform1i(main.U.cb, 9); gl.activeTexture(gl.TEXTURE0); }
     gl.uniform3f(main.U.bloomColor, bloomColor[0], bloomColor[1], bloomColor[2]); gl.uniform1f(main.U.bloomA, bloomA);
     const cr = crop || [0, 0, 1, 1]; gl.uniform4f(main.U.crop, cr[0], 1 - cr[1] - cr[3], cr[2], cr[3]); // vùng cắt đổi sang uv GL (y hướng lên)
     gl.uniform1f(main.U.useCurve, !original && useCurve ? 1 : 0);
@@ -514,7 +567,7 @@ export function createEditor(canvas) {
       srcCanvas = src; faces = []; hasMasks = false; hasAuto = false; autoP = {}; skinRef = [0, 0, 0];
       for (const [u, t] of [[gl.TEXTURE4, mBTex], [gl.TEXTURE6, mCTex]]) { gl.activeTexture(u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } // xoá mặt nạ ảnh cũ
       mkBase = mkCur = null; mkStrokes = []; mkViewCh = null;
-      smKey = -1; smDone3 = false; blKey = '';
+      smKey = -1; smDone3 = false; blKey = ''; clKey = '';
       const cell = Math.max(2, Math.round(Math.max(w, h) / 512)); // ô vuông ~2–8px
       gw = Math.max(2, Math.ceil(w / cell)); gh = Math.max(2, Math.ceil(h / cell));
       grid = new Float32Array(gw * gh * 2); auto = new Float32Array(gw * gh * 2); hasWarp = false; gridSnap = null; uploadD();
@@ -548,7 +601,7 @@ export function createEditor(canvas) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, sh - y0 - h, gl.RGBA, gl.UNSIGNED_BYTE, sub); // ảnh lật dọc trên GPU → đổi toạ độ y
-      smKey = -1; smDone3 = false; blKey = ''; schedule(); // ảnh đổi → làm mịn lại
+      smKey = -1; smDone3 = false; blKey = ''; clKey = ''; schedule(); // ảnh đổi → làm mịn lại
     },
     get source() { return srcCanvas; }, // ảnh đã nạp (canvas 2D) — đưa cho bộ nhận diện khuôn mặt và khung so sánh
     get faceCount() { return faces.length; },
@@ -572,7 +625,7 @@ export function createEditor(canvas) {
         const ref = fx.sampleSkin(srcCanvas, list); // màu da mẫu (Cb, Cr) trên má và trán
         skinRef = ref ? [ref[0], ref[1], 1] : [0, 0, 0];
       }
-      smKey = -1; blKey = '';
+      smKey = -1; blKey = ''; clKey = '';
       this.setAuto({});
     },
     // thanh khuôn mặt tự động: { jaw, chin, eyeBig, nose, smile } ∈ [-1, 1]

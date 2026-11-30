@@ -250,7 +250,7 @@ export function sampleSkin(canvas, faces) {
 // Mỗi thanh = vài "điểm kéo" bám theo điểm khuôn mặt thật (hàm, cằm, khoé miệng, cánh mũi). Trường dịch chuyển là TRUNG BÌNH CÓ TRỌNG SỐ (Shepard) của các điểm kéo
 // (không cộng dồn) nên mịn, không gồ ghề, và mức kéo tối đa đúng bằng mức đã định. Có "cổng" để không động tới mắt, mũi, miệng khi thon hàm.
 // out: Float32Array(gw*gh*2) theo quy ước của photoeditor (ảnh ra tại u lấy từ u + d). Toạ độ lưới: x sang phải, y hướng LÊN (GL).
-export const AUTO_KEYS = ['jaw', 'chin', 'eyeBig', 'nose', 'smile'];
+export const AUTO_KEYS = ['jaw', 'chin', 'eyeBig', 'nose', 'smile', 'mouthW', 'lipT', 'lipU', 'lipD'];
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -335,6 +335,28 @@ export function buildAuto(faces, p, gw, gh, cw, ch, out) {
       const s = p.nose, hs = [129, 358].map((i) => { const [dx, dy] = inward(i); return [P[i][0], P[i][1], dx * 0.03 * S * s, dy * 0.03 * S * s]; });
       shepard(hs, 0.05 * S);
       radial(P[1][0], P[1][1], 0.09 * S, 0.15 * s);
+    }
+    if (p.mouthW) { // miệng rộng / nhỏ: co giãn các điểm viền môi theo đường ngang miệng (khoé miệng đi xa nhất, giữa môi đứng yên)
+      let ex = P[291][0] - P[61][0], ey = P[291][1] - P[61][1]; const el = Math.hypot(ex, ey) || 1; ex /= el; ey /= el;
+      const mx = (P[61][0] + P[291][0]) / 2, my = (P[61][1] + P[291][1]) / 2, vis = Math.min(visR, visL) * 0.5 + 0.5, hs = [];
+      for (const i of [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 146, 91, 181, 84, 17, 314, 405, 321, 375, 78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 95, 88, 178, 87, 14, 317, 402, 318, 324]) {
+        const t = (P[i][0] - mx) * ex + (P[i][1] - my) * ey, k = t * 0.3 * p.mouthW * vis; hs.push([P[i][0], P[i][1], ex * k, ey * k]);
+      }
+      for (const i of [2, 152]) hs.push([P[i][0], P[i][1], 0, 0]);
+      shepard(hs, 0.055 * S);
+    }
+    if (p.lipT || p.lipU || p.lipD) { // độ dày môi: môi trên dịch lên / môi dưới dịch xuống (đường môi trong và khoé miệng đứng yên) → môi dày hoặc mỏng
+      const su = Math.max(-1, Math.min(1, (p.lipT || 0) + (p.lipU || 0))), sd = Math.max(-1, Math.min(1, (p.lipT || 0) + (p.lipD || 0)));
+      if (su) {
+        const hs = [[0, 1], [37, 0.9], [267, 0.9], [39, 0.7], [269, 0.7], [40, 0.45], [270, 0.45], [185, 0.2], [409, 0.2]].map(([i, w]) => [P[i][0], P[i][1], -ux * 0.03 * S * su * w, -uy * 0.03 * S * su * w]);
+        for (const i of [13, 82, 312, 61, 291, 2]) hs.push([P[i][0], P[i][1], 0, 0]);
+        shepard(hs, 0.04 * S);
+      }
+      if (sd) {
+        const hs = [[17, 1], [84, 0.9], [314, 0.9], [181, 0.75], [405, 0.75], [91, 0.5], [321, 0.5], [146, 0.2], [375, 0.2]].map(([i, w]) => [P[i][0], P[i][1], ux * 0.034 * S * sd * w, uy * 0.034 * S * sd * w]);
+        for (const i of [14, 87, 317, 61, 291, 152]) hs.push([P[i][0], P[i][1], 0, 0]);
+        shepard(hs, 0.04 * S);
+      }
     }
     if (p.smile) { // nụ cười: nâng hai khoé miệng (về phía trán) và kéo ra nhẹ
       const s = p.smile, hs = [61, 291].map((i) => { const [dx, dy] = inward(i); return [P[i][0], P[i][1], (-dx * 0.012 - ux * 0.035) * S * s, (-dy * 0.012 - uy * 0.035) * S * s]; });
