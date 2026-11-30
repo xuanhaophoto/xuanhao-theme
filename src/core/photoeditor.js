@@ -62,7 +62,7 @@ uniform float lipL, lipSoft, clarity, dehaze, vignette, vigSoft, vigRound, grain
 uniform sampler2D bl, cb;
 #endif
 
-uniform float mids, teethB, teethSoft, eyeSoft, browSoft, blushSoft; uniform vec3 blushColor;
+uniform float dith, whites, blacks, mids, teethB, teethSoft, eyeSoft, browSoft, blushSoft; uniform vec3 blushColor;
 uniform float lipTone, blushTone, browTone, lidTone; uniform vec3 browColor; // Đậm nhạt từng màu trang điểm · màu chân mày
 uniform float skinDet, sculpt, sculptSoft, sculptHand, sculptHandSoft, sculptLi, sculptDa, handLi, handDa, handOn, denoise, useCurve, mkOn, useLocal, ctView; uniform vec4 mkView; uniform vec2 mkViewB; // chi tiết da · khối sáng tối · khử noise · đường cong · xem vùng cọ
 uniform float useGrade, gShX, gShY, gShL, gMiX, gMiY, gMiL, gHiX, gHiY, gHiL, gBal;
@@ -109,6 +109,26 @@ float luma(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 shade(vec3 c, float t) { return t >= 0. ? c * (1. - t * .5) : mix(c, 1. - (1. - c) * .45, -t); }
 float gh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } // hash không dùng sin: cùng kết quả trên mọi máy
 float gv(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(gh(i), gh(i + vec2(1., 0.)), f.x), mix(gh(i + vec2(0., 1.)), gh(i + vec2(1., 1.)), f.x), f.y); }
+// ---- Màu chuẩn như Lightroom/Camera Raw cho ảnh JPG ----
+// sRGB chuẩn (không dùng gamma 2.2 xấp xỉ) · OKLab = không gian màu theo cảm nhận mắt: đổi độ đậm màu mà không lệch sắc, không đổi độ sáng
+vec3 toLin(vec3 c) { c = max(c, 0.); return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+vec3 toSrgb(vec3 l) { l = max(l, 0.); return mix(l * 12.92, 1.055 * pow(l, vec3(1. / 2.4)) - .055, step(.0031308, l)); }
+float cbr(float x) { return sign(x) * pow(abs(x), 1. / 3.); }
+vec3 lin2ok(vec3 c) {
+  float l = cbr(.4122214708 * c.r + .5363325363 * c.g + .0514459929 * c.b), m = cbr(.2119034982 * c.r + .6806995451 * c.g + .1073969566 * c.b), s = cbr(.0883024619 * c.r + .2817188376 * c.g + .6299787005 * c.b);
+  return vec3(.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s); }
+vec3 ok2lin(vec3 o) {
+  float l = o.x + .3963377774 * o.y + .2158037573 * o.z, m = o.x - .1055613458 * o.y - .0638541728 * o.z, s = o.x - .0894841775 * o.y - 1.291485548 * o.z;
+  l = l * l * l; m = m * m * m; s = s * s * s;
+  return vec3(4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s); }
+// đưa màu vượt khung về khung bằng cách GIẢM ĐỘ ĐẬM, giữ độ sáng + sắc (thay cho cắt từng kênh → bệch, lệch sắc, bết)
+vec3 fitL(vec3 c) {
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); if (mx <= 1. && mn >= 0.) return c;
+  float L = clamp(luma(c), 0., 1.), k = 1.;
+  if (mx > 1.) k = min(k, (1. - L) / max(mx - L, 1e-5));
+  if (mn < 0.) k = min(k, L / max(L - mn, 1e-5));
+  return vec3(L) + (c - vec3(L)) * k; }
+
 vec3 shoulder(vec3 c) {
   c = max(c, 0.); float m = max(c.r, max(c.g, c.b));
   if (m <= 1.) return c;                                   // trong khoảng hiển thị: giữ nguyên tuyệt đối (ảnh chưa chỉnh không đổi)
@@ -251,29 +271,56 @@ void main(){
     c = mix(c, mix(c, clamp(shade(bt, blushTone), 0., 1.), .6), clamp(bm, 0., 1.) * blush);
     c = mix(c, shade(c * vec3(.78, .62, .66), lidTone), smx(mB, uv, b, 3.5, eyeSoft * nr).g * lid * .75);                 // phấn mắt
   }
-  vec3 lin = pow(max(c, 0.), vec3(2.2));              // sang ánh sáng tuyến tính để đổi độ sáng đúng như máy ảnh
+  vec3 lin = toLin(c);                                   // sang ánh sáng tuyến tính (sRGB chuẩn) để đổi độ sáng đúng như máy ảnh
   lin *= exp2(exposure);
-  lin *= vec3(1. + temp * .28, 1. - tint * .12, 1. - temp * .28); // nhiệt màu: + ấm (vàng), − lạnh (xanh)
-  lin.rb *= 1. + tint * .06;                                       // sắc: + hồng tím, − xanh lá
-  c = pow(shoulder(lin), vec3(1. / 2.2));            // vai mềm giữ sắc thay cho cắt cứng ở 1
+  vec3 wb = vec3(1. + temp * .28, 1. - tint * .12, 1. - temp * .28); wb.rb *= 1. + tint * .06; // nhiệt màu: + ấm (vàng), − lạnh (xanh) · sắc: + hồng tím, − xanh lá
+  lin *= wb / dot(wb, vec3(.2126, .7152, .0722));        // GIỮ ĐỘ SÁNG khi đổi nhiệt màu (như Lightroom): chỉ đổi màu, không sáng/tối theo
+  { // vai mềm như phim khi kéo sáng: vùng sáng cong dần về trắng thay vì cháy phẳng; Phơi sáng 0 và WB mặc định → không đổi gì
+    float m = max(lin.r, max(lin.g, lin.b)), kn = 1. - .34 * smoothstep(0., 1.6, exposure) - .1 * clamp(length(vec2(temp, tint)), 0., 1.);
+    if (m > kn) { float m2 = kn + (1. - kn) * (1. - exp(-(m - kn) / max(1. - kn, 1e-4))); lin *= m2 / m; lin = mix(lin, vec3(m2), smoothstep(1.3, 4., m) * .75); }
+  }
+  c = toSrgb(lin);
   float l = luma(c);
-  // vùng sáng / trung tính / tối: đổi độ sáng bằng NHÂN theo tỉ lệ → màu giữ nguyên độ đậm (không bệch khi nâng tối, không xỉn khi hạ sáng)
-  float lt = l;
-  if (useLocal > .5) lt = mix(l, clamp(luma(texture2D(sm3, uv).rgb) * exp2(exposure / 2.2), 0., 1.), .75); // nền sáng tối vùng rộng (lọc giữ cạnh) → nâng vùng tối / kéo vùng sáng theo CẢ VÙNG, chi tiết nhỏ giữ nguyên
-  float g = 1. + highlights * .45 * smoothstep(.5, 1., lt) + shadows * .7 * (1. - smoothstep(0., .55, lt));
-  if (mids != 0.) g *= pow(clamp(l, .001, 1.), exp2(-mids * .55)) / max(l, .001) * smoothstep(0., .04, l) + (1. - smoothstep(0., .04, l)); // vùng trung tính: cong gamma, 2 đầu đen/trắng giữ nguyên
-  c *= g;
-  // tương phản trên ĐỘ SÁNG (không kéo từng kênh về xám): vùng sáng nhân theo tỉ lệ, chỗ rất tối cộng đều để khỏi nhiễu màu
-  l = luma(c); float l2 = (l - .5) * (1. + contrast * .85) + .5, wc = smoothstep(.008, .05, l);
-  c = mix(c + (l2 - l), c * (l2 / max(l, .001)), wc);
-  c = shoulder(c);
+  // Vùng sáng · Vùng tối · Màu trắng · Màu đen như Lightroom: đường cong trên LỚP NỀN sáng tối (lọc giữ cạnh), chi tiết nhỏ giữ nguyên theo tỉ lệ
+  // → kéo max vẫn còn lỗ chân lông, sợi tóc; Vùng sáng luôn giữ trắng ở trắng (không đẩy cháy), Màu trắng có vai mềm (không cắt phẳng)
+  // độ sáng 'theo kiểu Lightroom': trộn độ sáng với kênh màu mạnh nhất → màu đậm (nơ đỏ, son) không bị coi là vùng tối mà dìm thành đen
+  float B = mix(l, max(c.r, max(c.g, c.b)), .45);
+  if (useLocal > .5) { vec3 q3 = clamp(toSrgb(toLin(texture2D(sm3, uv).rgb) * exp2(exposure)), 0., 1.); B = mix(B, mix(luma(q3), max(q3.r, max(q3.g, q3.b)), .45), .75); } // chi tiết nhỏ (mắt, mi) đi theo vùng quanh nó như Camera Raw
+  float T = B;
+  // (hệ số chỉnh theo 13 cặp ảnh so với Camera Raw anh Hào chụp 30.11)
+  if (highlights > 0.) T += highlights * .85 * smoothstep(.3, .97, T) * (1. - T);            // vùng sáng +: nâng phần sáng, đỉnh trắng đứng yên (hệ số ≤ 1 → không gập ngược)
+  else T += highlights * .17 * smoothstep(.35, 1., T) * T;                              // vùng sáng −: kéo cả phần gần trắng về (cứu phông, da cháy) như Camera Raw
+  if (shadows > 0.) T += shadows * 1.5 * (1. - smoothstep(0., .55, T)) * (T + .03);    // vùng tối +: nâng tóc/vùng tối thấy chi tiết
+  else T += shadows * .7 * (1. - smoothstep(.08, .5, T)) * T;                          // vùng tối −: tối sâu, điểm đen đứng yên
+  // Màu trắng / Màu đen = dời ĐIỂM TRẮNG / ĐIỂM ĐEN như Levels của Camera Raw (tác động cả dải, mạnh dần về phía đầu), đầu sáng có vai mềm (không cắt phẳng)
+  if (whites > 0.) { T += whites * .55 * T * T; if (T > .8) T = .8 + .2 * (1. - exp(-(T - .8) / .2)); }
+  else T *= 1. + whites * .15 * T;
+  if (blacks > 0.) T += blacks * .16 * (1. - T) * (1. - T);
+  else T *= 1. + blacks * .8 * (1. - T) * (1. - T); // màu đen −: NHÂN (không ép về 0) → con ngươi, tóc tối sâu mà vẫn còn màu + chi tiết
+  T = clamp(T, 0., 1.);
+  if (mids != 0.) T = mix(T, pow(clamp(T, .001, 1.), exp2(-mids * .55)), smoothstep(0., .04, T)); // vùng trung tính: cong gamma, 2 đầu giữ nguyên
+  { float r = T / max(B, .001); vec3 cm = c * r, ca = c + (T - B); // tối đi = nhân (giữ màu) · sáng lên = chủ yếu CỘNG như Camera Raw (tóc nâu nâng lên nâu xám, không ngả cam)
+    c = fitL(r <= 1. ? mix(ca, cm, smoothstep(.01, .06, B)) : mix(ca, cm, .6 * smoothstep(.01, .06, B))); } // nâng: 60% nhân (giữ sắc ấm của con ngươi, tóc nâu) + 40% cộng (không ngả cam)
+  // tương phản = đường cong chữ S trên ĐỘ SÁNG, giữ chặt 2 đầu đen/trắng (như Lightroom): không cháy, không bết; − thì mềm dần chứ không xám phẳng
+  { vec3 q = pow(clamp(c, 0., 1.), vec3(.82)); q = q + contrast * (q * q * (3. - 2. * q) - q); c = pow(max(q, 0.), vec3(1. / .82)); } // điểm tựa ~0,43 như Camera Raw → tăng tương phản thì phần sáng/phông trắng hẳn lên // tương phản = đường cong chữ S trên TỪNG KÊNH màu như Lightroom: tăng thì màu đậm lên, đỏ vẫn đỏ; 2 đầu đen/trắng đứng yên
   if (useCurve > .5) { c = clamp(c, 0., 1.) * (255. / 256.) + .5 / 256.; c = vec3(texture2D(lut, vec2(c.r, .5)).r, texture2D(lut, vec2(c.g, .5)).g, texture2D(lut, vec2(c.b, .5)).b); } // Đường cong (Curve): bảng tra 256 mức cho từng kênh
-  l = luma(c);
-  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
-  float skn = clamp((c.r - c.g) * 5., 0., 1.) * clamp((c.g - c.b) * 5., 0., 1.) * (1. - smoothstep(.3, .55, c.r - c.b)); // màu da người (cam nhạt)
-  c = mix(vec3(l), c, 1. + vib * (1. - (mx - mn)) * (vib > 0. ? 1. - .85 * skn : 1.)); // sống động: tăng màu đang nhạt, da người tăng ít (không đỏ cam)
-  float sp = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-  c = mix(vec3(luma(c)), c, 1. + sat * (sat > 0. ? 1. - .55 * smoothstep(.25, .8, sp) : 1.)); // bão hoà: màu đã đậm thì tăng ít → không bị gắt, bết màu
+  if (sat != 0. || vib != 0.) { // Bão hoà / Sống động trong OKLab: đổi độ đậm, giữ độ sáng + sắc; màu sắp tràn khung được NÉN MỀM (không cắt → không bết, không lệch sắc)
+    c = clamp(c, 0., 1.);
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float skn = clamp((c.r - c.g) * 5., 0., 1.) * clamp((c.g - c.b) * 5., 0., 1.) * (1. - smoothstep(.3, .55, c.r - c.b)); // màu da người (cam nhạt)
+    vec3 o = lin2ok(toLin(c)); float C = length(o.yz);
+    if (C > 1e-4) {
+      float kv = 1. + vib * .9 * (1. - smoothstep(0., .3, C)) * (vib > 0. ? 1. - .85 * skn : 1.);       // sống động: tăng màu đang nhạt, da người tăng ít
+      float ks = 1. + sat * (sat > 0. ? 1. - .45 * smoothstep(.08, .24, C) : 1.);                    // bão hoà: màu đã đậm thì tăng ít hơn
+      float C2 = C * max(kv, 0.) * max(ks, 0.);
+      // mép khung màu tính THẲNG (không vòng lặp → nhanh trên mọi GPU): đi từ màu xám cùng độ sáng tới màu đích trong ánh sáng tuyến tính, tìm chỗ chạm biên 0..1
+      float gy = o.x * o.x * o.x; vec3 g3 = vec3(gy), d = ok2lin(vec3(o.x, o.yz * (C2 / C))) - g3;
+      vec3 lim = mix(g3 / max(-d, 1e-6), (1. - g3) / max(d, 1e-6), step(0., d));
+      float Cm = C2 * min(lim.x, min(lim.y, lim.z)), kn = min(Cm, max(.82 * Cm, C)), Cf = C2;
+      if (Cf > kn) Cf = kn + (Cm - kn) * (1. - exp(-(Cf - kn) / max(Cm - kn, 1e-4)));                  // nén mềm sát mép khung màu
+      c = toSrgb(g3 + d * (Cf / max(C2, 1e-5)));
+    }
+  }
   if (useMix > .5) c = mixer(clamp(c, 0., 1.));                     // trộn màu từng dải
   if (useGrade > .5) c = grade(clamp(c, 0., 1.));                   // phối màu 3 vùng
   if (clarity != 0.) { // Rõ nét: nền = bản làm mờ Gaussian nhiều cấp (mịn, không răng cưa). + : tăng tương phản chi tiết vừa (nén cạnh mạnh, ưu tiên vùng trung tính) · − : mờ mềm như Gaussian blur
@@ -316,6 +363,7 @@ void main(){
     c += (vec3(n) + nc * .12) * grain * .085 * w;
   }
   c = clamp(shoulder(c), 0., 1.);
+  if (dith > .5) c = clamp(c + (gh(gl_FragCoord.xy) + gh(gl_FragCoord.xy + 19.19) - 1.) / 255., 0., 1.); // dither tam giác ±1 mức: hết vằn bậc thang khi kéo mạnh (ảnh chưa chỉnh: không đụng)
   if (mkOn > .5) { float v = clamp(dot(texture2D(mA, uv), mkView) + dot(texture2D(mB, uv).rg, mkViewB) , 0., 1.); c = mix(c, vec3(1., .28, .62), v * .55);
     if (ctView > .5) { vec4 q = texture2D(mC, uv); float ka = min(1., sculpt * 2.), kh = min(1., sculptHand * 2.), hi = min(1., q.r * ka * min(1., sculptLi * 2.) + q.b * kh * min(1., handLi * 2.)), sh = min(1., q.g * ka * min(1., sculptDa * 2.) + q.a * kh * min(1., handDa * 2.)); c = mix(c, vec3(1., .78, .25), hi * .62); c = mix(c, vec3(.25, .45, 1.), sh * .62); } } // Xem vùng đánh khối: vàng = chỗ sáng, xanh = chỗ tối (cả nét cọ và khối tự động) // đang dùng cọ sửa vùng: tô hồng vùng đang được áp
   gl_FragColor = vec4(c, 1.); // chốt cuối giữ sắc
@@ -323,7 +371,7 @@ void main(){
 
 // mặc định của từng thanh (khớp tên uniform float trong shader chính). keep = Giữ kết cấu mặc định 35%.
 export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, skin: 0, glow: 0, keep: 0.35, even: 0, redu: 0, warm: 0, skinR: 0, lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
-  skinDet: 0, sculpt: 0, sculptSoft: 0.5, sculptHand: 0.5, sculptHandSoft: 0.5, sculptLi: 0.5, sculptDa: 0.5, handLi: 0.5, handDa: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
+  whites: 0, blacks: 0, skinDet: 0, sculpt: 0, sculptSoft: 0.5, sculptHand: 0.5, sculptHandSoft: 0.5, sculptLi: 0.5, sculptDa: 0.5, handLi: 0.5, handDa: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
   lipTone: 0, blushTone: 0, browTone: 0, lidTone: 0, // Đậm nhạt màu son · má · chân mày · phấn mắt
   mids: 0, teethB: 0, teethSoft: 0.3, eyeSoft: 0.3, browSoft: 0.3, blushSoft: 0.5, // vùng trung tính · răng sáng · các thanh Độ toả
   lipSoft: 0.3, clarity: 0, dehaze: 0, vignette: 0, vigSoft: 0.5, vigRound: 0.5, grain: 0, grainSize: 0.3, bloom: 0, bloomR: 0.5, bloomT: 0.5, // + Glow bông: độ mạnh · độ lan · ngưỡng vùng sáng
@@ -351,7 +399,7 @@ export function createEditor(canvas) {
     return { prog, U };
   };
   const canBloom = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 10; // glow + rõ nét cần 10 bộ texture; máy nào chỉ có 8 thì bỏ glow, các chức năng khác vẫn chạy
-  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'bl', 'cb', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
+  const main = make((canBloom ? '#define HAS_BL\n' : '') + FS_MAIN, ['tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'lut', 'useCurve', 'useLocal', 'texR', 'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'dith', 'bl', 'cb', 'bloomA', 'bloomColor', ...Object.keys(DEFAULTS)]);
   const blur = make(FS_BL, ['tex', 'dir', 'thr', 'sig', 'mode']);
   const blUp = make(FS_BLU, ['a', 'b', 'bsz', 'wa', 'wb']);
   const smooth = make(FS_SMOOTH, ['tex', 'px', 'rad', 'sig']);
@@ -509,7 +557,7 @@ export function createEditor(canvas) {
       const radPx = faceWpx ? (faceWpx / ds) * (0.012 + 0.03 * p.skin) : (3 + 14 * p.skin) * H2 / 1600;
       runSmooth(smTex, radPx * 1600 / H2, 0.06 + 0.11 * p.skin, W2, H2); smKey = p.skin;
     }
-    const local = !original && (p.highlights !== 0 || p.shadows !== 0);
+    const local = !original && (p.highlights !== 0 || p.shadows !== 0 || p.whites !== 0 || p.blacks !== 0 || p.mids !== 0);
     if (((needSm && p.even > 0) || local) && !smDone3) { runSmooth(sm3Tex, COARSE.rad, COARSE.sig, w, h); smDone3 = true; } // cỡ lớn: chỉ cần 1 lần cho mỗi ảnh
     const useBl = canBloom && !original && p.bloom > 0;
     if (useBl && blKey !== p.bloomR + '|' + p.bloomT) runBloom(p, w, h);
@@ -541,6 +589,7 @@ export function createEditor(canvas) {
     gl.uniform1f(main.U.useD, !original && (hasWarp || hasAuto) ? 1 : 0);
     gl.uniform1f(main.U.useMk, !original && hasMasks && (MAKEUP.some((k) => p[k] > 0) || hand) ? 1 : 0);
     gl.uniform3f(main.U.lipColor, lipColor[0], lipColor[1], lipColor[2]);
+    gl.uniform1f(main.U.dith, !original && Object.keys(DEFAULTS).some((k) => p[k] !== DEFAULTS[k]) ? 1 : 0); // có chỉnh gì mới dither
     gl.uniform2f(main.U.lipR, lipR[0], lipR[1]); gl.uniform1f(main.U.lipL, lipL);
     gl.uniform3f(main.U.blushColor, blushColor[0], blushColor[1], blushColor[2]);
     gl.uniform3f(main.U.browColor, browColor[0], browColor[1], browColor[2]);
