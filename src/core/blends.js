@@ -1,4 +1,4 @@
-// Blend màu nhanh: 5 loại ảnh × 10 kiểu màu dựng sẵn. Bấm một kiểu = đặt lại các thanh màu/ánh sáng theo kiểu đó (giữ Độ sáng của người dùng).
+// Kiểu màu nhanh (trước gọi Blend màu): 4 nhóm — Chân dung, Sự kiện, Phong cảnh, Sản phẩm & món ăn (gộp 2 nhóm cũ: 20 kiểu) × 10 kiểu màu dựng sẵn. Bấm một kiểu = đặt lại các thanh màu/ánh sáng theo kiểu đó (giữ Độ sáng của người dùng).
 // v = giá trị thanh (cùng tên tham số trong photoeditor.js) · sh / mi / hi = phủ màu vùng tối / trung tính / sáng [sắc độ °, độ đậm 0..1]
 // (0° đỏ · 30° cam · 55° vàng · 120° lục · 180° ngọc · 220° lam · 275° tím · 320° hồng) · cv = đường cong tổng [[vào, ra] …] (0..1).
 // Dải Trộn màu: 0 Đỏ · 1 Cam (da người) · 2 Vàng · 3 Xanh lá · 4 Xanh ngọc · 5 Xanh dương · 6 Tím · 7 Hồng — h = lệch sắc, s = bão hoà, l = độ sáng.
@@ -68,6 +68,8 @@ export const BLENDS = {
     { id: 'f10', n: 'Hoài cổ', v: { grain: 0.2, sat: -0.1, temp: 0.05 }, sh: [190, 0.12], hi: [45, 0.18], cv: FADE },
   ],
 };
+
+BLENDS.product = [...BLENDS.product, ...BLENDS.food]; delete BLENDS.food; // gộp Sản phẩm + Đồ ăn thành 1 nhóm
 
 // Các thanh do Blend màu điều khiển (Độ sáng không nằm trong đây: giữ nguyên của người dùng). Thanh không có trong kiểu → về mặc định.
 export const BLEND_KEYS = ['contrast', 'highlights', 'mids', 'shadows', 'temp', 'tint', 'sat', 'vib', 'clarity', 'dehaze', 'vignette', 'grain', 'sharp',
