@@ -13,7 +13,7 @@ const openGroup = (g) => { const b = document.querySelector(`.ce-rb[data-go="${g
 const STEPS = [
   { id: 'welcome', title: 'Chào mừng đến Miracle Glow', text: 'Chỉnh ảnh chân dung nhanh ngay trong trình duyệt. Ảnh được xử lý ngay trên máy của bạn, không gửi đi đâu cả. Xem nhanh vài bước (khoảng 30 giây) để biết cách dùng nhé.' },
   { id: 'open', sel: '.ce-drop', pos: 'bottom', title: 'Chọn ảnh', text: 'Kéo ảnh vào đây hoặc bấm để chọn. Chọn được nhiều ảnh một lúc, hoặc dán ảnh bằng Ctrl+V.' },
-  { id: 'openTop', sel: '.ce-top__open', pos: 'bottom', title: 'Mở ảnh khác', text: 'Muốn chỉnh ảnh khác thì bấm “Mở ảnh khác” ở góc trên. Chọn được nhiều ảnh một lúc.' },
+  { id: 'openTop', sel: '.ce-addbtn', pos: 'top', title: 'Thêm ảnh', text: 'Muốn chỉnh thêm ảnh thì bấm dấu + ở dải ảnh phía dưới. Chọn được nhiều ảnh một lúc.' },
   { id: 'miracle', sel: '.ce-mstage', dim: 0, force: true, pos: 'belowLeft', title: 'Làm đẹp Miracle', text: 'Chỉ cần bấm một lần là ảnh đẹp. Nhìn nút Miracle nhé, mình sẽ bấm giúp bạn…', enter: async (ctx) => {
       openGroup('quick'); await ctx.sleep(450); if (!ctx.alive()) return;
       const b = document.querySelector('.ce-mbtn'); ctx.lock(true); for (let k = 0; k < 40 && b?.disabled; k++) { await ctx.sleep(200); if (!ctx.alive()) return; } // đợi máy nhận diện xong
@@ -37,7 +37,7 @@ const STEPS = [
   { id: 'compare', sel: '.ce-cmpbtn', pos: 'top', title: 'So sánh Trước / Sau', text: 'Bấm để kéo thanh chia, xem ảnh gốc và ảnh đã chỉnh cạnh nhau.' },
   { id: 'history', sel: '.ce-histtab', pos: 'left', title: 'Lịch sử chỉnh sửa', text: 'Nút Lịch sử nằm sát mép phải khung ảnh. Bấm để xem từng bước bạn đã làm, bấm vào một bước để quay về đúng lúc đó.' },
   { id: 'undo', sel: () => document.querySelector('[data-h="undo"]')?.parentElement, pos: 'top', title: 'Làm sai không sao', text: 'Ctrl+Z để quay lại, Ctrl+Y để làm lại. “Đặt lại ảnh” xoá hết chỉnh sửa của ảnh đang mở.' },
-  { id: 'multi', sel: '.ce-more summary', pos: 'top', title: 'Nhiều ảnh cùng lúc', text: 'Thêm nhiều ảnh trên dải phim, Ctrl+C rồi Ctrl+V để chép hiệu ứng sang ảnh khác, hoặc ghép thành một ảnh.' },
+  { id: 'multi', sel: '.ce-film__act', pos: 'top', title: 'Nhiều ảnh cùng lúc', text: 'Thêm nhiều ảnh trên dải phim, Ctrl+C rồi Ctrl+V để chép hiệu ứng sang ảnh khác, hoặc ghép thành một ảnh.' },
   { id: 'save', sel: '.ce-save', pos: 'top', title: 'Tải ảnh về', text: 'Chỉnh xong thì bấm ở đây để tải ảnh đã chỉnh về máy.' },
   { id: 'thanks', title: 'Cảm ơn bạn đã dùng', text: 'Chúc bạn có thật nhiều bức ảnh đẹp và thật nhiều niềm vui khi chỉnh ảnh. Cần xem lại hướng dẫn, bấm nút “Hướng dẫn” ở góc trên bất cứ lúc nào nhé.' },
 ];

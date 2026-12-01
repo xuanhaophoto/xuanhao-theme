@@ -103,13 +103,13 @@ $secKey = ['Làn da' => 'skin', 'Đánh khối' => 'contour', 'Môi' => 'lip', '
       <div class="ce-ed" role="region" aria-label="Khung chỉnh ảnh" data-lenis-prevent>
         <!-- thanh trên: thoát · tên · bản thử nghiệm · toàn màn hình · mở ảnh khác -->
         <header class="ce-top">
+          <button type="button" class="ce-fold ce-fold--top" aria-expanded="true" aria-label="Ẩn thanh trên" title="Ẩn thanh trên"><svg class="ce-ar-up" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 14 12 0l12 14z"/></svg><svg class="ce-ar-dn" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 0l12 14L24 0z"/></svg></button>
           <button type="button" class="ce-exit" title="Thoát khung chỉnh (ảnh vẫn được giữ)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Thoát</span></button>
           <span class="ce-brand"><img src="/img/logo-light.svg" alt="" width="20" height="28" /><span class="ce-brand__t"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span><small>by Xuân Hào Studio</small></span></span>
           <span class="ce-top__beta" title="Công cụ chỉnh ảnh nhanh dành cho người không chuyên, chưa thay được Lightroom hay Photoshop">Bản thử nghiệm</span>
           <span class="ce-top__sp"></span>
           <button type="button" class="ce-zbtn ce-helpbtn" title="Xem hướng dẫn nhanh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg><span>Hướng dẫn</span></button>
           <button type="button" class="ce-zbtn ce-fsbtn" aria-pressed="false" title="Ẩn thanh trình duyệt, chỉ còn khung chỉnh (Esc để thoát)"><svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M20 9V5a1 1 0 0 0-1-1h-4"/><path d="M4 15v4a1 1 0 0 0 1 1h4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/></svg><svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v4a1 1 0 0 1-1 1H4"/><path d="M15 4v4a1 1 0 0 0 1 1h4"/><path d="M9 20v-4a1 1 0 0 0-1-1H4"/><path d="M15 20v-4a1 1 0 0 1 1-1h4"/></svg><span>Toàn màn hình</span></button>
-          <label class="ce-zbtn ce-top__open" for="ce-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-2"/><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/></svg><span>Mở ảnh khác</span></label>
         </header>
 
         <!-- cột biểu tượng: mỗi nút mở một nhóm công cụ (máy tính: bên trái · điện thoại: hàng cuộn ngang dưới cùng) -->
@@ -138,22 +138,6 @@ $secKey = ['Làn da' => 'skin', 'Đánh khối' => 'contour', 'Môi' => 'lip', '
         <footer class="ce-bar">
           <div class="ce-film" hidden>
             <div class="ce-film__list" role="listbox" aria-label="Các ảnh đã mở"></div>
-            <label class="ce-addbtn" for="ce-file" title="Thêm ảnh" aria-label="Thêm ảnh">+</label>
-            <details class="ce-more">
-              <summary title="Chép/dán hiệu ứng, tải hàng loạt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.2l8.5 4.5 8.5-4.5"/><path d="M3.5 16.4l8.5 4.1 8.5-4.1"/></svg><span>Nhiều ảnh</span></summary>
-              <div class="ce-film__bar" role="menu">
-                <p class="ce-mn__t">Chọn ảnh</p>
-                <button type="button" class="ce-mn" role="menuitem" data-film="all" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Chọn tất cả</span></button>
-                <button type="button" class="ce-mn" role="menuitem" data-film="none" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>Bỏ chọn</span></button>
-                <p class="ce-mn__t">Hiệu ứng</p>
-                <button type="button" class="ce-mn" role="menuitem" data-film="copy" disabled title="Sao chép toàn bộ hiệu ứng (trừ nốt mụn đã xoá) của ảnh đang mở"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg><span>Sao chép hiệu ứng</span><kbd>Ctrl C</kbd></button>
-                <button type="button" class="ce-mn" role="menuitem" data-film="paste" disabled title="Dán vào các ảnh đã tích chọn (không tích ảnh nào thì dán vào ảnh đang mở)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5" width="13" height="16" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M9 11.5h6M9 15.5h4"/></svg><span>Dán hiệu ứng</span><kbd>Ctrl V</kbd></button>
-                <p class="ce-mn__t">Xuất ảnh</p>
-                <button type="button" class="ce-mn" role="menuitem" data-film="zip" disabled title="Xử lý và tải tất cả ảnh trong một tệp ZIP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Tải tất cả (ZIP)</span></button>
-                <i class="ce-mn__hr" aria-hidden="true"></i>
-                <button type="button" class="ce-mn ce-mn--danger" role="menuitem" data-film="resetall" disabled title="Xoá toàn bộ hiệu ứng của mọi ảnh đang mở (bấm 2 lần để xác nhận)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5V9H9"/></svg><span>Đặt lại tất cả ảnh</span></button>
-              </div>
-            </details>
           </div>
           <div class="ce-toolbar" role="toolbar" aria-label="Công cụ xem ảnh">
             <div class="ce-tb-group ce-hist">
@@ -172,8 +156,25 @@ $secKey = ['Làn da' => 'skin', 'Đánh khối' => 'contour', 'Môi' => 'lip', '
               <button type="button" class="ce-ib ce-reset" disabled title="Đặt lại ảnh này về ảnh gốc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5V9H9"/></svg><span>Đặt lại ảnh</span></button>
             </div>
           </div>
-          <button type="button" class="ce-save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Tải ảnh về</span></button>
+          <div class="ce-multi" role="group" aria-label="Nhiều ảnh">
+            <span class="ce-count" aria-live="polite" title="Số ảnh đang mở"><b class="ce-count__n">0</b><span class="ce-count__t">ảnh</span></span>
+            <button type="button" class="ce-ib" data-film="copy" disabled title="Sao chép hiệu ứng của ảnh đang mở (Ctrl+C)" aria-label="Sao chép hiệu ứng"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg></button>
+            <button type="button" class="ce-ib" data-film="paste" disabled title="Dán hiệu ứng vào các ảnh đã chọn, không chọn thì vào ảnh đang mở (Ctrl+V)" aria-label="Dán hiệu ứng"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5" width="13" height="16" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M9 11.5h6M9 15.5h4"/></svg></button>
+            <button type="button" class="ce-ib ce-ib--del" data-film="del" disabled title="Bỏ ảnh đã chọn khỏi danh sách (Delete); không chọn thì bỏ ảnh đang mở" aria-label="Bỏ ảnh khỏi danh sách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"/><path d="M10 7V5h4v2"/><path d="M7 7l1 12h8l1-12"/></svg></button>
+          </div>
+          <button type="button" class="ce-fold ce-fold--bot" aria-expanded="true" aria-label="Ẩn thanh công cụ và dải ảnh" title="Ẩn thanh công cụ và dải ảnh"><svg class="ce-ar-dn" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 0l12 14L24 0z"/></svg><svg class="ce-ar-up" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 14 12 0l12 14z"/></svg></button>
         </footer>
+        <!-- nút Tải ảnh về: nằm ngoài thanh dưới (để ẩn/hiện cùng thanh trên) -->
+        <div class="ce-dl">
+          <button type="button" class="ce-save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Tải ảnh về</span></button>
+          <div class="ce-dlmenu" role="menu" hidden>
+            <button type="button" class="ce-mn" role="menuitem" data-dl="one"><span>Tải ảnh đang mở (JPG)</span></button>
+            <button type="button" class="ce-mn" role="menuitem" data-dl="sel" hidden><span></span></button>
+            <button type="button" class="ce-mn" role="menuitem" data-dl="all"><span></span></button>
+          </div>
+        </div>
+        <!-- thu gọn kiểu Lightroom: 2 vùng riêng — thanh trên (kèm Tải ảnh về) · phần dưới (công cụ + dải ảnh). Bấm mũi tên = ẩn; đã ẩn thì rê chuột sát mép (hoặc vào mũi tên) để hiện tạm, bấm mũi tên để mở hẳn -->
+        
 
 <?php $renderCbox = function ($key) use ($cbox) { [$da, $ct, $cl, $cid, $c0, $cc] = $cbox[$key]; ?>
             <div class="ce-colorbox<?php echo $cc; ?>" role="group" aria-label="Chọn <?php echo esc_attr(mb_strtolower($ct)); ?>">
@@ -443,7 +444,7 @@ $secKey = ['Làn da' => 'skin', 'Đánh khối' => 'contour', 'Môi' => 'lip', '
         </section>
 <?php endforeach; ?>
           </div>
-          <div class="ce-pfoot"><button type="button" class="ce-zbtn ce-greset" disabled>Đặt lại nhóm</button><button type="button" class="ce-zbtn ce-done">Xong</button></div>
+          <div class="ce-pfoot"><button type="button" class="ce-zbtn ce-greset" disabled title="Đưa các thanh của nhóm này về mặc định"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5V9H9"/></svg><span>Đặt lại nhóm</span></button><button type="button" class="ce-zbtn ce-done" title="Thu bảng công cụ lại để rộng chỗ xem ảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.8 4.2 4.2L18.5 7.6"/></svg><span>Xong</span></button></div>
         </aside>
       </div>
     </div>

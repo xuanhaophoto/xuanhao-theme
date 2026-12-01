@@ -210,7 +210,8 @@ const Z = (() => {
   const W = () => view.clientWidth, H = () => view.clientHeight;
   const maxZ = () => Math.min(48, Math.max(8, (canvas.width / Math.max(1, dw)) * 8)); // phóng tới 800% điểm ảnh thật (soi từng sợi lông mi, sửa vùng thật chính xác)
   const size = () => { // cỡ ảnh khi "vừa khung"
-    const s = Math.min(W() / canvas.width, H() / canvas.height);
+    const m = innerWidth > 900 ? 16 : 8; // chừa lề nhỏ khi ảnh "vừa khung"; phóng to thì ảnh bung hết khung làm việc (stage không còn padding)
+    const s = Math.min(Math.max(1, W() - 2 * m) / canvas.width, Math.max(1, H() - 2 * m) / canvas.height);
     dw = canvas.width * s; dh = canvas.height * s;
     canvas.style.width = dw + 'px'; canvas.style.height = dh + 'px';
   };
@@ -227,7 +228,7 @@ const Z = (() => {
   };
   const at = (px, py, nz) => { nz = Math.min(maxZ(), Math.max(1, nz)); x = px - (px - x) * (nz / z); y = py - (py - y) * (nz / z); z = nz; apply(); };
   const rel = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const api = { fit() { size(); z = 1; x = 0; y = 0; apply(); }, at, hook: (f) => hooks.push(f), get z() { return z; }, get x() { return x; }, get y() { return y; }, get dw() { return dw; }, get dh() { return dh; }, W, H };
+  const api = { fit() { zt = null; size(); z = 1; x = 0; y = 0; apply(); }, at, hook: (f) => hooks.push(f), get z() { return z; }, get x() { return x; }, get y() { return y; }, get dw() { return dw; }, get dh() { return dh; }, W, H };
 
   const ptrs = new Map(); let last = null, tapAt = 0, tapPos = null, moved = 0, t0 = 0, painting = false, space = false;
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !view.hidden) { space = true; if (Brush.on) e.preventDefault(); } });
@@ -282,8 +283,21 @@ const Z = (() => {
     e.preventDefault(); // khung chỉnh phủ kín màn hình, không còn trang để cuộn → lăn chuột = phóng/thu tại điểm con trỏ
     const pinch = e.ctrlKey || e.metaKey; // chụm 2 ngón trên touchpad (trình duyệt báo như Ctrl + lăn): số nhỏ, mịn
     const d = Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 33 : 1)));
-    const [px, py] = rel(e); at(px, py, z * Math.exp(-d * (pinch ? 0.01 : 0.0035)));
+    // mượt: mỗi nấc lăn chỉ đổi mục tiêu (~×1,13/nấc, trước ×1,23), ảnh trượt dần tới mục tiêu mỗi khung hình quanh điểm con trỏ; lăn liên tục thì mục tiêu cộng dồn
+    [zx, zy] = rel(e); zt = Math.min(maxZ(), Math.max(1, (zt ?? z) * Math.exp(-d * (pinch ? 0.01 : 0.0013))));
+    if (!zraf) zraf = requestAnimationFrame(zstep);
   }, { passive: false });
+  let zt = null, zx = 0, zy = 0, zraf = 0, zlast = 0;
+  const zstep = (now) => { // trượt theo THỜI GIAN (hằng số ~110 ms): máy 60Hz hay 240Hz đều mượt như nhau
+    zraf = 0; if (zt == null) return;
+    const dt = Math.min(64, zlast ? now - zlast : 16); zlast = now;
+    const r = Math.log(zt / z);
+    if (Math.abs(r) < 0.0008) { at(zx, zy, zt); zt = null; zlast = 0; return; }
+    at(zx, zy, z * Math.exp(r * (1 - Math.exp(-dt / 110)))); zraf = requestAnimationFrame(zstep);
+  };
+  const zcancel = () => { zt = null; zlast = 0; };
+  view.addEventListener('pointerdown', zcancel);
+  zoomRow.addEventListener('click', zcancel, true);
   zoomRow.addEventListener('click', (e) => {
     const b = e.target.closest('[data-z]'); if (!b) return;
     const k = b.dataset.z, cx = W() / 2, cy = H() / 2;
@@ -1461,9 +1475,13 @@ const renderFilm = () => {
     <button type="button" class="ce-th__sel" aria-pressed="${it.sel}" aria-label="Tích chọn ảnh này để dán hiệu ứng"></button>
     <button type="button" class="ce-th__x" aria-label="Bỏ ảnh này khỏi danh sách"></button>
     <span class="ce-th__ed" title="Ảnh này đã được chỉnh">Đã sửa</span>
-    <span class="ce-th__n">${esc(it.name)}</span></div>`).join('');
+    <span class="ce-th__n">${esc(it.name)}</span></div>`).join('') + '<label class="ce-addbtn" for="ce-file" title="Thêm ảnh" aria-label="Thêm ảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>'; // ô + luôn nằm cuối dãy ảnh, to bằng ảnh
   list.scrollLeft = keep;
   list.querySelector('.is-cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  film.style.setProperty('--cur', items[cur]?.thumb ? `url("${items[cur].thumb}")` : 'none'); // quầng màu mờ phía sau dải ảnh lấy từ ảnh đang mở
+  const ns = items.filter((it) => it.sel).length; // chữ đếm + menu tải nhiều ảnh
+  $('.ce-count__n').textContent = ns ? `${ns}/${items.length}` : String(items.length); $('.ce-count__t').textContent = ns ? 'đã chọn' : 'ảnh'; // số ảnh nổi bật trên thanh công cụ
+  saveBtn.dataset.multi = items.length > 1 ? '1' : ''; saveBtn.setAttribute('aria-haspopup', items.length > 1 ? 'menu' : 'false'); dlSel.hidden = !ns; dlSel.firstElementChild.textContent = `Tải ${ns} ảnh đã chọn (ZIP)`; dlAll.firstElementChild.textContent = `Tải tất cả ${items.length} ảnh (ZIP)`; if (items.length < 2) dlClose();
 };
 const thumbOf = async (file) => { // ảnh nhỏ cho dải phim
   try {
@@ -1547,31 +1565,78 @@ async function addFiles(files) {
   ok.forEach((f, k) => thumbOf(f).then((u) => { const it = items[start + k]; if (it) { it.thumb = u; renderFilm(); } }));
   await activate(start); // mở tấm mới đầu tiên
 }
-function removeItem(i) {
-  const wasCur = i === cur;
-  items.splice(i, 1);
+function removeMany(idx) { // bỏ một hay nhiều ảnh khỏi danh sách (tệp gốc trên máy không bị đụng tới)
+  const del = [...new Set(idx)].filter((i) => i >= 0 && i < items.length).sort((a, b) => b - a); if (!del.length) return;
+  const curItem = items[cur], wasCur = del.includes(cur), first = del[del.length - 1];
+  for (const i of del) items.splice(i, 1);
   if (!items.length) { // hết ảnh: về màn hình chọn ảnh
     cur = -1; imgOn = false; loadId++; view.hidden = true; film.hidden = true; say(''); syncEnable(); setEdit(false); return;
   }
-  if (i < cur) cur--;
-  renderFilm();
-  if (wasCur) { cur = Math.min(i, items.length - 1); renderFilm(); showItem(items[cur]); }
+  if (wasCur) { cur = Math.min(first, items.length - 1); renderFilm(); showItem(items[cur]); }
+  else { cur = items.indexOf(curItem); renderFilm(); }
+  anchor = Math.min(anchor, items.length - 1);
+  say(`Đã bỏ ${del.length} ảnh khỏi danh sách (tệp gốc trên máy vẫn còn nguyên). Còn ${items.length} ảnh.`);
 }
+let anchor = 0; // ảnh mốc cho Shift + bấm
+let swept = false; // vừa quét chọn xong: bỏ qua cú click sinh ra khi thả chuột
 list.addEventListener('click', (e) => {
+  if (swept) { swept = false; return; }
   const th = e.target.closest('.ce-th'); if (!th) return;
   const i = +th.dataset.i;
-  if (e.target.closest('.ce-th__sel')) { items[i].sel = !items[i].sel; renderFilm(); } // ô tích: chọn ảnh để dán hiệu ứng
-  else if (e.target.closest('.ce-th__x')) removeItem(i);
-  else activate(i);
+  if (e.target.closest('.ce-th__sel') || e.ctrlKey || e.metaKey) { items[i].sel = !items[i].sel; anchor = i; renderFilm(); } // ô tích hoặc Ctrl + bấm: thêm/bớt ảnh vào nhóm chọn
+  else if (e.shiftKey) { const a = Math.min(anchor, i), b = Math.max(anchor, i); items.forEach((it, k) => { it.sel = k >= a && k <= b; }); renderFilm(); } // Shift + bấm: chọn cả dãy từ ảnh mốc tới ảnh này
+  else if (e.target.closest('.ce-th__x')) removeMany([i]);
+  else { anchor = i; activate(i); }
+});
+// Quét chọn nhiều ảnh: nhấn giữ chuột trên dải ảnh (ảnh hoặc khoảng trống) rồi kéo ngang → khung xanh quét qua ảnh nào thì chọn ảnh đó. Giữ Ctrl / Shift khi quét = cộng thêm vào nhóm đang chọn. Kéo sát mép trái/phải thì dải tự cuộn.
+list.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('.ce-th__sel, .ce-th__x')) return;
+  const box = document.createElement('i'); box.className = 'ce-sweep';
+  const x0 = e.clientX - list.getBoundingClientRect().left + list.scrollLeft, base = (e.ctrlKey || e.metaKey || e.shiftKey) ? items.map((it) => it.sel) : null;
+  let on = false, cx = e.clientX, raf = 0; const px0 = e.clientX, id = e.pointerId;
+  const apply = () => {
+    const lr = list.getBoundingClientRect(), x1 = cx - lr.left + list.scrollLeft, a = Math.min(x0, x1), b = Math.max(x0, x1);
+    if (!box.isConnected) list.append(box); // dải bị vẽ lại giữa chừng (ảnh nhỏ vừa tạo xong) thì gắn khung lại
+    box.style.left = a + 'px'; box.style.width = Math.max(0, b - a) + 'px';
+    list.querySelectorAll('.ce-th').forEach((th, i) => { const hit = th.offsetLeft + th.offsetWidth > a && th.offsetLeft < b; const v = base ? (base[i] || hit) : hit; items[i].sel = v; th.classList.toggle('is-sel', v); th.querySelector('.ce-th__sel')?.setAttribute('aria-pressed', String(v)); });
+  };
+  const tick = () => { // tự cuộn khi kéo sát mép
+    raf = 0; if (!on) return; const lr = list.getBoundingClientRect(), edge = 44;
+    const v = cx < lr.left + edge ? -(lr.left + edge - cx) : cx > lr.right - edge ? cx - (lr.right - edge) : 0;
+    if (v) { list.scrollLeft += Math.max(-26, Math.min(26, v * 0.5)); apply(); raf = requestAnimationFrame(tick); }
+  };
+  const move = (ev) => {
+    if (ev.pointerId !== id) return; cx = ev.clientX;
+    if (!on) { if (Math.abs(cx - px0) < 6) return; on = true; swept = true; list.setPointerCapture?.(id); list.append(box); }
+    apply(); if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const up = (ev) => {
+    if (ev.pointerId !== id) return;
+    list.removeEventListener('pointermove', move); list.removeEventListener('pointerup', up); list.removeEventListener('pointercancel', up);
+    cancelAnimationFrame(raf); box.remove();
+    if (on) { renderFilm(); setTimeout(() => { swept = false; }, 0); const n = items.filter((it) => it.sel).length; say(n ? `Đã chọn ${n} ảnh. Bấm Delete để bỏ, hoặc dán hiệu ứng cho các ảnh này.` : 'Đã bỏ chọn.'); }
+  };
+  list.addEventListener('pointermove', move); list.addEventListener('pointerup', up); list.addEventListener('pointercancel', up);
+});
+list.addEventListener('wheel', (e) => { // lăn chuột dọc trên dải ảnh = cuộn ngang dải
+  if (list.scrollWidth <= list.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault(); e.stopPropagation(); list.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+}, { passive: false });
+document.addEventListener('keydown', (e) => { // Delete / Backspace: bỏ các ảnh đang chọn (Shift/Ctrl + bấm để chọn nhiều); không chọn ảnh nào thì bỏ ảnh đang mở
+  if ((e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!app.classList.contains('is-edit') || !items.length || view.classList.contains('is-collage') || view.hidden) return;
+  if (e.target.closest?.('input:not([type="range"]):not([type="checkbox"]):not([type="color"]), textarea, select, [contenteditable="true"]')) return;
+  const picked = items.map((it, i) => (it.sel ? i : -1)).filter((i) => i >= 0);
+  e.preventDefault(); removeMany(picked.length ? picked : [cur]);
 });
 
 // sao chép / dán hiệu ứng (như Copy/Paste Settings của Camera Raw): chép giá trị mọi thanh + màu son, KHÔNG chép nét cọ (mỗi ảnh một dáng)
-film.querySelector('[data-film="copy"]').addEventListener('click', () => {
+document.querySelector('[data-film="copy"]').addEventListener('click', () => {
   const s = snapState();
   clip = { v: Object.fromEntries(sliders.map((el, i) => [keyOf(el), s.v[i]])), lip: { ...s.lip }, blush: { ...s.blush }, brow: { ...s.brow }, bloom: { ...s.bloom }, curve: s.curve, blend: s.blend };
   syncEnable(); say('Đã sao chép hiệu ứng. Mở ảnh khác rồi bấm Ctrl+V để dán (hoặc tích chọn nhiều ảnh trong Nhiều ảnh → Dán hiệu ứng).');
 });
-film.querySelector('[data-film="paste"]').addEventListener('click', () => {
+document.querySelector('[data-film="paste"]').addEventListener('click', () => {
   if (!clip) return;
   let targets = items.map((it, i) => i).filter((i) => items[i].sel);
   if (!targets.length) targets = [cur];
@@ -1588,24 +1653,19 @@ film.querySelector('[data-film="paste"]').addEventListener('click', () => {
   renderFilm(); // cập nhật dấu "Đã sửa"
   say(`Đã dán hiệu ứng cho ${targets.length} ảnh.`);
 });
-// Đặt lại TẤT CẢ ảnh: bấm 2 lần để xác nhận (lần 1 đổi chữ nút, 4 giây sau tự về như cũ)
-const rAll = film.querySelector('[data-film="resetall"]'); let rAllT = 0;
-const rAllLabel = rAll.querySelector('span'), disarm = () => { clearTimeout(rAllT); rAll.classList.remove('is-arm'); rAllLabel.textContent = 'Đặt lại tất cả ảnh'; };
-rAll.addEventListener('click', () => {
-  if (!rAll.classList.contains('is-arm')) { rAll.classList.add('is-arm'); rAllLabel.textContent = 'Bấm lần nữa để xác nhận'; say(`Sẽ xoá hiệu ứng của cả ${items.length} ảnh. Bấm lần nữa để xác nhận.`); rAllT = setTimeout(disarm, 4000); return; }
-  disarm(); items.forEach((it, i) => { if (i !== cur) { it.st = null; it.hist = null; } }); // ảnh khác: về ảnh gốc
-  if (imgOn) $('.ce-viewbtns .ce-reset').click(); // ảnh đang mở: dùng đúng nút Đặt lại ảnh (vẫn hoàn tác được)
-  renderFilm(); say(`Đã đặt lại ${items.length} ảnh. Ảnh đang mở vẫn hoàn tác được bằng Ctrl+Z.`);
-});
 document.addEventListener('keydown', (e) => { // Ctrl/Cmd + C: sao chép hiệu ứng của ảnh đang mở · Ctrl/Cmd + V: dán sang ảnh đang mở (hoặc các ảnh đã tích chọn)
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return; const k = e.key.toLowerCase(); if (k !== 'c' && k !== 'v') return;
   if (!app.classList.contains('is-edit') || !imgOn || view.classList.contains('is-collage')) return;
   if (e.target.closest?.('input:not([type="range"]):not([type="checkbox"]):not([type="color"]), textarea, select, [contenteditable="true"]') || window.getSelection()?.toString()) return; // đang gõ chữ / bôi chọn chữ: để nguyên chép dán của trình duyệt
-  const b = film.querySelector(`[data-film="${k === 'c' ? 'copy' : 'paste'}"]`); if (!b || b.disabled) return;
+  const b = document.querySelector(`[data-film="${k === 'c' ? 'copy' : 'paste'}"]`); if (!b || b.disabled) return;
   e.preventDefault(); b.click();
 });
-film.querySelector('[data-film="all"]').addEventListener('click', () => { items.forEach((it) => { it.sel = true; }); renderFilm(); });
-film.querySelector('[data-film="none"]').addEventListener('click', () => { items.forEach((it) => { it.sel = false; }); renderFilm(); });
+document.querySelector('[data-film="del"]').addEventListener('click', () => { const p = items.map((it, i) => (it.sel ? i : -1)).filter((i) => i >= 0); removeMany(p.length ? p : [cur]); });
+document.addEventListener('keydown', (e) => { // Ctrl/Cmd + A: chọn tất cả ảnh trong dải (khi không đang gõ chữ)
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'a' || items.length < 2) return;
+  if (!app.classList.contains('is-edit') || view.classList.contains('is-collage') || e.target.closest?.('input:not([type="range"]):not([type="checkbox"]):not([type="color"]), textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault(); items.forEach((it) => { it.sel = true; }); renderFilm();
+});
 
 // tải tất cả: xử lý lần lượt từng ảnh rồi gói vào một tệp ZIP (kiểu STORE, tự viết, không cần thư viện)
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -1635,12 +1695,12 @@ const download = (blob, name) => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 let zipping = false;
-film.querySelector('[data-film="zip"]').addEventListener('click', async () => {
-  if (zipping || !items.length) return; zipping = true;
+async function zipItems(idxs) { // xử lý lần lượt các ảnh trong idxs rồi gói vào một tệp ZIP
+  if (zipping || !idxs.length) return; zipping = true;
   saveCur(); const keep = cur, files = [], used = new Set();
   try {
-    for (let i = 0; i < items.length; i++) {
-      say(`Đang xử lý ảnh ${i + 1}/${items.length}…`);
+    for (let k = 0; k < idxs.length; k++) {
+      const i = idxs[k]; say(`Đang xử lý ảnh ${k + 1}/${idxs.length}…`);
       cur = i; await showItem(items[i]);
       const blob = await ed.toBlob('image/jpeg', 0.95); if (!blob) continue;
       let nm = `${items[i].name}-xuanhao.jpg`, n = 2; while (used.has(nm)) nm = `${items[i].name}-xuanhao-${n++}.jpg`; used.add(nm);
@@ -1649,8 +1709,50 @@ film.querySelector('[data-film="zip"]').addEventListener('click', async () => {
     download(makeZip(files), 'anh-xuanhao.zip');
     say(`Đã tải ${files.length} ảnh trong tệp ZIP.`);
   } catch (e) { say('Chưa tạo được tệp ZIP. Bạn thử lại nhé.', true); }
-  cur = keep; await showItem(items[keep]); zipping = false;
+  cur = keep; renderFilm(); await showItem(items[keep]); zipping = false;
+}
+// nút mũi tên cạnh "Tải ảnh về": tải ảnh đang mở / các ảnh đã chọn / tất cả (ZIP)
+// chiều cao thanh dưới đổi theo dải ảnh (hiện/ẩn) → bảng Lịch sử sát mép trên thanh
+{ const ced = $('.ce-ed'), bar = $('.ce-bar'); if (window.ResizeObserver && ced && bar) new ResizeObserver(() => ced.style.setProperty('--barh', bar.offsetHeight + 'px')).observe(bar); }
+const dlMenu = $('.ce-dlmenu'), saveBtn = $('.ce-save'), dlSel = dlMenu.querySelector('[data-dl="sel"]'), dlAll = dlMenu.querySelector('[data-dl="all"]');
+const dlClose = () => { dlMenu.hidden = true; saveBtn.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', (e) => { if (!dlMenu.hidden && !e.target.closest('.ce-dl')) dlClose(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlMenu.hidden) { dlClose(); e.stopPropagation(); } }, true);
+dlMenu.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dl]'); if (!b) return; dlClose();
+  if (b.dataset.dl === 'one') saveOne();
+  else zipItems(b.dataset.dl === 'sel' ? items.map((it, i) => (it.sel ? i : -1)).filter((i) => i >= 0) : items.map((it, i) => i));
 });
+
+// ---- Thu gọn kiểu Lightroom (máy tính), 2 vùng RIÊNG: thanh trên (kèm Tải ảnh về) · phần dưới (công cụ + dải ảnh). Bấm mũi tên = ẩn vùng đó; đã ẩn: rê chuột sát mép (hoặc vào mũi tên) thì hiện tạm, rời ra thì đóng; bấm mũi tên để mở hẳn ----
+{
+  const ced = $('.ce-ed'), KEY = 'ce-fold3', stage = $('.ce-stage');
+  const Z2 = {
+    top: { nm: 'thanh trên', tab: $('.ce-fold--top'), els: () => [$('.ce-top'), $('.ce-dl'), $('.ce-edge--top')] },
+    bot: { nm: 'thanh công cụ và dải ảnh', tab: $('.ce-fold--bot'), els: () => [$('.ce-bar'), $('.ce-edge--bot')] },
+  };
+  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { st = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* chế độ riêng tư */ } };
+  for (const [k, z] of Object.entries(Z2)) {
+    let t = 0;
+    const set = (off, keep = false) => {
+      ced.classList.toggle('is-' + k + '-off', off); ced.classList.remove('is-' + k + '-peek');
+      const txt = (off ? 'Mở lại ' : 'Ẩn ') + z.nm; z.tab.setAttribute('aria-expanded', String(!off)); z.tab.setAttribute('aria-label', txt); z.tab.title = txt;
+      if (!keep) { st[k] = off ? 1 : 0; save(); }
+    };
+    const on = () => { clearTimeout(t); if (ced.classList.contains('is-' + k + '-off')) ced.classList.add('is-' + k + '-peek'); };
+    const keepOpen = (e) => !!e && (e.matches(':hover') || !!e.querySelector?.(':focus-visible') || e.matches(':focus-visible')); // chỉ giữ mở khi chuột còn trên đó hoặc đang điều khiển bằng bàn phím (bấm chuột vào nút bên trong KHÔNG giữ thanh mở mãi)
+    const off = () => { clearTimeout(t); t = setTimeout(() => { if (!z.els().concat(z.tab).some(keepOpen) && dlMenu.hidden) ced.classList.remove('is-' + k + '-peek'); }, 320); };
+    z.tab.addEventListener('click', () => { set(!ced.classList.contains('is-' + k + '-off')); z.tab.blur(); z.tab.classList.add('is-cool'); document.addEventListener('pointermove', () => z.tab.classList.remove('is-cool'), { once: true }); }); // sau khi bấm: bỏ focus + tắt hiệu ứng rê cho tới khi chuột nhúc nhích (tam giác vừa trượt đi, trình duyệt chưa kịp cập nhật :hover)
+    for (const e of z.els().concat(z.tab)) { e?.addEventListener('pointerenter', on); e?.addEventListener('pointerleave', off); }
+    if (st[k]) set(true, true);
+  }
+  // các mũi tên canh giữa phần ảnh (không lệch theo cột công cụ)
+  if (window.ResizeObserver) new ResizeObserver(() => { const r = stage.getBoundingClientRect(), e = ced.getBoundingClientRect(); ced.style.setProperty('--sc', Math.round(r.left - e.left + r.width / 2) + 'px'); }).observe(stage);
+}
+
+// độ rộng nút Tải ảnh về (đổi khi có ≥2 ảnh vì có dấu ▾) → thanh trên chừa đúng chỗ, các nút canh đều lề
+{ const dl = $('.ce-dl'), ced = $('.ce-ed'); if (window.ResizeObserver && dl && ced) { const f = () => ced.style.setProperty('--dlw', Math.round(ced.getBoundingClientRect().right - dl.getBoundingClientRect().left) + 'px'); const ro = new ResizeObserver(f); ro.observe(dl); ro.observe(ced); } }
 
 fileIn.addEventListener('change', () => { addFiles([...fileIn.files]); fileIn.value = ''; });
 
@@ -1756,13 +1858,23 @@ $('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh củ
 const peek = (on) => { if (!imgOn) return; ed.showOriginal(on); tag.hidden = !on; };
 addEventListener('keydown', (e) => { if (e.key === '\\' && !e.repeat && document.activeElement?.type !== 'text') peek(true); });
 addEventListener('keyup', (e) => { if (e.key === '\\') peek(false); });
+// phím Y (như Lightroom): bật / tắt thanh Trước / Sau — bấm đúng nút "Trước / Sau" nên mọi ràng buộc (đang cắt ảnh…) giữ nguyên
+addEventListener('keydown', (e) => {
+  if ((e.key !== 'y' && e.key !== 'Y') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !imgOn || view.hidden) return;
+  const t = document.activeElement; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'range' && t.type !== 'checkbox' || t.isContentEditable)) return;
+  e.preventDefault(); $('.ce-cmpbtn')?.click();
+});
 
-// tải ảnh đang mở về (JPG, giữ kích thước đang chỉnh)
-$('.ce-save').addEventListener('click', async () => {
+// tải ảnh về: 1 ảnh → tải thẳng (JPG, giữ kích thước đang chỉnh); nhiều ảnh → bấm mở danh sách lựa chọn (ảnh đang mở / đã chọn / tất cả)
+async function saveOne() {
   const blob = await ed.toBlob('image/jpeg', 0.95);
   if (!blob) { say('Chưa lưu được ảnh. Bạn thử lại nhé.', true); return; }
   download(blob, `${fileName}-xuanhao.jpg`);
   say('Đã lưu ảnh về máy.');
+}
+saveBtn.addEventListener('click', () => {
+  if (items.length < 2) { saveOne(); return; }
+  const open = dlMenu.hidden; dlMenu.hidden = !open; saveBtn.setAttribute('aria-expanded', String(open));
 });
 
 // ---------- Ghép ảnh Trước / Sau: ảnh gốc + ảnh đã chỉnh (cùng khung cắt) ghép thành MỘT ảnh để khoe. Vẽ hoàn toàn trên máy (canvas 2D), xem trực tiếp trên khung ảnh ----------
