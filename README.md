@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+> **ĐÃ LÊN HOST 1.12 (10:14):** tag `host-2026-12-01-1014` (commit 0701f33) = tối ưu engine: đọc texture không đạo hàm (`T2`), hiệu ứng toả Miracle hết giật, bấm Miracle khỏi khựng (xem 3 mục "1.12 sáng" bên dưới). Việc kế (anh giao 1.12): phím Y bật/tắt Trước/Sau · zoom chuột mượt hơn · nhiều ảnh: cuộn dải ảnh + chọn/Shift + Delete xoá · thiết kế lại thanh dưới cùng (chỗ nút Tải ảnh về).
+>
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
 ## BÀN GIAO 1.12 (khuya) — ENGINE MÀU/SÁNG KIỂU CAMERA RAW (ĐÃ LÊN HOST cùng đợt này; phiên sau LÀM TIẾP VỀ MÀU)
