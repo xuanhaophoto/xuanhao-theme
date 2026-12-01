@@ -1836,3 +1836,30 @@ html.ce-locked .ce-magic { display: none; }
 .ce-ib--clr svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .ce-ib--clr:hover:not(:disabled) { color: #ffb4b4; }
 @media (max-width: 900px) { .ce-ib--clr { margin: 0; } }
+
+/* =====================================================================
+   1.12 (lần 16) — ĐIỆN THOẠI (≤900px): dải ảnh gọn đẹp hơn, chế độ chọn nhiều ảnh bằng giữ lâu
+   ===================================================================== */
+@media (max-width: 900px) {
+  .ce-bar { padding: 6px 8px 8px; }
+  .ce-film__list { gap: 8px; padding: 4px 2px; scrollbar-width: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .ce-film__list::-webkit-scrollbar { display: none; }
+  .ce-th, .ce-th__img, .ce-addbtn { width: 52px; height: 52px; }
+  .ce-th { height: auto; }
+  /* ảnh: phẳng, bo 10; ảnh đang mở sáng + vòng vàng mảnh */
+  .ce-th__img { border-radius: 10px; opacity: .72; box-shadow: none; }
+  .ce-th.is-cur .ce-th__img { opacity: 1; box-shadow: 0 0 0 2px #f6c46e; }
+  .ce-th.is-cur::after, .ce-th + .ce-th::before, .ce-addbtn::before { display: none; }
+  .ce-th__img::before { content: counter(th); position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 10px 5px 3px; font: 600 8.5px/1 'Geist Mono', ui-monospace, monospace; color: rgba(255,255,255,.88); background: linear-gradient(0deg, rgba(8,5,4,.55), transparent); pointer-events: none; }
+  /* tick chỉ hiện khi đang ở chế độ chọn (có ảnh được chọn) */
+  .ce-bar .ce-th__sel { opacity: 0; transform: scale(.8); pointer-events: none; width: 18px; height: 18px; top: 4px; left: 4px; }
+  .ce-film.is-selecting .ce-th__sel { opacity: 1; transform: none; pointer-events: auto; }
+  .ce-th.is-sel .ce-th__img { outline: 2px solid rgba(143,208,255,.95); outline-offset: -2px; opacity: 1; box-shadow: none; }
+  .ce-addbtn { border: 0; border-radius: 10px; background: rgba(244,235,220,.06); color: rgba(244,235,220,.6); }
+  .ce-addbtn svg { width: 24px; height: 24px; }
+  /* cụm Chép / Dán / Bỏ ảnh: chỉ hiện khi có từ 2 ảnh; nút nhỏ, không khung */
+  .ce-film:not(:has(.ce-th ~ .ce-th)) ~ .ce-multi { display: none; }
+  .ce-multi .ce-ib { width: 34px; min-width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
+  .ce-multi .ce-ib svg { width: 18px; height: 18px; }
+}
+@media (max-width: 900px) { .ce-ed .ce-bar .ce-film__list::-webkit-scrollbar, .ce-bar .ce-film__list::-webkit-scrollbar { display: none; height: 0; } .ce-ed .ce-bar .ce-film__list { scrollbar-width: none; } }

@@ -1480,6 +1480,7 @@ const renderFilm = () => {
   list.querySelector('.is-cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   film.style.setProperty('--cur', items[cur]?.thumb ? `url("${items[cur].thumb}")` : 'none'); // quầng màu mờ phía sau dải ảnh lấy từ ảnh đang mở
   const ns = items.filter((it) => it.sel).length; // chữ đếm + menu tải nhiều ảnh
+  film.classList.toggle('is-selecting', ns > 0); // chế độ chọn: hiện tick trên mọi ảnh (điện thoại: bấm ảnh = chọn/bỏ chọn)
   document.querySelector('[data-film="none"]').hidden = !ns; // nút ✕ bỏ chọn chỉ hiện khi đang có ảnh được chọn
   $('.ce-count__n').textContent = ns ? `${ns}/${items.length}` : String(items.length); $('.ce-count__t').textContent = ns ? 'đã chọn' : 'ảnh'; // số ảnh nổi bật trên thanh công cụ
   saveBtn.dataset.multi = items.length > 1 ? '1' : ''; saveBtn.setAttribute('aria-haspopup', items.length > 1 ? 'menu' : 'false'); dlSel.hidden = !ns; dlSel.firstElementChild.textContent = `Tải ${ns} ảnh đã chọn (ZIP)`; dlAll.firstElementChild.textContent = `Tải tất cả ${items.length} ảnh (ZIP)`; if (items.length < 2) dlClose();
@@ -1595,6 +1596,7 @@ list.addEventListener('click', (e) => {
   if (e.target.closest('.ce-th__sel') || e.ctrlKey || e.metaKey) { items[i].sel = !items[i].sel; anchor = i; renderFilm(); } // ô tích hoặc Ctrl + bấm: thêm/bớt ảnh vào nhóm chọn
   else if (e.shiftKey) { const a = Math.min(anchor, i), b = Math.max(anchor, i); items.forEach((it, k) => { it.sel = k >= a && k <= b; }); renderFilm(); } // Shift + bấm: chọn cả dãy từ ảnh mốc tới ảnh này
   else if (e.target.closest('.ce-th__x')) removeMany([i]);
+  else if (matchMedia('(pointer: coarse)').matches && items.some((it) => it.sel)) { items[i].sel = !items[i].sel; anchor = i; renderFilm(); } // cảm ứng + đang ở chế độ chọn: bấm ảnh = chọn / bỏ chọn
   else { anchor = i; activate(i); }
 });
 // Quét chọn nhiều ảnh: nhấn giữ chuột trên dải ảnh (ảnh hoặc khoảng trống) rồi kéo ngang → khung xanh quét qua ảnh nào thì chọn ảnh đó. Quét tiếp = chọn thêm vào nhóm đang có; quét lại qua ảnh đã chọn = bỏ chọn ảnh đó. Kéo sát mép trái/phải thì dải tự cuộn.
@@ -1628,6 +1630,16 @@ list.addEventListener('pointerdown', (e) => {
   };
   list.addEventListener('pointermove', move); list.addEventListener('pointerup', up); list.addEventListener('pointercancel', up);
 });
+// Cảm ứng: GIỮ LÂU (~0,45 giây) trên một ảnh = bắt đầu chọn (ảnh đó được chọn, rung nhẹ); sau đó bấm thêm ảnh khác để chọn / bỏ chọn
+list.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return; swept = false; /* chạm mới: bỏ cờ "vừa giữ lâu" của lần trước */ const th = e.target.closest('.ce-th'); if (!th || e.target.closest('.ce-th__sel')) return;
+  const i = +th.dataset.i, x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
+  let t = setTimeout(() => { t = 0; items[i].sel = !items[i].sel; anchor = i; swept = true; setTimeout(() => { swept = false; }, 350); navigator.vibrate?.(14); renderFilm(); }, 450);
+  const stop = () => { clearTimeout(t); list.removeEventListener('pointermove', mv); list.removeEventListener('pointerup', stop); list.removeEventListener('pointercancel', stop); };
+  const mv = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) stop(); };
+  list.addEventListener('pointermove', mv); list.addEventListener('pointerup', stop); list.addEventListener('pointercancel', stop);
+});
+list.addEventListener('contextmenu', (e) => { if (matchMedia('(pointer: coarse)').matches) e.preventDefault(); }); // giữ lâu không bật menu "Lưu ảnh"
 list.addEventListener('wheel', (e) => { // lăn chuột dọc trên dải ảnh = cuộn ngang dải
   if (list.scrollWidth <= list.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault(); e.stopPropagation(); list.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : 1);
