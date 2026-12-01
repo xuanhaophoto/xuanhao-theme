@@ -843,7 +843,16 @@ function autoLight() {
         if (!bt || cost < bt.cost) bt = { cost, t };
       }
       {
-        set.temp = +(bt.t * 0.6).toFixed(2); set.tint = +(ti * 0.8).toFixed(2); // chỉ cân ~60% độ lệch đo được: giữ không khí ấm/lạnh chủ ý, không đẩy ảnh sang ngả vàng
+        // Cân màu theo MỨC TIN CẬY: da chỉ là bằng chứng yếu (da trắng hồng/trang điểm dễ bị đoán là "lạnh" rồi ép ngả vàng) → mức cân tối đa phụ thuộc điểm xám (tường, áo trắng) ám màu mạnh cỡ nào.
+        // điểm xám gần như trung tính → chỉ nhích rất nhẹ; điểm xám ám màu rõ → được cân mạnh tới ±0,3. Không có điểm xám nào để làm chứng → cân rất nhẹ.
+        let capT = 0.05, capS = 0.05, tn = 0;
+        if (ne) {
+          const l0 = labGain(ne, wbGain(0, 0));
+          capT = Math.min(0.3, 0.03 + 0.03 * Math.abs(l0[2])); capS = Math.min(0.3, 0.03 + 0.03 * Math.abs(l0[1]));
+          if (Math.abs(l0[2]) >= 2) { let bn = Infinity; for (let t = -0.3; t <= 0.301; t += 0.02) { const c = Math.abs(labGain(ne, wbGain(t, 0))[2]); if (c < bn) { bn = c; tn = t; } } } // chiều mà điểm xám muốn
+        }
+        let rt = bt.t * 0.6; if (Math.abs(tn) > 0.03 && Math.sign(rt) !== Math.sign(tn)) rt = 0; // da muốn ngược chiều điểm xám → không tin da
+        set.temp = +Math.max(-capT, Math.min(capT, rt)).toFixed(2); set.tint = +Math.max(-capS, Math.min(capS, ti * 0.8)).toFixed(2); // chỉ cân ~60% độ lệch đo được: giữ không khí ấm/lạnh chủ ý, không đẩy ảnh sang ngả vàng
         const C = Math.hypot(...labGain(sk.lin, wbGain(set.temp, set.tint)).slice(1)); // độ đậm màu da sau cân màu: nhạt quá → tăng bão hoà, gắt quá → giảm
         set.sat = C < 17 ? +Math.min(0.9, (Math.min(2.1, 17 / Math.max(C, 6)) - 1) * 0.95).toFixed(2) : C > 31 ? +Math.max(-0.25, 30 / C - 1).toFixed(2) : 0;
       }
@@ -1058,7 +1067,9 @@ function analyze() {
     }
   }
   if (fc) { tex /= fc; red /= fc; }
-  return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, skinCr: sk ? sk[1] : null };
+  // độ "có khối" của mặt: lưới 8×8 trong vùng má–trán–cằm (bỏ tóc), độ lệch chuẩn của độ sáng từng ô / độ sáng trung bình. Mặt phẳng (ánh sáng dẹt) → thấp; mặt đã có sáng tối rõ → cao.
+  let vol = null; { let vs = 0, vn = 0; for (const f of fl) { const tx = (v) => ((v - cr[0]) / cr[2]) * W, ty = (v) => ((v - cr[1]) / cr[3]) * H; const fx0 = tx(f[234][0]), fx1 = tx(f[454][0]), fy0 = ty(f[10][1]), fy1 = ty(f[152][1]); const ax = fx0 + (fx1 - fx0) * 0.2, bx = fx1 - (fx1 - fx0) * 0.2, ay = fy0 + (fy1 - fy0) * 0.25, by = fy1 - (fy1 - fy0) * 0.2; const N = 8, cells = []; for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { let sum = 0, m = 0; const xa = Math.round(ax + (bx - ax) * gx / N), xb = Math.round(ax + (bx - ax) * (gx + 1) / N), ya = Math.round(ay + (by - ay) * gy / N), yb = Math.round(ay + (by - ay) * (gy + 1) / N); for (let yy = Math.max(0, ya); yy < Math.min(H, yb); yy++) for (let xx = Math.max(0, xa); xx < Math.min(W, xb); xx++) { sum += Y[yy * W + xx]; m++; } if (m) cells.push(sum / m); } if (cells.length > 20) { const mu = cells.reduce((p, q) => p + q, 0) / cells.length; vs += Math.sqrt(cells.reduce((p, q) => p + (q - mu) ** 2, 0) / cells.length) / Math.max(mu, 0.05); vn++; } } if (vn) vol = vs / vn; }
+  return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
 mBtn?.addEventListener('click', () => {
@@ -1086,9 +1097,10 @@ mBtn?.addEventListener('click', () => {
     const close = A.big > 0.12; // mặt đủ lớn để trang điểm, tạo khối
     Object.assign(v, { skin: 0.4 + rough * 0.25, keep: 0.5, even: 0.18 + rough * 0.12, redu: 0.12 + redness * 0.3, glow: 0.02, skinDet: 0.06 }); // nền da mịn đều, kết cấu thật giữ nguyên
     did.push(rough > 0.5 ? 'Làm mịn da kỹ' : 'Làm mịn da nhẹ');
-    if (close) { Object.assign(v, { eyes: 0.22, teeth: 0.2, sculpt: 0.4, sculptSoft: 0.6 }); did.push('Sáng mắt, trắng răng', 'Tạo khối mặt'); }
+    if (close) { Object.assign(v, { eyes: 0.22, teeth: 0.2, sculpt: 0.17 * (A.vol ? Math.max(0.7, Math.min(1.35, 0.228 / A.vol)) : 1), sculptSoft: 0.1, sculptLi: 0.7, sculptDa: 0.73 }); did.push('Sáng mắt, trắng răng', 'Tạo khối mặt'); } // khối: thông số anh Hào cân tay (độ toả hẹp + sáng/tối rõ → mũi, má còn khối); trước đây 0,4 / toả 0,6 làm khối loang vào nhau // mức khối tự thích ứng: mặt phẳng (A.vol thấp) → mạnh hơn, mặt đã có sáng tối rõ → nhẹ hơn; 0,228 = độ có khối của ảnh anh Hào cân tay (đúng 0,17)
     if (close && A.faces <= 2) { Object.assign(v, { jaw: 0.1, eyeBig: 0.05 }); did.push('Thon mặt nhẹ'); }
   }
+  if (import.meta.env.DEV) window.__miracle = { A, v, faces: items[cur]?.faces }; // chỉ khi chạy dev: để kiểm tra
   MagicFx.play(() => {
     Curve.set(null); Blend.set(null);
     preset = { name: 'miracle', int: 1, vals: v }; showPreset(); applyPreset('miracle', 1);
@@ -1614,7 +1626,7 @@ film.querySelector('[data-film="zip"]').addEventListener('click', async () => {
     for (let i = 0; i < items.length; i++) {
       say(`Đang xử lý ảnh ${i + 1}/${items.length}…`);
       cur = i; await showItem(items[i]);
-      const blob = await ed.toBlob('image/jpeg', 0.93); if (!blob) continue;
+      const blob = await ed.toBlob('image/jpeg', 0.95); if (!blob) continue;
       let nm = `${items[i].name}-xuanhao.jpg`, n = 2; while (used.has(nm)) nm = `${items[i].name}-xuanhao-${n++}.jpg`; used.add(nm);
       files.push({ name: nm, data: new Uint8Array(await blob.arrayBuffer()) });
     }
@@ -1731,7 +1743,7 @@ addEventListener('keyup', (e) => { if (e.key === '\\') peek(false); });
 
 // tải ảnh đang mở về (JPG, giữ kích thước đang chỉnh)
 $('.ce-save').addEventListener('click', async () => {
-  const blob = await ed.toBlob('image/jpeg', 0.93);
+  const blob = await ed.toBlob('image/jpeg', 0.95);
   if (!blob) { say('Chưa lưu được ảnh. Bạn thử lại nhé.', true); return; }
   download(blob, `${fileName}-xuanhao.jpg`);
   say('Đã lưu ảnh về máy.');
