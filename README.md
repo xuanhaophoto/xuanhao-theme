@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+> **ĐÃ LÊN HOST 1.12 (11:37):** tag `host-2026-12-01-1137` (commit 901830b) = bản 11:29 + bỏ chọn ảnh (nút ✕, Esc, bấm ra ngoài, Ctrl+A lần nữa) + quét chọn cộng dồn/đảo trạng thái (mục LẦN 15–15c). Quay lại: `python -X utf8 tools/deploy.py --version host-2026-12-01-1129`.
+>
 > **ĐÃ LÊN HOST 1.12 (11:29):** tag `host-2026-12-01-1129` (commit acde1b9) = TẤT CẢ mục "LẦN 1…14d" bên dưới (phím Y, zoom mượt, nhiều ảnh quét chọn/Ctrl/Shift/Delete/ZIP, thanh dưới 2 hàng + thu gọn kiểu Lightroom, dải ảnh tối giản, Tải ảnh về gộp, số ảnh Miracle, nút điện thoại gọn, khung làm việc bung hết, nút Xong mới). Quay lại bản trước: `python -X utf8 tools/deploy.py --version host-2026-12-01-1014`. Chưa thử: iPhone thật, thanh toggle ở màn hình nhỏ/điện thoại.
 >
 > **ĐÃ LÊN HOST 1.12 (10:14):** tag `host-2026-12-01-1014` (commit 0701f33) = tối ưu engine: đọc texture không đạo hàm (`T2`), hiệu ứng toả Miracle hết giật, bấm Miracle khỏi khựng (xem 3 mục "1.12 sáng" bên dưới). Việc kế (anh giao 1.12): phím Y bật/tắt Trước/Sau · zoom chuột mượt hơn · nhiều ảnh: cuộn dải ảnh + chọn/Shift + Delete xoá · thiết kế lại thanh dưới cùng (chỗ nút Tải ảnh về).
