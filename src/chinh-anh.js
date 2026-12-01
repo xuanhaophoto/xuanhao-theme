@@ -572,10 +572,10 @@ function buildContour(sec) { // thẻ Đánh khối: gợi ý tự động + c�
   sz.addEventListener('input', () => { Brush.setSize(+sz.value); sz.parentElement.querySelector('output').textContent = sz.value; paint(sz); });
   sf.addEventListener('input', () => { Brush.setSoft(+sf.value / 100); sf.parentElement.querySelector('output').textContent = sf.value; paint(sf); });
 }
-function buildSkin(sec) { // thẻ Làn da: các thanh da + nút xem vùng da + mẹo (vốn nằm cuối nhóm)
-  const body = mkHead(sec), g = sec.closest('.ce-group');
-  for (const el of [g.querySelector('.ce-skinview'), g.querySelector('.ce-tip')]) if (el) body.append(el);
-  body.insertAdjacentHTML('afterbegin', '<div class="ce-mkb ce-mkb--auto"><button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động làm đẹp da</button></div>');
+function buildSkin() { // nhóm Làn da: nút Tự động ở ĐẦU, 5 phần mở sẵn (Làm mịn · Đều màu & sửa lỗi · Sáng & trắng · Khối · Vùng da), nút Xem vùng da + mẹo nằm trong phần cuối
+  const g = panel.querySelector('.ce-group[data-g="skin"]'), secs = g.querySelectorAll('.ce-sec'), body = g;
+  for (const el of [g.querySelector('.ce-skinview'), g.querySelector('.ce-tip')]) if (el) secs[secs.length - 1].append(el);
+  secs[0].insertAdjacentHTML('beforebegin', '<div class="ce-mkb ce-mkb--auto"><button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động làm đẹp da</button></div>');
   body.querySelector('.ce-skinauto').addEventListener('click', () => { // đo da (độ sần, độ đỏ) rồi đặt các thanh da: mịn nền nhưng GIỮ hạt da, không bệch
     if (!imgOn) return;
     const A = analyze(), rough = Math.min(1, Math.max(0, (A.tex - 0.02) / 0.05)), redness = A.skinCr != null ? Math.min(1, Math.max(0, (A.red - A.skinCr - 0.005) / 0.03)) : 0.3;
@@ -586,7 +586,6 @@ function buildSkin(sec) { // thẻ Làn da: các thanh da + nút xem vùng da + 
   });
 }
 mkSecs.forEach((sec, k) => {
-  if (sec.dataset.sec === 'skin') { buildSkin(sec); return; }
   if (sec.dataset.sec === 'contour') { buildContour(sec); return; }
   if (!MKSEC[sec.dataset.sec].length) { mkHead(sec); return; } // thẻ thanh trượt thuần (Dáng mặt, Mắt & mũi, Miệng & môi): chỉ gập/mở
   const t = sec.querySelector('.ce-sec__t'), body = document.createElement('div'); body.className = 'ce-sec__body';
@@ -620,6 +619,7 @@ mkSecs.forEach((sec, k) => {
   sf.addEventListener('input', () => { Brush.setSoft(+sf.value / 100); sf.parentElement.querySelector('output').textContent = sf.value; paint(sf); });
   h.addEventListener('click', () => soloOpen(sec)); // mở thẻ này, đóng các thẻ khác cùng nhóm
 });
+buildSkin();
 mkReady = true;
 // chấm sáng cạnh tên phần đã chỉnh (thanh lệch mặc định hoặc đã sửa vùng bằng cọ)
 function markSecs() {
