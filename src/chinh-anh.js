@@ -515,9 +515,9 @@ const Brush = (() => {
   return api;
 })();
 // Trang điểm: mỗi phần (Môi, Răng, Mắt, Chân mày, Má hồng) là một thẻ đóng/mở — chỉ mở một thẻ một lúc, vào lần đầu mở sẵn Môi
-const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'], fshape: [], feyenose: [], fmouth: [] }; // phần → vùng cọ (thẻ khuôn mặt không có cọ → rỗng)
-const mkSecs = [...panel.querySelectorAll('.ce-group[data-g="makeup"] .ce-sec[data-sec], .ce-group[data-g="skin"] .ce-sec[data-sec], .ce-group[data-g="face"] .ce-sec[data-sec]')];
-const isFirst = (sec) => sec.closest('.ce-group').querySelector('.ce-sec[data-sec]') === sec; // thẻ đầu mỗi nhóm mở sẵn
+const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'], fshape: [], feyenose: [], fmouth: [], skinsm: [], skinfix: [], skinwhite: [], skinform: [], skinarea: [], lwb: [], llight: [], ldetail: [], lbloom: [] }; // phần → vùng cọ (thẻ khuôn mặt không có cọ → rỗng)
+const mkSecs = [...panel.querySelectorAll('.ce-group[data-g="makeup"] .ce-sec[data-sec], .ce-group[data-g="skin"] .ce-sec[data-sec], .ce-group[data-g="face"] .ce-sec[data-sec], .ce-group[data-g="light"] .ce-sec[data-sec], .ce-group[data-g="detail"] .ce-sec[data-sec]')];
+const isFirst = (sec) => { const g = sec.closest('.ce-group'); return (g.querySelector('.ce-sec[data-sec="llight"]') || g.querySelector('.ce-sec[data-sec]')) === sec; }; // thẻ đầu mỗi nhóm mở sẵn
 function soloOpen(sec) { // mở thẻ này, đóng các thẻ khác CÙNG nhóm
   const open = !sec.classList.contains('is-open'), grp = sec.closest('.ce-group');
   mkSecs.filter((o) => o.closest('.ce-group') === grp).forEach((o) => { const v = o === sec && open; o.classList.toggle('is-open', v); o.querySelector('.ce-sec__h').setAttribute('aria-expanded', String(v)); });
@@ -574,7 +574,7 @@ function buildContour(sec) { // thẻ Đánh khối: gợi ý tự động + c�
 }
 function buildSkin() { // nhóm Làn da: nút Tự động ở ĐẦU, 5 phần mở sẵn (Làm mịn · Đều màu & sửa lỗi · Sáng & trắng · Khối · Vùng da), nút Xem vùng da + mẹo nằm trong phần cuối
   const g = panel.querySelector('.ce-group[data-g="skin"]'), secs = g.querySelectorAll('.ce-sec'), body = g;
-  for (const el of [g.querySelector('.ce-skinview'), g.querySelector('.ce-tip')]) if (el) secs[secs.length - 1].append(el);
+  for (const el of [g.querySelector('.ce-skinview'), g.querySelector('.ce-tip')]) if (el) (secs[secs.length - 1].querySelector('.ce-sec__body') || secs[secs.length - 1]).append(el);
   secs[0].insertAdjacentHTML('beforebegin', '<div class="ce-mkb ce-mkb--auto"><button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động làm đẹp da</button></div>');
   body.querySelector('.ce-skinauto').addEventListener('click', () => { // đo da (độ sần, độ đỏ) rồi đặt các thanh da: mịn nền nhưng GIỮ hạt da, không bệch
     if (!imgOn) return;

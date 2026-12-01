@@ -58,7 +58,7 @@ $icons = [
 $ratios = [['free', 'Tự do', 0, 0, 'Kéo tuỳ ý'], ['orig', 'Gốc', -1, -1, 'Như ảnh'], ['1x1', '1:1', 1, 1, 'Vuông'], ['4x5', '4:5', 4, 5, 'Instagram'], ['3x4', '3:4', 3, 4, 'Điện thoại'], ['2x3', '2:3', 2, 3, 'In 10×15'],
   ['5x7', '5:7', 5, 7, 'In 13×18'], ['9x16', '9:16', 9, 16, 'Story'], ['16x9', '16:9', 16, 9, 'YouTube'], ['3x2', '3:2', 3, 2, 'Máy ảnh'], ['4x3', '4:3', 4, 3, 'Màn hình'], ['191x100', '1.91:1', 191, 100, 'Facebook']];
 $bcats = [['portrait', 'Chân dung'], ['event', 'Sự kiện'], ['landscape', 'Phong cảnh'], ['product', 'Sản phẩm & món ăn']]; // Blend màu nhanh: 5 loại × 10 kiểu (định nghĩa trong src/core/blends.js)
-$secKey = ['Đánh khối' => 'contour', 'Môi' => 'lip', 'Răng' => 'teeth', 'Mắt' => 'eye', 'Chân mày' => 'brow', 'Má hồng' => 'blush', 'Dáng mặt' => 'fshape', 'Mắt & mũi' => 'feyenose', 'Miệng & môi' => 'fmouth']; // phần trang điểm → vùng cọ sửa
+$secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', 'Sáng & trắng da' => 'skinwhite', 'Khối sáng tối' => 'skinform', 'Vùng da áp dụng' => 'skinarea', 'Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết' => 'ldetail', 'Glow bông' => 'lbloom', 'Đánh khối' => 'contour', 'Môi' => 'lip', 'Răng' => 'teeth', 'Mắt' => 'eye', 'Chân mày' => 'brow', 'Má hồng' => 'blush', 'Dáng mặt' => 'fshape', 'Mắt & mũi' => 'feyenose', 'Miệng & môi' => 'fmouth']; // phần trang điểm → vùng cọ sửa
 ?>
 <!doctype html>
 <html lang="vi">
@@ -419,7 +419,7 @@ $secKey = ['Đánh khối' => 'contour', 'Môi' => 'lip', 'Răng' => 'teeth', 'M
 <?php if ($key === '#'): ?>
 <?php if ($sec): ?>            </div>
 <?php endif; $sec = true; ?>
-            <div class="ce-sec"<?php echo isset($secKey[$name]) && ($gid === 'makeup' || $gid === 'skin' || $gid === 'face') ? ' data-sec="' . $secKey[$name] . '"' : ''; ?>><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
+            <div class="ce-sec"<?php echo isset($secKey[$name]) && in_array($gid, ['makeup', 'skin', 'face', 'light', 'detail'], true) ? ' data-sec="' . $secKey[$name] . '"' : ''; ?>><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
 <?php $cbm = ['Môi' => 'lips', 'Má hồng' => 'blush', 'Chân mày' => 'brow', 'Glow bông' => 'bloom']; if (($gid === 'makeup' || $gid === 'detail') && isset($cbm[$name])) $renderCbox($cbm[$name]); ?>
 <?php continue; endif; ?>
             <div class="ce-row<?php echo isset($trk[$key]) ? ' ce-row--trk' : ''; ?>"<?php echo isset($trk[$key]) ? ' style="--trk: ' . $trk[$key] . '"' : ''; ?>>
