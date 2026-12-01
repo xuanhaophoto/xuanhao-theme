@@ -802,7 +802,7 @@ function autoLight() {
       const ax = tx(x0 + (x1 - x0) * 0.2), bx = tx(x1 - (x1 - x0) * 0.2), ay = ty(y0 + (y1 - y0) * 0.25), by = ty(y1 - (y1 - y0) * 0.2);
       for (let yy = Math.max(0, ay); yy <= Math.min(H - 1, by); yy++) for (let xx = Math.max(0, ax); xx <= Math.min(W - 1, bx); xx++) vals.push(L[yy * W + xx]);
     }
-    if (vals.length > 20) { vals.sort((a, b) => a - b); face = vals[Math.floor(vals.length * 0.55)]; }
+    if (vals.length > 20) { face = Float64Array.from(vals).sort()[Math.floor(vals.length * 0.55)]; }
   }
   let bright = 0, clip = 0; for (let i = 0; i < L.length; i++) { if (L[i] > 0.8) bright++; if (L[i] > 0.965) clip++; } bright /= L.length; clip /= L.length; // clip = phần ảnh đã cháy trắng
   const lowKey = face == null && p50 < 0.3 && p95 > 0.55, highKey = face == null && p50 > 0.62 && bright > 0.3; // nền trắng / ảnh sáng chủ ý: không kéo tối // ảnh chủ ý tối (tiệc, đêm, sân khấu) / chủ ý sáng (nền trắng, đồ ăn, sản phẩm)
@@ -862,6 +862,7 @@ function autoLight() {
 }
 // ---- phụ trợ cân màu theo da ----
 const toLin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const LIN8 = Float64Array.from({ length: 256 }, (_, i) => toLin(i / 255)); // bảng toLin cho byte 0–255: y hệt toLin(d/255) nhưng khỏi gọi hàm mũ 65 000 lần
 function labLin([R, G, B]) { // tuyến tính (sRGB/D65) → Lab
   const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
   const X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
@@ -891,13 +892,13 @@ function skinProbe(d, W, H, fl, cr) { // trung vị màu da (tuyến tính) ở 
     }
   }
   if (R.length < 30 || R.length < tot * 0.6) return null; // quá nhiều điểm cháy/tối/tóc → đo da không tin được, thôi
-  const md = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+  const md = (a) => Float64Array.from(a).sort()[a.length >> 1];
   return { lin: [md(R), md(G), md(B)] };
 }
 function neutralProbe(d, n) { // trung vị các điểm gần xám (độ sáng vừa, màu rất nhạt)
   const R = [], G = [], B = [];
-  for (let i = 0, k = 0; i < n; i++, k += 4) { const r = toLin(d[k] / 255), g = toLin(d[k + 1] / 255), b = toLin(d[k + 2] / 255), y = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (y < 0.1 || y > 0.85) continue; const lab = labLin([r, g, b]); if (Math.hypot(lab[1], lab[2]) < 16) { R.push(r); G.push(g); B.push(b); } }
-  if (R.length < n * 0.04) return null; const md = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+  for (let i = 0, k = 0; i < n; i++, k += 4) { const r = LIN8[d[k]], g = LIN8[d[k + 1]], b = LIN8[d[k + 2]], y = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (y < 0.1 || y > 0.85) continue; const lab = labLin([r, g, b]); if (Math.hypot(lab[1], lab[2]) < 16) { R.push(r); G.push(g); B.push(b); } }
+  if (R.length < n * 0.04) return null; const md = (a) => Float64Array.from(a).sort()[a.length >> 1];
   return [md(R), md(G), md(B)];
 }
 $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
@@ -935,7 +936,8 @@ const MagicFx = (() => {
       const myGen = ++gen; clearTimeout(endTimer); ring.hidden = true;
       const vr = view.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
       // ảnh TRƯỚC phủ lên ảnh mới, khoét dần từ tâm
-      ov.width = canvas.width; ov.height = canvas.height; ov.getContext('2d').drawImage(canvas, 0, 0);
+      // lớp phủ chỉ cần cỡ hiển thị: ảnh gốc 24 MP mà khoét ~200 vòng mềm mỗi khung hình thì tụt fps → thu về cạnh dài ≤ 1800px (tỉ lệ cs bên dưới tự theo ov.width)
+      const ovS = Math.min(1, 1800 / Math.max(canvas.width, canvas.height)); ov.width = Math.max(1, Math.round(canvas.width * ovS)); ov.height = Math.max(1, Math.round(canvas.height * ovS)); ov.getContext('2d').drawImage(canvas, 0, 0, ov.width, ov.height);
       ov.style.opacity = '1'; ov.style.transition = ''; ov.style.width = canvas.style.width; ov.style.height = canvas.style.height; ov.style.transform = canvas.style.transform; ov.style.webkitMask = ov.style.mask = 'none'; ov.hidden = false;
       apply(); ed.renderNow();
       const ix = Math.max(vr.left, vr.left + Z.x), iy = Math.max(vr.top, vr.top + Z.y), iw = Math.min(vr.right, vr.left + Z.x + Z.dw * Z.z) - ix, ih = Math.min(vr.bottom, vr.top + Z.y + Z.dh * Z.z) - iy; // phần ảnh đang thấy
@@ -1047,9 +1049,12 @@ function analyze() {
     const i = yy * W + xx, l = Math.abs(4 * Y[i] - Y[i - 1] - Y[i + 1] - Y[i - W] - Y[i + W]);
     lap.push(l); grad.push(Math.abs(Y[i + 1] - Y[i - 1]) + Math.abs(Y[i + W] - Y[i - W]));
   }
-  const ord = grad.map((g, i) => [g, lap[i]]).sort((a, b) => a[0] - b[0]), flat = ord.slice(0, Math.floor(ord.length * 0.3)).map((q) => q[1]).sort((a, b) => a - b);
-  const noise = flat[Math.floor(flat.length / 2)] || 0, sharpQ = [...lap].sort((a, b) => a - b)[Math.floor(lap.length * 0.95)] || 0;
-  darkCh.sort((a, b) => a - b); const haze = darkCh[Math.floor(darkCh.length * 0.02)] || 0; // kênh tối: ảnh trong thì có điểm gần đen, ảnh sương/mờ thì đen bị bạc
+  // 30% vùng phẳng nhất (grad thấp nhất; bằng nhau thì theo thứ tự cũ như sort ổn định) — chọn bằng ngưỡng + sort số kiểu typed (nhanh gấp nhiều lần sort mảng cặp, kết quả y hệt)
+  const nF = Math.floor(grad.length * 0.3), gs = Float64Array.from(grad).sort(), thr = nF ? gs[nF - 1] : -1; let below = 0; for (let i = 0; i < nF; i++) if (gs[i] < thr) below++;
+  const flatA = new Float64Array(nF); let fi = 0, ties = nF - below; for (let i = 0; i < grad.length && fi < nF; i++) { const g = grad[i]; if (g < thr) flatA[fi++] = lap[i]; else if (g === thr && ties > 0) { ties--; flatA[fi++] = lap[i]; } }
+  const flat = flatA.sort();
+  const noise = flat[Math.floor(flat.length / 2)] || 0, sharpQ = Float64Array.from(lap).sort()[Math.floor(lap.length * 0.95)] || 0;
+  const darkS = Float64Array.from(darkCh).sort(); const haze = darkS[Math.floor(darkS.length * 0.02)] || 0; // kênh tối: ảnh trong thì có điểm gần đen, ảnh sương/mờ thì đen bị bạc
   const sat = satN ? satSum / satN : 0.3;
   const Ys = Float32Array.from(Y).sort(), spread = Ys[Math.floor(n * 0.95)] - Ys[Math.floor(n * 0.05)];
   // da từng mặt
@@ -1072,9 +1077,20 @@ function analyze() {
   return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
+// Đo sẵn lúc rảnh (sau khi mở ảnh / nhận diện mặt xong): bấm Miracle khỏi khựng ~60 ms vì phân tích ảnh. Khoá = ảnh + khung cắt + danh sách mặt; lệch khoá (đổi ảnh, cắt lại) thì đo lại lúc bấm như cũ.
+let miPre = null, miTimer = 0;
+const miKey = () => ({ id: loadId, src: ed.source, cr: (ed.crop || []).join(','), faces: items[cur]?.faces || null });
+const miSame = (a, b) => a && b && a.id === b.id && a.src === b.src && a.cr === b.cr && a.faces === b.faces;
+function warmMiracle() {
+  clearTimeout(miTimer); miPre = null;
+  if (!imgOn) return;
+  const key = miKey();
+  miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, 400);
+}
 mBtn?.addEventListener('click', () => {
   if (!imgOn) return;
-  const L = autoLight(), A = analyze(), did = [];
+  clearTimeout(miTimer);
+  const hit = miPre && miSame(miPre.key, miKey()), L = hit ? { ...miPre.L } : autoLight(), A = hit ? miPre.A : analyze(), did = []; miPre = null;
   const v = { ...L };
   if (Math.abs(L.exposure) > 0.05) did.push(`Cân sáng ${L.exposure > 0 ? '+' : ''}${L.exposure.toFixed(1)}`); else did.push('Giữ độ sáng đẹp sẵn');
   if (L.highlights < -0.05 || L.shadows > 0.05) did.push('Cứu vùng sáng, tối');
@@ -1488,7 +1504,7 @@ async function showItem(it) {
   if (it.faces) { fx = await import('./core/facefx.js'); ed.setFaces(it.faces, fx); hasFaces = it.faces.length > 0; } // đã nhận diện rồi: dùng lại
   if (it.st) applyState(it.st); else applyState(blankState()); // ảnh mới: mọi thứ về mặc định (kể cả khung cắt, đường cong, kiểu blend, nét cọ)
   Curve.hist(ed.source); Blend.invalidate();
-  Z.fit(); syncEnable(); renderFilm();
+  Z.fit(); syncEnable(); renderFilm(); if (it.faces) warmMiracle();
   if (it.hist) Hist.import(it.hist); else Hist.reset();
   runHooks(); // đang mở nhóm Cắt ảnh → hiện khung cắt cho ảnh mới
   const { width, height } = size;
@@ -1500,7 +1516,7 @@ async function showItem(it) {
       const faces = await detectFaces(ed.source);
       it.faces = faces;
       if (my !== loadId) return;
-      ed.setFaces(faces, fxm); hasFaces = faces.length > 0; applyAll(); syncEnable();
+      ed.setFaces(faces, fxm); hasFaces = faces.length > 0; applyAll(); syncEnable(); warmMiracle();
     } catch (err) {
       console.warn('Nhận diện khuôn mặt lỗi:', err);
       if (my === loadId) { faceNote('Không chạy được nhận diện khuôn mặt trên máy này. Các thanh còn lại vẫn dùng bình thường.'); say(`${width} × ${height} px`); }

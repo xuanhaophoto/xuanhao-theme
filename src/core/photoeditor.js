@@ -55,7 +55,7 @@ void main(){
   gl_FragColor = vec4(sum / ws, 1.);
 }`;
 
-const FS_MAIN = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs, texR; uniform float useSm, useD, useMk, dbg; uniform vec3 lipColor, uRef;
+const FS_MAIN_SRC = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs, texR; uniform float useSm, useD, useMk, dbg; uniform vec3 lipColor, uRef;
 // ---- BIÊN DỊCH THEO TÍNH NĂNG: bản chuyên biệt (SPEC) chỉ giữ khối đang bật; khối tắt bị loại hẳn lúc biên dịch (nhanh hơn nhiều so với công tắc lúc chạy) ----
 #ifdef SPEC
 #ifdef F_WARP
@@ -509,6 +509,8 @@ void main(){
     if (ctView > .5) { vec4 q = texture2D(mC, uv); float ka = min(1., sculpt * 2.), kh = min(1., sculptHand * 2.), hi = min(1., q.r * ka * min(1., sculptLi * 2.) + q.b * kh * min(1., handLi * 2.)), sh = min(1., q.g * ka * min(1., sculptDa * 2.) + q.a * kh * min(1., handDa * 2.)); c = mix(c, vec3(1., .78, .25), hi * .62); c = mix(c, vec3(.25, .45, 1.), sh * .62); } } // Xem vùng đánh khối: vàng = chỗ sáng, xanh = chỗ tối (cả nét cọ và khối tự động) // đang dùng cọ sửa vùng: tô hồng vùng đang được áp
   gl_FragColor = vec4(c, 1.); // chốt cuối giữ sắc
 }`;
+// Đọc texture bằng texture2DLod(…, 0): các texture ở đây KHÔNG có mipmap nên kết quả giống hệt texture2D, nhưng không cần đạo hàm → trình dịch Direct3D (ANGLE/Windows) không còn phải chạy cả nhánh `if` không dùng tới (vòng lặp mờ Gaussian của mặt nạ chạy cho MỌI điểm ảnh)
+const FS_MAIN = '#extension GL_EXT_shader_texture_lod : enable\n#ifdef GL_EXT_shader_texture_lod\n#define T2(s, u) texture2DLodEXT(s, u, 0.)\n#else\n#define T2(s, u) texture2D(s, u)\n#endif\n' + FS_MAIN_SRC.replace(/texture2D\(/g, 'T2(');
 
 // mặc định của từng thanh (khớp tên uniform float trong shader chính). keep = Giữ kết cấu mặc định 35%.
 export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, skin: 0, glow: 0, keep: 0.35, even: 0, redu: 0, warm: 0, skinR: 0, lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
@@ -528,6 +530,7 @@ const COARSE = { rad: 30, sig: 0.13 };           // bộ lọc cỡ lớn cho Đ
 export function createEditor(canvas) {
   const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
   if (!gl) return null; // máy không hỗ trợ WebGL
+  gl.getExtension('EXT_shader_texture_lod'); // bật cho FS_MAIN (xem T2); máy không có thì T2 = texture2D như cũ
   const mkShader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const make = (fs, names) => {
     const prog = gl.createProgram();
