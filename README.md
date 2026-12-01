@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+> **ĐÃ LÊN HOST 1.12 (11:43):** tag `host-2026-12-01-1143` (commit 9532fcf) = bản 11:37 + điện thoại: dải ảnh 52px, ẩn thanh cuộn, cụm Chép/Dán/Bỏ chỉ hiện khi ≥2 ảnh, giữ lâu để chọn nhiều ảnh (mục LẦN 16). Quay lại: `python -X utf8 tools/deploy.py --version host-2026-12-01-1137`. CHƯA thử máy thật (iPhone/Android).
+>
 > **ĐÃ LÊN HOST 1.12 (11:37):** tag `host-2026-12-01-1137` (commit 901830b) = bản 11:29 + bỏ chọn ảnh (nút ✕, Esc, bấm ra ngoài, Ctrl+A lần nữa) + quét chọn cộng dồn/đảo trạng thái (mục LẦN 15–15c). Quay lại: `python -X utf8 tools/deploy.py --version host-2026-12-01-1129`.
 >
 > **ĐÃ LÊN HOST 1.12 (11:29):** tag `host-2026-12-01-1129` (commit acde1b9) = TẤT CẢ mục "LẦN 1…14d" bên dưới (phím Y, zoom mượt, nhiều ảnh quét chọn/Ctrl/Shift/Delete/ZIP, thanh dưới 2 hàng + thu gọn kiểu Lightroom, dải ảnh tối giản, Tải ảnh về gộp, số ảnh Miracle, nút điện thoại gọn, khung làm việc bung hết, nút Xong mới). Quay lại bản trước: `python -X utf8 tools/deploy.py --version host-2026-12-01-1014`. Chưa thử: iPhone thật, thanh toggle ở màn hình nhỏ/điện thoại.
