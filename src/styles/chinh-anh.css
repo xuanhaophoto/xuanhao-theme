@@ -1830,3 +1830,9 @@ html.ce-locked .ce-magic { display: none; }
 .ce-panel .ce-pfoot .ce-done svg { display: none; }
 @media (hover: hover) { .ce-panel .ce-pfoot .ce-done:hover { color: #2a1a08; border: 0; background: linear-gradient(135deg, #ffe6ad 0%, #f7bf63 55%, #f39ab4 150%); box-shadow: 0 10px 22px -9px rgba(246,160,80,.9), inset 0 1px 0 rgba(255,255,255,.6); transform: translateY(-1px); } }
 .ce-panel .ce-pfoot .ce-done:active { transform: none; filter: brightness(.96); }
+
+/* Nút ✕ bỏ chọn (hiện khi có ảnh được chọn) */
+.ce-ib--clr { margin-right: 4px; color: rgba(244,235,220,.6); }
+.ce-ib--clr svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ce-ib--clr:hover:not(:disabled) { color: #ffb4b4; }
+@media (max-width: 900px) { .ce-ib--clr { margin: 0; } }

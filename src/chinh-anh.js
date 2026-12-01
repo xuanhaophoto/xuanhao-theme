@@ -1480,6 +1480,7 @@ const renderFilm = () => {
   list.querySelector('.is-cur')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   film.style.setProperty('--cur', items[cur]?.thumb ? `url("${items[cur].thumb}")` : 'none'); // quầng màu mờ phía sau dải ảnh lấy từ ảnh đang mở
   const ns = items.filter((it) => it.sel).length; // chữ đếm + menu tải nhiều ảnh
+  document.querySelector('[data-film="none"]').hidden = !ns; // nút ✕ bỏ chọn chỉ hiện khi đang có ảnh được chọn
   $('.ce-count__n').textContent = ns ? `${ns}/${items.length}` : String(items.length); $('.ce-count__t').textContent = ns ? 'đã chọn' : 'ảnh'; // số ảnh nổi bật trên thanh công cụ
   saveBtn.dataset.multi = items.length > 1 ? '1' : ''; saveBtn.setAttribute('aria-haspopup', items.length > 1 ? 'menu' : 'false'); dlSel.hidden = !ns; dlSel.firstElementChild.textContent = `Tải ${ns} ảnh đã chọn (ZIP)`; dlAll.firstElementChild.textContent = `Tải tất cả ${items.length} ảnh (ZIP)`; if (items.length < 2) dlClose();
 };
@@ -1578,9 +1579,17 @@ function removeMany(idx) { // bỏ một hay nhiều ảnh khỏi danh sách (t�
   say(`Đã bỏ ${del.length} ảnh khỏi danh sách (tệp gốc trên máy vẫn còn nguyên). Còn ${items.length} ảnh.`);
 }
 let anchor = 0; // ảnh mốc cho Shift + bấm
+// Bỏ chọn tất cả ảnh trong dải: nút ✕ cạnh số ảnh · phím Esc · bấm vào khoảng trống của dải ảnh · Ctrl+A lần nữa khi đã chọn hết
+const clearSel = () => { if (!items.some((it) => it.sel)) return false; items.forEach((it) => { it.sel = false; }); renderFilm(); say('Đã bỏ chọn.'); return true; };
+document.addEventListener('click', (e) => { // bấm ra BẤT KỲ chỗ nào ngoài dải ảnh / nút Chép-Dán-Bỏ / menu Tải về / hướng dẫn = bỏ chọn ảnh (dùng composedPath vì nút vừa bấm có thể đã bị vẽ lại)
+  if (!app.classList.contains('is-edit') || !items.some((it) => it.sel)) return;
+  if (e.composedPath().some((n) => n.matches?.('.ce-film, .ce-multi, .ce-dl, .ce-fold, .ce-tour'))) return;
+  clearSel();
+});
 let swept = false; // vừa quét chọn xong: bỏ qua cú click sinh ra khi thả chuột
 list.addEventListener('click', (e) => {
   if (swept) { swept = false; return; }
+  if (e.target === list) { clearSel(); return; } // bấm khoảng trống trong dải = bỏ chọn
   const th = e.target.closest('.ce-th'); if (!th) return;
   const i = +th.dataset.i;
   if (e.target.closest('.ce-th__sel') || e.ctrlKey || e.metaKey) { items[i].sel = !items[i].sel; anchor = i; renderFilm(); } // ô tích hoặc Ctrl + bấm: thêm/bớt ảnh vào nhóm chọn
@@ -1588,17 +1597,18 @@ list.addEventListener('click', (e) => {
   else if (e.target.closest('.ce-th__x')) removeMany([i]);
   else { anchor = i; activate(i); }
 });
-// Quét chọn nhiều ảnh: nhấn giữ chuột trên dải ảnh (ảnh hoặc khoảng trống) rồi kéo ngang → khung xanh quét qua ảnh nào thì chọn ảnh đó. Giữ Ctrl / Shift khi quét = cộng thêm vào nhóm đang chọn. Kéo sát mép trái/phải thì dải tự cuộn.
+// Quét chọn nhiều ảnh: nhấn giữ chuột trên dải ảnh (ảnh hoặc khoảng trống) rồi kéo ngang → khung xanh quét qua ảnh nào thì chọn ảnh đó. Quét tiếp = chọn thêm vào nhóm đang có; quét lại qua ảnh đã chọn = bỏ chọn ảnh đó. Kéo sát mép trái/phải thì dải tự cuộn.
 list.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('.ce-th__sel, .ce-th__x')) return;
   const box = document.createElement('i'); box.className = 'ce-sweep';
-  const x0 = e.clientX - list.getBoundingClientRect().left + list.scrollLeft, base = (e.ctrlKey || e.metaKey || e.shiftKey) ? items.map((it) => it.sel) : null;
+  const x0 = e.clientX - list.getBoundingClientRect().left + list.scrollLeft, base = items.map((it) => it.sel); // luôn nhớ nhóm đã chọn trước khi quét: quét tiếp = chọn thêm, quét lại qua ảnh đã chọn = bỏ chọn ảnh đó
   let on = false, cx = e.clientX, raf = 0; const px0 = e.clientX, id = e.pointerId;
   const apply = () => {
     const lr = list.getBoundingClientRect(), x1 = cx - lr.left + list.scrollLeft, a = Math.min(x0, x1), b = Math.max(x0, x1);
     if (!box.isConnected) list.append(box); // dải bị vẽ lại giữa chừng (ảnh nhỏ vừa tạo xong) thì gắn khung lại
     box.style.left = a + 'px'; box.style.width = Math.max(0, b - a) + 'px';
-    list.querySelectorAll('.ce-th').forEach((th, i) => { const hit = th.offsetLeft + th.offsetWidth > a && th.offsetLeft < b; const v = base ? (base[i] || hit) : hit; items[i].sel = v; th.classList.toggle('is-sel', v); th.querySelector('.ce-th__sel')?.setAttribute('aria-pressed', String(v)); });
+    // ảnh nằm trong khung quét thì ĐẢO trạng thái so với lúc bắt đầu quét; ảnh ngoài khung giữ nguyên
+    list.querySelectorAll('.ce-th').forEach((th, i) => { const hit = th.offsetLeft + th.offsetWidth > a && th.offsetLeft < b; const v = hit ? !base[i] : base[i]; items[i].sel = v; th.classList.toggle('is-sel', v); th.querySelector('.ce-th__sel')?.setAttribute('aria-pressed', String(v)); });
   };
   const tick = () => { // tự cuộn khi kéo sát mép
     raf = 0; if (!on) return; const lr = list.getBoundingClientRect(), edge = 44;
@@ -1664,7 +1674,13 @@ document.querySelector('[data-film="del"]').addEventListener('click', () => { co
 document.addEventListener('keydown', (e) => { // Ctrl/Cmd + A: chọn tất cả ảnh trong dải (khi không đang gõ chữ)
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'a' || items.length < 2) return;
   if (!app.classList.contains('is-edit') || view.classList.contains('is-collage') || e.target.closest?.('input:not([type="range"]):not([type="checkbox"]):not([type="color"]), textarea, select, [contenteditable="true"]')) return;
-  e.preventDefault(); items.forEach((it) => { it.sel = true; }); renderFilm();
+  e.preventDefault(); if (items.every((it) => it.sel)) { clearSel(); return; } items.forEach((it) => { it.sel = true; }); renderFilm();
+});
+document.querySelector('[data-film="none"]').addEventListener('click', clearSel);
+document.addEventListener('keydown', (e) => { // Esc: bỏ chọn ảnh (khi không đang gõ chữ / mở menu tải)
+  if (e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey || !app.classList.contains('is-edit') || !items.some((it) => it.sel)) return;
+  if (e.target.closest?.('input:not([type="range"]):not([type="checkbox"]):not([type="color"]), textarea, select, [contenteditable="true"]')) return;
+  clearSel();
 });
 
 // tải tất cả: xử lý lần lượt từng ảnh rồi gói vào một tệp ZIP (kiểu STORE, tự viết, không cần thư viện)
