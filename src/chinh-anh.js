@@ -579,7 +579,7 @@ function buildSkin(sec) { // thẻ Làn da: các thanh da + nút xem vùng da + 
   body.querySelector('.ce-skinauto').addEventListener('click', () => { // đo da (độ sần, độ đỏ) rồi đặt các thanh da: mịn nền nhưng GIỮ hạt da, không bệch
     if (!imgOn) return;
     const A = analyze(), rough = Math.min(1, Math.max(0, (A.tex - 0.02) / 0.05)), redness = A.skinCr != null ? Math.min(1, Math.max(0, (A.red - A.skinCr - 0.005) / 0.03)) : 0.3;
-    const v = { skin: 0.4 + rough * 0.25, keep: 0.6 + (1 - rough) * 0.1, skinDet: 0.12, even: 0.18 + rough * 0.12, redu: 0.1 + redness * 0.3, glow: 0.03 }; // da sần → mịn nhiều hơn; da mịn sẵn → giữ kết cấu nhiều hơn; luôn kèm làm nét hạt da
+    const v = { skin: 0.4 + rough * 0.25, keep: 0.6 + (1 - rough) * 0.1, skinDet: 0.12, even: 0.18 + rough * 0.12, redu: 0.1 + redness * 0.3, glow: 0.03, blem: 0.25 + rough * 0.3, tone: 0.2 + rough * 0.2, shine: 0.15 }; // da sần → mịn nhiều hơn; da mịn sẵn → giữ kết cấu nhiều hơn; luôn kèm làm nét hạt da
     for (const [k, val] of Object.entries(v)) { const sl = $('#ce-' + k); sl.value = val; showVal(sl); }
     clearPreset(); applyAll(); Hist.commit();
     say(`Đã làm đẹp da: ${rough > 0.5 ? 'da hơi sần nên làm mịn kỹ hơn' : 'da khá mịn nên làm nhẹ'}${redness > 0.4 ? ', giảm bớt đỏ' : ''}, giữ hạt da và làm nét lại. Không ưng thì bấm Hoàn tác hoặc chỉnh từng thanh.`);

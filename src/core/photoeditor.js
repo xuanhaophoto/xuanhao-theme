@@ -168,7 +168,7 @@ const FS_MAIN_SRC = `precision highp float; varying vec2 vuv, ouv; uniform vec4 
 #define K_GRAIN true
 #define K_MKV true
 #endif
-uniform float exposure, contrast, highlights, shadows, temp, tint, sat, vib, sharp, skin, glow, keep, even, redu, warm, skinR, lips, teeth, blush, lid, brow, eyes;
+uniform float exposure, contrast, highlights, shadows, temp, tint, sat, vib, sharp, skin, glow, keep, even, redu, warm, skinR, tone, shine, blem, lips, teeth, blush, lid, brow, eyes;
 uniform float lipL, lipSoft, clarity, dehaze, vignette, vigSoft, vigRound, grain, grainSize, bloom, bloomR, bloomT, bloomA; uniform vec2 lipR; uniform vec3 bloomColor;
 #ifdef HAS_BL
 uniform sampler2D bl, cb;
@@ -287,6 +287,10 @@ vec2 warp(vec2 u){
 // Mặt nạ da thích ứng (như "tự chọn vùng da" của Portraiture): đo khoảng cách màu (Cb, Cr) tới màu da lấy mẫu trên má/trán của chính khuôn mặt trong ảnh;
 // trong khuôn mặt thì dễ tính hơn (da trong bóng), trừ vùng cần bảo vệ (mắt, chân mày, môi). mb = mặt nạ B: b = bảo vệ, a = trong khuôn mặt.
 float skinMask(vec3 c, vec4 mb){
+  if (uRef.z > 1.5) { // có BẢN ĐỒ DA dựng sẵn (mb.a = xác suất da: màu Lab học từ chính mặt + kết cấu + vị trí + bám cạnh) → thanh Phạm vi da chỉ dời ngưỡng
+    float l = luma(c), lg = smoothstep(.04, .1, l) * (1. - smoothstep(.992, 1., l));
+    return smoothstep(.34 - .24 * skinR, .8 - .22 * skinR, mb.a) * lg * (1. - mb.b);
+  }
   float cb = -.169 * c.r - .331 * c.g + .5 * c.b + .5;
   float cr = .5 * c.r - .419 * c.g - .081 * c.b + .5;
   float d = uRef.z > .5 ? length(vec2(cb - uRef.x, cr - uRef.y)) : length(vec2(cb - .40, cr - .595)) * .55; // chưa có mặt mẫu: dùng khoảng màu da chung
@@ -350,13 +354,24 @@ void main(){
       float a = float(i) * .5236; vec2 o = vec2(cos(a), sin(a)) * texR * (mod(float(i), 2.) < .5 ? 1. : .5);
       vec3 s = texture2D(tex, uv + o).rgb; vec3 d = s - c; float w = exp(-dot(d, d) / .08); G += s * w; gw += w; // gần như trung bình thường: hạt kim tuyến, sợi tóc, lông mi lẫn trên da đều nằm trong 'kết cấu' → được giữ nguyên
     }
-    vec3 hp = c - G / gw;                                                       // kết cấu da
+    vec3 Gm = G / gw, hp = c - Gm;                                              // kết cấu da
     vec3 target = S + hp * (.6 + .55 * keep);                                   // Giữ kết cấu: 0 → 60%, mặc định ~80%, 1 → 115% (rõ hơn gốc chút)
     float strand = smoothstep(.1, .22, length(c - S));                       // điểm khác hẳn nền da (sợi tóc, mi, kim tuyến lẫn trên da) → giữ nguyên ảnh gốc, không làm mịn (tránh tóc đứt khúc)
-    c = mix(c, target, m * skin * (1. - strand));
-    c += hp * skinDet * 1.6 * m * (1. - strand);                                                // Chi tiết da: làm rõ thêm kết cấu (chỉ trên da)
-    if (even > 0.) { vec3 L = texture2D(sm3, uv).rgb; c += ((L - luma(L)) - (c - luma(c))) * even * m * .9; } // Đều màu da: kéo màu về mức trung bình vùng rộng, giữ nguyên sáng tối
-    float exc = max(0., c.r - c.g - .10); c.r -= exc * redu * m * .75;       // Giảm đỏ (mụn đỏ, da kích ứng)
+    float mw = m * (1. - strand);
+    vec3 Lr = (even > 0. || tone > 0. || shine > 0. || redu > 0.) ? texture2D(sm3, uv).rgb : S; // nền da cỡ lớn (màu da quanh vùng): chuẩn để so đều màu / đều tông / bóng / đỏ
+    // Làm mịn TÁCH SÁNG–MÀU như thợ retouch: màu (lốm đốm đỏ, xanh, thâm) được làm đều mạnh hơn độ sáng → mịn màu mà vẫn giữ vân da
+    float ws = mw * skin, yc = luma(c), yT = luma(target);
+    c = yc + (yT - yc) * ws + mix(c - yc, target - yT, min(1., ws * 1.35));
+    // Xoá mụn / đốm tự động: phần cỡ nốt (lớn hơn lỗ chân lông) còn dư so với nền da → thay bằng nền da, GIỮ nguyên lỗ chân lông; đốm quá đậm (nốt ruồi, sẹo, tóc, mắt) để nguyên
+    if (blem > 0.) { vec3 lo = Gm - S; float yl = luma(lo), dv = abs(yl) * 1.7 + length(lo - yl) * 2.4;
+      c += (S - Gm) * min(1., smoothstep(.018, .06, dv) * (1. - smoothstep(.2, .34, dv)) * blem * 1.5) * mw; }
+    { vec3 hpd = hp / (1. + 8. * abs(hp)); c += hpd * skinDet * 1.8 * mw; }  // Chi tiết da: làm rõ hạt da (hạn biên độ → không khuếch đại mảng loang, nhiễu)
+    if (even > 0.) c += ((Lr - luma(Lr)) - (c - luma(c))) * even * m * .9;   // Đều màu da: kéo màu về mức trung bình vùng rộng, giữ nguyên sáng tối
+    if (tone > 0.) { float bl = luma(S) - luma(Lr); bl /= 1. + 10. * abs(bl); c -= bl * tone * 1.8 * mw; } // Đều tông (dodge & burn): san phẳng mảng sáng/tối cỡ vừa (quầng thâm, đốm, mảng bóng) trên nền khối mặt; khối lớn (sống mũi, gò má) giữ
+    if (shine > 0.) { float y = luma(c), sp = smoothstep(.012, .085, y - luma(Lr)) * (1. - smoothstep(.1, .24, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)))) * smoothstep(.45, .7, y); // vệt bóng dầu: sáng hơn da quanh, ít màu
+      float y2 = y - (y - luma(Lr)) * .8 * shine * sp; c = mix(c * (y2 / max(y, .02)), (Lr / max(luma(Lr), .02)) * y2, sp * shine * .55) ;  } // kéo về độ sáng da quanh, trả lại sắc da (không xám bệch)
+    { float exc = max(0., c.r - c.g - .10) * .75, rel = max(0., (c.r - c.g) - (Lr.r - Lr.g) - .008) * 1.15; // Giảm đỏ: đỏ tuyệt đối (da ửng, kích ứng) + đỏ hơn da quanh (mụn đỏ, vết muỗi đốt)
+      c.r -= max(exc, rel) * redu * m; c.g += max(exc, rel) * redu * m * .08; }
     c = shoulder(c * (1. + m * glow * .22));                                // Sáng da: nhân sáng (giữ màu da hồng hào), vai mềm chống cháy — không cộng trắng gây bệch
     c *= mix(vec3(1.), vec3(1. + .05 * warm, 1., 1. - .06 * warm), m);      // Ấm da (+) / Lạnh da (−)
   }
@@ -513,7 +528,7 @@ void main(){
 const FS_MAIN = '#extension GL_EXT_shader_texture_lod : enable\n#ifdef GL_EXT_shader_texture_lod\n#define T2(s, u) texture2DLodEXT(s, u, 0.)\n#else\n#define T2(s, u) texture2D(s, u)\n#endif\n' + FS_MAIN_SRC.replace(/texture2D\(/g, 'T2(');
 
 // mặc định của từng thanh (khớp tên uniform float trong shader chính). keep = Giữ kết cấu mặc định 35%.
-export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, skin: 0, glow: 0, keep: 0.35, even: 0, redu: 0, warm: 0, skinR: 0, lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
+export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, skin: 0, glow: 0, keep: 0.35, even: 0, redu: 0, warm: 0, skinR: 0, tone: 0, shine: 0, blem: 0, lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
   whites: 0, blacks: 0, skinDet: 0, sculpt: 0, sculptSoft: 0.5, sculptHand: 0.5, sculptHandSoft: 0.5, sculptLi: 0.5, sculptDa: 0.5, handLi: 0.5, handDa: 0.5, denoise: 0, // chi tiết da · khối sáng tối · khử noise
   lipTone: 0, blushTone: 0, browTone: 0, lidTone: 0, // Đậm nhạt màu son · má · chân mày · phấn mắt
   mids: 0, teethB: 0, teethSoft: 0.3, eyeSoft: 0.3, browSoft: 0.3, blushSoft: 0.5, // vùng trung tính · răng sáng · các thanh Độ toả
@@ -524,7 +539,7 @@ export const DEFAULTS = { exposure: 0, contrast: 0, highlights: 0, shadows: 0, t
 const MIX = Object.keys(DEFAULTS).filter((k) => /^[hsl]\d$/.test(k));
 const GRADE = Object.keys(DEFAULTS).filter((k) => /^g(Sh|Mi|Hi|Bal)/.test(k));
 const MAKEUP = ['lips', 'teeth', 'teethB', 'blush', 'lid', 'brow', 'eyes', 'sculpt'];
-const SKINFX = ['skin', 'glow', 'even', 'redu', 'skinDet']; // dương thì cần ảnh làm mịn
+const SKINFX = ['skin', 'glow', 'even', 'redu', 'skinDet', 'tone', 'shine', 'blem']; // dương thì cần ảnh làm mịn
 const COARSE = { rad: 30, sig: 0.13 };           // bộ lọc cỡ lớn cho Đều màu da
 
 export function createEditor(canvas) {
@@ -723,14 +738,15 @@ export function createEditor(canvas) {
     const p = original ? DEFAULTS : params;
     const w = sw, h = sh; // làm mịn + px theo ảnh gốc; khung ra (canvas) = vùng cắt
     const needSm = !original && (SKINFX.some((k) => p[k] > 0) || p.warm !== 0);
-    if (needSm && smKey !== p.skin) { // làm mịn nền da: có mặt thì làm trên ảnh thu nhỏ sao cho mặt ~450px (mảng loang lớn cũng mịn được, nhẹ máy)
+    const skE = Math.max(p.skin, p.blem * 0.55, p.tone * 0.5); // độ mịn nền da thực dùng: Xoá mụn / Đều tông cũng cần nền da mịn dù Mịn da = 0
+    if (needSm && smKey !== skE) { // làm mịn nền da: có mặt thì làm trên ảnh thu nhỏ sao cho mặt ~450px (mảng loang lớn cũng mịn được, nhẹ máy)
       const ds = faceWpx ? Math.max(1, Math.min(8, Math.round(faceWpx / 450))) : 1, W2 = Math.ceil(w / ds), H2 = Math.ceil(h / ds);
       if (ds !== smDs) { smDs = ds; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, smTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W2, H2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
-      const radPx = faceWpx ? (faceWpx / ds) * (0.012 + 0.03 * p.skin) : (3 + 14 * p.skin) * H2 / 1600;
-      runSmooth(smTex, radPx * 1600 / H2, 0.06 + 0.11 * p.skin, W2, H2); smKey = p.skin;
+      const radPx = faceWpx ? (faceWpx / ds) * (0.012 + 0.03 * skE) : (3 + 14 * skE) * H2 / 1600;
+      runSmooth(smTex, radPx * 1600 / H2, 0.06 + 0.11 * skE, W2, H2); smKey = skE;
     }
     const local = !original && (p.highlights !== 0 || p.shadows !== 0 || p.whites !== 0 || p.blacks !== 0 || p.mids !== 0);
-    if (((needSm && p.even > 0) || local) && !smDone3) { runSmooth(sm3Tex, COARSE.rad, COARSE.sig, w, h); smDone3 = true; } // cỡ lớn: chỉ cần 1 lần cho mỗi ảnh
+    if (((needSm && (p.even > 0 || p.tone > 0 || p.shine > 0 || p.redu > 0)) || local) && !smDone3) { runSmooth(sm3Tex, COARSE.rad, COARSE.sig, w, h); smDone3 = true; } // cỡ lớn: chỉ cần 1 lần cho mỗi ảnh
     const useBl = canBloom && !original && p.bloom > 0;
     if (useBl && blKey !== p.bloomR + '|' + p.bloomT) runBloom(p, w, h);
     if (canBloom && !original && p.clarity !== 0 && clKey !== (p.clarity > 0 ? 'p' : 'n')) runClar(p, w, h);
@@ -882,7 +898,7 @@ export function createEditor(canvas) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.w, m.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
         }
         const ref = fx.sampleSkin(srcCanvas, list); // màu da mẫu (Cb, Cr) trên má và trán
-        skinRef = ref ? [ref[0], ref[1], 1] : [0, 0, 0];
+        skinRef = m.skinMap ? [ref ? ref[0] : 0, ref ? ref[1] : 0, 2] : (ref ? [ref[0], ref[1], 1] : [0, 0, 0]);
       }
       smKey = -1; blKey = ''; clKey = '';
       this.setAuto({});
