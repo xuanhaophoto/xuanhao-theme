@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+> **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
+
 ## BÀN GIAO 1.12 (khuya) — ENGINE MÀU/SÁNG KIỂU CAMERA RAW (ĐÃ LÊN HOST cùng đợt này; phiên sau LÀM TIẾP VỀ MÀU)
 Mục tiêu anh Hào: kéo thanh trên JPG/ảnh điện thoại ra **giống Camera Raw/Lightroom**, không bệch, không vỡ (quyết định khách có dùng app hay không).
 - **File:** `src/core/photoeditor.js` (FS_MAIN, đoạn sau trang điểm: "vec3 lin = toLin(c)" → hết khối Bão hoà), `templates/chinh-anh.php` (nhóm Ánh sáng).
