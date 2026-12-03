@@ -175,42 +175,70 @@ export function crystalSliders(rows, still) {
   return { kick };
 }
 
-// Nút Miracle: hai dải sáng cong mượt quay quanh khối tinh thể (nửa sau luồn ra sau khối), quầng sáng và vài ngôi sao.
+// Tia sáng cùng chất với hai đốm bay quanh núm: đầu là ngôi sao, đuôi liền một mảnh thuôn dần (không rời thành chấm).
+export function comet(g, at, n, size, col, a = 1) { // at(i) → [x, y] của điểm thứ i trên đuôi (0 = đầu), null = không có
+  const draw = (run) => {
+    if (run.length < 2) return;
+    const L = [], R = [];
+    run.forEach(([p, i], k) => {
+      const q = run[Math.max(0, k - 1)][0], z = run[Math.min(run.length - 1, k + 1)][0], dx = z[0] - q[0], dy = z[1] - q[1], d = Math.hypot(dx, dy) || 1, w = size * (1 - i / n);
+      L.push([p[0] - (dy / d) * w, p[1] + (dx / d) * w]); R.push([p[0] + (dy / d) * w, p[1] - (dx / d) * w]);
+    });
+    const h = run[0][0], e = run[run.length - 1][0], fa = 1 - run[0][1] / n, fb = 1 - run[run.length - 1][1] / n;
+    const gr = g.createLinearGradient(h[0], h[1], e[0], e[1]);
+    gr.addColorStop(0, `rgba(255,250,255,${a * fa})`); gr.addColorStop(0.25, `rgba(${col},${a * 0.95 * fa})`); gr.addColorStop(1, `rgba(${col},${a * fb * fb})`);
+    g.fillStyle = gr; g.beginPath(); L.concat(R.reverse()).forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+  };
+  let run = [];
+  for (let i = 0; i <= n; i++) { const p = at(i); if (p) run.push([p, i]); else { draw(run); run = []; } }
+  draw(run);
+  const h = at(0); if (h) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(h[0], h[1], size, 0, TAU); g.fill(); star(g, h[0], h[1], size * 3.4, a); }
+}
+export const crystalStar = star, crystalHalo = halo, crystalImg = im;
+
+// Nút Miracle: 5 tia bay quanh khối tinh thể (nửa sau luồn ra sau khối), quầng sáng và vài ngôi sao.
 // Hai canvas: .ce-gemfx--sau nằm dưới khối, .ce-gemfx--truoc nằm trên.
-const RINGS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, pha, màu đuôi
-  [0.72, 0.24, -0.36, 1.5, 0, '155,110,255'],
-  [0.66, 0.2, 0.42, -1.15, 2.6, '255,150,235'],
+const ORBITS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, pha, màu
+  [0.70, 0.24, -0.38, 2.3, 0, '176,128,255'],
+  [0.66, 0.21, 0.46, -2.7, 2.2, '255,170,232'],
+  [0.58, 0.30, 1.22, 2.0, 4.1, '170,214,255'],
+  [0.62, 0.17, -1.12, -2.1, 1.1, '214,180,255'],
+  [0.74, 0.12, 0.03, 1.7, 3.2, '255,255,255'],
 ];
-function ribbon(g, c, cy, W, ring, t, front) { // dải thuôn: tô từng đoạn ngắn, đầu dày và trắng, đuôi mảnh dần
-  const [rx, ry, tilt, sp, ph, col] = ring, head = t * sp + ph, N = 90, SPAN = 3.9, cs = Math.cos(tilt), sn = Math.sin(tilt);
-  const at = (i) => { const an = head - Math.sign(sp) * (i / N) * SPAN, x = Math.cos(an) * rx * W, y = Math.sin(an) * ry * W; return [c + x * cs - y * sn, cy + x * sn + y * cs, Math.sin(an) > 0]; };
-  g.lineCap = 'round';
-  for (let i = N - 1; i >= 0; i--) {
-    const a = at(i), b = at(i + 1); if (a[2] !== front) continue;
-    const f = 1 - i / N, white = Math.pow(f, 4);
-    g.strokeStyle = white > 0.35 ? `rgba(255,250,255,${f})` : `rgba(${col},${Math.min(1, f * 1.5) * (front ? 1 : 0.6)})`;
-    g.lineWidth = 0.4 + 2.1 * f * Math.min(1, W / 100 + 0.2);
-    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-  }
-  const h = at(0); if (h[2] === front) star(g, h[0], h[1], W * 0.055 + 1.5, front ? 1 : 0.6);
+function orbitRay(g, c, cy, W, o, t, front) {
+  const [rx, ry, tilt, sp, ph, col] = o, head = t * sp + ph, cs = Math.cos(tilt), sn = Math.sin(tilt);
+  comet(g, (i) => {
+    const an = head - Math.sign(sp) * i * 0.05; if ((Math.sin(an) > 0) !== front) return null;
+    const x = Math.cos(an) * rx * W, y = Math.sin(an) * ry * W; return [c + x * cs - y * sn, cy + x * sn + y * cs];
+  }, 34, 0.9 + W * 0.018, col, front ? 1 : 0.6);
 }
 export function crystalGem(btn, still) {
   const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
   let last = 0, timer = 0;
   const prep = (cv) => {
-    const s = cv.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(s * dpr), g = cv.getContext('2d');
-    if (cv.width !== px) cv.width = cv.height = px;
-    g.setTransform(px / s, 0, 0, px / s, 0, 0); g.clearRect(0, 0, s, s);
-    return [g, s / 2];
+    const s = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(s * dpr), py = Math.round(h * dpr), g = cv.getContext('2d');
+    if (cv.width !== px || cv.height !== py) { cv.width = px; cv.height = py; }
+    g.setTransform(px / s, 0, 0, py / h, 0, 0); g.clearRect(0, 0, s, h);
+    return [g, s / 2, h / 2];
   };
   const paint = (t) => {
-    const [gb, c] = prep(back), [gf] = prep(front), W = btn.clientWidth;
+    const [gb, c, mid] = prep(back), [gf] = prep(front), W = btn.clientWidth;
     if (btn.disabled) return;
-    halo(gb, c, c, Math.min(c, W * 0.8), 0.3 + 0.12 * Math.sin(t * 2));
-    for (const ring of RINGS) { ribbon(gb, c, c + W * 0.12, W, ring, t, false); ribbon(gf, c, c + W * 0.12, W, ring, t, true); }
+    halo(gb, c, mid, Math.min(mid, W * 0.8), 0.3 + 0.12 * Math.sin(t * 2));
+    // đúng tia điện của thanh kéo: chạy từ hai bên dồn vào khối, nằm phía sau
+    gb.save(); gb.globalCompositeOperation = 'lighter'; gb.translate(0, mid + W * 0.08 - CY);
+    for (const [dir, seed] of [[-1, 0.7], [1, 3.9]]) {
+      const x0 = c + dir * c, amp = Math.min(15, W * 0.14), flow = t * 40 + seed * 17;
+      const gr = gb.createLinearGradient(x0, 0, c, 0); gr.addColorStop(0, 'rgba(130,90,255,0)'); gr.addColorStop(0.55, '#a67cff'); gr.addColorStop(1, '#fff');
+      gb.lineCap = 'round'; gb.beginPath(); gb.moveTo(x0, CY); gb.lineTo(c, CY); const gl = gb.createLinearGradient(x0, 0, c, 0); gl.addColorStop(0, 'rgba(150,100,255,0)'); gl.addColorStop(1, 'rgba(150,100,255,.3)'); gb.lineWidth = 8; gb.strokeStyle = gl; gb.stroke(); gb.lineWidth = 2.2; gb.strokeStyle = gr; gb.stroke();
+      wisp(gb, x0, c, amp, flow, 0.95, seed); wisp(gb, x0, c, amp * 0.8, flow * 1.55, 0.7, seed + 3.3);
+      dust(gb, x0, c, t, 0, flow, amp, seed);
+    }
+    gb.restore();
+    for (const o of ORBITS) { orbitRay(gb, c, mid + W * 0.06, W, o, t, false); orbitRay(gf, c, mid + W * 0.06, W, o, t, true); }
     for (let i = 0; i < 5; i++) {
       const p = (t * (0.22 + 0.12 * hash(i)) + hash(i + 4)) % 1, k = Math.sin(Math.PI * p);
-      star(gf, c + (hash(i + 11) - 0.5) * W * 1.2, c + (hash(i + 6) - 0.4) * W * 0.9 - p * W * 0.12, (W * 0.03 + 2) * k * (0.7 + hash(i + 2)), k);
+      star(gf, c + (hash(i + 11) - 0.5) * W * 1.2, mid + (hash(i + 6) - 0.4) * W * 0.9 - p * W * 0.12, (W * 0.03 + 2) * k * (0.7 + hash(i + 2)), k);
     }
   };
   const frame = (now) => {
