@@ -1924,7 +1924,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce, .ce-tour { --accent:#8e4ffb; --ink:#dfd6fa; --ink-2:#aa9ec9; --label:#9b63fc; --line:rgba(223, 214, 250,.14); --paper-1:#120d27; --glass:rgba(11, 8, 24,.72); color: var(--ink); }
 
 /* nền tinh thể (3.12): chàm đêm, quầng tím băng, cụm tinh thể hai góc dưới + mảnh nhỏ trôi (cùng mảnh với núm thanh kéo) */
-html:has(body.ce-page) { background-color: #0b0818; }
+html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải mạnh hơn luật nâu chung trong pfshell.css */
 .ce-magic { background: radial-gradient(130% 85% at 50% -10%, #2a1b55 0%, #171037 40%, #0e0a22 72%, #0b0818 100%); }
 .ce-magic i:nth-child(1) { background: radial-gradient(circle, rgba(139,92,255,.5), transparent 65%); }
 .ce-magic i:nth-child(2) { background: radial-gradient(circle, rgba(96,150,255,.34), transparent 65%); }
