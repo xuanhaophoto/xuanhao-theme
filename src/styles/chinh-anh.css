@@ -486,7 +486,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-row.is-lit input[type="range"]::-webkit-slider-runnable-track, .ce-row.is-drag input[type="range"]::-webkit-slider-runnable-track { box-shadow: none; }
 .ce-row.is-lit input[type="range"]::-moz-range-track, .ce-row.is-drag input[type="range"]::-moz-range-track { box-shadow: none; }
 /* dòng năng lượng: canvas nằm dưới thanh trượt, vẽ bằng core/energybeam.js (chảy từ mốc 0 dồn vào núm, kéo thì bùng) */
-.ce-xtal { position: absolute; grid-column: 1 / -1; grid-row: 2 / 3; left: -16px; top: 50%; height: 56px; margin-top: -28px; z-index: 2; pointer-events: none; }
+.ce-xtal { max-width: none; position: absolute; grid-column: 1 / -1; grid-row: 2 / 3; left: -16px; top: 50%; height: 56px; margin-top: -28px; z-index: 2; pointer-events: none; }
 
 /* =====================================================================================================
    30.11 (2) — KHUNG CHỈNH "PRO": các thanh nền sâu mượt mà (bỏ backdrop-filter & fixed gây nghẽn raster GPU)

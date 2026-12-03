@@ -2660,7 +2660,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   inpRO?.observe(inp);
   const grp = row.closest('.ce-group'), sec = row.closest('.ce-sec[data-sec]'), subp = row.closest('.ce-subp'), pop = row.closest('.ce-brushpop');
   const isShown = () => (!appEl || !appEl.classList.contains('is-closed'))
-    && !row.hidden
+    && !(pop && row.hidden) // trong bảng bên, hàng [hidden] vẫn hiện (CSS .ce-row display:grid) nên vẫn phải vẽ núm
     && (!grp || grp.classList.contains('is-open'))
     && (!sec || sec.classList.contains('is-open'))
     && (!subp || !subp.hidden)
@@ -2668,9 +2668,40 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   inp.addEventListener('pointerdown', () => { row.classList.add('is-drag'); beams?.kick(); });
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => { row.classList.remove('is-drag'); beams?.kick(); }));
   inp.addEventListener('input', () => beams?.kick());
+  knobGrab(inp);
   beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
 beams = crystalSliders(beamRows, calmFx);
+// Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.
+// Mặc định trình duyệt hút tâm núm về con trỏ → số tụt/nhảy đúng bằng khoảng bấm lệch. Bấm ngoài núm vẫn nhảy tới chỗ bấm.
+function knobGrab(inp) {
+  let g = null;
+  const stop = () => { if (g) { inp.value = g.val; g = null; } };
+  inp.addEventListener('pointerdown', (e) => {
+    g = null;
+    if (e.button !== 0 || inp.disabled) return;
+    const b = inp.getBoundingClientRect(), min = +inp.min, max = +inp.max, run = b.width - 18; // 18 = bề ngang núm gốc
+    const off = e.clientX - (b.left + 9 + run * ((+inp.value - min) / (max - min || 1)));
+    if (run <= 0 || Math.abs(off) > (e.pointerType === 'mouse' ? 13 : 18)) return;
+    g = { x: e.clientX, from: +inp.value, val: inp.value, per: (max - min) / run, min, max };
+    try { inp.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+  });
+  inp.addEventListener('pointermove', (e) => {
+    if (!g || e.clientX === g.last) return;
+    g.last = e.clientX;
+    inp.value = Math.min(g.max, Math.max(g.min, g.from + (e.clientX - g.x) * g.per)); // trình duyệt tự làm tròn theo step
+    if (inp.value === g.val) return;
+    g.val = inp.value; g.own = true;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    g.own = false;
+  });
+  inp.addEventListener('input', (e) => { // số trình duyệt tự đặt trong lúc đang nắm núm: trả về số của mình
+    if (!g || g.own || !e.isTrusted) return;
+    inp.value = g.val; e.stopImmediatePropagation();
+  }, true);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => inp.addEventListener(t, stop));
+  inp.addEventListener('change', () => { if (g) inp.value = g.val; }, true);
+}
 // chuyển phân mục (.ce-sub) theo từng nhóm (Màu sắc: Trộn/Phối · Khuôn mặt: Ngũ quan/Vóc dáng)
 panel.querySelectorAll('.ce-sub__b').forEach((b) => b.addEventListener('click', () => {
   const grp = b.closest('.ce-group'), k = b.dataset.sub;

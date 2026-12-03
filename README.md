@@ -60,6 +60,12 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (rạng sáng) — SỬA THANH KÉO LỆCH NÚM (CHƯA lên host)
+- Gốc lỗi "bấm núm bị tụt số" (mọi thanh): CSS chung `canvas{max-width:100%}` bóp `.ce-xtal` hẹp 32px → núm vẽ lệch trái núm thật tới ~30px. Sửa: `.ce-xtal{max-width:none}`. Khi đo thanh phải lấy `getBoundingClientRect().width` của canvas, KHÔNG lấy `style.width`.
+- `knobGrab()` (src/chinh-anh.js): nắm trúng núm dù lệch tâm thì bấm không đổi số, kéo đi đúng quãng tay; bấm xa núm vẫn nhảy tới.
+- Hai thanh Cỡ cọ / Độ mềm cọ trong "Sửa vùng bị nhận sai" lại hiện khi chưa bật cọ.
+- Chưa thử trên iPhone / điện thoại thật.
+
 ## BÀN GIAO 4.12 — GIAO DIỆN TINH THỂ cho /chinh-anh/ (ĐÃ LÊN HOST 4.12, tag host-2026-12-04-*; gồm cả đợt màu 3.12 trước đó chưa up; RIÊNG việc bỏ hít mốc CHƯA lên host: lần up thứ ba bị chế độ tự động chặn, chờ anh cho phép)
 
 - Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), mảnh tinh thể vector `src/assets/ce-xtal.svg` (đồ tay từ ảnh anh gửi, dùng cho núm, nền, nút; phóng to vẫn nét); KHÔNG hít mốc (anh chê lệch con chuột, đừng thêm lại), mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
