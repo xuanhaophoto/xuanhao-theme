@@ -64,7 +64,7 @@
 
 - Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), mảnh tinh thể vector `src/assets/ce-xtal.svg` (đồ tay từ ảnh anh gửi, dùng cho núm, nền, nút; phóng to vẫn nét); mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
 - Tông tím CHỈ trong `<main class="ce">` (và `.ce-tour`); loader, menu, chân trang giữ màu web. ĐỪNG đè biến màu lên `body` (đã làm lan, anh chê).
-- Nền chàm + cụm tinh thể (`.ce-shards`), chữ Glow cắt giác, nút Miracle là khối tinh thể lơ lửng có sét (`crystalGem`), không ô, không viền. theme-color `#0b0818`.
+- Nền chàm + cụm tinh thể (`.ce-shards`), chữ Glow cắt giác, nút Miracle là khối tinh thể lơ lửng, hai dải sáng mượt quay quanh (`crystalGem`; anh chê tia sét gai), không ô, không viền. theme-color `#0b0818`.
 - **Quay về bản cũ:** `git revert --no-edit truoc-giao-dien-tinh-the..HEAD` (chỉ khi sau mốc đó chưa có việc nào khác cần giữ).
 - Còn hỏi anh: ảnh tinh thể gốc anh tự tạo hay lấy trên mạng (núm/nền cắt từ ảnh đó) → trả lời trước khi up host. Tên "Miracle Glow": em khuyên giữ, anh chưa chốt.
 - Chưa thử: iPhone thật, màn hướng dẫn lần đầu.

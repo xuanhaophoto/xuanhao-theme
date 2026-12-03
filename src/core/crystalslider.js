@@ -175,36 +175,47 @@ export function crystalSliders(rows, still) {
   return { kick };
 }
 
-// Nút Miracle: vài tia sét chạy vòng quanh khối tinh thể + đốm sao, cùng chất với thanh kéo. Canvas lớn hơn nút (CSS).
+// Nút Miracle: hai dải sáng cong mượt quay quanh khối tinh thể (nửa sau luồn ra sau khối), quầng sáng và vài ngôi sao.
+// Hai canvas: .ce-gemfx--sau nằm dưới khối, .ce-gemfx--truoc nằm trên.
+const RINGS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, pha, màu đuôi
+  [0.72, 0.24, -0.36, 1.5, 0, '155,110,255'],
+  [0.66, 0.2, 0.42, -1.15, 2.6, '255,150,235'],
+];
+function ribbon(g, c, cy, W, ring, t, front) { // dải thuôn: tô từng đoạn ngắn, đầu dày và trắng, đuôi mảnh dần
+  const [rx, ry, tilt, sp, ph, col] = ring, head = t * sp + ph, N = 90, SPAN = 3.9, cs = Math.cos(tilt), sn = Math.sin(tilt);
+  const at = (i) => { const an = head - Math.sign(sp) * (i / N) * SPAN, x = Math.cos(an) * rx * W, y = Math.sin(an) * ry * W; return [c + x * cs - y * sn, cy + x * sn + y * cs, Math.sin(an) > 0]; };
+  g.lineCap = 'round';
+  for (let i = N - 1; i >= 0; i--) {
+    const a = at(i), b = at(i + 1); if (a[2] !== front) continue;
+    const f = 1 - i / N, white = Math.pow(f, 4);
+    g.strokeStyle = white > 0.35 ? `rgba(255,250,255,${f})` : `rgba(${col},${Math.min(1, f * 1.5) * (front ? 1 : 0.6)})`;
+    g.lineWidth = 0.4 + 2.1 * f * Math.min(1, W / 100 + 0.2);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  }
+  const h = at(0); if (h[2] === front) star(g, h[0], h[1], W * 0.055 + 1.5, front ? 1 : 0.6);
+}
 export function crystalGem(btn, still) {
-  const cv = btn.querySelector('.ce-gemfx'); if (!cv) return;
-  const g = cv.getContext('2d'); let last = 0, size = 0, timer = 0;
+  const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
+  let last = 0, timer = 0;
+  const prep = (cv) => {
+    const s = cv.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(s * dpr), g = cv.getContext('2d');
+    if (cv.width !== px) cv.width = cv.height = px;
+    g.setTransform(px / s, 0, 0, px / s, 0, 0); g.clearRect(0, 0, s, s);
+    return [g, s / 2];
+  };
   const paint = (t) => {
-    const s = cv.clientWidth, c = s / 2, R = btn.clientWidth * 0.56;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
-    if (size !== s * dpr) { size = s * dpr; cv.width = cv.height = Math.round(size); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, s, s);
+    const [gb, c] = prep(back), [gf] = prep(front), W = btn.clientWidth;
     if (btn.disabled) return;
-    g.globalCompositeOperation = 'lighter';
-    halo(g, c, c, R * 1.5, 0.28 + 0.1 * Math.sin(t * 2.4));
-    for (let k = 0; k < 3; k++) { // 3 cung sét, mỗi cung một tốc độ
-      const a0 = t * (k % 2 ? -1.1 : 0.8) + k * 2.1, span = 1.7 + 0.5 * Math.sin(t * 1.3 + k);
-      g.beginPath();
-      for (let i = 0; i <= 36; i++) {
-        const u = i / 36, an = a0 + u * span, r = R * (1 + 0.04 * k) + (Math.sin(u * 23 + t * 9 + k) + 0.5 * Math.sin(u * 61 - t * 13)) * R * 0.07 * Math.sin(Math.PI * u);
-        const x = c + Math.cos(an) * r, y = c + Math.sin(an) * r * 1.04; i ? g.lineTo(x, y) : g.moveTo(x, y);
-      }
-      for (const [w, col] of [[6, 'rgba(150,95,255,.14)'], [2.6, 'rgba(172,118,255,.45)'], [1, 'rgba(250,240,255,.9)']]) { g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.stroke(); }
+    halo(gb, c, c, Math.min(c, W * 0.8), 0.3 + 0.12 * Math.sin(t * 2));
+    for (const ring of RINGS) { ribbon(gb, c, c + W * 0.12, W, ring, t, false); ribbon(gf, c, c + W * 0.12, W, ring, t, true); }
+    for (let i = 0; i < 5; i++) {
+      const p = (t * (0.22 + 0.12 * hash(i)) + hash(i + 4)) % 1, k = Math.sin(Math.PI * p);
+      star(gf, c + (hash(i + 11) - 0.5) * W * 1.2, c + (hash(i + 6) - 0.4) * W * 0.9 - p * W * 0.12, (W * 0.03 + 2) * k * (0.7 + hash(i + 2)), k);
     }
-    for (let i = 0; i < 7; i++) {
-      const p = (t * (0.35 + 0.2 * hash(i)) + hash(i + 4)) % 1, an = hash(i + 11) * TAU + t * 0.25, r = R * (0.85 + 0.55 * p);
-      star(g, c + Math.cos(an) * r, c + Math.sin(an) * r - p * 8, 2 + 3.5 * hash(i + 2), Math.sin(Math.PI * p));
-    }
-    g.globalCompositeOperation = 'source-over';
   };
   const frame = (now) => {
-    if (document.hidden || !cv.clientWidth || !cv.offsetParent) { timer = setTimeout(() => requestAnimationFrame(frame), 250); return; }
-    if (now - last >= 32) { last = now; paint(still ? 0 : now / 1000); }
+    if (document.hidden || !front.clientWidth || !front.offsetParent) { timer = setTimeout(() => requestAnimationFrame(frame), 250); return; }
+    if (now - last >= 15) { last = now; paint(still ? 1 : now / 1000); }
     if (still || btn.disabled) timer = setTimeout(() => requestAnimationFrame(frame), 250); else requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

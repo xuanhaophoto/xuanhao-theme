@@ -1978,7 +1978,9 @@ html:has(body.ce-page) { background-color: #0b0818; }
 .ce-mbtn__gem { inset: -8% 8% -4%; z-index: 1; filter: drop-shadow(0 0 14px rgba(160,110,255,.9)); animation: ce-gem 3.2s ease-in-out infinite; }
 @keyframes ce-gem { 50% { filter: drop-shadow(0 0 28px rgba(205,170,255,1)) brightness(1.2); } }
 .ce-ed .ce-mstage .ce-mbtn__ic { position: relative; z-index: 2; }
-.ce-gemfx { position: absolute; max-width: none; max-height: none; z-index: 3; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none; }
+.ce-gemfx { position: absolute; max-width: none; max-height: none; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); pointer-events: none; }
+.ce-gemfx--sau { z-index: 0; }
+.ce-gemfx--truoc { z-index: 3; }
 .ce-mbtn__ring { inset: 14%; border-radius: 8%; rotate: 45deg; z-index: 0; }
 .ce-mstage .ce-mbtn:disabled .ce-mbtn__gem { animation: none; }
 @media (prefers-reduced-motion: reduce) { .mg-g, .mg-g::after, .ce-mbtn__gem { animation: none; } }
@@ -1987,5 +1989,8 @@ html:has(body.ce-page) { background-color: #0b0818; }
 .ce-mstage { background: none; box-shadow: none; overflow: visible; }
 .ce-mstage__aur, .ce-mstage .ce-mbtn__ring { display: none; }
 .ce-mstage .ce-mbtn:not(:disabled) { animation: ce-hover 4.2s ease-in-out infinite; }
-@keyframes ce-hover { 0%, 100% { translate: 0 3px; rotate: -1.5deg; } 50% { translate: 0 -7px; rotate: 1.5deg; } }
+@keyframes ce-hover { 0%, 100% { translate: 0 3px; } 50% { translate: 0 -6px; } }
 @media (prefers-reduced-motion: reduce) { .ce-mstage .ce-mbtn:not(:disabled) { animation: none; } }
+@media (max-width: 900px) { .ce-gemfx { left: -22px; top: -22px; width: calc(100% + 44px); height: calc(100% + 44px); } }
+.ce-mbtn__gem { filter: drop-shadow(0 0 8px rgba(160,110,255,.7)); }
+@keyframes ce-gem { 50% { filter: drop-shadow(0 0 16px rgba(205,170,255,.85)) brightness(1.1); } }
