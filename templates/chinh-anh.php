@@ -121,6 +121,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
         <section class="ce-stage" aria-label="Ảnh đang chỉnh">
           <div class="ce-view" hidden>
             <canvas class="ce-canvas"></canvas>
+            <canvas class="ce-disp" aria-hidden="true" hidden></canvas>
             <canvas class="ce-orig" hidden></canvas>
             <div class="ce-cmp" hidden>
               <i class="ce-cmp__line"></i>

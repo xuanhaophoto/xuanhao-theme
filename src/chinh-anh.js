@@ -366,6 +366,42 @@ const Z = (() => {
   return api;
 })();
 
+// ---------- Hiển thị ảnh thu nhỏ MỊN như Photoshop ----------
+// Canvas WebGL vẽ ở cỡ thật (vd. 4000×6000). Khi ảnh hiện nhỏ hơn 60% cỡ thật, trình duyệt tự co canvas kiểu "bỏ bớt điểm ảnh"
+// → vải len, tóc lăn tăn, răng cưa. Lúc đó vẽ lại vào canvas 2D `.ce-disp` đúng cỡ màn hình, co từng nấc ½ (mỗi nấc = trung bình 4 điểm ảnh)
+// như Photoshop. Ảnh xuất vẫn lấy từ canvas cỡ thật; phóng to từ 60% trở lên thì hiện thẳng canvas WebGL (nét 1:1).
+const Disp = (() => {
+  const d = $('.ce-disp'); if (!d) return { on: false, paint() {}, layout() {} };
+  const x = d.getContext('2d', { alpha: false }); let on = false, tmp = [];
+  const half = (i, w, h) => { const c = tmp[i] || (tmp[i] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
+  const paint = () => {
+    if (!on) return;
+    const r = devicePixelRatio || 1, W = Math.max(1, Math.round(parseFloat(canvas.style.width) * r)), H = Math.max(1, Math.round(parseFloat(canvas.style.height) * r));
+    if (d.width !== W || d.height !== H) { d.width = W; d.height = H; }
+    let s = canvas, sw = canvas.width, sh = canvas.height, i = 0;
+    // co ½ tới khi còn dưới 2 lần cỡ đích: mỗi nấc đúng ½ + song tuyến = trung bình 2×2 điểm ảnh
+    while (sw / 2 >= W && sh / 2 >= H && i < 6) {
+      const nw = Math.round(sw / 2), nh = Math.round(sh / 2), c = half(i++, nw, nh), cx = c.getContext('2d', { alpha: false });
+      cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low';
+      cx.drawImage(s, 0, 0, sw, sh, 0, 0, nw, nh);
+      s = c; sw = nw; sh = nh;
+    }
+    // nấc cuối (dưới 2 lần): lọc bicubic như Photoshop để không răng cưa
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(s, 0, 0, sw, sh, 0, 0, W, H);
+  };
+  const layout = () => {
+    const ns = parseFloat(canvas.style.width) / Math.max(1, canvas.width);
+    const want = ns > 0 && ns < 0.6 && !view.classList.contains('is-collage');
+    if (want !== on) { on = want; d.hidden = !on; if (!on) { d.width = d.height = 1; tmp = []; } }
+    if (!on) return;
+    d.style.width = canvas.style.width; d.style.height = canvas.style.height; d.style.transform = canvas.style.transform;
+    paint();
+  };
+  if (ed) ed.onDraw = paint; Z.hook(layout);
+  return { get on() { return on; }, paint, layout };
+})();
+
 // ---------- Chế độ chỉnh (kiểu Pixlr): có ảnh là khung .ce-ed phủ kín màn hình, che phần còn lại của web; "Thoát" về màn đầu, ảnh vẫn giữ ----------
 const resumeB = $('.ce-resume');
 function setEdit(on) {
@@ -394,6 +430,7 @@ const Cmp = (() => {
   const layout = () => {
     if (!on) return;
     orig.style.width = canvas.style.width; orig.style.height = canvas.style.height; orig.style.transform = canvas.style.transform;
+    fill();
     const W = Z.W(), H = Z.H(), x = Z.x, y = Z.y, w = Z.dw * Z.z, h = Z.dh * Z.z;
     const x0 = Math.max(0, x), x1 = Math.min(W, x + w), y0 = Math.max(0, y), y1 = Math.min(H, y + h); // phần ảnh đang nhìn thấy trong khung
     if (!vert) { // thanh chia dọc, kéo ngang: TRƯỚC bên trái, SAU bên phải
@@ -428,7 +465,19 @@ const Cmp = (() => {
   btn.addEventListener('click', () => setOn(!on));
   dirB.addEventListener('click', () => { vert = !vert; dirB.textContent = vert ? 'Kéo dọc' : 'Kéo ngang'; layout(); });
   Z.hook(layout);
-  return { setOn, layout, load(src, c = null) { c = c || [0, 0, 1, 1]; orig.width = Math.max(1, Math.round(src.width * c[2])); orig.height = Math.max(1, Math.round(src.height * c[3])); orig.getContext('2d').drawImage(src, c[0] * src.width, c[1] * src.height, c[2] * src.width, c[3] * src.height, 0, 0, orig.width, orig.height); }, get on() { return on; } };
+  // ảnh gốc cỡ thật giữ ở `full`; `.ce-orig` vẽ lại từ đó: ảnh hiện nhỏ thì co mịn đúng cỡ màn hình (như Disp), phóng to thì cỡ thật
+  const full = document.createElement('canvas'); let key = '';
+  const fill = () => {
+    let w = full.width, h = full.height;
+    if (Disp.on) { const r = devicePixelRatio || 1; w = Math.max(1, Math.round(parseFloat(canvas.style.width) * r)); h = Math.max(1, Math.round(parseFloat(canvas.style.height) * r)); }
+    const k = w + 'x' + h; if (k === key) return; key = k;
+    orig.width = w; orig.height = h; const x = orig.getContext('2d');
+    if (w === full.width && h === full.height) { x.drawImage(full, 0, 0); return; }
+    let s = full, sw = full.width, sh = full.height;
+    while (sw / 2 >= w && sh / 2 >= h) { const c = document.createElement('canvas'); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'low'; cx.drawImage(s, 0, 0, c.width, c.height); s = c; sw = c.width; sh = c.height; }
+    x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, sw, sh, 0, 0, w, h);
+  };
+  return { setOn, layout, load(src, c = null) { c = c || [0, 0, 1, 1]; full.width = Math.max(1, Math.round(src.width * c[2])); full.height = Math.max(1, Math.round(src.height * c[3])); full.getContext('2d').drawImage(src, c[0] * src.width, c[1] * src.height, c[2] * src.width, c[3] * src.height, 0, 0, full.width, full.height); key = ''; if (on) fill(); }, get on() { return on; } };
 })();
 
 // ---------- Khoanh vùng khuôn mặt (khi máy tự tìm không ra: mặt nghiêng nhiều, mặt quá nhỏ, ánh sáng khó) ----------

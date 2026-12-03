@@ -550,117 +550,41 @@ void main(){
     }
   }
 
-  // ---- ÁNH SÁNG PRO (ACR PV2012+): Phơi sáng tuyến tính + Cân bằng trắng Bradford LMS + Vai phim mượt ----
+  // ---- Phơi sáng / Nhiệt màu / Sắc (khối đã khớp Camera Raw 1.12; nhiệt màu dùng Bradford của bản Antigravity, giữ độ sáng) ----
   if (exposure != 0. || temp != 0. || tint != 0.) {
     vec3 lin = toLin(c) * exp2(exposure);
     if (temp != 0. || tint != 0.) lin = applyBradfordWB(lin, temp * 1.25, tint * 1.25);
-    float mMax = max(lin.r, max(lin.g, lin.b)), kn = 1. - .15 * smoothstep(0., 2., max(exposure, 0.)) - .06 * clamp(length(vec2(temp, tint)), 0., 1.);
-    if (mMax > kn) {
-      float m2 = kn + (1. - kn) * (1. - exp(-(mMax - kn) / max(1. - kn, 1e-4)));
-      lin *= m2 / mMax;
-      lin = mix(lin, vec3(m2), smoothstep(1.25, 3.6, mMax) * .68);
-    }
+    float m = max(lin.r, max(lin.g, lin.b)), kn = 1. - .34 * smoothstep(0., 1.6, exposure) - .1 * clamp(length(vec2(temp, tint)), 0., 1.);
+    if (m > kn) { float m2 = kn + (1. - kn) * (1. - exp(-(m - kn) / max(1. - kn, 1e-4))); lin *= m2 / m; lin = mix(lin, vec3(m2), smoothstep(1.3, 4., m) * .75); }
     c = toSrgb(lin);
   }
-
-  // ---- VÙNG SÁNG · VÙNG TỐI · TRẮNG · ĐEN PRO (chuẩn ACR/LR: tách Base + Detail giữ nét mi/hạt da, dải phủ toàn vùng bóng-da) ----
-  if (useLocal > .5) {
-    float lC = luma(c);
-    vec3 q3Lin = toLin(texture2D(sm3, uv).rgb) * exp2(exposure);
-    if (temp != 0. || tint != 0.) q3Lin = applyBradfordWB(q3Lin, temp * 1.25, tint * 1.25);
-    vec3 q3 = toSrgb(clamp(q3Lin, 0., 1.));
-    float lQ = luma(q3);
-    float edgeW = .82 * exp(-pow(lQ - lC, 2.) / (2. * .18 * .18));
-    float yBase = clamp(mix(lC, lQ, edgeW), 0., 1.);
-    float detail = clamp(lC - yBase, -.25, .25);
-    float T = yBase;
-    if (highlights > 0.) {
-      float wh = smoothstep(.28, .92, T);
-      T = mix(T, 1. - pow(max(1. - T, 1e-4), 1. + .95 * highlights), wh * .88);
-    } else if (highlights < 0.) {
-      float wh = smoothstep(.24, .94, T);
-      T = mix(T, 1. - pow(max(1. - T, 1e-4), 1. / (1. + .95 * (-highlights))), wh * .90);
-    }
-    if (shadows > 0.) {
-      float ws = 1. - smoothstep(.02, .80, T);
-      T = mix(T, pow(max(T, 1e-4), 1. / (1. + 1.10 * shadows)), ws * .82);
-    } else if (shadows < 0.) {
-      float ws = 1. - smoothstep(.05, .92, T);
-      float kS = 1. + 1.05 * (-shadows) * (.55 + .45 * smoothstep(.04, .34, T));
-      T = mix(T, pow(max(T, 1e-4), kS), ws * .95);
-    }
-    float detBoost = 1. + clamp(max(max(-highlights, -shadows), max(highlights * .10, shadows * .18)), 0., 1.) * .38;
-    T = clamp(T + detail * detBoost, 0., 1.);
-    if (whites > 0.) {
-      float ww = smoothstep(.32, .98, T);
-      T = mix(T, 1. - pow(max(1. - T, 1e-4), 1. + .95 * whites), ww * .85);
-    } else if (whites < 0.) {
-      float ww = smoothstep(.32, .98, T);
-      T = mix(T, 1. - pow(max(1. - T, 1e-4), 1. / (1. + .65 * (-whites))), ww * .78);
-    }
-    if (blacks > 0.) {
-      float wb = 1. - smoothstep(0., .56, T);
-      T = mix(T, min(1., pow(max(T, 1e-4), 1. / (1. + .85 * blacks)) + blacks * .045 * (1. - T)), wb * .78);
-    } else if (blacks < 0.) {
-      float wb = 1. - smoothstep(0., .56, T);
-      T = mix(T, pow(max(T, 1e-4), 1. + 1.25 * (-blacks)), wb * .92);
-    }
-    if (mids != 0.) T = mix(T, pow(clamp(T, .001, 1.), exp2(-mids * .55)), smoothstep(0., .04, T));
-    T = clamp(T, 0., 1.);
-    float rS = T / max(lC, .002);
-    vec3 cm = c * rS;
-    vec3 cAdd = c + (T - lC);
-    if (T <= lC) {
-      vec3 outD = fitL(mix(cAdd, cm, smoothstep(.008, .05, lC)));
-      float hiPull = highlights < 0. ? clamp((1. - rS) * smoothstep(.40, .88, lC), 0., .55) : 0.;
-      float shPull = shadows < 0. ? clamp((1. - rS) * smoothstep(.18, .65, lC), 0., .50) : 0.;
-      float ld = luma(outD);
-      c = fitL(mix(vec3(ld), outD, 1. + hiPull * .24 + shPull * .16));
-    } else {
-      vec3 cLin = toLin(c);
-      float yLin = max(luma(cLin), 1e-5);
-      float yT = luma(toLin(vec3(T)));
-      vec3 upLin = toSrgb(max(cLin * (yT / yLin), 0.));
-      vec3 upSrgb = fitL(mix(cAdd, cm, .78 * smoothstep(.01, .06, lC)));
-      c = fitL(mix(upLin, upSrgb, .38));
-    }
+  { // ---- Vùng sáng · Vùng tối · Màu trắng · Màu đen · Tương phản: khối cũ đã so 13 cặp ảnh với Camera Raw (30.11–1.12), ghép lại 3.12 ----
+  float l = luma(c);
+  // Vùng sáng · Vùng tối · Màu trắng · Màu đen như Lightroom: đường cong trên LỚP NỀN sáng tối (lọc giữ cạnh), chi tiết nhỏ giữ nguyên theo tỉ lệ
+  // → kéo max vẫn còn lỗ chân lông, sợi tóc; Vùng sáng luôn giữ trắng ở trắng (không đẩy cháy), Màu trắng có vai mềm (không cắt phẳng)
+  // độ sáng 'theo kiểu Lightroom': trộn độ sáng với kênh màu mạnh nhất → màu đậm (nơ đỏ, son) không bị coi là vùng tối mà dìm thành đen
+  if (useLocal > .5) { // chưa kéo thanh Ánh sáng nào thì bỏ cả khối cho nhẹ (kết quả giống hệt)
+  float B = mix(l, max(c.r, max(c.g, c.b)), .45);
+  if (useLocal > .5) { vec3 q3 = clamp(toSrgb(toLin(texture2D(sm3, uv).rgb) * exp2(exposure)), 0., 1.); B = mix(B, mix(luma(q3), max(q3.r, max(q3.g, q3.b)), .45), .75); } // chi tiết nhỏ (mắt, mi) đi theo vùng quanh nó như Camera Raw
+  float T = B;
+  // (hệ số chỉnh theo 13 cặp ảnh so với Camera Raw anh Hào chụp 30.11)
+  if (highlights > 0.) T += highlights * .85 * smoothstep(.3, .97, T) * (1. - T);            // vùng sáng +: nâng phần sáng, đỉnh trắng đứng yên (hệ số ≤ 1 → không gập ngược)
+  else T += highlights * .17 * smoothstep(.35, 1., T) * T;                              // vùng sáng −: kéo cả phần gần trắng về (cứu phông, da cháy) như Camera Raw
+  if (shadows > 0.) T += shadows * 1.5 * (1. - smoothstep(0., .55, T)) * (T + .03);    // vùng tối +: nâng tóc/vùng tối thấy chi tiết
+  else T += shadows * .7 * (1. - smoothstep(.08, .5, T)) * T;                          // vùng tối −: tối sâu, điểm đen đứng yên
+  // Màu trắng / Màu đen = dời ĐIỂM TRẮNG / ĐIỂM ĐEN như Levels của Camera Raw (tác động cả dải, mạnh dần về phía đầu), đầu sáng có vai mềm (không cắt phẳng)
+  if (whites > 0.) { T += whites * .55 * T * T; if (T > .8) T = .8 + .2 * (1. - exp(-(T - .8) / .2)); }
+  else T *= 1. + whites * .15 * T;
+  if (blacks > 0.) T += blacks * .16 * (1. - T) * (1. - T);
+  else T *= 1. + blacks * .8 * (1. - T) * (1. - T); // màu đen −: NHÂN (không ép về 0) → con ngươi, tóc tối sâu mà vẫn còn màu + chi tiết
+  T = clamp(T, 0., 1.);
+  if (mids != 0.) T = mix(T, pow(clamp(T, .001, 1.), exp2(-mids * .55)), smoothstep(0., .04, T)); // vùng trung tính: cong gamma, 2 đầu giữ nguyên
+  { float r = T / max(B, .001); vec3 cm = c * r, ca = c + (T - B); // tối đi = nhân (giữ màu) · sáng lên = chủ yếu CỘNG như Camera Raw (tóc nâu nâng lên nâu xám, không ngả cam)
+    c = fitL(r <= 1. ? mix(ca, cm, smoothstep(.01, .06, B)) : mix(ca, cm, .6 * smoothstep(.01, .06, B))); } // nâng: 60% nhân (giữ sắc ấm của con ngươi, tóc nâu) + 40% cộng (không ngả cam)
+  } // hết khối Vùng sáng/tối/Màu trắng/Màu đen
+  // tương phản = đường cong chữ S trên ĐỘ SÁNG, giữ chặt 2 đầu đen/trắng (như Lightroom): không cháy, không bết; − thì mềm dần chứ không xám phẳng
+  if (contrast != 0.) { vec3 q = pow(clamp(c, 0., 1.), vec3(.82)); q = q + contrast * (q * q * (3. - 2. * q) - q); c = pow(max(q, 0.), vec3(1. / .82)); } // điểm tựa ~0,43 như Camera Raw → tăng tương phản thì phần sáng/phông trắng hẳn lên // tương phản = đường cong chữ S trên TỪNG KÊNH màu như Lightroom: tăng thì màu đậm lên, đỏ vẫn đỏ; 2 đầu đen/trắng đứng yên
   }
-
-  // ---- TƯƠNG PHẢN CHUẨN ACR / LR (C1 Perceptual S-curve bảo toàn vùng sáng + khóa sắc OKLab, không cháy trắng mặt) ----
-  if (contrast != 0.) {
-    vec3 c0 = clamp(c, 0., 1.);
-    float piv = .64;
-    if (contrast > 0.) {
-      float g = 1. + contrast * .76;
-      float S = 1. + contrast * .48;
-      vec3 cLo = piv * pow(max(c0 / piv, 1e-5), vec3(g));
-      vec3 uHi = clamp((c0 - piv) / (1. - piv), 0., 1.);
-      vec3 cHi = piv + (1. - piv) * (S * uHi) / (1. + (S - 1.) * uHi);
-      vec3 cCh = mix(cLo, cHi, step(piv, c0));
-      float yIn = max(luma(c0), 1e-4);
-      float yLo = piv * pow(max(yIn / piv, 1e-5), g);
-      float yu = clamp((yIn - piv) / (1. - piv), 0., 1.);
-      float yHi = piv + (1. - piv) * (S * yu) / (1. + (S - 1.) * yu);
-      float yOut = yIn >= piv ? yHi : yLo;
-      vec3 cLum = fitL(c0 * (yOut / yIn));
-      vec3 cMix = mix(cCh, cLum, .40);
-      vec3 okOrig = lin2ok(toLin(c0)), okNew = lin2ok(toLin(cMix));
-      float origChr = length(okOrig.yz), newChr = length(okNew.yz);
-      float midBell = smoothstep(.08, .28, okNew.x) * (1. - smoothstep(.74, .95, okNew.x));
-      float boostChr = newChr * (1. + contrast * .12 * midBell);
-      vec2 lockedYZ = origChr > 1e-4 ? okOrig.yz * (boostChr / origChr) : okNew.yz;
-      c = clamp(fitSoft(vec3(okNew.x, lockedYZ), contrast * .65), 0., 1.);
-    } else {
-      float k = -contrast;
-      float g = 1. / (1. + k * .62);
-      vec3 cCh = piv * pow(max(c0 / piv, 1e-5), vec3(g)) + k * .025 * pow(1. - c0, vec3(2.2));
-      float yIn = max(luma(c0), 1e-4);
-      float yOut = piv * pow(max(yIn / piv, 1e-5), g) + k * .025 * pow(1. - yIn, 2.2);
-      vec3 cLum = fitL(c0 * (yOut / yIn));
-      c = clamp(mix(cCh, cLum, .45), 0., 1.);
-    }
-  }
-
   // ---- ĐƯỜNG CONG PRO (1024 bậc float nội suy + chế độ Giữ màu Luma tuỳ chọn) ----
   if (useCurve > .5) {
     float sc = (lutW - 1.) / lutW, off = .5 / lutW;
@@ -677,22 +601,20 @@ void main(){
     }
   }
 
-  // ---- BÃO HOÀ & SỐNG ĐỘNG PRO (OKLab + Bảo vệ da theo góc sắc OKLab chuẩn) ----
-  if (sat != 0. || vib != 0.) {
+  if (sat != 0. || vib != 0.) { // Bão hoà / Sống động trong OKLab: đổi độ đậm, giữ độ sáng + sắc; màu sắp tràn khung được NÉN MỀM (không cắt → không bết, không lệch sắc)
     c = clamp(c, 0., 1.);
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float skn = clamp((c.r - c.g) * 5., 0., 1.) * clamp((c.g - c.b) * 5., 0., 1.) * (1. - smoothstep(.3, .55, c.r - c.b)); // màu da người (cam nhạt)
     vec3 o = lin2ok(toLin(c)); float C = length(o.yz);
     if (C > 1e-4) {
-      float hue = degrees(atan(o.z, o.y)); if (hue < 0.) hue += 360.;
-      float skHue = smoothstep(14., 30., hue) * (1. - smoothstep(60., 80., hue));
-      float skChr = smoothstep(.015, .045, C) * (1. - smoothstep(.14, .22, C));
-      float skn = skHue * skChr;
-      float kv = 1. + vib * .92 * (1. - smoothstep(0., .3, C)) * (vib > 0. ? 1. - .82 * skn : 1.);
-      float ks = 1. + sat * (sat > 0. ? 1. - .45 * smoothstep(.08, .24, C) : 1.);
+      float kv = 1. + vib * .9 * (1. - smoothstep(0., .3, C)) * (vib > 0. ? 1. - .85 * skn : 1.);       // sống động: tăng màu đang nhạt, da người tăng ít
+      float ks = 1. + sat * (sat > 0. ? 1. - .45 * smoothstep(.08, .24, C) : 1.);                    // bão hoà: màu đã đậm thì tăng ít hơn
       float C2 = C * max(kv, 0.) * max(ks, 0.);
+      // mép khung màu tính THẲNG (không vòng lặp → nhanh trên mọi GPU): đi từ màu xám cùng độ sáng tới màu đích trong ánh sáng tuyến tính, tìm chỗ chạm biên 0..1
       float gy = o.x * o.x * o.x; vec3 g3 = vec3(gy), d = ok2lin(vec3(o.x, o.yz * (C2 / C))) - g3;
       vec3 lim = mix(g3 / max(-d, 1e-6), (1. - g3) / max(d, 1e-6), step(0., d));
       float Cm = C2 * min(lim.x, min(lim.y, lim.z)), kn = min(Cm, max(.82 * Cm, C)), Cf = C2;
-      if (Cf > kn) Cf = kn + (Cm - kn) * (1. - exp(-(Cf - kn) / max(Cm - kn, 1e-4)));
+      if (Cf > kn) Cf = kn + (Cm - kn) * (1. - exp(-(Cf - kn) / max(Cm - kn, 1e-4)));                  // nén mềm sát mép khung màu
       c = toSrgb(g3 + d * (Cf / max(C2, 1e-5)));
     }
   }
@@ -1026,7 +948,9 @@ export function createEditor(canvas) {
     return main;
   };
 
-  const draw = (original = false, scale = 1, allowScissor = false) => {
+  let onDrawn = null; // gọi sau mỗi lần vẽ xong (trang dùng để vẽ lại bản hiển thị thu nhỏ mịn)
+  const draw = (...a) => { drawGL(...a); if (loaded && onDrawn) onDrawn(); };
+  const drawGL = (original = false, scale = 1, allowScissor = false) => {
     if (!loaded) return;
     const p = original ? DEFAULTS : params;
     const w = sw, h = sh;
@@ -1362,6 +1286,7 @@ export function createEditor(canvas) {
         if (loaded && (!boxIsFull(renderedBox) || lastScale < 1)) schedule();
       } else interacting = next;
     },
+    set onDraw(f) { onDrawn = typeof f === 'function' ? f : null; },
     renderNow() { interacting = false; clearTimeout(settleT); cancelAnimationFrame(raf); draw(false, 1); },
 
     // ----- Cọ sửa vùng trang điểm & Đánh khối -----

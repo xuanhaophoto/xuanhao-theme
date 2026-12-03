@@ -148,6 +148,9 @@
 /* So sánh trước/sau: ảnh gốc chồng lên, cắt theo thanh chia; thanh chia kéo ngang hoặc dọc */
 .ce-orig { position: absolute; left: 0; top: 0; display: block; max-width: none; max-height: none; transform-origin: 0 0; pointer-events: none; }
 .ce-orig[hidden], .ce-cmp[hidden] { display: none; }
+/* bản hiển thị thu nhỏ mịn (vẽ bằng JS, đè đúng lên canvas WebGL cỡ thật khi ảnh hiện nhỏ) */
+.ce-disp { position: absolute; left: 0; top: 0; display: block; max-width: none; max-height: none; transform-origin: 0 0; pointer-events: none; }
+.ce-disp[hidden] { display: none; }
 .ce-cmp { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ce-cmp__line { position: absolute; background: #f4ebdc; box-shadow: 0 0 0 1px rgba(18,13,9,.5), 0 0 16px rgba(255,214,140,.7); pointer-events: auto; cursor: ew-resize; touch-action: none; }
 .ce-cmp__line::before { content: ''; position: absolute; inset: 0 -14px; } /* vùng bấm rộng hơn nét vẽ */
