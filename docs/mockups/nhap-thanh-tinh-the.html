@@ -87,6 +87,9 @@ Promise.all(['shard', 'gem', 'cum'].map((k) => IMG[k].decode())).then(() => { bu
 const KINDS = [['Kéo thử', 'shard', 30]];
 const TRK = ['#8b8691', '#c9a06a', '#ef5f8a', '#8a5cff'];
 const DEF = [['Độ sáng', 50], ['Tương phản', -45], ['Vùng sáng', 0], ['Bão hoà', 40, TRK], ['Vùng tối', 100]];
+// hít mốc: mốc chia hết cho 5 được "vùng bắt" rộng hơn (25 rộng nhất), số lẻ vẫn còn chỗ nên vẫn chọn được
+const STOPS = (() => { let sum = 0; const a = []; for (let v = -100; v <= 100; v++) { sum += v % 25 === 0 ? 4 : v % 5 === 0 ? 2.4 : 1; a.push(sum); } return a; })();
+const sticky = (u) => { const t = Math.max(0, Math.min(1, u)) * STOPS[200]; let i = 0; while (i < 200 && STOPS[i] < t) i++; return i - 100; };
 const PAD = 22, H = 76, CY = 42, TAU = Math.PI * 2, rows = [];
 for (const [title, kind, size] of KINDS) {
   const s = document.createElement('section'); s.innerHTML = `<h2>${title}</h2>`; document.querySelector('main').append(s);
@@ -95,9 +98,10 @@ for (const [title, kind, size] of KINDS) {
     el.innerHTML = `<div class="top"><span>${name}</span><output></output></div><div class="sl"><canvas></canvas><input type="range" min="-100" max="100" value="${v}" aria-label="${name}"></div>`;
     s.append(el);
     const o = { el, kind, size, trk, inp: el.querySelector('input'), out: el.querySelector('output'), cv: el.querySelector('canvas'), drag: 0, k: 0, flow: 0, seed: rows.length };
-    const sync = () => { if (o.drag) { const m = Math.round(o.inp.value / 25) * 25; if (Math.abs(o.inp.value - m) <= 2) o.inp.value = m; } const x = +o.inp.value; o.out.textContent = (x > 0 ? '+' : '') + x; el.classList.toggle('lit', x !== 0); };
+    const sync = () => { if (o.drag && o.px != null) { const r = o.inp.getBoundingClientRect(); o.inp.value = sticky((o.px - r.left - 8) / (r.width - 16)); } const x = +o.inp.value; o.out.textContent = (x > 0 ? '+' : '') + x; el.classList.toggle('lit', x !== 0); };
     o.inp.addEventListener('input', sync); sync();
-    o.inp.addEventListener('pointerdown', () => (o.drag = 1));
+    o.inp.addEventListener('pointerdown', (e) => { o.drag = 1; o.px = e.clientX; sync(); });
+    o.inp.addEventListener('pointermove', (e) => { if (o.drag) { o.px = e.clientX; sync(); } });
     o.inp.addEventListener('dblclick', () => { o.inp.value = 0; sync(); });
     rows.push(o);
   }
