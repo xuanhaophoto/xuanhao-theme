@@ -1410,7 +1410,7 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
 
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
-  // ~3 giây: hút (tụ) năng lượng vào khối → 5 tia phóng một đợt vào giữa ảnh (đuôi mờ + bụi sao) → chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn ánh sáng quét từ dưới lên, bụi sao bay.
+  // ~3 giây: hút (tụ) năng lượng vào khối → 9 tia phóng một đợt vào giữa ảnh (đuôi mờ + bụi sao) → chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn ánh sáng quét từ dưới lên, bụi sao bay.
   // Không phủ bản chụp nào lên ảnh: ảnh lúc nào cũng là ảnh thật, nét.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1444,10 +1444,10 @@ const MagicFx = (() => {
       mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast');
       view.classList.add('is-magic');
       const dist = Math.hypot(cx - ox, cy - oy) || 1, ux = (cx - ox) / dist, uy = (cy - oy) / dist;
-      // một đợt 5 tia, phóng gần như cùng lúc, cong từ hai phía chụm vào giữa ảnh
-      const rays = [-0.85, 0.62, -0.38, 0.95, 0.06].map((bend, n) => {
-        const d = Math.hypot(cx - ox, cy - oy) || 1, at = 440 + n * 35;
-        return { n, at, dur: HIT - at, col: COL[n], wide: n === 4 ? 0.8 : 0.6, mx: (ox + cx) / 2 - ((cy - oy) / d) * d * bend * 0.7, my: (oy + cy) / 2 + ((cx - ox) / d) * d * bend * 0.7 };
+      // một đợt 9 tia, phóng gần như cùng lúc, cong từ hai phía chụm vào giữa ảnh
+      const rays = [-0.95, 0.72, -0.5, 1.08, -0.2, 0.46, -0.72, 0.22, 0.03].map((bend, n) => {
+        const d = Math.hypot(cx - ox, cy - oy) || 1, at = 420 + n * 22;
+        return { n, at, dur: HIT - at, col: COL[n % COL.length], wide: n === 8 ? 0.8 : 0.55, mx: (ox + cx) / 2 - ((cy - oy) / d) * d * bend * 0.7, my: (oy + cy) / 2 + ((cx - ox) / d) * d * bend * 0.7 };
       });
       const pos = (r, u) => { const e = u * u * (2 - u), q = 1 - e; return [q * q * ox + 2 * q * e * r.mx + e * e * cx, q * q * oy + 2 * q * e * r.my + e * e * cy]; };
       let T0 = -1;
