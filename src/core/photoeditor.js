@@ -40,6 +40,18 @@ vec3 bic(sampler2D t, vec2 p, vec2 sz){
 void main(){ vec3 r = texture2D(a, uv).rgb * wa; if (wb > 0.) r += bic(b, uv, bsz) * wb; gl_FragColor = vec4(r, 1.); }`;
 
 // Separable 1D Edge-Aware Bilateral Filter (replaces slow 40MP 32-tap random-jitter FS_SMOOTH -> < 2ms, zero noise, zero sky halo!)
+// Lọc dẫn hướng nhanh (fast guided filter) cho Vùng tối THEO VÙNG như Camera Raw: chạy trên ảnh thu nhỏ (cạnh dài 188 ô), bán kính 4 ô, eps .01
+// mode 0: thu nhỏ → (Y, Y²) · mode 1: hộp 9 ô theo dir · mode 2: từ (trung bình Y, Y²) tính (a, b) rồi hộp 9 ô theo dir
+const FS_GF = `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform vec2 dir; uniform float mode;
+float yl(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
+vec2 ab(vec2 m) { float v = max(m.y - m.x * m.x, 0.), a = v / (v + .01); return vec2(a, m.x - a * m.x); }
+void main(){
+  vec2 r = vec2(0.);
+  if (mode < .5) { for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { float y = yl(texture2D(tex, uv + (vec2(float(i), float(j)) - 1.5) * .25 * dir).rgb); r += vec2(y, y * y); } r /= 16.; }
+  else for (int i = -4; i <= 4; i++) { vec2 m = texture2D(tex, uv + dir * float(i)).rg; r += mode > 1.5 ? ab(m) : m; }
+  if (mode > .5) r /= 9.;
+  gl_FragColor = vec4(r, 0., 1.);
+}`;
 const FS_TONE_BI = `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform vec2 dir; uniform float sigS, sigR;
 void main(){
   vec3 c0 = texture2D(tex, uv).rgb;
@@ -237,12 +249,22 @@ vec3 fitL(vec3 c) {
 
 // Đường cong Camera Raw ĐO TỪ ẢNH (src/core/crCurves.js): hàng 1+ của texture lut (hàng 0 = Đường cong của người dùng).
 // q = (hàng mức dưới, hàng mức trên, tỉ lệ giữa 2 mức, tỉ lệ "áp từng kênh"); kênh R = đường cong từng kênh, G = đường cong độ sáng.
-vec2 crAt(float x, float row) { return texture2D(lut, vec2(clamp(x, 0., 1.) * (lutW - 1.) / lutW + .5 / lutW, (row + 1.5) / lutH)).rg; }
+vec3 crAt(float x, float row) { return texture2D(lut, vec2(clamp(x, 0., 1.) * (lutW - 1.) / lutW + .5 / lutW, (row + 1.5) / lutH)).rgb; }
 vec3 crTone(vec3 c, vec4 q) {
   c = clamp(c, 0., 1.);
   float Y = luma(c);
   vec3 pa = mix(vec3(crAt(c.r, q.x).r, crAt(c.g, q.x).r, crAt(c.b, q.x).r), vec3(crAt(c.r, q.y).r, crAt(c.g, q.y).r, crAt(c.b, q.y).r), q.z);
   float yT = mix(crAt(Y, q.x).g, crAt(Y, q.y).g, q.z);
+  vec3 pb = Y > 1e-4 ? fitL(c * (yT / Y)) : vec3(yT);
+  return clamp(mix(pb, pa, q.w), 0., 1.);
+}
+// Vùng tối THEO VÙNG: kênh B của hàng = đường cong trên lớp nền B (độ sáng vùng quanh điểm ảnh); 75% theo vùng + 25% toàn ảnh (đo 3.12: lệch +100 từ 5,3 xuống 4,0)
+vec3 crToneL(vec3 c, vec4 q, float B) {
+  c = clamp(c, 0., 1.);
+  float Y = luma(c);
+  vec3 pa = mix(vec3(crAt(c.r, q.x).r, crAt(c.g, q.x).r, crAt(c.b, q.x).r), vec3(crAt(c.r, q.y).r, crAt(c.g, q.y).r, crAt(c.b, q.y).r), q.z);
+  float yG = mix(crAt(Y, q.x).g, crAt(Y, q.y).g, q.z), fl = mix(crAt(B, q.x).b, crAt(B, q.y).b, q.z);
+  float yT = Y * pow(max(fl, 1e-4) / B, .75) * pow(max(yG, 1e-4) / max(Y, 1e-3), .25);
   vec3 pb = Y > 1e-4 ? fitL(c * (yT / Y)) : vec3(yT);
   return clamp(mix(pb, pa, q.w), 0., 1.);
 }
@@ -569,7 +591,15 @@ void main(){
   if (exposure != 0.) c = crTone(c, crE);
   if (contrast != 0.) c = crTone(c, crC);
   if (highlights != 0.) c = crTone(c, crH);
-  if (shadows != 0.) c = crTone(c, crS);
+  if (shadows != 0.) {
+    if (useLocal > .5) {
+      vec2 gab = texture2D(sm3, uv).rg; vec3 bq = vec3(clamp(gab.x * luma(cOrig) + gab.y, .001, 1.)); // lớp nền của ảnh gốc, đi qua cùng Phơi sáng/Tương phản/Vùng sáng
+      if (exposure != 0.) bq = crTone(bq, crE);
+      if (contrast != 0.) bq = crTone(bq, crC);
+      if (highlights != 0.) bq = crTone(bq, crH);
+      c = crToneL(c, crS, max(luma(bq), .001));
+    } else c = crTone(c, crS);
+  }
   if (whites != 0.) c = crTone(c, crW);
   if (blacks != 0.) c = crTone(c, crB);
   if (mids != 0.) { float Y = luma(clamp(c, 0., 1.)); if (Y > 1e-4) { float T = mix(Y, pow(clamp(Y, .001, 1.), exp2(-mids * .55)), smoothstep(0., .04, Y)); c = fitL(clamp(c, 0., 1.) * (T / Y)); } } // vùng trung tính: cong gamma, 2 đầu giữ nguyên
@@ -761,7 +791,8 @@ export function createEditor(canvas) {
   const blUp = make(FS_BLU, ['a', 'b', 'bsz', 'wa', 'wb']);
   const blit = make('precision mediump float; varying vec2 uv; uniform sampler2D tex; void main(){ gl_FragColor = texture2D(tex, uv); }', ['tex']);
   const toneBi = make(FS_TONE_BI, ['tex', 'dir', 'sigS', 'sigR']);
-  if (!main || !toneBi || !blur || !blUp || !blit) return null;
+  const gfP = make(FS_GF, ['tex', 'dir', 'mode']);
+  if (!main || !toneBi || !blur || !blUp || !blit || !gfP) return null;
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -791,6 +822,7 @@ export function createEditor(canvas) {
   };
 
   const tex = mkTex(), sm3Tex = mkTex(), sm3Tmp = mkTex(), sm3Half = mkTex(), sm3HalfTmp = mkTex();
+  const gfA = mkTex(), gfB = mkTex();
   const mATex = mkTex(), mBTex = mkTex(), mCTex = mkTex(), mNTex = mkTex(), lutTex = mkTex();
   for (const t of [mATex, mBTex, mCTex, mNTex]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   queueMicrotask(() => uploadLut(null)); // hàng Camera Raw phải có ngay cả khi chưa dùng Đường cong
@@ -800,9 +832,9 @@ export function createEditor(canvas) {
   let params = { ...DEFAULTS };
   let sw = 1, sh = 1, crop = null, useCurve = false, curveLumaMode = false, lutWidth = 256, faceWpx = 0;
   // ---- texture `lut`: hàng 0 = Đường cong của người dùng (RGBA), hàng 1…N = đường cong Camera Raw (R = từng kênh, G = độ sáng) ----
-  const CR_N = CR_CURVES.n, CR_ROWS = CR_CURVES.rows;
+  const CR_N = CR_CURVES.n, CR_ROWS = CR_CURVES.rows, CR_CH = CR_CURVES.ch || 2;
   const crData = (() => { const b = atob(CR_CURVES.b64), u = new Uint16Array(b.length / 2); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); return u; })();
-  const crVal = (row, ch, x) => { const f = x * (CR_N - 1), i = Math.min(CR_N - 2, Math.floor(f)), t = f - i, o = (row * 2 + ch) * CR_N; return (crData[o + i] * (1 - t) + crData[o + i + 1] * t) / 65535; };
+  const crVal = (row, ch, x) => { const f = x * (CR_N - 1), i = Math.min(CR_N - 2, Math.floor(f)), t = f - i, o = (row * CR_CH + ch) * CR_N; return (crData[o + i] * (1 - t) + crData[o + i + 1] * t) / 65535; };
   const lutRows = 1 + CR_ROWS;
   let userLut = null;
   const uploadLut = (lut) => {
@@ -814,7 +846,7 @@ export function createEditor(canvas) {
     for (let x = 0; x < W; x++) for (let c = 0; c < 4; c++) put(x * 4 + c, userLut ? userLut[x * 4 + c] / (u8 ? 255 : 1) : x / (W - 1));
     for (let r = 0; r < CR_ROWS; r++) for (let x = 0; x < W; x++) {
       const o = ((r + 1) * W + x) * 4, xx = x / (W - 1);
-      put(o, crVal(r, 0, xx)); put(o + 1, crVal(r, 1, xx)); put(o + 2, 0); put(o + 3, 1);
+      put(o, crVal(r, 0, xx)); put(o + 1, crVal(r, 1, xx)); put(o + 2, CR_CH > 2 ? crVal(r, 2, xx) : xx); put(o + 3, 1);
     }
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, lutTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -877,6 +909,20 @@ export function createEditor(canvas) {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
+  // Lớp nền cho Vùng tối theo vùng (lọc dẫn hướng nhanh) → sm3Tex = (a, b); trong shader nền = a·Y + b
+  const runGuide = (w, h) => {
+    passRan = true;
+    const k = 188 / Math.max(w, h), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k));
+    for (const t of [gfA, gfB, sm3Tex]) allocPyrTex(t, W, H);
+    sm3W = -1; sm3H = -1;
+    const pass = (src, dst, dx, dy, mode) => { fboTo(dst, W, H); gl.useProgram(gfP.prog); bindQuad(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform1i(gfP.U.tex, 0); gl.uniform2f(gfP.U.dir, dx, dy); gl.uniform1f(gfP.U.mode, mode); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    pass(tex, gfA, 1 / W, 1 / H, 0);
+    pass(gfA, gfB, 1 / W, 0, 1);
+    pass(gfB, gfA, 0, 1 / H, 1);
+    pass(gfA, gfB, 1 / W, 0, 2);
+    pass(gfB, sm3Tex, 0, 1 / H, 1);
+    smDone3 = true;
+  };
   // Kim tự tháp giữ biên 2 tầng cho Ánh sáng (Highlights / Shadows / Whites / Blacks): < 2ms cả trên ảnh 40MP, sạch halo!
   const runToneBase = (w, h) => {
     passRan = true;
@@ -1000,8 +1046,8 @@ export function createEditor(canvas) {
       if (r.tex) activeSmTex = r.tex;
       if (r.ranHeavy) passRan = true;
     }
-    const local = false; // Vùng sáng/tối/Trắng/Đen nay là đường cong đo từ Camera Raw (toàn ảnh), không cần lớp nền sm3
-    if (local && !smDone3) runToneBase(w, h);
+    const local = !original && p.shadows !== 0; // Vùng tối theo vùng như Camera Raw (lớp nền tính 1 lần mỗi ảnh)
+    if (local && !smDone3) runGuide(w, h);
     const useBl = canBloom && !original && p.bloom > 0;
     if (useBl && blKey !== p.bloomR + '|' + p.bloomT) runBloom(p, w, h);
     const needClarBase = canBloom && !original && (p.clarity !== 0 || p.dehaze > 0);
