@@ -179,7 +179,8 @@ const showGroup = (g) => {
   rails.forEach((r) => r.setAttribute('aria-pressed', String(r.dataset.go === g.dataset.g)));
   const i = groups.indexOf(g);
   ptitle.textContent = g.querySelector('.ce-ghead .label').textContent.toLowerCase().replace(/^./, (c) => c.toUpperCase()).replace(/miracle/i, 'Miracle'); // tên nhóm (template viết hoa toàn bộ)
-  picon.innerHTML = rails[i]?.querySelector('svg')?.outerHTML || ''; moveInd(); // biểu tượng nhóm cạnh tên
+  picon.innerHTML = rails[i]?.querySelector('.ce-gemico, svg')?.outerHTML || ''; moveInd();
+  const gem = picon.querySelector('.ce-gemico'); if (gem) crystalGem(gem, matchMedia('(prefers-reduced-motion: reduce)').matches); // biểu tượng nhóm cạnh tên
   panel.querySelector('.ce-pbody').scrollTop = 0;
   runHooks(); syncGSoon();
 };
@@ -1407,93 +1408,154 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
   say(`Đã tự chỉnh sáng${set._backlit ? ' (phát hiện ngược sáng — đã cứu trời & mở sáng mặt)' : ` (độ sáng ${set.exposure > 0 ? '+' : ''}${set.exposure.toFixed(2)})`}. Không ưng thì bấm Hoàn tác.`);
 });
 
-// ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "phóng tinh thể" ----------
+// ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
-  // ~2,2 giây: khối tinh thể loé sáng → 5 tia phóng cong vào ảnh → mỗi chỗ chạm bung một vòng sáng, mảnh tinh thể và sao văng ra,
-  // ảnh đã chỉnh lan từ chỗ chạm (khoét dần lớp ảnh cũ) → sao tắt dần.
-  const ov = document.createElement('canvas'); ov.className = 'ce-magicfx'; ov.hidden = true;
-  view.append(ov);
+  // ~3,2 giây: hút năng lượng vào khối → 5 tia điện phóng cong vào giữa ảnh → chớp loé, ảnh đổi ĐÚNG lúc này (apply) →
+  // sóng xung kích, hào quang toả, mảnh tinh thể + tia lửa văng → điện chạy quanh viền ảnh, vệt sáng quét, sao lấp lánh.
+  // Không phủ bản chụp nào lên ảnh: ảnh lúc nào cũng là ảnh thật, nét.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const RAYS = [ // đích trên ảnh (tỉ lệ), độ phình đường bay, lúc phóng (ms), màu
-    [0.18, 0.2, -0.55, 120, '176,128,255'], [0.84, 0.24, 0.5, 190, '255,170,232'], [0.14, 0.76, -0.3, 260, '170,214,255'],
-    [0.86, 0.72, 0.3, 330, '214,180,255'], [0.5, 0.42, 0.08, 450, '255,255,255'],
-  ];
-  const FLY = 460, SPREAD = 900, END = 2300;
-  let gen = 0; // bấm liên tục: lần mới huỷ lần cũ
+  const COL = ['176,128,255', '255,170,232', '170,214,255', '214,180,255', '255,255,255'];
+  const TAU = Math.PI * 2, HIT = 1050, END = 3300;
+  const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+  const clamp = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - u) ** 3;
+  const shard = (x, px, py, h, rot, a) => {
+    if (!crystalImg.width || a <= 0) return;
+    const w = (h * crystalImg.width) / crystalImg.height;
+    x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.translate(px, py); x.rotate(rot); x.drawImage(crystalImg, -w / 2, -h / 2, w, h); x.restore();
+  };
+  const zap = (x, pts, a, col) => { // nét điện 3 lớp
+    if (pts.length < 2 || a <= 0) return;
+    x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.lineCap = x.lineJoin = 'round';
+    x.lineWidth = 9; x.strokeStyle = `rgba(${col},${0.16 * a})`; x.stroke(); x.lineWidth = 3.6; x.strokeStyle = `rgba(${col},${0.6 * a})`; x.stroke(); x.lineWidth = 1.3; x.strokeStyle = `rgba(250,244,255,${a})`; x.stroke();
+  };
+  let gen = 0, done = null; // done = phần đổi ảnh còn đang chờ của lần bấm trước
+  const flush = () => { const f = done; done = null; f?.(); };
   return {
     play(apply) {
+      flush(); // bấm dồn: lần trước phải áp xong đã
       if (calm || !ed.loaded) { apply(); return; }
-      const myGen = ++gen;
+      const myGen = ++gen; done = apply;
       const vr = view.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
-      const dispMax = Math.max(480, Math.min(1600, Math.round(Math.max(Z.dw * Z.z, Z.dh * Z.z) * dpr)));
-      const ovS = Math.min(1, dispMax / Math.max(canvas.width, canvas.height));
-      ov.width = Math.max(1, Math.round(canvas.width * ovS)); ov.height = Math.max(1, Math.round(canvas.height * ovS));
-      const octx = ov.getContext('2d'); octx.imageSmoothingQuality = 'high'; octx.drawImage(canvas, 0, 0, ov.width, ov.height); // giữ ảnh cũ phủ lên trên
-      ov.style.opacity = '1'; ov.style.transition = '';
-      ov.style.width = canvas.style.width; ov.style.height = canvas.style.height; ov.style.transform = canvas.style.transform;
-      ov.hidden = false;
       const ix = Math.max(vr.left, vr.left + Z.x), iy = Math.max(vr.top, vr.top + Z.y), iw = Math.min(vr.right, vr.left + Z.x + Z.dw * Z.z) - ix, ih = Math.min(vr.bottom, vr.top + Z.y + Z.dh * Z.z) - iy;
-      const mB = $('.ce-mbtn'), ob = mB?.getBoundingClientRect(), ox = ob && ob.width ? ob.left + ob.width / 2 : ix + iw / 2, oy = ob && ob.width ? ob.top + ob.height / 2 : iy + ih;
-      fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fx.style.transition = ''; fx.style.opacity = '1'; fx.hidden = false;
+      const cx = ix + iw / 2, cy = iy + ih * 0.44, big = Math.max(iw, ih), sc = Math.max(0.55, Math.min(1.4, big / 700));
+      const mB = $('.ce-mbtn'), ob = mB?.getBoundingClientRect(), ox = ob && ob.width ? ob.left + ob.width / 2 : cx, oy = ob && ob.width ? ob.top + ob.height / 2 : iy + ih;
+      fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fx.hidden = false; fx.style.pointerEvents = 'auto'; // chặn bấm chồng tới lúc ảnh đổi
       const x = fx.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast');
       view.classList.add('is-magic');
-      apply(); ed.renderNow();
-      const toOv = ov.width / Z.dw / Z.z, size = Math.max(2.2, Math.min(4, iw / 170)), maxR = Math.hypot(iw, ih) * 0.62;
-      const rays = RAYS.map(([u, v, bend, at, col], n) => {
-        const tx = ix + u * iw, ty = iy + v * ih, mx = (ox + tx) / 2, my = (oy + ty) / 2;
-        return { tx, ty, at, col, n, cx: mx - (ty - oy) * bend, cy: my + (tx - ox) * bend, last: 0 };
-      });
-      const pos = (r, u) => { const e = u * u * (2.2 - 1.2 * u), q = 1 - e; return [q * q * ox + 2 * q * e * r.cx + e * e * r.tx, q * q * oy + 2 * q * e * r.cy + e * e * r.ty]; };
-      const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
-      let T0 = -1, warm = 2;
+      const dist = Math.hypot(cx - ox, cy - oy) || 1, ux = (cx - ox) / dist, uy = (cy - oy) / dist;
+      const rays = [-0.85, 0.62, -0.38, 0.95, 0.06].map((bend, n) => ({ at: 420 + n * 45, col: COL[n], n, mx: (ox + cx) / 2 - uy * dist * bend * 0.75, my: (oy + cy) / 2 + ux * dist * bend * 0.75 }));
+      const pos = (r, u) => { const e = u * u * (2 - u), q = 1 - e; return [q * q * ox + 2 * q * e * r.mx + e * e * cx, q * q * oy + 2 * q * e * r.my + e * e * cy]; };
+      const edge = (d) => { // điểm trên viền ảnh, đi từ giữa cạnh đáy sang hai bên (d: 0 → nửa chu vi)
+        if (d < iw / 2) return [d, ih, 0, 1];
+        if (d < iw / 2 + ih) return [iw / 2, ih - (d - iw / 2), 1, 0];
+        return [iw / 2 - (d - iw / 2 - ih), 0, 0, 1];
+      };
+      let T0 = -1;
       const step = (now) => {
         if (myGen !== gen) return;
-        if (warm > 0) { warm--; requestAnimationFrame(step); return; } // chờ GPU vẽ xong ảnh mới rồi mới bấm giờ
         if (T0 < 0) T0 = now;
         const t = now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
-        if (t < 420) { // khối loé sáng
-          const k = t / 420; crystalHalo(x, ox, oy, 40 + 70 * k, 0.8 * (1 - k));
-          x.strokeStyle = `rgba(228,204,255,${1 - k})`; x.lineWidth = 2; x.beginPath(); x.arc(ox, oy, 20 + 55 * k, 0, 6.2832); x.stroke();
+        // 1) hút năng lượng vào khối
+        if (t < 620) {
+          const k = clamp(t / 520);
+          crystalHalo(x, ox, oy, 50 + 70 * k, 0.9 * Math.sin(Math.PI * clamp(t / 620)));
+          for (let i = 0; i < 46; i++) {
+            const u = clamp((t - rnd(i) * 220) / 320); if (u <= 0 || u >= 1) continue;
+            const an = rnd(i + 7) * TAU, R = 70 + 90 * rnd(i + 3);
+            comet(x, (j) => { const v = u - j * 0.025; if (v < 0) return null; const d = R * (1 - v * v), a2 = an + v * 1.6; return [ox + Math.cos(a2) * d, oy + Math.sin(a2) * d]; }, 12, 1.4, COL[i % 5], Math.sin(Math.PI * u));
+          }
+          x.strokeStyle = `rgba(228,204,255,${k})`; x.lineWidth = 2; x.beginPath(); x.arc(ox, oy, 95 * (1 - k) + 14, 0, TAU); x.stroke();
         }
+        // 2) 5 tia phóng vào giữa ảnh, mỗi tia kéo theo một dây điện
         for (const r of rays) {
-          const u = (t - r.at) / FLY;
-          if (u >= 0 && u < 1.35) { // đầu tia + đuôi thuôn; tới đích thì đuôi thu hết vào
-            comet(x, (i) => { const v = u - i * 0.012; return v >= 0 && v <= 1 ? pos(r, v) : null; }, 34, size * (r.n === 4 ? 1.4 : 1), r.col);
-            if (u < 1) { const p = pos(r, u); crystalHalo(x, p[0], p[1], size * 8, 0.55); }
+          const u = (t - r.at) / (HIT - r.at); if (u < 0 || u > 1.25) continue;
+          const fade = u < 1 ? 1 : 1 - (u - 1) * 4, pts = [];
+          for (let j = 0; j <= 26; j++) {
+            const v = Math.min(1, u) - j * 0.016; if (v < 0) break;
+            const p = pos(r, v), q = pos(r, Math.min(1, v + 0.01)), dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1;
+            const off = (Math.sin(v * 38 + t * 0.018 + r.n) + 0.45 * Math.sin(v * 97 - t * 0.026)) * 11 * sc * Math.sin(Math.PI * j / 26);
+            pts.push([p[0] - (dy / d) * off, p[1] + (dx / d) * off]);
           }
-          const h = (t - r.at - FLY) / SPREAD; if (h < 0) continue;
-          const k = Math.min(1, h), e = 1 - (1 - k) ** 3, R = 6 + maxR * (r.n === 4 ? 1.25 : 0.75) * e;
-          if (r.last < 1) { // ảnh mới lan ra từ chỗ chạm
-            const hx = (r.tx - vr.left - Z.x) * toOv, hy = (r.ty - vr.top - Z.y) * toOv, hr = R * toOv;
-            const g = octx.createRadialGradient(hx, hy, hr * 0.7, hx, hy, hr); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-            octx.globalCompositeOperation = 'destination-out'; octx.fillStyle = g; octx.beginPath(); octx.arc(hx, hy, hr, 0, 6.2832); octx.fill(); octx.globalCompositeOperation = 'source-over';
-            r.last = k;
+          zap(x, pts, fade * 0.85, r.col);
+          if (u <= 1) {
+            comet(x, (j) => { const v = u - j * 0.008; return v >= 0 ? pos(r, v) : null; }, 40, 5.5 * sc * (0.6 + 0.4 * u), r.col);
+            const p = pos(r, u); crystalHalo(x, p[0], p[1], 44 * sc, 0.75);
           }
-          if (k < 1) { // vòng sáng mảnh ở mép lan (chỉ vẽ trong khung ảnh)
-            const a = (1 - k) ** 1.5;
-            x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip();
-            x.strokeStyle = `rgba(${r.col},${a * 0.35})`; x.lineWidth = 9; x.beginPath(); x.arc(r.tx, r.ty, R * 0.85, 0, 6.2832); x.stroke();
-            x.strokeStyle = `rgba(255,250,255,${a})`; x.lineWidth = 1.5; x.stroke(); x.restore();
+        }
+        const h = t - HIT;
+        if (h >= 0) {
+          if (done) { fx.style.pointerEvents = 'none'; flush(); ed.renderNow(); } // ảnh đổi ngay dưới chớp sáng
+          // 3) chớp loé (ngắn) + hào quang toả tia
+          if (h < 420) {
+            const a = (1 - h / 420) ** 2, g = x.createRadialGradient(cx, cy, 0, cx, cy, big * 0.8);
+            g.addColorStop(0, `rgba(255,252,255,${0.95 * a})`); g.addColorStop(0.35, `rgba(214,180,255,${0.7 * a})`); g.addColorStop(1, 'rgba(130,90,255,0)');
+            x.fillStyle = g; x.fillRect(cx - big, cy - big, big * 2, big * 2);
           }
-          const b = (t - r.at - FLY) / 750;
-          if (b < 1) { // mảnh tinh thể + sao văng ra
-            const o = 1 - (1 - b) ** 3, a = 1 - b;
-            crystalHalo(x, r.tx, r.ty, 30 + 40 * o, 0.7 * a * a);
-            for (let i = 0; i < 9; i++) {
-              const s = i + r.n * 11, an = (i / 9) * 6.2832 + rnd(s), d = o * (26 + 54 * rnd(s + 3)), px = r.tx + Math.cos(an) * d, py = r.ty + Math.sin(an) * d + b * b * 18;
-              if (i % 3 === 0 && crystalImg.width) {
-                const hh = (9 + 9 * rnd(s + 5)) * (0.5 + 0.5 * a), ww = hh * crystalImg.width / crystalImg.height;
-                x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.translate(px, py); x.rotate(an + Math.PI / 2 + b * (rnd(s) - 0.5) * 3); x.drawImage(crystalImg, -ww / 2, -hh / 2, ww, hh); x.restore();
-              } else crystalStar(x, px, py, (3 + 5 * rnd(s + 7)) * a, a);
+          if (h < 1000) {
+            const a = (1 - h / 1000) ** 1.6, L = big * (0.45 + 0.55 * out(h / 1000));
+            const g = x.createRadialGradient(cx, cy, 0, cx, cy, L); g.addColorStop(0, `rgba(255,250,255,${0.55 * a})`); g.addColorStop(0.4, `rgba(176,128,255,${0.28 * a})`); g.addColorStop(1, 'rgba(176,128,255,0)');
+            x.fillStyle = g;
+            for (let i = 0; i < 16; i++) { const an = (i / 16) * TAU + h * 0.00035 * (i % 2 ? 1 : -1) + rnd(i), w = 0.025 + 0.06 * rnd(i + 9); x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, L * (0.6 + 0.4 * rnd(i + 4)), an - w, an + w); x.fill(); }
+          }
+          for (const [delay, dur, col, lw] of [[0, 800, '255,250,255', 1], [110, 950, '176,128,255', 1.6], [240, 1000, '255,170,232', 0.8]]) { // sóng xung kích
+            const u = (h - delay) / dur; if (u < 0 || u >= 1) continue;
+            const R = out(u) * big * 0.78, a = (1 - u) ** 1.4;
+            x.beginPath(); x.arc(cx, cy, R, 0, TAU);
+            x.lineWidth = 34 * lw * (1 - u) + 4; x.strokeStyle = `rgba(${col},${a * 0.16})`; x.stroke();
+            x.lineWidth = 11 * lw * (1 - u) + 2; x.strokeStyle = `rgba(${col},${a * 0.4})`; x.stroke();
+            x.lineWidth = 2.2; x.strokeStyle = `rgba(255,250,255,${a})`; x.stroke();
+          }
+          // tia lửa văng
+          if (h < 1300) for (let i = 0; i < 90; i++) {
+            const life = 550 + 700 * rnd(i + 2), u = h / life; if (u >= 1) continue;
+            const an = rnd(i) * TAU, R = big * (0.2 + 0.55 * rnd(i + 5));
+            comet(x, (j) => { const v = u - j * 0.022; if (v < 0) return null; const d = R * out(v); return [cx + Math.cos(an) * d, cy + Math.sin(an) * d + v * v * 90 * sc]; }, 9, (1 + 1.6 * rnd(i + 8)) * sc, COL[i % 5], 1 - u * u);
+          }
+          // mảnh tinh thể văng, xoay
+          if (h < 1700) for (let i = 0; i < 30; i++) {
+            const life = 950 + 750 * rnd(i + 31), u = h / life; if (u >= 1) continue;
+            const an = (i / 30) * TAU + rnd(i + 40), d = big * (0.18 + 0.5 * rnd(i + 21)) * out(u), px = cx + Math.cos(an) * d, py = cy + Math.sin(an) * d + u * u * 130 * sc;
+            const size = (14 + 46 * rnd(i + 17) ** 2) * sc * (0.6 + 0.4 * out(clamp(u * 3))), a = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+            crystalHalo(x, px, py, size * 0.9, 0.35 * a);
+            shard(x, px, py, size, an + Math.PI / 2 + u * (rnd(i + 12) - 0.5) * 7, a);
+          }
+          // 4) điện chạy quanh viền ảnh, hai đầu gặp nhau ở đỉnh
+          const e = (h - 120) / 1100;
+          if (e > 0 && e < 1.3) {
+            const half = iw + ih, head = clamp(e) * half, a = e < 1 ? 1 : 1 - (e - 1) / 0.3;
+            for (const dir of [1, -1]) {
+              for (const [amp, ph, al] of [[7, 0, 1], [11, 2.7, 0.6]]) {
+                const pts = [];
+                for (let d = Math.max(0, head - half * 0.34); d <= head; d += 7) {
+                  const [ex, ey, nx, ny] = edge(d), off = (Math.sin(d * 0.07 - h * 0.02 + ph) + 0.5 * Math.sin(d * 0.19 + h * 0.031)) * amp * sc;
+                  pts.push([cx + dir * ex + nx * off, iy + ey + ny * off]);
+                }
+                zap(x, pts, a * al, '176,128,255');
+              }
+              const [ex, ey] = edge(head), px = cx + dir * ex, py = iy + ey;
+              crystalHalo(x, px, py, 42 * sc, 0.9 * a); crystalStar(x, px, py, 16 * sc, a);
             }
+          }
+          if (e >= 1 && e < 1.5) { const u = (e - 1) / 0.5; crystalHalo(x, cx, iy, 120 * sc, 1 - u); crystalStar(x, cx, iy, 40 * sc * (1 - u * 0.5), 1 - u); }
+          // vệt sáng quét chéo + sao lấp lánh
+          const sw = (h - 650) / 900;
+          if (sw > 0 && sw < 1) {
+            x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip();
+            const bx = ix - iw * 0.6 + sw * iw * 2.2, g = x.createLinearGradient(bx - iw * 0.22, iy, bx + iw * 0.22, iy + ih * 0.3), a = Math.sin(Math.PI * sw);
+            g.addColorStop(0, 'rgba(176,128,255,0)'); g.addColorStop(0.42, `rgba(214,180,255,${0.25 * a})`); g.addColorStop(0.5, `rgba(255,252,255,${0.6 * a})`); g.addColorStop(0.58, `rgba(170,214,255,${0.22 * a})`); g.addColorStop(1, 'rgba(176,128,255,0)');
+            x.fillStyle = g; x.fillRect(ix, iy, iw, ih); x.restore();
+          }
+          for (let i = 0; i < 34; i++) {
+            const u = (h - 300 - rnd(i + 51) * 1300) / (450 + 350 * rnd(i + 61)); if (u <= 0 || u >= 1) continue;
+            const k = Math.sin(Math.PI * u);
+            crystalStar(x, ix + rnd(i + 71) * iw, iy + rnd(i + 81) * ih - u * 14, (5 + 12 * rnd(i + 91) ** 2) * sc * k, k);
           }
         }
         x.globalCompositeOperation = 'source-over';
-        if (t > 1500) ov.style.opacity = String(Math.max(0, 1 - (t - 1500) / 350)); // phần góc còn sót tan nhẹ
         if (t < END) requestAnimationFrame(step);
-        else { ov.hidden = true; ov.style.opacity = '1'; fx.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); }
+        else { fx.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); }
       };
       requestAnimationFrame(step);
     },
@@ -1547,6 +1609,7 @@ function analyze() {
   return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
+const railGem = $('.ce-rb .ce-gemico'); if (railGem) crystalGem(railGem, matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (mBtn) crystalGem(mBtn, matchMedia('(prefers-reduced-motion: reduce)').matches); // nút Miracle: khối tinh thể có 5 tia bay quanh
 // Đo sẵn lúc rảnh (sau khi mở ảnh / nhận diện mặt xong): bấm Miracle khỏi khựng ~60 ms vì phân tích ảnh. Khoá = ảnh + khung cắt + danh sách mặt; lệch khoá (đổi ảnh, cắt lại) thì đo lại lúc bấm như cũ.
 let miPre = null, miTimer = 0;
@@ -1631,15 +1694,17 @@ mBtn?.addEventListener('click', () => {
     }
   }
   if (import.meta.env.DEV) window.__miracle = { A, L, v, faces: items[cur]?.faces };
+  const key = miKey();
   MagicFx.play(() => {
+    if (!imgOn || !miSame(key, miKey())) return; // đã đổi ảnh / cắt lại trong lúc tia đang bay: bỏ
     ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG });
     Curve.set(null); Blend.set(null);
     preset = { name: 'miracle', int: 1, vals: v, did: did.slice(), manual: [] };
     lastDidSig = '';
     showPreset(); applyPreset('miracle', 1, true);
+    Hist.commit();
+    say('Xong phép thuật Miracle Pro. Kéo "Mức phép thuật" để gia giảm, hoặc sang tab khác tinh chỉnh thêm (thông tin Miracle vẫn được giữ).');
   });
-  Hist.commit();
-  say('Xong phép thuật Miracle Pro. Kéo "Mức phép thuật" để gia giảm, hoặc sang tab khác tinh chỉnh thêm (thông tin Miracle vẫn được giữ).');
 });
 
 

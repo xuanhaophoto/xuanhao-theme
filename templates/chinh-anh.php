@@ -37,7 +37,7 @@ $trk = [
 $short = ['quick' => 'Miracle', 'blend' => 'Kiểu màu', 'crop' => 'Cắt ảnh', 'curve' => 'Đường cong', 'mix' => 'Trộn màu', 'grade' => 'Phối màu', 'skin' => 'Làn da', 'face' => 'Mặt & Dáng', 'makeup' => 'Trang điểm', 'light' => 'Ánh sáng', 'color' => 'Màu sắc', 'detail' => 'Chi tiết', 'collage' => 'Ghép ảnh'];
 $svg = fn($d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
 $icons = [
-  'quick' => $svg('<path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18.5 14c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z"/><path d="M5 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/>'),
+  'quick' => '<em class="ce-gemico" data-ao="76" aria-hidden="true"><canvas class="ce-gemfx ce-gemfx--sau"></canvas><i class="ce-mbtn__gem ce-mbtn__gem--l"></i><i class="ce-mbtn__gem ce-mbtn__gem--r"></i><i class="ce-mbtn__gem"></i><canvas class="ce-gemfx ce-gemfx--truoc"></canvas></em>', // bản thu nhỏ của khối tinh thể ở nút Miracle
   'skin' => $svg('<rect x="4.5" y="10.5" width="15" height="3.4" rx="1.3"/><path d="M6 13.9h12v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 17.4c1 .9 2 .9 3 0s2-.9 3 0"/><path d="M12 2.4l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/>'),
   'face' => $svg('<path d="M3.5 8.5V6a2.5 2.5 0 0 1 2.5-2.5h2.5"/><path d="M15.5 3.5H18A2.5 2.5 0 0 1 20.5 6v2.5"/><path d="M20.5 15.5V18a2.5 2.5 0 0 1-2.5 2.5h-2.5"/><path d="M8.5 20.5H6A2.5 2.5 0 0 1 3.5 18v-2.5"/><path d="M8.3 10.2c0-2.3 1.6-3.9 3.7-3.9s3.7 1.6 3.7 3.9v1.3c0 2.4-1.6 4.6-3.7 5.9-2.1-1.3-3.7-3.5-3.7-5.9z"/>'),
   'makeup' => $svg('<path d="M8 21v-5h8v5z"/><path d="M9 16v-3.2h6V16"/><path d="M9.8 12.8V8.3c0-.4.2-.8.5-1.1L13.5 4a.8.8 0 0 1 1.3.6v8.2"/>'),
@@ -440,7 +440,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <div class="ce-mstage">
                 <i class="ce-mstage__aur" aria-hidden="true"></i><i class="ce-mstage__aur ce-mstage__aur--2" aria-hidden="true"></i>
                 <button type="button" class="ce-mbtn" disabled aria-label="Làm đẹp Miracle: một chạm, máy tự làm ảnh đẹp nhất">
-                  <i class="ce-mbtn__gem" aria-hidden="true"></i><canvas class="ce-gemfx ce-gemfx--sau" aria-hidden="true"></canvas><canvas class="ce-gemfx ce-gemfx--truoc" aria-hidden="true"></canvas><i class="ce-mbtn__ring" aria-hidden="true"></i><i class="ce-mbtn__ring ce-mbtn__ring--2" aria-hidden="true"></i>
+                  <i class="ce-mbtn__gem ce-mbtn__gem--l" aria-hidden="true"></i><i class="ce-mbtn__gem ce-mbtn__gem--r" aria-hidden="true"></i><i class="ce-mbtn__gem" aria-hidden="true"></i><canvas class="ce-gemfx ce-gemfx--sau" aria-hidden="true"></canvas><canvas class="ce-gemfx ce-gemfx--truoc" aria-hidden="true"></canvas><i class="ce-mbtn__ring" aria-hidden="true"></i><i class="ce-mbtn__ring ce-mbtn__ring--2" aria-hidden="true"></i>
                   <svg class="ce-mbtn__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18.5 14c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z"/><path d="M5 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/></svg>
                 </button>
                 <p class="ce-mtitle"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span></p>

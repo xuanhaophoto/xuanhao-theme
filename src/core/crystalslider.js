@@ -181,13 +181,14 @@ export function comet(g, at, n, size, col, a = 1) { // at(i) → [x, y] của đ
     if (run.length < 2) return;
     const L = [], R = [];
     run.forEach(([p, i], k) => {
-      const q = run[Math.max(0, k - 1)][0], z = run[Math.min(run.length - 1, k + 1)][0], dx = z[0] - q[0], dy = z[1] - q[1], d = Math.hypot(dx, dy) || 1, w = size * (1 - i / n);
+      const q = run[Math.max(0, k - 1)][0], z = run[Math.min(run.length - 1, k + 1)][0], dx = z[0] - q[0], dy = z[1] - q[1], d = Math.hypot(dx, dy) || 1, w = size * (1 - i / n) * (p[2] ?? 1);
       L.push([p[0] - (dy / d) * w, p[1] + (dx / d) * w]); R.push([p[0] + (dy / d) * w, p[1] - (dx / d) * w]);
     });
     const h = run[0][0], e = run[run.length - 1][0], fa = 1 - run[0][1] / n, fb = 1 - run[run.length - 1][1] / n;
     const gr = g.createLinearGradient(h[0], h[1], e[0], e[1]);
     gr.addColorStop(0, `rgba(255,250,255,${a * fa})`); gr.addColorStop(0.25, `rgba(${col},${a * 0.95 * fa})`); gr.addColorStop(1, `rgba(${col},${a * fb * fb})`);
     g.fillStyle = gr; g.beginPath(); L.concat(R.reverse()).forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+    g.lineJoin = 'round'; g.lineWidth = size * 2.2; g.strokeStyle = `rgba(${col},${0.12 * a * fa})`; g.stroke(); // quầng mềm quanh đuôi
   };
   let run = [];
   for (let i = 0; i <= n; i++) { const p = at(i); if (p) run.push([p, i]); else { draw(run); run = []; } }
@@ -205,24 +206,26 @@ const ORBITS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, p
   [0.62, 0.17, -1.12, -2.1, 1.1, '214,180,255'],
   [0.74, 0.12, 0.03, 1.7, 3.2, '255,255,255'],
 ];
-function orbitRay(g, c, cy, W, o, t, front) {
+function orbitRay(g, c, cy, W, o, t) { // một đường liền: ra phía trước thì to rõ, vòng ra sau thì nhỏ mờ dần (không cắt khúc)
   const [rx, ry, tilt, sp, ph, col] = o, head = t * sp + ph, cs = Math.cos(tilt), sn = Math.sin(tilt);
   comet(g, (i) => {
-    const an = head - Math.sign(sp) * i * 0.05; if ((Math.sin(an) > 0) !== front) return null;
-    const x = Math.cos(an) * rx * W, y = Math.sin(an) * ry * W; return [c + x * cs - y * sn, cy + x * sn + y * cs];
-  }, 34, 0.9 + W * 0.018, col, front ? 1 : 0.6);
+    const an = head - Math.sign(sp) * i * 0.05, x = Math.cos(an) * rx * W, y = Math.sin(an) * ry * W;
+    return [c + x * cs - y * sn, cy + x * sn + y * cs, 0.3 + 0.7 * ((Math.sin(an) + 1) / 2)];
+  }, 56, 0.7 + W * 0.016, col, 0.55 + 0.45 * ((Math.sin(head) + 1) / 2));
 }
 export function crystalGem(btn, still) {
   const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
   let last = 0, timer = 0;
+  const ao = +btn.dataset.ao || 0; // icon nhỏ: vẽ theo cỡ ảo rồi thu lại cho cân tỉ lệ
   const prep = (cv) => {
     const s = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(s * dpr), py = Math.round(h * dpr), g = cv.getContext('2d');
     if (cv.width !== px || cv.height !== py) { cv.width = px; cv.height = py; }
-    g.setTransform(px / s, 0, 0, py / h, 0, 0); g.clearRect(0, 0, s, h);
-    return [g, s / 2, h / 2];
+    const k = ao ? btn.clientWidth / ao : 1;
+    g.setTransform((px / s) * k, 0, 0, (py / h) * k, 0, 0); g.clearRect(0, 0, s / k, h / k);
+    return [g, s / 2 / k, h / 2 / k];
   };
   const paint = (t) => {
-    const [gb, c, mid] = prep(back), [gf] = prep(front), W = btn.clientWidth;
+    const [gb, c, mid] = prep(back), [gf] = prep(front), W = ao || btn.clientWidth;
     if (btn.disabled) return;
     halo(gb, c, mid, Math.min(mid, W * 0.8), 0.3 + 0.12 * Math.sin(t * 2));
     // đúng tia điện của thanh kéo: chạy từ hai bên dồn vào khối, nằm phía sau
@@ -235,13 +238,19 @@ export function crystalGem(btn, still) {
       dust(gb, x0, c, t, 0, flow, amp, seed);
     }
     gb.restore();
-    for (const o of ORBITS) { orbitRay(gb, c, mid + W * 0.06, W, o, t, false); orbitRay(gf, c, mid + W * 0.06, W, o, t, true); }
+    gf.globalCompositeOperation = 'lighter';
+    for (const o of ORBITS) orbitRay(gf, c, mid + W * 0.06, W, o, t);
+    for (const [dx, dy, ph] of [[0.02, -0.5, 0], [-0.17, -0.12, 0.37], [0.2, 0.08, 0.68]]) { // loé ở đỉnh và góc cắt, theo nhịp vệt sáng lướt
+      const u = ((t / 3.2 + ph) % 1) / 0.3; if (u < 1) star(gf, c + dx * W, mid + dy * W, W * 0.16 * Math.sin(Math.PI * u), Math.sin(Math.PI * u));
+    }
+    gf.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 5; i++) {
       const p = (t * (0.22 + 0.12 * hash(i)) + hash(i + 4)) % 1, k = Math.sin(Math.PI * p);
       star(gf, c + (hash(i + 11) - 0.5) * W * 1.2, mid + (hash(i + 6) - 0.4) * W * 0.9 - p * W * 0.12, (W * 0.03 + 2) * k * (0.7 + hash(i + 2)), k);
     }
   };
   const frame = (now) => {
+    if (!btn.isConnected) return; // bản sao ở đầu bảng đã bị thay: dừng vòng vẽ
     if (document.hidden || !front.clientWidth || !front.offsetParent) { timer = setTimeout(() => requestAnimationFrame(frame), 250); return; }
     if (now - last >= 15) { last = now; paint(still ? 1 : now / 1000); }
     if (still || btn.disabled) timer = setTimeout(() => requestAnimationFrame(frame), 250); else requestAnimationFrame(frame);

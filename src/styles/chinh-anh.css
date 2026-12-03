@@ -976,8 +976,6 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-group[data-g="light"] .ce-auto { margin: 4px 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .ce-ed .ce-auto svg { width: 18px; height: 18px; }
 /* lớp ảnh TRƯỚC phủ lên, bị khoét dần từ tâm ra để lộ ảnh SAU */
-.ce-magicfx { position: absolute; left: 0; top: 0; z-index: 2; display: block; max-width: none; max-height: none; transform-origin: 0 0; will-change: transform, opacity; pointer-events: none; }
-.ce-magicfx[hidden] { display: none; }
 .ce-mspark { position: absolute; z-index: 4; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; background: hsl(var(--h) 95% 78%);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 6px hsl(var(--h) 95% 70%)); animation: ce-mspark .9s ease-out forwards; }
 @keyframes ce-mspark { 0% { transform: scale(.2) rotate(0); opacity: 0; } 25% { opacity: 1; transform: scale(1.1) rotate(40deg); } 100% { transform: scale(.3) rotate(120deg) translateY(-18px); opacity: 0; } }
@@ -1973,7 +1971,7 @@ html:has(body.ce-page) { background-color: #0b0818; }
 .ce-mbtn__gem { inset: -8% 8% -4%; z-index: 1; filter: drop-shadow(0 0 14px rgba(160,110,255,.9)); animation: ce-gem 3.2s ease-in-out infinite; }
 @keyframes ce-gem { 50% { filter: drop-shadow(0 0 28px rgba(205,170,255,1)) brightness(1.2); } }
 .ce-ed .ce-mstage .ce-mbtn__ic { position: relative; z-index: 2; }
-.ce-gemfx { position: absolute; max-width: none; max-height: none; left: -60px; top: -40px; width: calc(100% + 120px); height: calc(100% + 80px); pointer-events: none; }
+.ce-gemfx { position: absolute; max-width: none; max-height: none; left: -60px; top: -50px; width: calc(100% + 120px); height: calc(100% + 100px); pointer-events: none; }
 .ce-gemfx--sau { z-index: 0; }
 .ce-gemfx--truoc { z-index: 3; }
 .ce-mbtn__ring { inset: 14%; border-radius: 8%; rotate: 45deg; z-index: 0; }
@@ -1992,3 +1990,25 @@ html:has(body.ce-page) { background-color: #0b0818; }
 @media (max-width: 900px) { .ce-mstage .ce-mbtn { margin-right: 8px; } } /* dải sáng không chạm chữ */
 .ce-mstage .ce-mbtn.is-cast:not(:disabled) { animation: ce-cast .8s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .ce-mstage .ce-mbtn.is-cast:not(:disabled) { animation: none; } }
+
+/* hai mũi nhỏ là phần tử thật để cùng có vệt sáng lướt; mỗi mũi bồng bềnh lệch nhịp cho khỏi đơ */
+.ce-mstage .ce-mbtn::before, .ce-mstage .ce-mbtn::after { content: none; }
+.ce-mbtn__gem--l { inset: 30% 60% 0 -4%; rotate: -34deg; z-index: 0; animation: ce-gem-l 3.6s ease-in-out infinite; }
+.ce-mbtn__gem--r { inset: 34% -4% 2% 62%; rotate: 36deg; scale: -1 1; z-index: 0; animation: ce-gem-l 3.1s ease-in-out -1.2s infinite; }
+@keyframes ce-gem-l { 50% { translate: 0 -4px; } }
+.ce-mbtn__gem::after { content: ''; position: absolute; inset: 0; -webkit-mask: url('../assets/ce-xtal.svg') center / contain no-repeat; mask: url('../assets/ce-xtal.svg') center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 40%, rgba(180,225,255,.55) 45%, #fff 50%, rgba(255,190,240,.55) 55%, transparent 61%) 0 0 / 320% 100% no-repeat; animation: ce-sheen 3.2s cubic-bezier(.4,0,.3,1) infinite; }
+.ce-mbtn__gem--l::after { animation-delay: -.25s; }
+.ce-mbtn__gem--r::after { animation-delay: -2.85s; }
+@keyframes ce-sheen { 0% { background-position: 100% 0; } 48%, 100% { background-position: 0 0; } }
+.ce-mstage .ce-mbtn:disabled .ce-mbtn__gem::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .ce-mbtn__gem--l, .ce-mbtn__gem--r, .ce-mbtn__gem::after { animation: none; } }
+
+/* icon Miracle = khối tinh thể thu nhỏ (cùng tia như bên trong), không nền ô */
+.ce-gemico { position: relative; display: block; flex: none; width: 34px; height: 34px; margin: 4px 0; font-style: normal; isolation: isolate; }
+.ce-gemico .ce-mbtn__gem { filter: drop-shadow(0 0 5px rgba(160,110,255,.8)); }
+.ce-gemico .ce-mbtn__gem--l, .ce-gemico .ce-mbtn__gem--r { filter: none; }
+.ce-gemico .ce-gemfx { left: -9px; top: -8px; width: calc(100% + 18px); height: calc(100% + 16px); }
+.ce-rb[aria-pressed="true"] .ce-gemico .ce-mbtn__gem:not(.ce-mbtn__gem--l, .ce-mbtn__gem--r) { filter: drop-shadow(0 0 9px rgba(205,170,255,1)) brightness(1.12); }
+.ce-picon .ce-gemico { width: 38px; height: 38px; margin: 0 6px; }
+@media (max-width: 900px) { .ce-gemico { width: 30px; height: 30px; margin: 4px 0; } .ce-picon .ce-gemico { width: 30px; height: 30px; margin: 0 5px; } }
