@@ -1410,13 +1410,13 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
 
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
-  // ~4 giây: hút năng lượng vào khối → bắn loạt 20 tia lệch nhịp khắp ảnh, mỗi tia chạm là toé nhẹ → một tia lớn vào giữa,
+  // ~3 giây: hút năng lượng vào khối → bắn loạt 20 tia lệch nhịp khắp ảnh, mỗi tia chạm là toé nhẹ → một tia lớn vào giữa,
   // chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn ánh sáng quét từ dưới lên, bụi sao bay.
   // Không phủ bản chụp nào lên ảnh: ảnh lúc nào cũng là ảnh thật, nét.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COL = ['176,128,255', '255,170,232', '170,214,255', '214,180,255', '255,255,255'];
-  const TAU = Math.PI * 2, HIT = 1900, END = 4200, N = 20;
+  const TAU = Math.PI * 2, HIT = 1400, END = 3000, N = 20;
   const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
   const clamp = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - u) ** 3;
   const shard = (x, px, py, h, rot, a) => {
@@ -1446,15 +1446,15 @@ const MagicFx = (() => {
       view.classList.add('is-magic');
       const dist = Math.hypot(cx - ox, cy - oy) || 1, ux = (cx - ox) / dist, uy = (cy - oy) / dist;
       // loạt tia: giờ phóng, thời gian bay, độ cong, đích, màu đều ngẫu nhiên mỗi lần bấm; tia cuối to nhất vào giữa
-      let when = 260;
+      let when = 170;
       const rays = Array.from({ length: N }, (_, n) => {
         const last = n === N - 1;
-        if (n && !last) when += Math.random() < 0.3 ? 20 + Math.random() * 30 : 55 + Math.random() * 105; // lúc dồn lúc thưa
-        const at = last ? HIT - 520 : Math.min(when, HIT - 520), dur = last ? 520 : 330 + Math.random() * 270;
+        if (n && !last) when += Math.random() < 0.3 ? 14 + Math.random() * 22 : 38 + Math.random() * 74; // lúc dồn lúc thưa
+        const at = last ? HIT - 420 : Math.min(when, HIT - 420), dur = last ? 420 : 260 + Math.random() * 220;
         const tx = last ? cx : ix + (0.1 + Math.random() * 0.8) * iw, ty = last ? cy : iy + (0.08 + Math.random() * 0.84) * ih;
         const bend = last ? 0.06 : (0.15 + Math.random() * 0.85) * (Math.random() < 0.5 ? -1 : 1);
         const d = Math.hypot(tx - ox, ty - oy) || 1;
-        return { n, at, dur: Math.min(dur, HIT - at), tx, ty, last, col: COL[(Math.random() * COL.length) | 0], wide: last ? 1 : 0.32 + Math.random() * 0.4, zig: last || Math.random() < 0.45,
+        return { n, at, dur: Math.min(dur, HIT - at), tx, ty, last, col: COL[(Math.random() * COL.length) | 0], wide: last ? 1.25 : 0.52 + Math.random() * 0.45, zig: last || Math.random() < 0.45,
           mx: (ox + tx) / 2 - ((ty - oy) / d) * d * bend * 0.6, my: (oy + ty) / 2 + ((tx - ox) / d) * d * bend * 0.6 };
       });
       const pos = (r, u) => { const e = u * u * (2 - u), q = 1 - e; return [q * q * ox + 2 * q * e * r.mx + e * e * r.tx, q * q * oy + 2 * q * e * r.my + e * e * r.ty]; };
@@ -1464,11 +1464,11 @@ const MagicFx = (() => {
         if (T0 < 0) T0 = now;
         const t = now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
         // 1) hút năng lượng vào khối
-        if (t < 620) {
-          const k = clamp(t / 520);
-          crystalHalo(x, ox, oy, 50 + 70 * k, 0.9 * Math.sin(Math.PI * clamp(t / 620)));
+        if (t < 460) {
+          const k = clamp(t / 380);
+          crystalHalo(x, ox, oy, 50 + 70 * k, 0.9 * Math.sin(Math.PI * clamp(t / 460)));
           for (let i = 0; i < 46; i++) {
-            const u = clamp((t - rnd(i) * 220) / 320); if (u <= 0 || u >= 1) continue;
+            const u = clamp((t - rnd(i) * 160) / 240); if (u <= 0 || u >= 1) continue;
             const an = rnd(i + 7) * TAU, R = 70 + 90 * rnd(i + 3);
             comet(x, (j) => { const v = u - j * 0.025; if (v < 0) return null; const d = R * (1 - v * v), a2 = an + v * 1.6; return [ox + Math.cos(a2) * d, oy + Math.sin(a2) * d]; }, 12, 1.4, COL[i % 5], Math.sin(Math.PI * u));
           }
@@ -1492,11 +1492,19 @@ const MagicFx = (() => {
               zap(x, pts, fade * (r.last ? 0.9 : 0.6), r.col);
             }
             if (u <= 1) {
-              comet(x, (j) => { const v = u - j * 0.009; return v >= 0 ? pos(r, v) : null; }, 36, 5.5 * wk * (0.6 + 0.4 * u), r.col);
-              const q = pos(r, u); crystalHalo(x, q[0], q[1], 40 * wk, 0.65);
+              comet(x, (j) => { const v = u - j * 0.015; return v >= 0 ? pos(r, v) : null; }, 46, 13 * wk, r.col, 0.2); // đuôi mờ dài
+              for (let i = 3; i >= 1; i--) { const v = u - i * 0.085; if (v <= 0) continue; const g0 = pos(r, v), a = 0.34 / i; crystalHalo(x, g0[0], g0[1], (34 - i * 4) * wk, a * 1.6); x.fillStyle = `rgba(236,224,255,${a})`; x.beginPath(); x.arc(g0[0], g0[1], (7 - i * 1.2) * wk, 0, TAU); x.fill(); } // bóng đầu tia
+              comet(x, (j) => { const v = u - j * 0.009; return v >= 0 ? pos(r, v) : null; }, 36, 7.4 * wk * (0.6 + 0.4 * u), r.col);
+              const q = pos(r, u); crystalHalo(x, q[0], q[1], 54 * wk, 0.7);
             }
           }
-          const age = t - r.at - r.dur; // toé nhẹ tại chỗ chạm
+          for (let i = 0; i < 18; i++) { // bụi sao rơi lại dọc đường bay
+            const v = (i + rnd(i + r.n * 3)) / 19, a0 = (t - r.at - v * r.dur) / (260 + 260 * rnd(i * 5 + r.n)); if (a0 <= 0 || a0 >= 1) continue;
+            const q = pos(r, v), a = (1 - a0) ** 1.3, px = q[0] + (rnd(i + r.n * 17) - 0.5) * 34 * wk * (0.4 + a0), py = q[1] + (rnd(i + r.n * 29) - 0.5) * 34 * wk * (0.4 + a0) + a0 * a0 * 20;
+            if (i % 4 === 0) crystalStar(x, px, py, (5 + 7 * rnd(i + 2)) * sc * a, a);
+            else { x.fillStyle = `rgba(${r.col},${a * 0.25})`; x.beginPath(); x.arc(px, py, (2.6 + 2.4 * rnd(i + 8)) * sc, 0, TAU); x.fill(); x.fillStyle = `rgba(255,250,255,${a})`; x.beginPath(); x.arc(px, py, (0.7 + 1.2 * rnd(i + 4)) * sc, 0, TAU); x.fill(); }
+          }
+          const age = (t - r.at - r.dur) * 1.2; // toé nhẹ tại chỗ chạm
           if (r.last || age < 0 || age > 520) continue;
           const b = age / 520, o = out(b), a = 1 - b;
           crystalHalo(x, r.tx, r.ty, (22 + 34 * o) * sc, 0.85 * a * a);
@@ -1511,7 +1519,7 @@ const MagicFx = (() => {
             shard(x, r.tx + Math.cos(an) * d, r.ty + Math.sin(an) * d + b * b * 30, (11 + 12 * rnd(i + r.n * 5)) * sc, an + Math.PI / 2 + b * 3, a);
           }
         }
-        const h = t - HIT;
+        const h = (t - HIT) * 1.4; // phần sau cú nổ chạy nhanh hơn 1,4 lần cho gọn trong 3 giây
         if (h >= 0) {
           if (done) { fx.style.pointerEvents = 'none'; flush(); ed.renderNow(); } // ảnh đổi ngay dưới chớp sáng
           // 3) chớp loé (ngắn) + hào quang toả tia
