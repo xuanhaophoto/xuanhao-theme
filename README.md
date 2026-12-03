@@ -60,7 +60,7 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
-## BÀN GIAO 4.12 — GIAO DIỆN TINH THỂ cho /chinh-anh/ (ĐÃ LÊN HOST 4.12, tag host-2026-12-04-*; gồm cả đợt màu 3.12 trước đó chưa up)
+## BÀN GIAO 4.12 — GIAO DIỆN TINH THỂ cho /chinh-anh/ (ĐÃ LÊN HOST 4.12, tag host-2026-12-04-*; gồm cả đợt màu 3.12 trước đó chưa up; RIÊNG việc bỏ hít mốc CHƯA lên host: lần up thứ ba bị chế độ tự động chặn, chờ anh cho phép)
 
 - Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), mảnh tinh thể vector `src/assets/ce-xtal.svg` (đồ tay từ ảnh anh gửi, dùng cho núm, nền, nút; phóng to vẫn nét); KHÔNG hít mốc (anh chê lệch con chuột, đừng thêm lại), mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
 - Tông tím CHỈ trong `<main class="ce">` (và `.ce-tour`); loader, menu, chân trang giữ màu web. ĐỪNG đè biến màu lên `body` (đã làm lan, anh chê).
