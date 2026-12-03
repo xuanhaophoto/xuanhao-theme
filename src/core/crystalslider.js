@@ -1,7 +1,7 @@
 // Thanh kéo "tinh thể" của trang chỉnh ảnh: rãnh mảnh, vạch mốc chìm, núm là mũi tinh thể, tia sét + phép thuật chạy từ mốc gốc vào núm.
 // Mỗi thanh một canvas vẽ đè lên <input range> (input vẫn nhận chuột / ngón tay / bàn phím; rãnh và núm gốc bị ẩn bằng .ce-row--xtal).
 // Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
-import shardUrl from '../assets/ce-xtal.png';
+import shardUrl from '../assets/ce-xtal.svg';
 
 const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 27;
 const im = new Image(); im.src = shardUrl;

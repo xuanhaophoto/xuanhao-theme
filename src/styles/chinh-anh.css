@@ -1937,21 +1937,24 @@ html:has(body.ce-page) { background-color: #0b0818; }
 .ce-magic i:nth-child(2) { background: radial-gradient(circle, rgba(96,150,255,.34), transparent 65%); }
 .ce-magic i:nth-child(3) { background: radial-gradient(circle, rgba(200,110,255,.3), transparent 65%); }
 .ce-magic::after { background: radial-gradient(110% 80% at 50% 45%, transparent 45%, rgba(6,4,16,.6)); }
-.ce-shards { position: absolute; inset: 0; }
-.ce-shards b { position: absolute; aspect-ratio: 182 / 285; background: url('../assets/ce-xtal.png') center / contain no-repeat; filter: drop-shadow(0 0 18px rgba(150,100,255,.75)); animation: ce-float 9s ease-in-out infinite alternate; }
-@keyframes ce-float { to { translate: 0 -10px; filter: drop-shadow(0 0 30px rgba(190,150,255,.95)) brightness(1.18); } }
-.ce-shards b:nth-child(1) { left: -1.5vmax; bottom: -3vmax; height: 17vmax; rotate: 24deg; opacity: 0.95; animation-delay: 0s; }
-.ce-shards b:nth-child(2) { left: 4.5vmax; bottom: -4vmax; height: 11vmax; rotate: 50deg; opacity: 0.8; animation-delay: -2s; }
-.ce-shards b:nth-child(3) { left: -3vmax; bottom: 7vmax; height: 9vmax; rotate: 68deg; opacity: 0.65; animation-delay: -4s; }
-.ce-shards b:nth-child(4) { left: 10vmax; bottom: -2.5vmax; height: 5.5vmax; rotate: 12deg; opacity: 0.55; animation-delay: -1s; }
-.ce-shards b:nth-child(5) { right: -1.5vmax; bottom: -3vmax; height: 19vmax; rotate: -26deg; opacity: 0.95; animation-delay: -3s; }
-.ce-shards b:nth-child(6) { right: 5vmax; bottom: -4.5vmax; height: 12vmax; rotate: -52deg; opacity: 0.8; animation-delay: -5s; }
-.ce-shards b:nth-child(7) { right: -3vmax; bottom: 9vmax; height: 8vmax; rotate: -70deg; opacity: 0.65; animation-delay: -1s; }
-.ce-shards b:nth-child(8) { right: 11.5vmax; bottom: -2vmax; height: 5vmax; rotate: -10deg; opacity: 0.55; animation-delay: -6s; }
-.ce-shards b:nth-child(9) { left: 13%; top: 24%; height: 3.2vmax; rotate: -24deg; opacity: 0.6; animation-delay: -2s; }
-.ce-shards b:nth-child(10) { right: 15%; top: 17%; height: 2.6vmax; rotate: 32deg; opacity: 0.55; animation-delay: -4s; }
-.ce-shards b:nth-child(11) { right: 8%; top: 46%; height: 3.8vmax; rotate: 18deg; opacity: 0.45; animation-delay: -7s; }
-.ce-shards b:nth-child(12) { left: 7%; top: 52%; height: 2.2vmax; rotate: 40deg; opacity: 0.5; animation-delay: -5s; }
+.ce-shards { position: absolute; inset: 0; z-index: 1; } /* trên lớp tối mép để không bị xám */
+.ce-shards b { position: absolute; aspect-ratio: 182 / 285; background: url('../assets/ce-xtal.svg') center / contain no-repeat; filter: drop-shadow(0 0 7px rgba(150,100,255,.55)); animation: ce-float 9s ease-in-out infinite alternate; }
+@keyframes ce-float { to { translate: 0 -10px; filter: drop-shadow(0 0 12px rgba(190,150,255,.8)) brightness(1.12); } }
+.ce-shards b:nth-child(1) { left: -1.5vmax; bottom: -3vmax; height: 17vmax; rotate: 24deg; opacity: 1; animation-delay: 0s; }
+.ce-shards b:nth-child(2) { left: 4.5vmax; bottom: -4vmax; height: 11vmax; rotate: 50deg; opacity: 1; animation-delay: -2s; }
+.ce-shards b:nth-child(3) { left: -3vmax; bottom: 7vmax; height: 9vmax; rotate: 68deg; opacity: 1; animation-delay: -4s; }
+.ce-shards b:nth-child(4) { left: 10vmax; bottom: -2.5vmax; height: 5.5vmax; rotate: 12deg; opacity: 1; animation-delay: -1s; }
+.ce-shards b:nth-child(5) { right: -1.5vmax; bottom: -3vmax; height: 19vmax; rotate: -26deg; opacity: 1; animation-delay: -3s; }
+.ce-shards b:nth-child(6) { right: 5vmax; bottom: -4.5vmax; height: 12vmax; rotate: -52deg; opacity: 1; animation-delay: -5s; }
+.ce-shards b:nth-child(7) { right: -3vmax; bottom: 9vmax; height: 8vmax; rotate: -70deg; opacity: 1; animation-delay: -1s; }
+.ce-shards b:nth-child(8) { right: 11.5vmax; bottom: -2vmax; height: 5vmax; rotate: -10deg; opacity: 1; animation-delay: -6s; }
+.ce-shards b:nth-child(9) { left: 13%; top: 24%; height: 3.2vmax; rotate: -24deg; opacity: 0.90; animation-delay: -2s; }
+.ce-shards b:nth-child(10) { right: 15%; top: 17%; height: 2.6vmax; rotate: 32deg; opacity: 0.85; animation-delay: -4s; }
+.ce-shards b:nth-child(11) { right: 8%; top: 46%; height: 3.8vmax; rotate: 18deg; opacity: 0.75; animation-delay: -7s; }
+.ce-shards b:nth-child(12) { left: 7%; top: 52%; height: 2.2vmax; rotate: 40deg; opacity: 0.80; animation-delay: -5s; }
+/* mảnh phía sau tối hơn thay vì mờ đi */
+.ce-shards b:nth-child(2), .ce-shards b:nth-child(6) { filter: brightness(.82); animation-name: none; }
+.ce-shards b:nth-child(3), .ce-shards b:nth-child(4), .ce-shards b:nth-child(7), .ce-shards b:nth-child(8) { filter: brightness(.64); animation-name: none; }
 @media (max-width: 700px) { .ce-shards b { opacity: .45 !important; } }
 @media (prefers-reduced-motion: reduce) { .ce-shards b { animation: none; } }
 
@@ -1962,14 +1965,14 @@ html:has(body.ce-page) { background-color: #0b0818; }
     linear-gradient(58deg, transparent 0 18%, rgba(255,255,255,.55) 18% 27%, transparent 27% 44%, rgba(70,30,170,.45) 44% 56%, transparent 56% 71%, rgba(255,255,255,.4) 71% 79%, transparent 79%),
     linear-gradient(122deg, #f4eeff 0 12%, #b995ff 12% 24%, #8350f5 24% 35%, #d9c6ff 35% 47%, #9a6bff 47% 59%, #6f8cff 59% 68%, #e6dbff 68% 77%, #a272ff 77% 89%, #cfb6ff 89%);
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 0 .14em rgba(160,115,255,.8)); animation: mg-glint 5s ease-in-out infinite; }
-.mg-g::after { top: -.2em; right: -.28em; width: .26em; height: .42em; rotate: 28deg; background: url('../assets/ce-xtal.png') center / contain no-repeat; clip-path: none; filter: drop-shadow(0 0 .08em #c9a8ff); }
+.mg-g::after { top: -.2em; right: -.28em; width: .26em; height: .42em; rotate: 28deg; background: url('../assets/ce-xtal.svg') center / contain no-repeat; clip-path: none; filter: drop-shadow(0 0 .08em #c9a8ff); }
 @keyframes mg-glint { 0%, 20% { background-position: 130% 0, 0 0, 0 0; } 75%, 100% { background-position: -30% 0, 0 0, 0 0; } }
 .ce-head__title--app { color: #f3efff; }
 .ce-head__title--app::before { background: radial-gradient(closest-side, rgba(150,105,255,.22), rgba(110,150,255,.08) 55%, transparent); }
 
 /* nút Miracle: cụm tinh thể (mũi lớn giữa, hai mũi nhỏ hai bên), sét quấn quanh (canvas .ce-gemfx) */
 .ce-mstage .ce-mbtn, .ce-mstage .ce-mbtn:hover:not(:disabled) { background: none; box-shadow: none; border-radius: 30%; animation: none; color: #fff; }
-.ce-mstage .ce-mbtn::before, .ce-mstage .ce-mbtn::after, .ce-mbtn__gem { content: ''; position: absolute; pointer-events: none; background: url('../assets/ce-xtal.png') center / contain no-repeat; }
+.ce-mstage .ce-mbtn::before, .ce-mstage .ce-mbtn::after, .ce-mbtn__gem { content: ''; position: absolute; pointer-events: none; background: url('../assets/ce-xtal.svg') center / contain no-repeat; }
 .ce-mstage .ce-mbtn::before { left: -4%; bottom: 0; width: 44%; height: 70%; rotate: -34deg; }
 .ce-mstage .ce-mbtn::after { right: -4%; bottom: 2%; width: 42%; height: 64%; rotate: 36deg; scale: -1 1; }
 .ce-mbtn__gem { inset: -8% 8% -4%; z-index: 1; filter: drop-shadow(0 0 14px rgba(160,110,255,.9)); animation: ce-gem 3.2s ease-in-out infinite; }

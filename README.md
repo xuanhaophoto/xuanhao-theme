@@ -62,7 +62,7 @@
 
 ## BÀN GIAO 4.12 — GIAO DIỆN TINH THỂ cho /chinh-anh/ (CHƯA lên host, anh đang xem thử)
 
-- Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), núm `src/assets/ce-xtal.png`; mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
+- Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), mảnh tinh thể vector `src/assets/ce-xtal.svg` (đồ tay từ ảnh anh gửi, dùng cho núm, nền, nút; phóng to vẫn nét); mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
 - Tông tím CHỈ trong `<main class="ce">` (và `.ce-tour`); loader, menu, chân trang giữ màu web. ĐỪNG đè biến màu lên `body` (đã làm lan, anh chê).
 - Nền chàm + cụm tinh thể (`.ce-shards`), chữ Glow cắt giác, nút Miracle là khối tinh thể lơ lửng có sét (`crystalGem`), không ô, không viền. theme-color `#0b0818`.
 - **Quay về bản cũ:** `git revert` commit "Giao diện tinh thể" (mốc trước đó: tag `truoc-giao-dien-tinh-the`).
