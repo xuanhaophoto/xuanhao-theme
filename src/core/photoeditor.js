@@ -9,6 +9,7 @@ import { createLiquifyEngine } from './liquifyEngine.js';
 import { buildPersonRoster, compileReshapePlan, computeBustAnchors } from './bodyReshape.js';
 
 import { CR_CURVES } from './crCurves.js';
+import { CR_HSL } from './crHsl.js';
 import { makeView, geoIsId } from './geometry.js';
 const VS = `attribute vec2 p; uniform vec4 gm; uniform vec2 gt; varying vec2 uv, vuv, ouv; void main(){ uv = ouv = p * .5 + .5; vuv = vec2(dot(gm.xy, uv), dot(gm.zw, uv)) + gt; gl_Position = vec4(p, 0., 1.); }`;
 
@@ -197,7 +198,7 @@ uniform float dith, whites, blacks, mids, teethB, teethSoft, eyeSoft, browSoft, 
 uniform float lipTone, blushTone, browTone, lidTone; uniform vec3 browColor;
 uniform float sculpt, sculptSoft, sculptNose, sculptHand, sculptHandSoft, sculptLi, sculptDa, handLi, handDa, handOn, denoise, useCurve, mkOn, useLocal, ctView; uniform vec4 mkView; uniform vec2 mkViewB;
 uniform float useGrade, gShX, gShY, gShL, gMiX, gMiY, gMiL, gHiX, gHiY, gHiL, gBal;
-uniform float useMix, h0, h1, h2, h3, h4, h5, h6, h7, s0, s1, s2, s3, s4, s5, s6, s7, l0, l1, l2, l3, l4, l5, l6, l7;
+uniform float useMix, hslRow;
 
 vec3 hsv2rgb(vec3 c) { vec3 p = abs(fract(c.xxx + vec3(1., 2. / 3., 1. / 3.)) * 6. - 3.); return c.z * mix(vec3(1.), clamp(p - 1., 0., 1.), c.y); }
 float luma(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
@@ -278,34 +279,20 @@ vec3 crToneL(vec3 c, vec4 q, float B) {
 }
 vec3 fitSoft(vec3 o, float amt) { vec3 g3 = vec3(o.x * o.x * o.x), d = ok2lin(o) - g3, lim = mix(g3 / max(-d, 1e-6), (1. - g3) / max(d, 1e-6), step(0., d)); float t = min(lim.x, min(lim.y, lim.z)), h = max(.15 - abs(1. - t), 0.) / .15; return toSrgb(g3 + d * (min(1., t) - h * h * .0375 * amt)); }
 
-// Trộn màu 8 dải (Color Mixer Pro) trong OKLab với hàm trọng số Raised-Cosine bậc C2 siêu mượt (không bao giờ gãy dải màu trên phông hay da)
+// Trộn màu 8 dải = đo từ Camera Raw (3.12): 18 hàng cuối của texture lut là độ đổi (sắc, bão hoà, độ sáng) theo sắc độ x,
+// đã cộng sẵn mọi thanh đang kéo (JS: buildHsl). Hàng 0..10 theo bão hoà s = 0…1 (v = 1) · hàng 11..17 theo độ sáng v = .4…1 (phần cộng thêm).
+vec3 hsvOf(vec3 c) {
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), d = mx - mn;
+  if (d < 1e-5) return vec3(0., 0., mx);
+  float h = mx == c.r ? mod((c.g - c.b) / d, 6.) : mx == c.g ? (c.b - c.r) / d + 2. : (c.r - c.g) / d + 4.;
+  return vec3(h / 6., d / mx, mx);
+}
+vec3 hslAt(float h, float row) { return (texture2D(lut, vec2(h * (lutW - 1.) / lutW + .5 / lutW, (hslRow + row + .5) / lutH)).rgb * 2. - 1.); }
 vec3 mixer(vec3 c) {
-  vec3 o = lin2ok(toLin(c)); float C = length(o.yz); if (C < 1e-4) return c;
-  float H[8]; float S[8]; float L[8]; float M[8]; float WN[8]; float WP[8];
-  H[0] = h0; H[1] = h1; H[2] = h2; H[3] = h3; H[4] = h4; H[5] = h5; H[6] = h6; H[7] = h7;
-  S[0] = s0; S[1] = s1; S[2] = s2; S[3] = s3; S[4] = s4; S[5] = s5; S[6] = s6; S[7] = s7;
-  L[0] = l0; L[1] = l1; L[2] = l2; L[3] = l3; L[4] = l4; L[5] = l5; L[6] = l6; L[7] = l7;
-  M[0] = 29.; M[1] = 42.; M[2] = 110.; M[3] = 142.5; M[4] = 195.; M[5] = 264.; M[6] = 301.; M[7] = 350.;
-  WN[0] = 24.; WN[1] = 68.; WN[2] = 32.5; WN[3] = 52.5; WN[4] = 69.; WN[5] = 37.; WN[6] = 49.; WN[7] = 39.;
-  WP[0] = 39.; WP[1] = 34.; WP[2] = 68.; WP[3] = 32.5; WP[4] = 52.5; WP[5] = 69.; WP[6] = 37.; WP[7] = 49.;
-  float hue = degrees(atan(o.z, o.y)); if (hue < 0.) hue += 360.;
-  float redGate = smoothstep(.05, .16, C);
-  float dh = 0., ds = 0., dl = 0.;
-  for (int i = 0; i < 8; i++) {
-    float d = hue - M[i]; d = d - 360. * floor((d + 180.) / 360.);
-    float u = clamp(1. - abs(d) / (d >= 0. ? WN[i] : WP[i]), 0., 1.);
-    float w = .5 - .5 * cos(u * 3.14159265); // Raised-Cosine C2 smooth hue weight
-    if (i == 0) w *= redGate;
-    if (i == 1) w *= mix(1., 1. - smoothstep(.06, .13, C), smoothstep(0., 16., -d));
-    dh += w * H[i] * (H[i] > 0. && i < 2 ? 1.5 : 1.); ds += w * S[i]; dl += w * L[i];
-  }
-  float sw = smoothstep(.004, .03, C);
-  float ang = atan(o.z, o.y) + radians(dh * sw * 30.);
-  float C2 = C * max(1. + ds * (ds > 0. ? .9 : 1.), 0.);
-  float L2 = clamp(o.x * (1. + dl * .4 * sw * smoothstep(0., .18, C)), 0., 1.);
-  // Nén nhẹ bão hoà khi nâng độ sáng dải màu sâu để tránh neon giả
-  if (dl > 0.) C2 *= 1. - dl * .12 * smoothstep(.55, .95, L2);
-  return clamp(fitSoft(vec3(L2, C2 * cos(ang), C2 * sin(ang)), clamp((abs(dh) + abs(ds) + abs(dl)) * 6., 0., 1.)), 0., 1.);
+  vec3 k = hsvOf(c); if (k.y < 1e-3) return c;
+  vec3 d = hslAt(k.x, k.y * 10.) + hslAt(k.x, 11. + (clamp(k.z, .4, 1.) - .4) * 10.) * smoothstep(0., .35, k.y);
+  d *= smoothstep(0., .12, k.y); // gần xám: không đụng
+  return hsv2rgb(vec3(fract(k.x + d.x * .5), clamp(k.y * (1. + d.y), 0., 1.), clamp(k.z * (1. + d.z), 0., 1.)));
 }
 
 vec2 okTint(float x, float y) { float s = min(1., length(vec2(x, y))); if (s < .001) return vec2(0.); vec3 t = lin2ok(toLin(hsv2rgb(vec3(fract(atan(y, x) / 6.28318 + 1.), 1., 1.)))); return normalize(t.yz) * s; }
@@ -798,7 +785,7 @@ export function createEditor(canvas) {
   const featDefs = (canBloom ? '#define HAS_BL\n' : '') + (canNose ? '#define HAS_MN\n' : '');
   const MAIN_NAMES = [
     'tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'dspFloat', 'showFreeze', 'lutW', 'lutH', 'curveLuma', 'crE', 'crC', 'crH', 'crS', 'crW', 'crB', 'crT', 'crTn', 'wbA', 'wbB', 'tnA', 'tnB', 'gm', 'gt', 'lvOn', 'lvB', 'lvW',
-    'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'mN', 'lut', 'useCurve', 'useLocal',
+    'lipColor', 'uRef', 'useMix', 'hslRow', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'mN', 'lut', 'useCurve', 'useLocal',
     'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'dith', 'bl', 'cb', 'bloomA', 'bloomColor', ...MAIN_DKEYS,
   ];
   const main = make(featDefs + FS_MAIN, MAIN_NAMES); main.sent = {};
@@ -850,7 +837,51 @@ export function createEditor(canvas) {
   const CR_N = CR_CURVES.n, CR_ROWS = CR_CURVES.rows, CR_CH = CR_CURVES.ch || 2;
   const crData = (() => { const b = atob(CR_CURVES.b64), u = new Uint16Array(b.length / 2); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); return u; })();
   const crVal = (row, ch, x) => { const f = x * (CR_N - 1), i = Math.min(CR_N - 2, Math.floor(f)), t = f - i, o = (row * CR_CH + ch) * CR_N; return (crData[o + i] * (1 - t) + crData[o + i + 1] * t) / 65535; };
-  const lutRows = 1 + CR_ROWS;
+  // ---- Trộn màu: bảng đo CR (core/crHsl.js) → 18 hàng cộng sẵn theo mức các thanh đang kéo ----
+  const HSL_ROWS = 18, HSL0 = 1 + CR_ROWS, lutRows = HSL0 + HSL_ROWS;
+  const hslData = (() => { const b = atob(CR_HSL), u = new Int16Array(b.length / 2); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); return u; })();
+  const HSL_LV = [-1, -0.5, 0, 0.5, 1];
+  let hslSig = '';
+  const hslRows = (p, W) => {
+    const acc = new Float32Array(13 * 18 * 3);
+    ['h', 's', 'l'].forEach((t, ti) => { for (let band = 0; band < 8; band++) {
+      const v = Math.max(-1, Math.min(1, p[t + band] || 0)); if (!v) continue;
+      let i = 0; while (i < 3 && v > HSL_LV[i + 1]) i++;
+      const f = (v - HSL_LV[i]) / (HSL_LV[i + 1] - HSL_LV[i]);
+      for (const [j, w] of [[i, 1 - f], [i + 1, f]]) {
+        if (j === 2 || !w) continue; // mức 0 = không đổi
+        const o = ((ti * 8 + band) * 4 + (j > 2 ? j - 1 : j)) * acc.length;
+        for (let n = 0; n < acc.length; n++) acc[n] += w * hslData[o + n] / 32000;
+      }
+    } });
+    const fl = isWebGL2, a = fl ? new Float32Array(W * 4 * HSL_ROWS) : new Uint8Array(W * 4 * HSL_ROWS);
+    const at = (row, col, ch) => acc[(row * 18 + col) * 3 + ch];
+    for (let r = 0; r < HSL_ROWS; r++) for (let x = 0; x < W; x++) {
+      const hx = (x / (W - 1)) * 18, c0 = Math.floor(hx) % 18, c1 = (c0 + 1) % 18, t = hx - Math.floor(hx), o = (r * W + x) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const get = (row) => at(row, c0, ch) * (1 - t) + at(row, c1, ch) * t;
+        let d;
+        if (r <= 10) { // theo bão hoà: .5…1 là số đo; dưới .5 giữ như .5, riêng độ sáng nhạt dần về 0
+          const sv = r / 10; d = get(Math.max(0, r - 5));
+          if (sv < 0.5 && ch === 2) d *= sv / 0.5;
+        } else d = get(6 + (r - 11)) - get(12); // theo độ sáng: chênh so với v = 1
+        const val = Math.max(0, Math.min(1, d * 0.5 + 0.5));
+        a[o + ch] = fl ? val : Math.round(val * 255);
+      }
+      a[o + 3] = fl ? 1 : 255;
+    }
+    return a;
+  };
+  const syncHsl = (p) => {
+    const sig = lutWidth + ':' + MIX.map((k) => p[k]).join(',');
+    if (sig === hslSig) return;
+    hslSig = sig;
+    const a = hslRows(p, lutWidth);
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, lutTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, HSL0, lutWidth, HSL_ROWS, gl.RGBA, isWebGL2 ? gl.FLOAT : gl.UNSIGNED_BYTE, a);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  };
   let userLut = null;
   const uploadLut = (lut) => {
     if (lut) userLut = lut;
@@ -868,6 +899,7 @@ export function createEditor(canvas) {
     if (fl) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, lutRows, 0, gl.RGBA, gl.FLOAT, a);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, lutRows, 0, gl.RGBA, gl.UNSIGNED_BYTE, a);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    hslSig = ''; // vừa ghi lại cả texture: hàng Trộn màu phải đổ lại
   };
   // mức thanh → (hàng dưới, hàng trên, tỉ lệ, tỉ lệ từng kênh); thanh = 0 thì hàng 0 (shader bỏ qua)
   const CR_U = [['crE', 'exposure'], ['crC', 'contrast'], ['crH', 'highlights'], ['crS', 'shadows'], ['crW', 'whites'], ['crB', 'blacks'], ['crT', 'temp'], ['crTn', 'tint']];
@@ -1142,7 +1174,8 @@ export function createEditor(canvas) {
     gl.uniform3f(M.U.uRef, skinRef[0], skinRef[1], skinRef[2]);
     gl.uniform1f(M.U.useSm, needSm ? 1 : 0);
     gl.uniform1f(M.U.dbg, wantDbg ? dbgMask : 0);
-    gl.uniform1f(M.U.useMix, MIX.some((k) => p[k] !== 0) ? 1 : 0);
+    const mixOn = MIX.some((k) => p[k] !== 0); if (mixOn) syncHsl(p);
+    gl.uniform1f(M.U.useMix, mixOn ? 1 : 0); gl.uniform1f(M.U.hslRow, HSL0);
     gl.uniform1f(M.U.useGrade, GRADE.some((k) => p[k] !== 0) ? 1 : 0);
     for (const k of MAIN_DKEYS) { const v = p[k]; if (M.sent[k] !== v) { M.sent[k] = v; gl.uniform1f(M.U[k], v); } }
     let didScissor = false;

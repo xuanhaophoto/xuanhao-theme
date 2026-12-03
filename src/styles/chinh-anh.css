@@ -489,7 +489,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-row.is-lit input[type="range"]::-webkit-slider-runnable-track, .ce-row.is-drag input[type="range"]::-webkit-slider-runnable-track { box-shadow: none; }
 .ce-row.is-lit input[type="range"]::-moz-range-track, .ce-row.is-drag input[type="range"]::-moz-range-track { box-shadow: none; }
 /* dòng năng lượng: canvas nằm dưới thanh trượt, vẽ bằng core/energybeam.js (chảy từ mốc 0 dồn vào núm, kéo thì bùng) */
-.ce-energy { position: absolute; grid-column: 1 / -1; grid-row: 2; left: 0; top: 50%; width: 100%; height: 44px; margin-top: -22px; z-index: 0; pointer-events: none; }
+.ce-energy { position: absolute; grid-column: 1 / -1; grid-row: 2 / 3; left: 0; top: 50%; width: 100%; height: 28px; margin-top: -14px; z-index: 0; pointer-events: none; } /* 2 / 3: canh đúng giữa thanh, không tính đệm đáy */
 
 /* =====================================================================================================
    30.11 (2) — KHUNG CHỈNH "PRO": các thanh nền sâu mượt mà (bỏ backdrop-filter & fixed gây nghẽn raster GPU)
@@ -640,7 +640,7 @@ html.ce-locked .ce-head, html.ce-locked .ce-start, html.ce-locked body > :not(ma
 .ce-mixname i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .ce-mixset { display: none; }
 .ce-mixset.is-on { display: block; }
-.ce-mixset .ce-energy { display: none; } /* dải màu dùng rãnh tô màu thay cho dòng năng lượng */
+.ce-mixset .ce-energy { z-index: 2; } /* rãnh tô màu che mất lớp dưới → dòng năng lượng nằm trên */
 .ce-row--h { --trk: linear-gradient(90deg, var(--cp), var(--c), var(--cn)); }
 .ce-row--s { --trk: linear-gradient(90deg, #8d8780, var(--c)); }
 .ce-row--l { --trk: linear-gradient(90deg, #120d09, var(--c), #fff6e8); }
@@ -1153,7 +1153,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-co__cv.is-multi { touch-action: none; }
 .ce-view.is-collage > :not(.ce-co) { visibility: hidden; } /* ghép ảnh: giấu ảnh đang chỉnh phía sau, để lộ nền phép thuật như các tab khác */
 /* thanh trượt có rãnh tô màu (nhiệt độ màu, sắc xanh–hồng, bão hoà…): nhìn rãnh là biết kéo ra màu gì */
-.ce-row--trk .ce-energy { display: none; }
+.ce-row--trk .ce-energy { z-index: 2; }
 .ce-row--trk input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: var(--trk); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .ce-row--trk input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: var(--trk); }
 .ce-row--trk input[type="range"]::-webkit-slider-thumb { margin-top: -6px; }
