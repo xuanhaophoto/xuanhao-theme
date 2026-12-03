@@ -1994,3 +1994,4 @@ html:has(body.ce-page) { background-color: #0b0818; }
 @media (max-width: 900px) { .ce-gemfx { left: -22px; top: -22px; width: calc(100% + 44px); height: calc(100% + 44px); } }
 .ce-mbtn__gem { filter: drop-shadow(0 0 8px rgba(160,110,255,.7)); }
 @keyframes ce-gem { 50% { filter: drop-shadow(0 0 16px rgba(205,170,255,.85)) brightness(1.1); } }
+@media (max-width: 900px) { .ce-mstage .ce-mbtn { margin-right: 8px; } } /* dải sáng không chạm chữ */
