@@ -99,6 +99,19 @@ function boom(g, x, p, seed) {
   g.strokeStyle = `rgba(228,204,255,${a})`; g.lineWidth = 1.6 * a + .3; g.beginPath(); g.ellipse(x, CY, 8 + 30 * e, 6 + 22 * e, 0, 0, TAU); g.stroke();
   for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + hash(i + seed), d = 8 + e * (22 + 20 * hash(i * 3 + seed)); star(g, x + Math.cos(an) * d * 1.25, CY + Math.sin(an) * d * .75 + p * p * 8, (3 + 3 * hash(i)) * a, a); }
 }
+// mốc 0 · 25 · 50 · 75 · 100 hai bên: vạch + số; mốc đã kéo qua thì sáng lên, đúng mốc thì sáng trắng
+function marks(g, X, v, trk) {
+  const val = Math.round(v * 100);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (let m = -100; m <= 100; m += 25) {
+    const x = Math.round(X((m / 100 + 1) / 2)) + .5, hit = val === m, passed = val && Math.sign(m) === Math.sign(val) && Math.abs(m) <= Math.abs(val), half = m ? (m % 50 ? 5 : 6.5) : 8;
+    g.fillStyle = hit ? '#fff' : passed ? 'rgba(214,190,255,.9)' : 'rgba(190,170,240,.38)';
+    g.fillRect(x - (hit ? 1 : .5), CY - half, hit ? 2 : 1, half * 2);
+    g.font = `${hit ? 800 : 600} 9.5px 'Manrope XH', sans-serif`;
+    g.fillStyle = hit ? '#fff' : passed ? 'rgba(220,204,255,.95)' : 'rgba(169,158,209,.6)';
+    g.fillText(String(Math.abs(m)), x, CY + 27);
+  }
+}
 function paint(o, t, dt) {
   const w = o.inp.clientWidth, full = w + PAD * 2, dpr = Math.min(3, devicePixelRatio || 1);
   if (o.w !== w || o.dpr !== dpr) { o.w = w; o.dpr = dpr; o.cv.width = Math.round(full * dpr); o.cv.height = Math.round(H * dpr); o.cv.style.width = o.cv.width / dpr + 'px'; }
@@ -112,6 +125,7 @@ function paint(o, t, dt) {
   if (o.trk) { const gr = g.createLinearGradient(X(0), 0, X(1), 0); o.trk.forEach((c, i) => gr.addColorStop(i / (o.trk.length - 1), c)); line(X(0), X(1), 5, gr); }
   else { line(X(0), X(1), 5, '#2b2250'); line(X(0), X(1), 1, 'rgba(214,196,255,.28)'); }
   o.grow = (o.grow || 0) + ((v || k > .05 ? 1 : 0) - (o.grow || 0)) * (dt ? Math.min(1, dt * 6) : 1);
+  marks(g, X, v, o.trk);
   if (v) {
     if (!o.trk) { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(130,90,255,0)'); gr.addColorStop(.55, '#a67cff'); gr.addColorStop(1, '#fff'); g.globalCompositeOperation = 'lighter'; line(x0, x1, 10, 'rgba(150,100,255,.2)'); g.globalCompositeOperation = 'source-over'; line(x0, x1, 3, gr); }
     const amp = (8 + 4 * k) * o.grow;
