@@ -1410,13 +1410,13 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
 
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
-  // ~4 giây, theo nhịp: tụ MỘT nhịp → phóng 3 đợt (mỗi đợt 3 tia, đường bay ngẫu nhiên) → cả 9 tia chụm vào
+  // ~3,5 giây, theo nhịp: tụ MỘT nhịp → phóng 3 đợt (mỗi đợt 3 tia, đường bay ngẫu nhiên) → cả 9 tia chụm vào
   // một điểm giữa ảnh → chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn sáng quét lên.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COL = ['176,128,255', '255,170,232', '170,214,255', '214,180,255', '255,255,255'];
-  const TAU = Math.PI * 2, HIT = 2050, END = 3900;
-  const CHARGE = 900, SHOTS = [1060, 1220, 1380]; // dài của nhịp tụ và giờ của 3 đợt phóng (ms)
+  const TAU = Math.PI * 2, HIT = 1620, END = 3470;
+  const CHARGE = 700, SHOTS = [820, 950, 1080]; // dài của nhịp tụ và giờ của 3 đợt phóng (ms)
   const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
   const clamp = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - u) ** 3;
   const shard = (x, px, py, h, rot, a) => {
