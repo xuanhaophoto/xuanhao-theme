@@ -1410,13 +1410,12 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
 
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
-  // ~3 giây: hút năng lượng vào khối → bắn loạt 20 tia lệch nhịp khắp ảnh, mỗi tia chạm là toé nhẹ → một tia lớn vào giữa,
-  // chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn ánh sáng quét từ dưới lên, bụi sao bay.
+  // ~3 giây: hút (tụ) năng lượng vào khối → 5 tia phóng một đợt vào giữa ảnh (đuôi mờ + bụi sao) → chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn ánh sáng quét từ dưới lên, bụi sao bay.
   // Không phủ bản chụp nào lên ảnh: ảnh lúc nào cũng là ảnh thật, nét.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COL = ['176,128,255', '255,170,232', '170,214,255', '214,180,255', '255,255,255'];
-  const TAU = Math.PI * 2, HIT = 1400, END = 3000, N = 20;
+  const TAU = Math.PI * 2, HIT = 1100, END = 3000;
   const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
   const clamp = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - u) ** 3;
   const shard = (x, px, py, h, rot, a) => {
@@ -1445,19 +1444,12 @@ const MagicFx = (() => {
       mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast');
       view.classList.add('is-magic');
       const dist = Math.hypot(cx - ox, cy - oy) || 1, ux = (cx - ox) / dist, uy = (cy - oy) / dist;
-      // loạt tia: giờ phóng, thời gian bay, độ cong, đích, màu đều ngẫu nhiên mỗi lần bấm; tia cuối to nhất vào giữa
-      let when = 170;
-      const rays = Array.from({ length: N }, (_, n) => {
-        const last = n === N - 1;
-        if (n && !last) when += Math.random() < 0.3 ? 14 + Math.random() * 22 : 38 + Math.random() * 74; // lúc dồn lúc thưa
-        const at = last ? HIT - 420 : Math.min(when, HIT - 420), dur = last ? 420 : 260 + Math.random() * 220;
-        const tx = last ? cx : ix + (0.1 + Math.random() * 0.8) * iw, ty = last ? cy : iy + (0.08 + Math.random() * 0.84) * ih;
-        const bend = last ? 0.06 : (0.15 + Math.random() * 0.85) * (Math.random() < 0.5 ? -1 : 1);
-        const d = Math.hypot(tx - ox, ty - oy) || 1;
-        return { n, at, dur: Math.min(dur, HIT - at), tx, ty, last, col: COL[(Math.random() * COL.length) | 0], wide: last ? 1.25 : 0.52 + Math.random() * 0.45, zig: last || Math.random() < 0.45,
-          mx: (ox + tx) / 2 - ((ty - oy) / d) * d * bend * 0.6, my: (oy + ty) / 2 + ((tx - ox) / d) * d * bend * 0.6 };
+      // một đợt 5 tia, phóng gần như cùng lúc, cong từ hai phía chụm vào giữa ảnh
+      const rays = [-0.85, 0.62, -0.38, 0.95, 0.06].map((bend, n) => {
+        const d = Math.hypot(cx - ox, cy - oy) || 1, at = 440 + n * 35;
+        return { n, at, dur: HIT - at, col: COL[n], wide: n === 4 ? 0.8 : 0.6, mx: (ox + cx) / 2 - ((cy - oy) / d) * d * bend * 0.7, my: (oy + cy) / 2 + ((cx - ox) / d) * d * bend * 0.7 };
       });
-      const pos = (r, u) => { const e = u * u * (2 - u), q = 1 - e; return [q * q * ox + 2 * q * e * r.mx + e * e * r.tx, q * q * oy + 2 * q * e * r.my + e * e * r.ty]; };
+      const pos = (r, u) => { const e = u * u * (2 - u), q = 1 - e; return [q * q * ox + 2 * q * e * r.mx + e * e * cx, q * q * oy + 2 * q * e * r.my + e * e * cy]; };
       let T0 = -1;
       const step = (now) => {
         if (myGen !== gen) return;
@@ -1474,14 +1466,13 @@ const MagicFx = (() => {
           }
           x.strokeStyle = `rgba(228,204,255,${k})`; x.lineWidth = 2; x.beginPath(); x.arc(ox, oy, 95 * (1 - k) + 14, 0, TAU); x.stroke();
         }
-        // 2) loạt tia lệch nhịp
+        // 2) đợt tia
         for (const r of rays) {
           const u = (t - r.at) / r.dur; if (u < 0) continue;
           const wk = sc * r.wide;
-          if (u < 0.3 && !r.last) crystalHalo(x, ox, oy, 46 * (1 - u * 2), 0.5 * (1 - u / 0.3)); // khối nảy sáng mỗi lần phóng
           if (u <= 1.25) {
             const fade = u < 1 ? 1 : 1 - (u - 1) * 4;
-            if (r.zig) {
+            {
               const pts = [];
               for (let j = 0; j <= 20; j++) {
                 const v = Math.min(1, u) - j * 0.018; if (v < 0) break;
@@ -1489,13 +1480,13 @@ const MagicFx = (() => {
                 const off = (Math.sin(v * 38 + t * 0.018 + r.n) + 0.45 * Math.sin(v * 97 - t * 0.026)) * 11 * wk * Math.sin(Math.PI * j / 20);
                 pts.push([q0[0] - (dy / d) * off, q0[1] + (dx / d) * off]);
               }
-              zap(x, pts, fade * (r.last ? 0.9 : 0.6), r.col);
+              zap(x, pts, fade * 0.75, r.col);
             }
             if (u <= 1) {
-              comet(x, (j) => { const v = u - j * 0.015; return v >= 0 ? pos(r, v) : null; }, 46, 13 * wk, r.col, 0.2); // đuôi mờ dài
+              comet(x, (j) => { const v = u - j * 0.015; return v >= 0 ? pos(r, v) : null; }, 46, 11 * wk, r.col, 0.18); // đuôi mờ dài
               for (let i = 3; i >= 1; i--) { const v = u - i * 0.085; if (v <= 0) continue; const g0 = pos(r, v), a = 0.34 / i; crystalHalo(x, g0[0], g0[1], (34 - i * 4) * wk, a * 1.6); x.fillStyle = `rgba(236,224,255,${a})`; x.beginPath(); x.arc(g0[0], g0[1], (7 - i * 1.2) * wk, 0, TAU); x.fill(); } // bóng đầu tia
-              comet(x, (j) => { const v = u - j * 0.009; return v >= 0 ? pos(r, v) : null; }, 36, 7.4 * wk * (0.6 + 0.4 * u), r.col);
-              const q = pos(r, u); crystalHalo(x, q[0], q[1], 54 * wk, 0.7);
+              comet(x, (j) => { const v = u - j * 0.009; return v >= 0 ? pos(r, v) : null; }, 36, 6.2 * wk * (0.6 + 0.4 * u), r.col);
+              const q = pos(r, u); crystalHalo(x, q[0], q[1], 46 * wk, 0.65);
             }
           }
           for (let i = 0; i < 18; i++) { // bụi sao rơi lại dọc đường bay
@@ -1504,22 +1495,8 @@ const MagicFx = (() => {
             if (i % 4 === 0) crystalStar(x, px, py, (5 + 7 * rnd(i + 2)) * sc * a, a);
             else { x.fillStyle = `rgba(${r.col},${a * 0.25})`; x.beginPath(); x.arc(px, py, (2.6 + 2.4 * rnd(i + 8)) * sc, 0, TAU); x.fill(); x.fillStyle = `rgba(255,250,255,${a})`; x.beginPath(); x.arc(px, py, (0.7 + 1.2 * rnd(i + 4)) * sc, 0, TAU); x.fill(); }
           }
-          const age = (t - r.at - r.dur) * 1.2; // toé nhẹ tại chỗ chạm
-          if (r.last || age < 0 || age > 520) continue;
-          const b = age / 520, o = out(b), a = 1 - b;
-          crystalHalo(x, r.tx, r.ty, (22 + 34 * o) * sc, 0.85 * a * a);
-          crystalStar(x, r.tx, r.ty, 18 * sc * a, a);
-          x.beginPath(); x.arc(r.tx, r.ty, (8 + 52 * o) * sc * (0.6 + r.wide), 0, TAU); x.lineWidth = 5 * a; x.strokeStyle = `rgba(${r.col},${a * 0.35})`; x.stroke(); x.lineWidth = 1.2; x.strokeStyle = `rgba(255,250,255,${a * 0.8})`; x.stroke();
-          for (let i = 0; i < 6; i++) {
-            const an = rnd(i + r.n * 7) * TAU, R = (30 + 55 * rnd(i * 3 + r.n)) * sc;
-            comet(x, (j) => { const v = b - j * 0.035; if (v < 0) return null; const d = R * out(v); return [r.tx + Math.cos(an) * d, r.ty + Math.sin(an) * d + v * v * 24]; }, 7, 1.4 * sc, r.col, a);
-          }
-          for (let i = 0; i < 2; i++) {
-            const an = rnd(i + r.n * 13 + 2) * TAU, d = (24 + 46 * rnd(i + r.n)) * sc * o;
-            shard(x, r.tx + Math.cos(an) * d, r.ty + Math.sin(an) * d + b * b * 30, (11 + 12 * rnd(i + r.n * 5)) * sc, an + Math.PI / 2 + b * 3, a);
-          }
         }
-        const h = (t - HIT) * 1.4; // phần sau cú nổ chạy nhanh hơn 1,4 lần cho gọn trong 3 giây
+        const h = (t - HIT) * 1.2; // phần sau cú nổ nén lại cho gọn trong 3 giây
         if (h >= 0) {
           if (done) { fx.style.pointerEvents = 'none'; flush(); ed.renderNow(); } // ảnh đổi ngay dưới chớp sáng
           // 3) chớp loé (ngắn) + hào quang toả tia
