@@ -454,6 +454,21 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               </div>
             </div>
 <?php elseif ($gid === 'blend'): ?>
+            <div class="ce-my">
+              <p class="ce-my__t">Bộ màu của tôi</p>
+              <p class="ce-my__h">Lưu Ánh sáng, Đường cong, Màu sắc và Làn da đang chỉnh.</p>
+              <div class="ce-my__new">
+                <input type="text" class="ce-my__name" maxlength="40" placeholder="Đặt tên bộ màu" aria-label="Tên bộ màu" autocomplete="off" disabled />
+                <button type="button" class="ce-my__save" disabled>Lưu</button>
+              </div>
+              <ul class="ce-my__list"></ul>
+              <p class="ce-my__empty">Chưa có bộ màu nào.</p>
+              <div class="ce-my__io">
+                <button type="button" class="ce-zbtn" data-my="export" disabled>Xuất tệp</button>
+                <button type="button" class="ce-zbtn" data-my="import">Nhập tệp</button>
+                <input type="file" class="ce-my__file" accept=".json,application/json" hidden />
+              </div>
+            </div>
             <div class="ce-bstr">
               <div class="ce-row">
                 <label for="ce-bint">Độ mạnh</label><output for="ce-bint">100</output>
@@ -573,14 +588,21 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
 <?php elseif ($gid === 'crop'): ?>
             <p class="ce-note2">Kéo khung trên ảnh để chọn phần giữ lại, kéo góc để đổi cỡ. Đóng bảng hoặc sang nhóm khác là ảnh được cắt.</p>
+            <div class="ce-row ce-row--angle">
+              <label for="ce-angle">Xoay nghiêng</label>
+              <output for="ce-angle">0.0°</output>
+              <input id="ce-angle" type="range" min="-45" max="45" step="0.1" value="0" data-geo disabled />
+            </div>
+            <div class="ce-crop-acts">
+              <button type="button" class="ce-zbtn" data-crop="rot" disabled>Xoay 90°</button>
+              <button type="button" class="ce-zbtn" data-crop="mirror" aria-pressed="false" disabled>Lật ngang</button>
+              <button type="button" class="ce-zbtn" data-crop="flip" disabled>Đổi dọc ↔ ngang</button>
+              <button type="button" class="ce-zbtn" data-crop="reset" disabled>Bỏ cắt</button>
+            </div>
             <div class="ce-ratios" role="radiogroup" aria-label="Tỉ lệ khung cắt">
 <?php foreach ($ratios as [$rid, $rn, $rw, $rh, $rnote]): $bw = $rw > 0 ? 22 * min(1, $rw / $rh) : 20; $bh = $rh > 0 ? 22 * min(1, $rh / $rw) : 20; ?>
               <button type="button" class="ce-ratio<?php echo $rid === 'free' ? ' is-on' : ''; ?>" role="radio" aria-checked="<?php echo $rid === 'free' ? 'true' : 'false'; ?>" data-r="<?php echo $rid; ?>" data-w="<?php echo $rw; ?>" data-h="<?php echo $rh; ?>" disabled><i class="ce-ratio__box<?php echo $rw <= 0 ? ' is-' . $rid : ''; ?>" style="width: <?php echo round($bw); ?>px; height: <?php echo round($bh); ?>px" aria-hidden="true"></i><b><?php echo esc_html($rn); ?></b><small><?php echo esc_html($rnote); ?></small></button>
 <?php endforeach; ?>
-            </div>
-            <div class="ce-crop-acts">
-              <button type="button" class="ce-zbtn" data-crop="flip" disabled>Đổi dọc ↔ ngang</button>
-              <button type="button" class="ce-zbtn" data-crop="reset" disabled>Bỏ cắt</button>
             </div>
 <?php elseif ($gid === 'curve'): ?>
             <div class="ce-cvch" role="tablist" aria-label="Kênh màu">
@@ -590,9 +612,6 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             <div class="ce-curve"><canvas class="ce-curve__cv" width="480" height="480" aria-label="Đường cong: bấm để thêm điểm, kéo để uốn, kéo điểm ra ngoài khung để xoá"></canvas></div>
             <p class="ce-curve__info">Bấm để thêm điểm · kéo điểm ra ngoài để xoá</p>
-            <div class="ce-cvopts">
-              <button type="button" class="ce-zbtn ce-cvluma" aria-pressed="false" title="Uốn sáng tối kênh tổng mà giữ nguyên sắc độ da (giống Luma Curve của Capture One)" disabled>Giữ màu da (Luma)</button>
-            </div>
             <div class="ce-cvpre" role="group" aria-label="Đường cong có sẵn">
               <button type="button" class="ce-cvcard" data-cv="studio" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C9 20 15 11 25 3"/></svg><span>Trong trẻo</span></button>
               <button type="button" class="ce-cvcard" data-cv="softs" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C10 23 18 5 25 3"/></svg><span>Khối S mượt</span></button>
@@ -601,12 +620,12 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <button type="button" class="ce-cvcard" data-cv="warm" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 24C10 19.5 16.5 9 25 4.2"/></svg><span>Nắng ấm</span></button>
               <button type="button" class="ce-cvcard" data-cv="cinema" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C11 24 17 8.5 25 4"/></svg><span>Điện ảnh</span></button>
             </div>
-            <div class="ce-cvacts">
-              <button type="button" class="ce-wheel__clr ce-curve__reset" disabled>Đặt lại kênh</button>
-              <button type="button" class="ce-wheel__clr ce-curve__resetall" disabled>Đặt lại tất cả</button>
-            </div>
 <?php else: if ($gid === 'light'): ?>
             <button type="button" class="ce-auto" title="Đo ảnh (và khuôn mặt nếu có) rồi tự cân độ sáng, tương phản, vùng sáng, vùng tối và cân màu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động chỉnh sáng</button>
+            <div class="ce-lv" role="group" aria-label="Chọn điểm đen và điểm trắng trên ảnh">
+              <button type="button" class="ce-lv__b" data-lv="b" aria-pressed="false" title="Bấm rồi bấm lên chỗ cần thành đen sâu nhất" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6.5l4 4M15 5l2-2a2.1 2.1 0 0 1 3 3l-2 2M14 7l-8.5 8.5L4 20l4.5-1.5L17 10"/></svg><span>Điểm đen</span><i aria-hidden="true"></i></button>
+              <button type="button" class="ce-lv__b" data-lv="w" aria-pressed="false" title="Bấm rồi bấm lên chỗ cần thành trắng sáng nhất" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6.5l4 4M15 5l2-2a2.1 2.1 0 0 1 3 3l-2 2M14 7l-8.5 8.5L4 20l4.5-1.5L17 10"/></svg><span>Điểm trắng</span><i aria-hidden="true"></i></button>
+            </div>
 <?php endif; $sec = false; foreach ($list as [$key, $name, $min, $max, $step, $attr, $def]): ?>
 <?php if ($key === '#'): ?>
 <?php if ($sec): ?>            </div>

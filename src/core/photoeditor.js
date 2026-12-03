@@ -9,7 +9,8 @@ import { createLiquifyEngine } from './liquifyEngine.js';
 import { buildPersonRoster, compileReshapePlan, computeBustAnchors } from './bodyReshape.js';
 
 import { CR_CURVES } from './crCurves.js';
-const VS = `attribute vec2 p; uniform vec4 crop; varying vec2 uv, vuv, ouv; void main(){ uv = ouv = p * .5 + .5; vuv = crop.xy + uv * crop.zw; gl_Position = vec4(p, 0., 1.); }`;
+import { makeView, geoIsId } from './geometry.js';
+const VS = `attribute vec2 p; uniform vec4 gm; uniform vec2 gt; varying vec2 uv, vuv, ouv; void main(){ uv = ouv = p * .5 + .5; vuv = vec2(dot(gm.xy, uv), dot(gm.zw, uv)) + gt; gl_Position = vec4(p, 0., 1.); }`;
 
 // Pyramid downsample & separable 9-tap Gaussian blur (Bloom & Clarity/Dehaze)
 const FS_BL = `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform vec2 dir, thr; uniform float sig, mode;
@@ -258,10 +259,12 @@ vec3 crTone(vec3 c, vec4 q) {
   vec3 pb = Y > 1e-4 ? fitL(c * (yT / Y)) : vec3(yT);
   return clamp(mix(pb, pa, q.w), 0., 1.);
 }
-// Nhiệt độ / Sắc thái như Camera Raw mở JPG: 3 đường cong RIÊNG cho R, G, B (đo 3.12; Nhiệt độ âm là ước lượng)
-vec3 crWB(vec3 c, vec4 q) {
-  c = clamp(c, 0., 1.);
-  return mix(vec3(crAt(c.r, q.x).r, crAt(c.g, q.x).g, crAt(c.b, q.x).b), vec3(crAt(c.r, q.y).r, crAt(c.g, q.y).g, crAt(c.b, q.y).b), q.z);
+// Nhiệt độ / Sắc thái như Camera Raw mở JPG: TRỘN KÊNH (ma trận trong ánh sáng tuyến tính, A/B = 2 mức đo gần nhất) rồi 3 đường cong riêng R, G, B
+uniform mat3 wbA, wbB, tnA, tnB;
+uniform float lvOn; uniform vec3 lvB, lvW;
+vec3 crWB(vec3 c, vec4 q, mat3 A, mat3 B) {
+  vec3 l = toLin(clamp(c, 0., 1.)), a = clamp(toSrgb(A * l), 0., 1.), b = clamp(toSrgb(B * l), 0., 1.);
+  return mix(vec3(crAt(a.r, q.x).r, crAt(a.g, q.x).g, crAt(a.b, q.x).b), vec3(crAt(b.r, q.y).r, crAt(b.g, q.y).g, crAt(b.b, q.y).b), q.z);
 }
 // Vùng tối THEO VÙNG: kênh B của hàng = đường cong trên lớp nền B (độ sáng vùng quanh điểm ảnh); 75% theo vùng + 25% toàn ảnh (đo 3.12: lệch +100 từ 5,3 xuống 4,0)
 vec3 crToneL(vec3 c, vec4 q, float B) {
@@ -589,9 +592,11 @@ void main(){
     }
   }
 
+  // ---- Điểm đen / Điểm trắng (2 bút, như Levels của Photoshop): màu đã bấm trở thành đen / trắng tuyệt đối theo từng kênh ----
+  if (lvOn > 0.) c = clamp((c - lvB) / max(lvW - lvB, vec3(.02)), 0., 1.);
   // ---- Nhiệt độ / Sắc thái = đường cong từng kênh đo từ Camera Raw (mở JPG) ----
-  if (temp != 0.) c = crWB(c, crT);
-  if (tint != 0.) c = crWB(c, crTn);
+  if (temp != 0.) c = crWB(c, crT, wbA, wbB);
+  if (tint != 0.) c = crWB(c, crTn, tnA, tnB);
   // ---- Phơi sáng · Tương phản · Vùng sáng · Vùng tối · Màu trắng · Màu đen = ĐƯỜNG CONG ĐO TỪ CAMERA RAW (3.12) ----
   // đo trên 63 ảnh anh Hào xuất từ Lightroom (mỗi thanh −100/−50/+50/+100, Phơi sáng −2…+2): lệch trung bình 1–3/255 so với Camera Raw
   if (exposure != 0.) c = crTone(c, crE);
@@ -792,7 +797,7 @@ export function createEditor(canvas) {
   const canNose = mnUnit >= 0;
   const featDefs = (canBloom ? '#define HAS_BL\n' : '') + (canNose ? '#define HAS_MN\n' : '');
   const MAIN_NAMES = [
-    'tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'dspFloat', 'showFreeze', 'lutW', 'lutH', 'curveLuma', 'crE', 'crC', 'crH', 'crS', 'crW', 'crB', 'crT', 'crTn',
+    'tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'dspFloat', 'showFreeze', 'lutW', 'lutH', 'curveLuma', 'crE', 'crC', 'crH', 'crS', 'crW', 'crB', 'crT', 'crTn', 'wbA', 'wbB', 'tnA', 'tnB', 'gm', 'gt', 'lvOn', 'lvB', 'lvW',
     'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'mN', 'lut', 'useCurve', 'useLocal',
     'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'dith', 'bl', 'cb', 'bloomA', 'bloomColor', ...MAIN_DKEYS,
   ];
@@ -840,7 +845,7 @@ export function createEditor(canvas) {
   const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), matchMedia('(pointer: coarse)').matches ? 3072 : 8192);
 
   let params = { ...DEFAULTS };
-  let sw = 1, sh = 1, crop = null, useCurve = false, curveLumaMode = false, lutWidth = 256, faceWpx = 0;
+  let sw = 1, sh = 1, geo = null, view = null, levels = null, crop = null, useCurve = false, curveLumaMode = false, lutWidth = 256, faceWpx = 0;
   // ---- texture `lut`: hàng 0 = Đường cong của người dùng (RGBA), hàng 1…N = đường cong Camera Raw (R = từng kênh, G = độ sáng) ----
   const CR_N = CR_CURVES.n, CR_ROWS = CR_CURVES.rows, CR_CH = CR_CURVES.ch || 2;
   const crData = (() => { const b = atob(CR_CURVES.b64), u = new Uint16Array(b.length / 2); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); return u; })();
@@ -874,6 +879,15 @@ export function createEditor(canvas) {
     let i = 0; while (i < lv.length - 2 && v > lv[i + 1]) i++;
     const a = lv[i], b = lv[i + 1], t = (v - a) / (b - a);
     return [row(a), row(b), t, w(a, b) * (1 - t) + w(b, a) * t];
+  };
+  // ma trận trộn kênh của 2 mức Nhiệt độ/Sắc thái kẹp giá trị thanh (mức 0 = ma trận đơn vị); GLSL cần xếp theo cột
+  const WB_U = [['wbA', 'wbB', 'temp'], ['tnA', 'tnB', 'tint']], EYE3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  const wbMats = (k, v) => {
+    const I = CR_CURVES.info[k]; if (!v) return [EYE3, EYE3];
+    const lv = [...I.lv, 0].sort((a, b) => a - b), m = (L) => { if (L === 0) return EYE3; const r = I.m[I.lv.indexOf(L)]; return new Float32Array([r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8]]); };
+    v = Math.max(lv[0], Math.min(lv[lv.length - 1], v));
+    let i = 0; while (i < lv.length - 2 && v > lv[i + 1]) i++;
+    return [m(lv[i]), m(lv[i + 1])];
   };
   let mkSnap = null, mkBase = null, mkCur = null, mkW = 0, mkH = 0, mkStrokes = [], mkStroke = null, mkViewCh = null;
   let ctBuf = null, ctBox = null, ctT = 0;
@@ -1045,9 +1059,14 @@ export function createEditor(canvas) {
     const wantScissor = allowScissor && !original && !low && !boxIsFull(visBox) && (visBox[2] - visBox[0]) * (visBox[3] - visBox[1]) < 0.92;
     const wantD = !original && liquify.hasWarp;
     const drawBox = wantScissor ? padBox(visBox, wantD ? 0.065 : 0.025) : FULL_BOX;
-    const crBox = crop ? [crop[0], 1 - crop[1] - crop[3], crop[2], crop[3]] : FULL_BOX;
+    const V = view || makeView(sw, sh, geo, crop), moved = !!(crop || geo);
+    const toTex = (b) => { // hộp trên khung hiện (toạ độ GL) → hộp bao trên ảnh gốc
+      const xs = [], ys = [], m = V.glM, t = V.glT;
+      for (const [u, v] of [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]]) { xs.push(m[0] * u + m[1] * v + t[0]); ys.push(m[2] * u + m[3] * v + t[1]); }
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    };
     const skinRoi = wantScissor
-      ? (crop ? padBox([crBox[0] + drawBox[0] * crBox[2], crBox[1] + drawBox[1] * crBox[3], crBox[0] + drawBox[2] * crBox[2], crBox[1] + drawBox[3] * crBox[3]], wantD ? 0.03 : 0.01) : drawBox)
+      ? (moved ? padBox(toTex(drawBox), wantD ? 0.03 : 0.01) : drawBox)
       : null;
 
     let activeSmTex = tex;
@@ -1095,10 +1114,13 @@ export function createEditor(canvas) {
     if (canNose) { gl.activeTexture(gl.TEXTURE0 + mnUnit); gl.bindTexture(gl.TEXTURE_2D, mNTex); gl.uniform1i(M.U.mN, mnUnit); }
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform3f(M.U.bloomColor, bloomColor[0], bloomColor[1], bloomColor[2]); gl.uniform1f(M.U.bloomA, bloomA);
-    const cr = crop || [0, 0, 1, 1]; gl.uniform4f(M.U.crop, cr[0], 1 - cr[1] - cr[3], cr[2], cr[3]);
+    gl.uniform4f(M.U.crop, 0, 0, V.W / sw, V.H / sh); gl.uniform4f(M.U.gm, V.glM[0], V.glM[1], V.glM[2], V.glM[3]); gl.uniform2f(M.U.gt, V.glT[0], V.glT[1]);
+    const lv = !original && levels; gl.uniform1f(M.U.lvOn, lv ? 1 : 0);
+    if (lv) { gl.uniform3fv(M.U.lvB, lv.b || [0, 0, 0]); gl.uniform3fv(M.U.lvW, lv.w || [1, 1, 1]); }
     gl.uniform1f(M.U.useCurve, !original && useCurve ? 1 : 0);
     gl.uniform1f(M.U.lutW, lutWidth); gl.uniform1f(M.U.lutH, lutRows);
     for (const [u, k] of CR_U) { const q = crQ(k, original ? 0 : p[k]); gl.uniform4f(M.U[u], q[0], q[1], q[2], q[3]); }
+    for (const [a, b, k] of WB_U) { const [A, B] = wbMats(k, original ? 0 : p[k]); gl.uniformMatrix3fv(M.U[a], false, A); gl.uniformMatrix3fv(M.U[b], false, B); }
     gl.uniform1f(M.U.curveLuma, !original && curveLumaMode ? 1 : 0);
     gl.uniform1f(M.U.useLocal, local ? 1 : 0);
     const hand = !original && [...mkStrokes, mkStroke].some((st) => st && (st[0] === 'hi' || st[0] === 'sh')); gl.uniform1f(M.U.handOn, hand ? 1 : 0);
@@ -1195,7 +1217,7 @@ export function createEditor(canvas) {
       const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
       const src = document.createElement('canvas'); src.width = w; src.height = h;
       const x = src.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
-      canvas.width = sw = w; canvas.height = sh = h; crop = null; faceWpx = 0; visBox = FULL_BOX; renderedBox = FULL_BOX; lastScale = 1;
+      canvas.width = sw = w; canvas.height = sh = h; crop = null; geo = null; view = null; levels = null; faceWpx = 0; visBox = FULL_BOX; renderedBox = FULL_BOX; lastScale = 1;
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
@@ -1324,12 +1346,25 @@ export function createEditor(canvas) {
     get loadedSize() { return [sw, sh]; },
 
     // ----- Cắt ảnh -----
-    setCrop(r) {
+    setCrop(r, g) { // r = khung cắt (đo trên ảnh đã xoay/lật/nghiêng) · g = { r, fh, a }, bỏ trống = giữ nguyên
       crop = r && (r[2] < 0.9999 || r[3] < 0.9999) ? r.slice() : null;
-      const c = crop || [0, 0, 1, 1], W = Math.max(1, Math.round(sw * c[2])), H = Math.max(1, Math.round(sh * c[3]));
-      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      if (g !== undefined) geo = geoIsId(g) ? null : { ...g };
+      view = makeView(sw, sh, geo, crop);
+      if (canvas.width !== view.W || canvas.height !== view.H) { canvas.width = view.W; canvas.height = view.H; }
       visBox = FULL_BOX; renderedBox = FULL_BOX;
       draw();
+    },
+    get view() { return view || makeView(sw, sh, geo, crop); }, // phép đổi toạ độ giữa ảnh đang hiện và ảnh gốc (core/geometry.js)
+    setLevels(lv) { levels = lv && (lv.b || lv.w) ? { b: lv.b || null, w: lv.w || null } : null; schedule(); },
+    pickColor(x, y) { // màu trung bình một chấm nhỏ trên ảnh gốc (0..1)
+      if (!srcCanvas) return null;
+      const r = Math.max(2, Math.round(sw / 900)), c = document.createElement('canvas'); c.width = c.height = 1;
+      const cx = c.getContext('2d', { willReadFrequently: true });
+      const d = document.createElement('canvas'); d.width = d.height = r * 2 + 1;
+      const dx = d.getContext('2d', { willReadFrequently: true }); dx.drawImage(srcCanvas, Math.round(x * sw) - r, Math.round(y * sh) - r, d.width, d.height, 0, 0, d.width, d.height);
+      const px = dx.getImageData(0, 0, d.width, d.height).data; let R = 0, G = 0, B = 0, n = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { R += px[i]; G += px[i + 1]; B += px[i + 2]; n++; }
+      return n ? [R / n / 255, G / n / 255, B / n / 255] : null;
     },
     get crop() { return crop ? crop.slice() : null; },
 

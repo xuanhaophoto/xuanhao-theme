@@ -488,27 +488,8 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-row input[type="range"]::-moz-range-track { background: linear-gradient(90deg, rgba(244,235,220,.16) var(--lo), transparent var(--lo), transparent var(--hi), rgba(244,235,220,.16) var(--hi)); }
 .ce-row.is-lit input[type="range"]::-webkit-slider-runnable-track, .ce-row.is-drag input[type="range"]::-webkit-slider-runnable-track { box-shadow: none; }
 .ce-row.is-lit input[type="range"]::-moz-range-track, .ce-row.is-drag input[type="range"]::-moz-range-track { box-shadow: none; }
-/* dòng năng lượng phép thuật: chạy từ gốc thanh DỒN VÀO núm vàng (xung sáng trắng + hạt lấp lánh + đầu thanh nóng hồng-tím), kéo thì chảy nhanh và bùng sáng
-   (dùng margin/width thay clip-path để quầng sáng không bị cắt) */
-.ce-energy { grid-column: 1 / -1; grid-row: 2; align-self: center; z-index: 0; height: 4px; margin-left: var(--lo, 0%); width: calc(var(--hi, 0%) - var(--lo, 0%)); border-radius: 4px; pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 0, rgba(255,250,232,.95) 50%, transparent 100%) 0 0 / 46px 100% repeat-x,
-    radial-gradient(circle, #fff 0 .8px, transparent 1.6px) 0 50% / 13px 100% repeat-x,
-    linear-gradient(90deg, rgba(184,102,26,.45), #e49c23 35%, #ffcf6e 72%, #ffd3ec 92%, #fff6fb 100%);
-  box-shadow: 0 0 6px rgba(255,190,90,.6), 0 0 14px rgba(238,122,160,.3);
-  animation: ce-flow 1.4s linear infinite, ce-glow 2.4s ease-in-out infinite; transition: height .2s; }
-.ce-row.is-neg .ce-energy { background:
-    linear-gradient(90deg, transparent 0, rgba(255,250,232,.95) 50%, transparent 100%) 0 0 / 46px 100% repeat-x,
-    radial-gradient(circle, #fff 0 .8px, transparent 1.6px) 0 50% / 13px 100% repeat-x,
-    linear-gradient(270deg, rgba(184,102,26,.45), #e49c23 35%, #ffcf6e 72%, #ffd3ec 92%, #fff6fb 100%);
-  animation-name: ce-flow-neg, ce-glow; }
-.ce-row.is-drag .ce-energy { height: 6px; animation: ce-flow .45s linear infinite, ce-surge .9s ease-in-out infinite; }
-.ce-row.is-drag.is-neg .ce-energy { animation-name: ce-flow-neg, ce-surge; }
-@keyframes ce-flow { to { background-position: 46px 0, 26px 50%, 0 0; } }
-@keyframes ce-flow-neg { to { background-position: -46px 0, -26px 50%, 0 0; } }
-@keyframes ce-glow { 0%, 100% { box-shadow: 0 0 6px rgba(255,190,90,.55), 0 0 14px rgba(238,122,160,.25); } 50% { box-shadow: 0 0 9px 1px rgba(255,214,140,.8), 0 0 20px 2px rgba(190,120,255,.35); } }
-@keyframes ce-surge { 0%, 100% { box-shadow: 0 0 8px 1px rgba(255,200,100,.8), 0 0 20px rgba(238,122,160,.5); } 50% { box-shadow: 0 0 14px 3px rgba(255,226,150,.95), 0 0 34px 6px rgba(190,120,255,.55); } }
-@media (prefers-reduced-motion: reduce) { .ce-energy, .ce-row.is-drag .ce-energy { animation: none; } }
+/* dòng năng lượng: canvas nằm dưới thanh trượt, vẽ bằng core/energybeam.js (chảy từ mốc 0 dồn vào núm, kéo thì bùng) */
+.ce-energy { position: absolute; grid-column: 1 / -1; grid-row: 2; left: 0; top: 50%; width: 100%; height: 44px; margin-top: -22px; z-index: 0; pointer-events: none; }
 
 /* =====================================================================================================
    30.11 (2) — KHUNG CHỈNH "PRO": các thanh nền sâu mượt mà (bỏ backdrop-filter & fixed gây nghẽn raster GPU)
@@ -904,8 +885,6 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-cvcard:hover:not(:disabled) { border-color: rgba(246,196,110,.55); background: rgba(246,196,110,.08); transform: translateY(-1px); }
 .ce-cvcard.is-on { border-color: #f6c46e; background: rgba(246,196,110,.16); color: #ffe2a4; box-shadow: 0 6px 16px -8px rgba(246,196,110,.6); }
 .ce-cvcard:disabled { opacity: .42; cursor: default; }
-.ce-cvacts { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
-.ce-ed .ce-curve__reset:not(:disabled), .ce-ed .ce-curve__resetall:not(:disabled) { visibility: visible; }
 
 /* ---------- Blend màu nhanh ---------- */
 .ce-bcats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 12px; }
@@ -1916,6 +1895,39 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-liqbox .ce-mkb__b { height: 33px; margin-top: 0; padding: 0 8px; font-size: 12px; }
 .ce-liqacts { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(244,235,220,.08); }
 .ce-brushring.is-freeze { border-color: #ff4d73; box-shadow: 0 0 0 1px rgba(18,13,9,.6), inset 0 0 0 1px rgba(255,77,115,.5); }
-.ce-cvopts { display: flex; justify-content: center; margin: 0 0 10px; }
-.ce-cvluma { width: 100%; height: 32px; font-size: 12px; }
-.ce-cvluma[aria-pressed="true"] { border-color: rgba(242,175,69,.78); background: rgba(242,175,69,.16); color: #ffd98a; }
+
+/* ---------- 2 bút Điểm đen / Điểm trắng (tab Ánh sáng) ---------- */
+.ce-lv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; }
+.ce-lv__b { display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 8px; border-radius: var(--r-pill); border: 1px solid rgba(244,235,220,.2); background: transparent; color: #f4ebdc; font: 700 12px var(--font); white-space: nowrap; touch-action: manipulation; transition: border-color .2s, background .2s; }
+.ce-lv__b svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ce-lv__b i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc, #000); box-shadow: 0 0 0 1.5px rgba(244,235,220,.55); }
+.ce-lv__b.is-set { border-color: rgba(246,196,110,.6); }
+.ce-lv__b[aria-pressed="true"] { border-color: #f6c46e; background: rgba(228,156,35,.18); color: #ffe0a0; box-shadow: 0 0 14px rgba(255,190,90,.35); }
+.ce-lv__b:disabled { opacity: .4; }
+/* xoay nghiêng: lưới 3×3 đậm hơn trong lúc kéo */
+.ce-crop.is-rot .ce-crop__g { opacity: 1; }
+.ce-crop-acts .ce-zbtn[aria-pressed="true"] { border-color: rgba(242,175,69,.78); background: rgba(242,175,69,.16); color: #ffd98a; }
+.ce-app:has(.ce-view.is-pick) .ce-msg, .ce-app:has(.ce-view.is-pick) .ce-msg * { pointer-events: none; } /* thanh nhắc không che chỗ cần chấm */
+/* ---------- Bộ màu của tôi (đầu tab Kiểu màu) ---------- */
+.ce-my { margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(246,196,110,.28); background: linear-gradient(160deg, rgba(228,156,35,.10), rgba(238,122,160,.06) 60%, rgba(170,110,255,.08)); text-align: center; }
+.ce-my__t { margin: 0; font: 800 13px var(--font); color: #ffe0a0; }
+.ce-my__h, .ce-my__empty { margin: 4px 0 10px; font: 500 12px/1.55 var(--font); color: rgba(244,235,220,.62); }
+.ce-my__empty { margin: 0 0 10px; }
+.ce-my__empty[hidden] { display: none; }
+.ce-my__new { display: flex; gap: 6px; margin-bottom: 8px; }
+.ce-my__name { flex: 1; min-width: 0; height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid rgba(244,235,220,.22); background: rgba(8,6,10,.35); color: #f4ebdc; font: 500 13px var(--font); }
+.ce-my__name:focus { outline: none; border-color: #f6c46e; }
+.ce-my__save { height: 36px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: linear-gradient(135deg, #ffdc92, #f3b44f 60%, #f0a0b0); color: #2a1a0c; font: 800 13px var(--font); white-space: nowrap; }
+.ce-my__save:disabled, .ce-my__name:disabled { opacity: .4; }
+.ce-my__list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ce-my__list:empty { display: none; }
+.ce-my__list li { display: flex; align-items: center; max-width: 100%; border-radius: var(--r-pill); border: 1px solid rgba(244,235,220,.22); background: rgba(8,6,10,.3); }
+.ce-my__use, .ce-my__del { border: 0; background: transparent; color: #f4ebdc; white-space: nowrap; touch-action: manipulation; }
+.ce-my__use { min-width: 0; height: 32px; padding: 0 4px 0 13px; overflow: hidden; text-overflow: ellipsis; font: 700 12px var(--font); }
+.ce-my__use:disabled { opacity: .45; }
+.ce-my__del { height: 32px; min-width: 30px; padding: 0 9px 0 6px; font: 700 14px var(--font); color: rgba(244,235,220,.55); }
+.ce-my__del.is-armed { font-size: 12px; color: #ffb4b4; }
+@media (hover: hover) { .ce-my__list li:hover { border-color: #f6c46e; } .ce-my__del:hover { color: #ffb4b4; } }
+.ce-my__io { display: flex; justify-content: center; gap: 6px; }
+.ce-my__io .ce-zbtn { height: 32px; font-size: 12px; }
+.ce-group[data-g="crop"] .ce-crop-acts { margin: 8px 0 14px; }
