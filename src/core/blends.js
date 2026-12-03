@@ -1,91 +1,177 @@
-// Kiểu màu nhanh (trước gọi Blend màu): 4 nhóm — Chân dung, Sự kiện, Phong cảnh, Sản phẩm & món ăn (gộp 2 nhóm cũ: 20 kiểu) × 10 kiểu màu dựng sẵn. Bấm một kiểu = đặt lại các thanh màu/ánh sáng theo kiểu đó (giữ Độ sáng của người dùng).
-// v = giá trị thanh (cùng tên tham số trong photoeditor.js) · sh / mi / hi = phủ màu vùng tối / trung tính / sáng [sắc độ °, độ đậm 0..1]
-// (0° đỏ · 30° cam · 55° vàng · 120° lục · 180° ngọc · 220° lam · 275° tím · 320° hồng) · cv = đường cong tổng [[vào, ra] …] (0..1).
-// Dải Trộn màu: 0 Đỏ · 1 Cam (da người) · 2 Vàng · 3 Xanh lá · 4 Xanh ngọc · 5 Xanh dương · 6 Tím · 7 Hồng — h = lệch sắc, s = bão hoà, l = độ sáng.
-const FADE = [[0, 0.06], [0.5, 0.5], [1, 0.96]]; // phim mờ: đen hơi bạc, trắng dịu
-const FADE2 = [[0, 0.09], [0.3, 0.3], [0.75, 0.76], [1, 0.94]];
-const SOFT_S = [[0, 0.03], [0.25, 0.22], [0.75, 0.79], [1, 0.98]]; // S nhẹ kiểu phim
+// Bộ 36 Kiểu màu Pro (6 nhóm phong cách thực dụng chuẩn Studio & Nhiếp ảnh Việt Nam)
+// v = giá trị thanh (cùng tên tham số trong photoeditor.js; giữ nguyên Độ sáng exposure của người dùng)
+// sh / mi / hi = Phối màu OKLab [sắc độ °, độ đậm 0..1] (0° đỏ · 30° cam · 55° vàng · 120° lục · 180° ngọc · 215° lam · 275° tím · 330° hồng)
+// cv = đường cong tổng [[vào, ra] …], luma = true để giữ sắc da không ám cam khi uốn đường cong
+// Dải Trộn màu OKLab: 0 Đỏ · 1 Cam (da người) · 2 Vàng · 3 Xanh lá · 4 Xanh ngọc · 5 Xanh dương · 6 Tím · 7 Hồng
+
+const CV_CLEAN   = [[0, 0], [0.22, 0.21], [0.52, 0.55], [0.82, 0.845], [1, 1]];
+const CV_SOFT_S  = [[0, 0], [0.18, 0.155], [0.38, 0.36], [0.72, 0.745], [0.90, 0.92], [1, 1]];
+const CV_KOREA   = [[0, 0.018], [0.22, 0.26], [0.52, 0.565], [0.82, 0.855], [1, 0.985]];
+const CV_PORTRA  = [[0, 0.028], [0.22, 0.205], [0.52, 0.535], [0.82, 0.84], [1, 0.972]];
+const CV_FUJI    = [[0, 0.036], [0.24, 0.25], [0.55, 0.57], [0.84, 0.86], [1, 0.978]];
+const CV_MATTE   = [[0, 0.048], [0.24, 0.225], [0.55, 0.545], [0.82, 0.82], [1, 0.95]];
+const CV_CINEMA  = [[0, 0.012], [0.20, 0.16], [0.48, 0.46], [0.78, 0.80], [1, 0.97]];
+const CV_VOGUE   = [[0, 0], [0.18, 0.145], [0.46, 0.45], [0.78, 0.81], [1, 0.985]];
+const CV_MONO_S  = [[0, 0], [0.16, 0.115], [0.48, 0.475], [0.78, 0.825], [1, 1]];
+const CV_LOWKEY  = [[0, 0], [0.22, 0.13], [0.50, 0.43], [0.78, 0.78], [1, 0.96]];
+
+export const BLEND_CATS = [
+  { id: 'studio',  sec: 'bl-studio',  t: 'Studio & Chân dung' },
+  { id: 'film',    sec: 'bl-film',    t: 'Phim & Nhật Bản' },
+  { id: 'outdoor', sec: 'bl-outdoor', t: 'Nắng & Ngoại cảnh' },
+  { id: 'wedding', sec: 'bl-wedding', t: 'Cưới & Tiệc' },
+  { id: 'cinema',  sec: 'bl-cinema',  t: 'Điện ảnh & Cổ điển' },
+  { id: 'mono',    sec: 'bl-mono',    t: 'Đen trắng Pro' },
+];
 
 export const BLENDS = {
-  portrait: [
-    { id: 'p1', n: 'Da sáng trong', v: { mids: 0.15, highlights: -0.15, shadows: 0.15, vib: 0.12, s1: -0.05, l1: 0.14, temp: 0.03, clarity: -0.05 } },
-    { id: 'p2', n: 'Hồng phấn', v: { tint: 0.07, mids: 0.1, sat: -0.06, l1: 0.1, s7: 0.15 }, hi: [330, 0.18], cv: [[0, 0.04], [1, 1]] },
-    { id: 'p3', n: 'Nắng vàng', v: { temp: 0.16, vib: 0.1, highlights: -0.12, h2: -0.12, l1: 0.08 }, sh: [30, 0.14], hi: [42, 0.3] },
-    { id: 'p4', n: 'Phim Kodak', v: { contrast: 0.08, sat: -0.08, h3: -0.3, s3: -0.2, grain: 0.22 }, sh: [200, 0.12], hi: [40, 0.2], cv: SOFT_S },
-    { id: 'p5', n: 'Phim Fuji', v: { temp: -0.05, contrast: 0.06, h3: 0.2, s5: -0.1, grain: 0.15, l1: 0.06 }, sh: [180, 0.16], hi: [50, 0.1], cv: FADE },
-    { id: 'p6', n: 'Hàn Quốc', v: { mids: 0.2, shadows: 0.2, highlights: -0.2, contrast: -0.15, sat: -0.1, l1: 0.15, tint: 0.04, dehaze: -0.08 }, hi: [200, 0.06] },
-    { id: 'p7', n: 'Đen trắng', v: { sat: -1, contrast: 0.22, clarity: 0.12, vignette: 0.18, grain: 0.18 } },
-    { id: 'p8', n: 'Trầm mộc', v: { sat: -0.25, contrast: -0.05, clarity: 0.1, vignette: 0.2 }, sh: [210, 0.16], hi: [35, 0.1], cv: FADE2 },
-    { id: 'p9', n: 'Điện ảnh', v: { contrast: 0.14, sat: -0.05, s4: 0.2, s5: -0.1, h5: -0.2, vignette: 0.15 }, sh: [190, 0.3], hi: [35, 0.22] },
-    { id: 'p10', n: 'Cổ tích ấm', v: { temp: 0.1, tint: 0.05, mids: 0.1, contrast: -0.1, dehaze: -0.15, sat: 0.05 }, hi: [45, 0.2], cv: FADE },
+  studio: [
+    { id: 'st1', n: 'Studio Trong Trẻo', luma: true, cv: CV_CLEAN,
+      v: { highlights: -0.14, shadows: 0.14, whites: 0.08, blacks: -0.04, mids: 0.10, vib: 0.10, s1: -0.05, l1: 0.10, s0: 0.08, clarity: 0.06, dehaze: 0.04 } },
+    { id: 'st2', n: 'Hàn Quốc Sữa', luma: true, cv: CV_KOREA,
+      v: { contrast: -0.08, highlights: -0.18, shadows: 0.18, mids: 0.14, tint: 0.04, sat: -0.07, l1: 0.14, s1: -0.08, s2: -0.14, bloom: 0.12, bloomR: 0.55, bloomT: 0.68 },
+      hi: [340, 0.08] },
+    { id: 'st3', n: 'Hồng Phấn Ngọt', luma: true, cv: CV_CLEAN,
+      v: { tint: 0.07, highlights: -0.12, shadows: 0.12, mids: 0.09, sat: -0.04, vib: 0.08, l1: 0.11, s7: 0.16, h0: -0.06, bloom: 0.14, bloomR: 0.50, bloomT: 0.65 },
+      hi: [332, 0.14], sh: [290, 0.05] },
+    { id: 'st4', n: 'Ánh Ngọc Trai', luma: true, cv: CV_SOFT_S,
+      v: { highlights: -0.10, shadows: 0.12, whites: 0.12, mids: 0.08, temp: -0.03, tint: 0.03, vib: 0.08, l1: 0.12, s1: -0.06, s2: -0.16, bloom: 0.16, bloomR: 0.52, bloomT: 0.72 },
+      hi: [215, 0.06] },
+    { id: 'st5', n: 'Beauty Sắc Khối', luma: true, cv: CV_SOFT_S,
+      v: { contrast: 0.12, highlights: -0.16, shadows: 0.08, blacks: -0.08, clarity: 0.14, sharp: 0.12, vib: 0.08, s1: -0.04, l1: 0.06, vignette: 0.10 },
+      sh: [215, 0.06], hi: [38, 0.07] },
+    { id: 'st6', n: 'Tạp Chí Vogue', luma: true, cv: CV_VOGUE,
+      v: { contrast: 0.14, highlights: -0.18, blacks: -0.10, sat: -0.12, vib: 0.06, h2: -0.14, s2: -0.22, s3: -0.28, l1: 0.07, clarity: 0.10, vignette: 0.16 },
+      sh: [210, 0.10], hi: [40, 0.10] },
   ],
-  landscape: [
-    { id: 'l1', n: 'Trời xanh', v: { vib: 0.3, s5: 0.25, l5: -0.15, dehaze: 0.18, clarity: 0.18, highlights: -0.25, shadows: 0.2 } },
-    { id: 'l2', n: 'Hoàng hôn', v: { temp: 0.2, sat: 0.1, l1: 0.1, contrast: 0.1, highlights: -0.2 }, sh: [275, 0.16], hi: [30, 0.34] },
-    { id: 'l3', n: 'Rừng thẳm', v: { h3: 0.15, s3: -0.1, l3: -0.15, contrast: 0.1, clarity: 0.15, temp: -0.03 }, sh: [170, 0.18] },
-    { id: 'l4', n: 'Thu vàng', v: { h3: -0.6, s2: 0.2, s1: 0.2, temp: 0.12, contrast: 0.1 }, hi: [40, 0.2] },
-    { id: 'l5', n: 'Biển ngọc', v: { h5: -0.3, s4: 0.3, l4: 0.1, temp: -0.05, dehaze: 0.15, vib: 0.2 } },
-    { id: 'l6', n: 'Sương sớm', v: { dehaze: -0.25, contrast: -0.15, temp: -0.06, sat: -0.15, highlights: 0.1 }, hi: [210, 0.1], cv: FADE },
-    { id: 'l7', n: 'Kịch tính', v: { contrast: 0.25, clarity: 0.35, dehaze: 0.25, highlights: -0.4, shadows: 0.3, sat: -0.1, vignette: 0.3 } },
-    { id: 'l8', n: 'Velvia rực', v: { sat: 0.2, vib: 0.2, contrast: 0.2, s5: 0.15, s3: 0.15, l5: -0.1 }, sh: [230, 0.1] },
-    { id: 'l9', n: 'Đêm phố', v: { temp: -0.12, contrast: 0.15, s6: 0.2, s7: 0.15, clarity: 0.15 }, sh: [220, 0.26], hi: [30, 0.2] },
-    { id: 'l10', n: 'Đông lạnh', v: { temp: -0.2, sat: -0.2, highlights: 0.1, contrast: -0.05 }, hi: [200, 0.12], cv: FADE },
+  film: [
+    { id: 'fm1', n: 'Kodak Portra 400', luma: false, cv: CV_PORTRA,
+      v: { temp: 0.07, contrast: 0.04, highlights: -0.16, shadows: 0.14, sat: -0.06, vib: 0.08, h3: -0.22, s3: -0.18, l1: 0.08, s2: -0.08, grain: 0.16, grainSize: 0.32 },
+      sh: [195, 0.08], hi: [40, 0.14] },
+    { id: 'fm2', n: 'Fuji Pro 400H', luma: false, cv: CV_FUJI,
+      v: { temp: -0.05, tint: 0.02, highlights: -0.14, shadows: 0.16, sat: -0.08, h3: 0.18, s3: -0.10, s4: 0.14, l1: 0.10, grain: 0.14, grainSize: 0.28 },
+      sh: [182, 0.14], hi: [48, 0.08] },
+    { id: 'fm3', n: 'Nhật Thanh Xuân', luma: true, cv: CV_KOREA,
+      v: { temp: -0.08, highlights: -0.12, shadows: 0.20, mids: 0.12, contrast: -0.06, h5: -0.16, s5: 0.14, l5: 0.08, s4: 0.16, l1: 0.12, s2: -0.14 },
+      sh: [198, 0.12], hi: [200, 0.06] },
+    { id: 'fm4', n: 'Kodak Gold 200', luma: false, cv: CV_PORTRA,
+      v: { temp: 0.13, contrast: 0.08, highlights: -0.14, shadows: 0.08, vib: 0.10, h2: -0.10, s2: 0.12, h3: -0.26, s3: -0.14, grain: 0.20, grainSize: 0.35 },
+      sh: [34, 0.10], hi: [44, 0.22] },
+    { id: 'fm5', n: 'CineStill 800T', luma: false, cv: CV_CINEMA,
+      v: { temp: -0.10, contrast: 0.12, highlights: -0.18, shadows: 0.10, s4: 0.18, s5: 0.12, s0: 0.14, bloom: 0.22, bloomR: 0.45, bloomT: 0.72, grain: 0.18 },
+      sh: [196, 0.22], hi: [28, 0.20] },
+    { id: 'fm6', n: 'Phim Nhựa 35mm', luma: false, cv: CV_MATTE,
+      v: { temp: 0.04, contrast: 0.05, sat: -0.14, h3: -0.24, s3: -0.24, s5: -0.16, vignette: 0.14, grain: 0.24, grainSize: 0.38 },
+      sh: [185, 0.12], hi: [42, 0.14] },
   ],
-  event: [
-    { id: 'e1', n: 'Cưới tinh khôi', v: { mids: 0.15, shadows: 0.15, highlights: -0.2, sat: -0.08, l1: 0.1, contrast: -0.05 }, hi: [40, 0.08] },
-    { id: 'e2', n: 'Tiệc ấm', v: { temp: 0.12, vib: 0.15, contrast: 0.1, l1: 0.08 }, hi: [35, 0.2] },
-    { id: 'e3', n: 'Sân khấu', v: { contrast: 0.2, vib: 0.25, clarity: 0.15, dehaze: 0.1, s6: 0.15, s7: 0.15 } },
-    { id: 'e4', n: 'Phóng sự', v: { sat: -1, contrast: 0.3, clarity: 0.2, grain: 0.25, vignette: 0.15 } },
-    { id: 'e5', n: 'Pastel nhẹ', v: { contrast: -0.2, sat: -0.15, mids: 0.15, tint: 0.05 }, hi: [320, 0.1], cv: FADE },
-    { id: 'e6', n: 'Cổ điển ngà', v: { temp: 0.08, sat: -0.2, grain: 0.2 }, sh: [35, 0.12], hi: [45, 0.12], cv: FADE2 },
-    { id: 'e7', n: 'Ánh đèn vàng', v: { temp: 0.15, tint: 0.03, highlights: -0.15, shadows: 0.15 }, sh: [25, 0.1], hi: [40, 0.25] },
-    { id: 'e8', n: 'Lễ hội neon', v: { tint: 0.1, vib: 0.3, contrast: 0.15, s6: 0.2 }, sh: [280, 0.26], hi: [320, 0.15] },
-    { id: 'e9', n: 'Trang trọng', v: { contrast: 0.15, sat: -0.12, clarity: 0.1, vignette: 0.25, highlights: -0.1 }, sh: [210, 0.12] },
-    { id: 'e10', n: 'Kỷ niệm', v: { grain: 0.3, sat: -0.1, contrast: 0.05, vignette: 0.15 }, sh: [190, 0.12], hi: [40, 0.15], cv: FADE },
+  outdoor: [
+    { id: 'od1', n: 'Nắng Mật Ong', luma: true, cv: CV_CLEAN,
+      v: { temp: 0.14, tint: 0.03, highlights: -0.18, shadows: 0.14, vib: 0.12, h2: -0.14, s2: 0.12, h3: -0.24, l1: 0.08, bloom: 0.18, bloomR: 0.58, bloomT: 0.66 },
+      sh: [32, 0.10], hi: [42, 0.24] },
+    { id: 'od2', n: 'Ngoại Cảnh Trong', luma: true, cv: CV_CLEAN,
+      v: { highlights: -0.22, shadows: 0.22, whites: 0.10, dehaze: 0.10, clarity: 0.10, vib: 0.16, h3: 0.08, s3: 0.10, s5: 0.14, l1: 0.08 } },
+    { id: 'od3', n: 'Biển Xanh Ngọc', luma: true, cv: CV_SOFT_S,
+      v: { temp: -0.04, highlights: -0.20, shadows: 0.16, dehaze: 0.12, vib: 0.18, h5: -0.28, s4: 0.28, l4: 0.08, l5: -0.08, l1: 0.08 },
+      sh: [192, 0.10], hi: [40, 0.10] },
+    { id: 'od4', n: 'Thu Vàng Lãng Mạn', luma: true, cv: CV_PORTRA,
+      v: { temp: 0.11, highlights: -0.16, shadows: 0.10, contrast: 0.06, h3: -0.58, s3: -0.10, h2: -0.16, s2: 0.16, s1: 0.06, l1: 0.06 },
+      sh: [28, 0.10], hi: [38, 0.18] },
+    { id: 'od5', n: 'Nàng Thơ Mơ Màng', luma: true, cv: CV_KOREA,
+      v: { temp: 0.05, tint: 0.05, contrast: -0.12, highlights: -0.16, shadows: 0.18, mids: 0.12, sat: -0.08, dehaze: -0.10, l1: 0.12, bloom: 0.24, bloomR: 0.62, bloomT: 0.60 },
+      hi: [35, 0.14], sh: [280, 0.06] },
+    { id: 'od6', n: 'Rừng Xanh Trầm', luma: true, cv: CV_CINEMA,
+      v: { temp: -0.03, contrast: 0.10, highlights: -0.20, shadows: 0.08, h3: 0.18, s3: -0.16, l3: -0.18, s2: -0.22, l1: 0.08, clarity: 0.10, vignette: 0.18 },
+      sh: [172, 0.16], hi: [42, 0.08] },
   ],
-  product: [
-    { id: 'r1', n: 'Sạch trắng', v: { highlights: 0.2, mids: 0.1, shadows: 0.1, sat: -0.05, temp: -0.03, clarity: 0.1 } },
-    { id: 'r2', n: 'Sắc nét', v: { clarity: 0.35, sharp: 0.3, contrast: 0.1, dehaze: 0.1 } },
-    { id: 'r3', n: 'Màu rực', v: { vib: 0.3, sat: 0.1, contrast: 0.15, clarity: 0.1 } },
-    { id: 'r4', n: 'Sang tối', v: { contrast: 0.25, highlights: -0.15, shadows: -0.1, sat: -0.05, vignette: 0.35, clarity: 0.15 } },
-    { id: 'r5', n: 'Tối giản', v: { contrast: -0.15, sat: -0.2, mids: 0.15, tint: 0.03 }, cv: FADE },
-    { id: 'r6', n: 'Ấm gỗ', v: { temp: 0.14, contrast: 0.1, s1: 0.1 }, sh: [25, 0.1], hi: [35, 0.15] },
-    { id: 'r7', n: 'Kim loại lạnh', v: { temp: -0.15, sat: -0.15, clarity: 0.25, contrast: 0.15 }, hi: [210, 0.1] },
-    { id: 'r8', n: 'Mỹ phẩm hồng', v: { tint: 0.08, mids: 0.1, s7: 0.15, contrast: -0.05 }, hi: [330, 0.15] },
-    { id: 'r9', n: 'Catalog', v: { contrast: 0.05, vib: 0.05, highlights: -0.1, shadows: 0.15, mids: 0.05 } },
-    { id: 'r10', n: 'Nổi khối', v: { clarity: 0.3, contrast: 0.2, dehaze: 0.15, highlights: -0.25, shadows: 0.2, vignette: 0.15 } },
+  wedding: [
+    { id: 'wd1', n: 'Cưới Tinh Khôi', luma: true, cv: CV_CLEAN,
+      v: { highlights: -0.22, shadows: 0.18, whites: 0.10, mids: 0.12, sat: -0.06, vib: 0.08, s2: -0.22, l2: 0.08, l1: 0.10, s1: -0.05 },
+      hi: [42, 0.06] },
+    { id: 'wd2', n: 'Tiệc Đèn Ấm', luma: true, cv: CV_SOFT_S,
+      v: { temp: -0.06, tint: 0.04, highlights: -0.22, shadows: 0.16, vib: 0.12, s2: -0.18, l1: 0.08, clarity: 0.08, bloom: 0.10, bloomR: 0.48, bloomT: 0.72 },
+      hi: [38, 0.14] },
+    { id: 'wd3', n: 'Châu Âu Thanh Lịch', luma: true, cv: CV_VOGUE,
+      v: { contrast: 0.08, highlights: -0.20, shadows: 0.12, sat: -0.14, h3: -0.20, s3: -0.34, l3: -0.10, s2: -0.20, l1: 0.09, vignette: 0.12 },
+      sh: [205, 0.10], hi: [42, 0.10] },
+    { id: 'wd4', n: 'Áo Dài Đỏ Son', luma: true, cv: CV_SOFT_S,
+      v: { highlights: -0.16, shadows: 0.12, whites: 0.08, vib: 0.10, s0: 0.16, l0: -0.05, l1: 0.12, s1: -0.06, s2: -0.10, clarity: 0.08 },
+      hi: [38, 0.08] },
+    { id: 'wd5', n: 'Dạ Tiệc Sang Trọng', luma: true, cv: CV_CINEMA,
+      v: { contrast: 0.15, highlights: -0.18, shadows: 0.08, blacks: -0.08, sat: -0.06, vib: 0.12, clarity: 0.12, vignette: 0.22 },
+      sh: [218, 0.14], hi: [38, 0.14] },
+    { id: 'wd6', n: 'Kỷ Niệm Ngọt Ngào', luma: false, cv: CV_PORTRA,
+      v: { temp: 0.08, tint: 0.04, highlights: -0.14, shadows: 0.14, contrast: -0.04, sat: -0.08, l1: 0.10, bloom: 0.14, bloomR: 0.55, bloomT: 0.66, grain: 0.10 },
+      sh: [35, 0.08], hi: [40, 0.16] },
   ],
-  food: [
-    { id: 'f1', n: 'Ngon mắt', v: { temp: 0.08, vib: 0.25, s1: 0.15, s2: 0.1, l3: 0.05, clarity: 0.1, contrast: 0.1 } },
-    { id: 'f2', n: 'Ấm bếp', v: { temp: 0.15, contrast: 0.1, s0: 0.1 }, hi: [40, 0.2] },
-    { id: 'f3', n: 'Rau tươi', v: { s3: 0.25, l3: 0.1, h3: -0.1, vib: 0.2, clarity: 0.15 } },
-    { id: 'f4', n: 'Cà phê mộc', v: { temp: 0.1, sat: -0.15, contrast: 0.05, vignette: 0.2 }, sh: [30, 0.15], cv: FADE },
-    { id: 'f5', n: 'Ngọt ngào', v: { tint: 0.06, mids: 0.15, contrast: -0.1, sat: 0.05 }, hi: [330, 0.12] },
-    { id: 'f6', n: 'Nướng giòn', v: { contrast: 0.2, clarity: 0.3, temp: 0.1, s1: 0.15, dehaze: 0.1, vignette: 0.15 } },
-    { id: 'f7', n: 'Sáng tự nhiên', v: { mids: 0.15, shadows: 0.2, highlights: -0.15, vib: 0.1 } },
-    { id: 'f8', n: 'Tối sang', v: { contrast: 0.2, shadows: -0.15, highlights: -0.1, vignette: 0.35, sat: -0.05, clarity: 0.15 }, hi: [40, 0.1] },
-    { id: 'f9', n: 'Đồ uống mát', v: { temp: -0.1, s4: 0.2, s5: 0.15, clarity: 0.15, vib: 0.15 } },
-    { id: 'f10', n: 'Hoài cổ', v: { grain: 0.2, sat: -0.1, temp: 0.05 }, sh: [190, 0.12], hi: [45, 0.18], cv: FADE },
+  cinema: [
+    { id: 'cn1', n: 'Teal & Orange', luma: true, cv: CV_CINEMA,
+      v: { contrast: 0.14, highlights: -0.18, shadows: 0.08, sat: -0.06, h5: -0.18, s4: 0.22, s5: -0.08, s1: 0.08, l1: 0.04, clarity: 0.10, vignette: 0.16 },
+      sh: [192, 0.26], hi: [34, 0.20] },
+    { id: 'cn2', n: 'Hồng Kông 90s', luma: false, cv: CV_MATTE,
+      v: { temp: 0.06, tint: -0.04, contrast: 0.12, highlights: -0.16, s0: 0.16, s3: 0.10, s4: 0.18, bloom: 0.20, bloomR: 0.50, bloomT: 0.68, grain: 0.22, vignette: 0.18 },
+      sh: [168, 0.24], hi: [44, 0.22] },
+    { id: 'cn3', n: 'Trầm Ấm Cà Phê', luma: false, cv: CV_MATTE,
+      v: { temp: 0.10, contrast: 0.06, highlights: -0.18, shadows: 0.06, sat: -0.22, h3: -0.35, s3: -0.38, s5: -0.28, l1: 0.04, clarity: 0.08, vignette: 0.22 },
+      sh: [28, 0.16], hi: [38, 0.14] },
+    { id: 'cn4', n: 'Cổ Điển Châu Âu', luma: false, cv: CV_PORTRA,
+      v: { temp: 0.07, contrast: 0.08, highlights: -0.20, sat: -0.24, h3: -0.26, s3: -0.32, s5: -0.22, clarity: 0.08, vignette: 0.20, grain: 0.14 },
+      sh: [212, 0.14], hi: [40, 0.16] },
+    { id: 'cn5', n: 'Phố Đêm Neon', luma: true, cv: CV_CINEMA,
+      v: { temp: -0.12, contrast: 0.16, highlights: -0.20, shadows: 0.12, s4: 0.20, s6: 0.22, s7: 0.18, clarity: 0.14, bloom: 0.18, bloomR: 0.45, bloomT: 0.70 },
+      sh: [228, 0.24], hi: [330, 0.16] },
+    { id: 'cn6', n: 'Vintage Nâu Phim', luma: false, cv: CV_MATTE,
+      v: { temp: 0.12, contrast: -0.02, sat: -0.26, s1: 0.08, s3: -0.30, grain: 0.24, grainSize: 0.36, vignette: 0.20 },
+      sh: [36, 0.18], hi: [46, 0.18] },
+  ],
+  mono: [
+    { id: 'mn1', n: 'Đen Trắng Leica', luma: false, cv: CV_MONO_S,
+      v: { sat: -1, contrast: 0.24, highlights: -0.12, shadows: 0.06, blacks: -0.10, clarity: 0.18, l1: 0.08, vignette: 0.18, grain: 0.14 } },
+    { id: 'mn2', n: 'B&W Chân Dung Dịu', luma: false, cv: CV_PORTRA,
+      v: { sat: -1, contrast: 0.08, highlights: -0.14, shadows: 0.16, mids: 0.08, l1: 0.14, clarity: 0.04, grain: 0.10, vignette: 0.10 } },
+    { id: 'mn3', n: 'Phóng Sự Tri-X', luma: false, cv: CV_MONO_S,
+      v: { sat: -1, contrast: 0.32, blacks: -0.14, clarity: 0.24, dehaze: 0.10, grain: 0.30, grainSize: 0.42, vignette: 0.16 } },
+    { id: 'mn4', n: 'B&W Nâu Bạch Kim', luma: false, cv: CV_PORTRA,
+      v: { sat: -1, contrast: 0.16, highlights: -0.10, shadows: 0.10, clarity: 0.12, grain: 0.14, vignette: 0.18 },
+      sh: [36, 0.16], hi: [44, 0.14] },
+    { id: 'mn5', n: 'High-Key Tinh Khiết', luma: false, cv: CV_KOREA,
+      v: { sat: -1, contrast: -0.06, highlights: 0.14, whites: 0.16, shadows: 0.24, mids: 0.18, l1: 0.18 } },
+    { id: 'mn6', n: 'Low-Key Kịch Tính', luma: false, cv: CV_LOWKEY,
+      v: { sat: -1, contrast: 0.28, highlights: -0.16, shadows: -0.18, blacks: -0.16, clarity: 0.20, vignette: 0.36 } },
   ],
 };
 
-BLENDS.product = [...BLENDS.product, ...BLENDS.food]; delete BLENDS.food; // gộp Sản phẩm + Đồ ăn thành 1 nhóm
-
-// Các thanh do Blend màu điều khiển (Độ sáng không nằm trong đây: giữ nguyên của người dùng). Thanh không có trong kiểu → về mặc định.
-export const BLEND_KEYS = ['contrast', 'highlights', 'mids', 'shadows', 'temp', 'tint', 'sat', 'vib', 'clarity', 'dehaze', 'vignette', 'grain', 'sharp',
-  'gShX', 'gShY', 'gMiX', 'gMiY', 'gHiX', 'gHiY', ...['h', 's', 'l'].flatMap((t) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => t + i))];
+// Các thanh do Kiểu màu điều khiển (giữ nguyên Độ sáng exposure, da, mặt, trang điểm của người dùng)
+const BLEND_DEFAULTS = { bloomR: 0.5, bloomT: 0.5, grainSize: 0.3, vigSoft: 0.5, vigRound: 0.5 };
+export const BLEND_KEYS = [
+  'contrast', 'highlights', 'mids', 'shadows', 'whites', 'blacks', 'temp', 'tint', 'sat', 'vib',
+  'clarity', 'dehaze', 'vignette', 'grain', 'grainSize', 'sharp', 'bloom', 'bloomR', 'bloomT',
+  'gShX', 'gShY', 'gShL', 'gMiX', 'gMiY', 'gMiL', 'gHiX', 'gHiY', 'gHiL',
+  ...['h', 's', 'l'].flatMap((t) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => t + i)),
+];
 
 // giá trị các thanh của một kiểu ở cường độ k (0 = không áp, 1 = đúng kiểu, 1.5 = mạnh hơn)
 export function blendValues(b, k) {
   const out = {};
-  for (const key of BLEND_KEYS) out[key] = 0;
-  for (const [key, val] of Object.entries(b.v)) out[key] = Math.max(-1, Math.min(1, val * k));
-  for (const [z, w] of [['Sh', b.sh], ['Mi', b.mi], ['Hi', b.hi]]) if (w) { const a = w[1] * k, t = (w[0] * Math.PI) / 180; out['g' + z + 'X'] = Math.min(1, a) * Math.cos(t); out['g' + z + 'Y'] = Math.min(1, a) * Math.sin(t); }
+  for (const key of BLEND_KEYS) out[key] = BLEND_DEFAULTS[key] ?? 0;
+  if (!b || !b.v || k <= 0) return out;
+  for (const [key, val] of Object.entries(b.v)) {
+    if (key in BLEND_DEFAULTS) out[key] = val;
+    else if (key === 'sat' && val <= -0.99) out[key] = Math.max(-1, -Math.min(1, k)); // Đen trắng: 100% là B&W chuẩn, kéo thấp hơn để pha màu nhẹ
+    else out[key] = Math.max(-1, Math.min(1, val * k));
+  }
+  for (const [z, w] of [['Sh', b.sh], ['Mi', b.mi], ['Hi', b.hi]]) {
+    if (w) {
+      const a = Math.min(1, w[1] * k), t = (w[0] * Math.PI) / 180;
+      out['g' + z + 'X'] = a * Math.cos(t);
+      out['g' + z + 'Y'] = a * Math.sin(t);
+    }
+  }
   return out;
 }
+
 // đường cong tổng của kiểu ở cường độ k: kéo các điểm về đường chéo khi k nhỏ
 export function blendCurve(b, k) {
-  if (!b.cv) return null;
-  const t = Math.min(1, k);
-  return b.cv.map(([x, y]) => [x, x + (y - x) * t]);
+  if (!b?.cv || k <= 0) return null;
+  const t = Math.min(1.25, k);
+  return b.cv.map(([x, y]) => [x, Math.min(1, Math.max(0, x + (y - x) * t))]);
 }

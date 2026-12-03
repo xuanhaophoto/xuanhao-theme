@@ -6,8 +6,8 @@ $groups = [
   ['quick', 'Làm đẹp Miracle', []],
   ['blend', 'Kiểu màu nhanh', []],
   ['crop', 'Cắt ảnh', []],
-  ['skin', 'Làn da', [['#', 'Làm mịn', 0, 0, 0, '', 0], ['skin', 'Mịn da', 0, 1, 0.01, 'k', 0], ['keep', 'Giữ kết cấu da', 0, 1, 0.01, 'k', 0.35], ['skinDet', 'Chi tiết da (làm nét hạt da)', 0, 1, 0.01, 'k', 0], ['blem', 'Xoá mụn, đốm tự động', 0, 1, 0.01, 'k', 0], ['#', 'Đều màu & sửa lỗi', 0, 0, 0, '', 0], ['even', 'Đều màu da', 0, 1, 0.01, 'k', 0], ['tone', 'Đều tông sáng tối', 0, 1, 0.01, 'k', 0], ['redu', 'Giảm đỏ da', 0, 1, 0.01, 'k', 0], ['shine', 'Giảm bóng dầu', 0, 1, 0.01, 'k', 0], ['#', 'Sáng & trắng da', 0, 0, 0, '', 0], ['glow', 'Sáng da', 0, 1, 0.01, 'k', 0], ['white', 'Trắng da', 0, 1, 0.01, 'k', 0], ['skinTone', 'Tông da: cam ↔ hồng trong', -1, 1, 0.01, 'k', 0], ['warm', 'Ấm da', -1, 1, 0.01, 'k', 0], ['#', 'Khối sáng tối', 0, 0, 0, '', 0], ['form', 'Tăng khối sáng tối', 0, 1, 0.01, 'k', 0], ['#', 'Vùng da áp dụng', 0, 0, 0, '', 0], ['skinR', 'Phạm vi da', -1, 1, 0.01, 'k', 0]]],
-  ['face', 'Khuôn mặt', [['#', 'Dáng mặt', 0, 0, 0, '', 0], ['jaw', 'Thon mặt', -1, 1, 0.01, 'f', 0], ['chin', 'Cằm V-line', -1, 1, 0.01, 'f', 0], ['faceTop', 'Thon nửa mặt trên', -1, 1, 0.01, 'f', 0], ['contSm', 'Làm mềm viền mặt', 0, 1, 0.01, 'f', 0], ['#', 'Mắt & mũi', 0, 0, 0, '', 0], ['eyeBig', 'Mắt to', -1, 1, 0.01, 'f', 0], ['nose', 'Mũi thon', -1, 1, 0.01, 'f', 0], ['#', 'Miệng & môi', 0, 0, 0, '', 0], ['smile', 'Nụ cười', -1, 1, 0.01, 'f', 0], ['mouthW', 'Miệng nhỏ – rộng', -1, 1, 0.01, 'f', 0], ['lipT', 'Độ dày môi', -1, 1, 0.01, 'f', 0], ['lipU', 'Môi trên', -1, 1, 0.01, 'f', 0], ['lipD', 'Môi dưới', -1, 1, 0.01, 'f', 0], ['#', 'Đánh khối', 0, 0, 0, '', 0], ['sculpt', 'Độ mạnh khối tự động', 0, 1, 0.01, 'k', 0], ['sculptSoft', 'Độ toả khối', 0, 1, 0.01, 'k', 0.5], ['sculptLi', 'Độ sáng của khối', 0, 1, 0.01, 'k', 0.5], ['sculptDa', 'Độ tối của khối', 0, 1, 0.01, 'k', 0.5], ['sculptHand', 'Độ mạnh nét cọ', 0, 1, 0.01, 'k', 0.5], ['sculptHandSoft', 'Độ toả nét cọ', 0, 1, 0.01, 'k', 0.5], ['handLi', 'Độ sáng nét cọ', 0, 1, 0.01, 'k', 0.5], ['handDa', 'Độ tối nét cọ', 0, 1, 0.01, 'k', 0.5]]],
+  ['skin', 'Làn da', []],
+  ['face', 'Mặt & Vóc dáng', []],
   // Trang điểm chia 5 phần (dòng '#' = tiêu đề phần); phần nào cũng có thanh Độ toả để mép mềm khi vùng nhận diện lệch chút
   ['makeup', 'Trang điểm', [['#', 'Môi', 0, 0, 0, '', 0], ['lips', 'Son môi', 0, 1, 0.01, 'k', 0], ['lipTone', 'Đậm nhạt son', -1, 1, 0.01, 'k', 0], ['lipSoft', 'Độ toả son', 0, 1, 0.01, 'k', 0.3], ['#', 'Răng', 0, 0, 0, '', 0], ['teeth', 'Trắng răng (khử ố vàng)', 0, 1, 0.01, 'k', 0], ['teethB', 'Sáng răng', 0, 1, 0.01, 'k', 0], ['teethSoft', 'Độ toả răng', 0, 1, 0.01, 'k', 0.3], ['#', 'Mắt', 0, 0, 0, '', 0], ['eyes', 'Sáng mắt', 0, 1, 0.01, 'k', 0], ['lid', 'Phấn mắt', 0, 1, 0.01, 'k', 0], ['lidTone', 'Đậm nhạt phấn mắt', -1, 1, 0.01, 'k', 0], ['eyeSoft', 'Độ toả mắt', 0, 1, 0.01, 'k', 0.3], ['#', 'Chân mày', 0, 0, 0, '', 0], ['brow', 'Tô chân mày', 0, 1, 0.01, 'k', 0], ['browTone', 'Đậm nhạt chân mày', -1, 1, 0.01, 'k', 0], ['browSoft', 'Độ toả chân mày', 0, 1, 0.01, 'k', 0.3], ['#', 'Má hồng', 0, 0, 0, '', 0], ['blush', 'Má hồng', 0, 1, 0.01, 'k', 0], ['blushTone', 'Đậm nhạt má', -1, 1, 0.01, 'k', 0], ['blushSoft', 'Độ toả má', 0, 1, 0.01, 'k', 0.5]]],
   ['light', 'Ánh sáng', [['#', 'Cân bằng trắng', 0, 0, 0, '', 0], ['temp', 'Nhiệt độ màu', -1, 1, 0.01, 'k', 0], ['tint', 'Sắc xanh – hồng', -1, 1, 0.01, 'k', 0], ['#', 'Ánh sáng', 0, 0, 0, '', 0], ['exposure', 'Độ sáng', -2, 2, 0.01, 'k', 0], ['contrast', 'Tương phản', -1, 1, 0.01, 'k', 0], ['highlights', 'Vùng sáng', -1, 1, 0.01, 'k', 0], ['shadows', 'Vùng tối', -1, 1, 0.01, 'k', 0], ['whites', 'Màu trắng', -1, 1, 0.01, 'k', 0], ['blacks', 'Màu đen', -1, 1, 0.01, 'k', 0], ['mids', 'Vùng trung tính', -1, 1, 0.01, 'k', 0]]],
@@ -32,12 +32,9 @@ $trk = [
   'tint' => 'linear-gradient(90deg, #35c46a, #a8dcb4 25%, #e6e2e6 50%, #f0a6d6 75%, #e5489f)',
   'sat' => 'linear-gradient(90deg, #8d8780, #b9ada0 35%, #e8a15a 60%, #ee5a8c 80%, #8a5cf0)',
   'vib' => 'linear-gradient(90deg, #8d8780, #b9ada0 35%, #e8a15a 60%, #ee5a8c 80%, #8a5cf0)',
-  'warm' => 'linear-gradient(90deg, #5fa2ec, #cfd6de 50%, #f2a65a)',
-  'skinTone' => 'linear-gradient(90deg, #f3b98a, #f7e6da 50%, #f6c2cf)',
-  'white' => 'linear-gradient(90deg, #e9c6a8, #fff6ee)',
   'teeth' => 'linear-gradient(90deg, #dcc57e, #fffaf0)',
 ];
-$short = ['quick' => 'Miracle', 'blend' => 'Kiểu màu', 'crop' => 'Cắt ảnh', 'curve' => 'Đường cong', 'mix' => 'Trộn màu', 'grade' => 'Phối màu', 'skin' => 'Làn da', 'face' => 'Khuôn mặt', 'makeup' => 'Trang điểm', 'light' => 'Ánh sáng', 'color' => 'Màu sắc', 'detail' => 'Chi tiết', 'collage' => 'Ghép ảnh'];
+$short = ['quick' => 'Miracle', 'blend' => 'Kiểu màu', 'crop' => 'Cắt ảnh', 'curve' => 'Đường cong', 'mix' => 'Trộn màu', 'grade' => 'Phối màu', 'skin' => 'Làn da', 'face' => 'Mặt & Dáng', 'makeup' => 'Trang điểm', 'light' => 'Ánh sáng', 'color' => 'Màu sắc', 'detail' => 'Chi tiết', 'collage' => 'Ghép ảnh'];
 $svg = fn($d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
 $icons = [
   'quick' => $svg('<path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18.5 14c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z"/><path d="M5 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/>'),
@@ -57,8 +54,8 @@ $icons = [
 // Cắt ảnh: [mã, tên, rộng, cao, ghi chú] — 0 × 0 = kéo tự do, -1 = theo tỉ lệ ảnh gốc
 $ratios = [['free', 'Tự do', 0, 0, 'Kéo tuỳ ý'], ['orig', 'Gốc', -1, -1, 'Như ảnh'], ['1x1', '1:1', 1, 1, 'Vuông'], ['4x5', '4:5', 4, 5, 'Instagram'], ['3x4', '3:4', 3, 4, 'Điện thoại'], ['2x3', '2:3', 2, 3, 'In 10×15'],
   ['5x7', '5:7', 5, 7, 'In 13×18'], ['9x16', '9:16', 9, 16, 'Story'], ['16x9', '16:9', 16, 9, 'YouTube'], ['3x2', '3:2', 3, 2, 'Máy ảnh'], ['4x3', '4:3', 4, 3, 'Màn hình'], ['191x100', '1.91:1', 191, 100, 'Facebook']];
-$bcats = [['portrait', 'Chân dung'], ['event', 'Sự kiện'], ['landscape', 'Phong cảnh'], ['product', 'Sản phẩm & món ăn']]; // Blend màu nhanh: 5 loại × 10 kiểu (định nghĩa trong src/core/blends.js)
-$secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', 'Sáng & trắng da' => 'skinwhite', 'Khối sáng tối' => 'skinform', 'Vùng da áp dụng' => 'skinarea', 'Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết' => 'ldetail', 'Glow bông' => 'lbloom', 'Đánh khối' => 'contour', 'Môi' => 'lip', 'Răng' => 'teeth', 'Mắt' => 'eye', 'Chân mày' => 'brow', 'Má hồng' => 'blush', 'Dáng mặt' => 'fshape', 'Mắt & mũi' => 'feyenose', 'Miệng & môi' => 'fmouth']; // phần trang điểm → vùng cọ sửa
+// Kiểu màu: 36 kiểu chia 6 phần (định nghĩa trong src/core/blends.js)
+$secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết' => 'ldetail', 'Glow bông' => 'lbloom', 'Môi' => 'lip', 'Răng' => 'teeth', 'Mắt' => 'eye', 'Chân mày' => 'brow', 'Má hồng' => 'blush']; // phần trang điểm → vùng cọ sửa
 ?>
 <!doctype html>
 <html lang="vi">
@@ -117,7 +114,7 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
         <!-- cột biểu tượng: mỗi nút mở một nhóm công cụ (máy tính: bên trái · điện thoại: hàng cuộn ngang dưới cùng) -->
         <nav class="ce-rail" aria-label="Nhóm công cụ">
 <?php foreach ($groups as [$gid, $gname]): ?>
-          <button type="button" class="ce-rb" data-go="<?php echo $gid; ?>" aria-pressed="false" title="<?php echo esc_attr($gname); ?>"><?php echo $icons[$gid]; ?><span><?php echo esc_html($short[$gid]); ?></span></button>
+          <button type="button" class="ce-rb" data-go="<?php echo $gid; ?>" aria-pressed="false" title="<?php echo esc_attr($gid === 'face' ? 'Khuôn mặt & Vóc dáng' : $gname); ?>"><?php echo $icons[$gid]; ?><span><?php echo esc_html($short[$gid]); ?></span></button>
 <?php endforeach; ?>
         </nav>
 
@@ -130,7 +127,7 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
               <button type="button" class="ce-cmp__knob" aria-label="Kéo để so sánh trước và sau"><i></i><i></i></button>
               <span class="ce-cmp__tag ce-cmp__tag--a">Trước</span><span class="ce-cmp__tag ce-cmp__tag--b">Sau</span>
             </div>
-            <span class="ce-tag" hidden>Ảnh gốc</span><i class="ce-brushring" aria-hidden="true" hidden></i><i class="ce-pickbox" aria-hidden="true" hidden></i>
+            <span class="ce-tag" hidden>Ảnh gốc</span><i class="ce-brushring" aria-hidden="true" hidden></i><i class="ce-pickbox" aria-hidden="true" hidden></i><div class="ce-bustpins" hidden></div>
             <div class="ce-crop" hidden><i class="ce-crop__g" aria-hidden="true"></i><b data-h="nw"></b><b data-h="ne"></b><b data-h="sw"></b><b data-h="se"></b><b data-h="n"></b><b data-h="s"></b><b data-h="w"></b><b data-h="e"></b></div>
           </div>
           <p class="ce-msg" role="status" aria-live="polite"></p>
@@ -247,11 +244,197 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
         <section class="ce-group" data-g="<?php echo $gid; ?>">
           <button type="button" class="ce-ghead" aria-expanded="false"><span class="label"><?php echo esc_html(mb_strtoupper($gname)); ?></span><i class="ce-chev" aria-hidden="true"></i></button>
           <div class="ce-gbody"><div class="ce-gin">
-<?php if ($gid === 'face' || $gid === 'makeup'): ?>
+<?php if ($gid === 'makeup'): ?>
             <p class="ce-facestat" data-need="face">Mở ảnh có khuôn mặt để dùng nhóm này.</p>
             <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
 <?php endif; ?>
-<?php if ($gid === 'quick'): ?>
+<?php if ($gid === 'skin'): /* Làn da: lõi V11 (core/skinV11.js) */ ?>
+            <div class="ce-sec" data-sec="sksmooth"><p class="ce-sec__t">Làm mịn đa tầng</p>
+            <div class="ce-row">
+              <label for="ce-skSmooth">Tổng độ mịn</label>
+              <output for="ce-skSmooth">0%</output>
+              <input id="ce-skSmooth" type="range" min="0" max="100" step="1" value="0" data-k="skSmooth" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skFine">Mịn chi tiết nhỏ</label>
+              <output for="ce-skFine">+14</output>
+              <input id="ce-skFine" type="range" min="-20" max="20" step="1" value="14" data-k="skFine" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skMed">Mịn vùng vừa</label>
+              <output for="ce-skMed">+12</output>
+              <input id="ce-skMed" type="range" min="-20" max="20" step="1" value="12" data-k="skMed" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skLarge">Đều mảng lớn</label>
+              <output for="ce-skLarge">+2</output>
+              <input id="ce-skLarge" type="range" min="-20" max="20" step="1" value="2" data-k="skLarge" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skThr">Ngưỡng giữ nét</label>
+              <output for="ce-skThr">40</output>
+              <input id="ce-skThr" type="range" min="0" max="40" step="1" value="40" data-k="skThr" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skSize">Cỡ khuôn mặt</label>
+              <output for="ce-skSize">Tự động</output>
+              <input id="ce-skSize" type="range" min="0" max="100" step="1" value="0" data-k="skSize" disabled />
+            </div>
+            </div>
+            <div class="ce-sec" data-sec="skmask"><p class="ce-sec__t">Vùng chọn da</p>
+            <div class="ce-row">
+              <label for="ce-skOpac">Độ phủ vùng da</label>
+              <output for="ce-skOpac">58%</output>
+              <input id="ce-skOpac" type="range" min="0" max="100" step="1" value="58" data-k="skOpac" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skFeath">Làm mềm biên</label>
+              <output for="ce-skFeath">100</output>
+              <input id="ce-skFeath" type="range" min="0" max="100" step="1" value="100" data-k="skFeath" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skFuzz">Độ chuyển màu</label>
+              <output for="ce-skFuzz">100%</output>
+              <input id="ce-skFuzz" type="range" min="0" max="100" step="1" value="100" data-k="skFuzz" disabled />
+            </div>
+            <div class="ce-mkb ce-sktools">
+              <div class="ce-mkb__btns">
+                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-skauto" aria-pressed="true" disabled>Tự động chọn vùng da</button>
+                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-skinview" data-mask="2" aria-pressed="false" disabled>Xem vùng da được áp dụng</button>
+              </div>
+            </div>
+            </div>
+            <div class="ce-sec" data-sec="skenh"><p class="ce-sec__t">Hoàn thiện &amp; Màu da</p>
+            <div class="ce-row">
+              <label for="ce-skUseMask">Theo vùng da</label>
+              <output for="ce-skUseMask">90%</output>
+              <input id="ce-skUseMask" type="range" min="0" max="100" step="1" value="90" data-k="skUseMask" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skSharp">Độ sắc nét</label>
+              <output for="ce-skSharp">0</output>
+              <input id="ce-skSharp" type="range" min="0" max="40" step="1" value="0" data-k="skSharp" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skSoft">Độ mềm căng bóng</label>
+              <output for="ce-skSoft">0</output>
+              <input id="ce-skSoft" type="range" min="0" max="40" step="1" value="0" data-k="skSoft" disabled />
+            </div>
+            <div class="ce-row ce-row--trk" style="--trk: linear-gradient(90deg, #e9c6a8, #fff6ee)">
+              <label for="ce-skWhite">Làm trắng da</label>
+              <output for="ce-skWhite">0%</output>
+              <input id="ce-skWhite" type="range" min="0" max="100" step="1" value="0" data-k="skWhite" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skBright">Độ sáng</label>
+              <output for="ce-skBright">0</output>
+              <input id="ce-skBright" type="range" min="-20" max="20" step="1" value="0" data-k="skBright" disabled />
+            </div>
+            <div class="ce-row ce-row--trk" style="--trk: linear-gradient(90deg, #5fa2ec, #cfd6de 50%, #f2a65a)">
+              <label for="ce-skWarm">Độ ấm da</label>
+              <output for="ce-skWarm">0</output>
+              <input id="ce-skWarm" type="range" min="-20" max="20" step="1" value="0" data-k="skWarm" disabled />
+            </div>
+            <div class="ce-row ce-row--trk" style="--trk: linear-gradient(90deg, #6dc48c, #d5d6dc 50%, #ef90b8)">
+              <label for="ce-skTint">Ánh hồng / Xanh</label>
+              <output for="ce-skTint">0</output>
+              <input id="ce-skTint" type="range" min="-20" max="20" step="1" value="0" data-k="skTint" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-skCont">Độ tương phản</label>
+              <output for="ce-skCont">0</output>
+              <input id="ce-skCont" type="range" min="-20" max="20" step="1" value="0" data-k="skCont" disabled />
+            </div>
+            </div>
+<?php elseif ($gid === 'face'): /* Ngũ quan + Vóc dáng + cọ nắn */ ?>
+            <div class="ce-people" hidden role="tablist" aria-label="Chọn người trong ảnh"></div>
+            <div class="ce-sub" role="tablist" aria-label="Chọn mục nắn dáng">
+              <button type="button" class="ce-sub__b is-on" role="tab" aria-selected="true" data-sub="fsub">Ngũ quan</button>
+              <button type="button" class="ce-sub__b" role="tab" aria-selected="false" data-sub="bsub">Vóc dáng</button>
+            </div>
+            <div class="ce-subp" data-sub="fsub">
+              <p class="ce-facestat" data-need="face">Mở ảnh có khuôn mặt để chỉnh ngũ quan.</p>
+              <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
+              <div class="ce-sec" data-sec="fshape"><p class="ce-sec__t">Dáng mặt</p>
+                <div class="ce-row"><label for="ce-smoothFace">Làm mượt viền mặt</label><output for="ce-smoothFace">0</output><input id="ce-smoothFace" type="range" min="0" max="100" step="1" value="0" data-f="smoothFace" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-slimFace">Thon mặt</label><output for="ce-slimFace">0</output><input id="ce-slimFace" type="range" min="0" max="100" step="1" value="0" data-f="slimFace" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-vLine">Gọt hàm V-Line</label><output for="ce-vLine">0</output><input id="ce-vLine" type="range" min="0" max="100" step="1" value="0" data-f="vLine" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-cheekbone">Gò má</label><output for="ce-cheekbone">0</output><input id="ce-cheekbone" type="range" min="-50" max="50" step="1" value="0" data-f="cheekbone" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-templePlump">Đầy thái dương</label><output for="ce-templePlump">0</output><input id="ce-templePlump" type="range" min="-50" max="50" step="1" value="0" data-f="templePlump" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-cheekPlump">Đầy má hóp</label><output for="ce-cheekPlump">0</output><input id="ce-cheekPlump" type="range" min="-50" max="50" step="1" value="0" data-f="cheekPlump" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-doubleChin">Gọt nọng cằm</label><output for="ce-doubleChin">0</output><input id="ce-doubleChin" type="range" min="0" max="100" step="1" value="0" data-f="doubleChin" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-chinLength">Chiều dài cằm</label><output for="ce-chinLength">0</output><input id="ce-chinLength" type="range" min="-50" max="50" step="1" value="0" data-f="chinLength" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-forehead">Trán cao – thấp</label><output for="ce-forehead">0</output><input id="ce-forehead" type="range" min="-50" max="50" step="1" value="0" data-f="forehead" data-face disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="feye"><p class="ce-sec__t">Mắt</p>
+                <div class="ce-row"><label for="ce-eyeSize">Mắt to – nhỏ</label><output for="ce-eyeSize">0</output><input id="ce-eyeSize" type="range" min="-50" max="50" step="1" value="0" data-f="eyeSize" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-eyeHeight">Mở mí tròn</label><output for="ce-eyeHeight">0</output><input id="ce-eyeHeight" type="range" min="-50" max="50" step="1" value="0" data-f="eyeHeight" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-eyeDistance">Khoảng cách mắt</label><output for="ce-eyeDistance">0</output><input id="ce-eyeDistance" type="range" min="-50" max="50" step="1" value="0" data-f="eyeDistance" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-eyeTilt">Độ cao đuôi mắt</label><output for="ce-eyeTilt">0</output><input id="ce-eyeTilt" type="range" min="-50" max="50" step="1" value="0" data-f="eyeTilt" data-face disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="fnose"><p class="ce-sec__t">Mũi</p>
+                <div class="ce-row"><label for="ce-noseWing">Thu cánh mũi</label><output for="ce-noseWing">0</output><input id="ce-noseWing" type="range" min="0" max="100" step="1" value="0" data-f="noseWing" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-noseBridge">Thon sống mũi</label><output for="ce-noseBridge">0</output><input id="ce-noseBridge" type="range" min="0" max="100" step="1" value="0" data-f="noseBridge" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-noseLength">Nâng – ngắn mũi</label><output for="ce-noseLength">0</output><input id="ce-noseLength" type="range" min="-50" max="50" step="1" value="0" data-f="noseLength" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-noseScale">To – nhỏ tổng mũi</label><output for="ce-noseScale">0</output><input id="ce-noseScale" type="range" min="-50" max="50" step="1" value="0" data-f="noseScale" data-face disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="fmouth"><p class="ce-sec__t">Môi &amp; Miệng</p>
+                <div class="ce-row"><label for="ce-mouthWidth">Rộng – hẹp miệng</label><output for="ce-mouthWidth">0</output><input id="ce-mouthWidth" type="range" min="-50" max="50" step="1" value="0" data-f="mouthWidth" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-upperLip">Môi trên dày – mỏng</label><output for="ce-upperLip">0</output><input id="ce-upperLip" type="range" min="-50" max="50" step="1" value="0" data-f="upperLip" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-lowerLip">Môi dưới dày – mỏng</label><output for="ce-lowerLip">0</output><input id="ce-lowerLip" type="range" min="-50" max="50" step="1" value="0" data-f="lowerLip" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-smileLift">Khóe môi cười</label><output for="ce-smileLift">0</output><input id="ce-smileLift" type="range" min="0" max="100" step="1" value="0" data-f="smileLift" data-face disabled /></div>
+                <div class="ce-row"><label for="ce-mouthHeight">Độ cao miệng</label><output for="ce-mouthHeight">0</output><input id="ce-mouthHeight" type="range" min="-50" max="50" step="1" value="0" data-f="mouthHeight" data-face disabled /></div>
+              </div>
+            </div>
+            <div class="ce-subp" data-sub="bsub" hidden>
+              <p class="ce-facestat ce-posestat" data-need="pose">Mở ảnh có dáng người để chỉnh vóc dáng AI (Cọ nắn thủ công luôn dùng được).</p>
+              <div class="ce-sec" data-sec="bupper"><p class="ce-sec__t">Thân &amp; Eo</p>
+                <div class="ce-row"><label for="ce-bodySlim">Thon dáng tổng thể</label><output for="ce-bodySlim">0</output><input id="ce-bodySlim" type="range" min="0" max="100" step="1" value="0" data-b="bodySlim" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-headSize">Thu nhỏ đầu</label><output for="ce-headSize">0</output><input id="ce-headSize" type="range" min="0" max="100" step="1" value="0" data-b="headSize" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-shoulderWidth">Thu gọn vai</label><output for="ce-shoulderWidth">0</output><input id="ce-shoulderWidth" type="range" min="-50" max="50" step="1" value="0" data-b="shoulderWidth" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-armSlim">Thon bắp tay</label><output for="ce-armSlim">0</output><input id="ce-armSlim" type="range" min="0" max="100" step="1" value="0" data-b="armSlim" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-waistSlim">Bóp eo con kiến</label><output for="ce-waistSlim">0</output><input id="ce-waistSlim" type="range" min="0" max="100" step="1" value="0" data-b="waistSlim" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-bellySlim">Bóp bụng phẳng</label><output for="ce-bellySlim">0</output><input id="ce-bellySlim" type="range" min="0" max="100" step="1" value="0" data-b="bellySlim" data-pose disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="bbust"><p class="ce-sec__t">Vòng 1</p>
+                <div class="ce-mkb ce-busttools">
+                  <div class="ce-mkb__btns">
+                    <button type="button" class="ce-mkb__b ce-bustpin" aria-pressed="false" data-pose-btn disabled>Đặt tâm ngực trên ảnh</button>
+                    <button type="button" class="ce-mkb__b ce-bustrst" data-pose-btn disabled>Mặc định</button>
+                  </div>
+                </div>
+                <div class="ce-row"><label for="ce-bustSize">To – nhỏ vòng 1</label><output for="ce-bustSize">0</output><input id="ce-bustSize" type="range" min="-50" max="50" step="1" value="0" data-b="bustSize" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-bustLift">Nâng ngực cao</label><output for="ce-bustLift">0</output><input id="ce-bustLift" type="range" min="0" max="100" step="1" value="0" data-b="bustLift" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-bustGather">Gom khe ngực</label><output for="ce-bustGather">0</output><input id="ce-bustGather" type="range" min="-50" max="50" step="1" value="0" data-b="bustGather" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-bustUpper">Đầy ngực trên</label><output for="ce-bustUpper">0</output><input id="ce-bustUpper" type="range" min="-50" max="50" step="1" value="0" data-b="bustUpper" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-armpitSlim">Gọn mỡ nách</label><output for="ce-armpitSlim">0</output><input id="ce-armpitSlim" type="range" min="0" max="100" step="1" value="0" data-b="armpitSlim" data-pose disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="blower"><p class="ce-sec__t">Hông &amp; Chân</p>
+                <div class="ce-row"><label for="ce-hipWidth">Nở hông S-line</label><output for="ce-hipWidth">0</output><input id="ce-hipWidth" type="range" min="-50" max="50" step="1" value="0" data-b="hipWidth" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-legLength">Kéo dài chân</label><output for="ce-legLength">0</output><input id="ce-legLength" type="range" min="0" max="100" step="1" value="0" data-b="legLength" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-heightBoost">Tăng chiều cao</label><output for="ce-heightBoost">0</output><input id="ce-heightBoost" type="range" min="0" max="100" step="1" value="0" data-b="heightBoost" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-thighSlim">Thon đùi</label><output for="ce-thighSlim">0</output><input id="ce-thighSlim" type="range" min="0" max="100" step="1" value="0" data-b="thighSlim" data-pose disabled /></div>
+                <div class="ce-row"><label for="ce-calfSlim">Thon bắp chân</label><output for="ce-calfSlim">0</output><input id="ce-calfSlim" type="range" min="0" max="100" step="1" value="0" data-b="calfSlim" data-pose disabled /></div>
+              </div>
+              <div class="ce-sec" data-sec="bliq"><p class="ce-sec__t">Cọ nắn thủ công Pro</p>
+                <div class="ce-mkb ce-liqbox">
+                  <div class="ce-mkb__btns ce-liqmodes">
+                    <button type="button" class="ce-mkb__b" data-liq="push" aria-pressed="false" disabled>Đẩy nắn</button>
+                    <button type="button" class="ce-mkb__b" data-liq="pinch" aria-pressed="false" disabled>Bóp gọn</button>
+                    <button type="button" class="ce-mkb__b" data-liq="bloat" aria-pressed="false" disabled>Làm đầy</button>
+                    <button type="button" class="ce-mkb__b" data-liq="freeze" aria-pressed="false" disabled>Khóa nền</button>
+                    <button type="button" class="ce-mkb__b ce-mkb__b--wide" data-liq="erase" aria-pressed="false" disabled>Phục hồi vùng nắn</button>
+                  </div>
+                  <div class="ce-row ce-mkb__size"><label for="ce-liqSize">Cỡ cọ</label><output for="ce-liqSize">72</output><input id="ce-liqSize" type="range" min="20" max="220" step="1" value="72" disabled /></div>
+                  <div class="ce-row ce-mkb__size"><label for="ce-liqStr">Lực nắn</label><output for="ce-liqStr">50%</output><input id="ce-liqStr" type="range" min="10" max="100" step="1" value="50" disabled /></div>
+                  <div class="ce-mkb__btns ce-liqacts">
+                    <button type="button" class="ce-mkb__b ce-liqclrw" disabled>Xoá nét nắn</button>
+                    <button type="button" class="ce-mkb__b ce-liqclrf" disabled>Xoá khóa nền</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+<?php elseif ($gid === 'quick'): ?>
             <div class="ce-miracle">
               <div class="ce-mstage">
                 <i class="ce-mstage__aur" aria-hidden="true"></i><i class="ce-mstage__aur ce-mstage__aur--2" aria-hidden="true"></i>
@@ -270,11 +453,6 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
               </div>
             </div>
 <?php elseif ($gid === 'blend'): ?>
-            <div class="ce-bcats" role="tablist" aria-label="Loại ảnh">
-<?php foreach ($bcats as $i => [$bc, $bn]): ?>
-              <button type="button" class="ce-bcat<?php echo $i === 0 ? ' is-on' : ''; ?>" role="tab" aria-selected="<?php echo $i === 0 ? 'true' : 'false'; ?>" data-cat="<?php echo $bc; ?>" disabled><?php echo esc_html($bn); ?></button>
-<?php endforeach; ?>
-            </div>
             <div class="ce-bstr">
               <div class="ce-row">
                 <label for="ce-bint">Độ mạnh</label><output for="ce-bint">100</output>
@@ -282,14 +460,18 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
               </div>
               <button type="button" class="ce-wheel__clr ce-blend__off" disabled>Bỏ kiểu màu</button>
             </div>
-            <div class="ce-blends" role="list"></div>
+            <div class="ce-sec" data-sec="bl-studio"><p class="ce-sec__t">Studio &amp; Chân dung</p><div class="ce-blends" data-cat="studio" role="list"></div></div>
+            <div class="ce-sec" data-sec="bl-film"><p class="ce-sec__t">Phim &amp; Nhật Bản</p><div class="ce-blends" data-cat="film" role="list"></div></div>
+            <div class="ce-sec" data-sec="bl-outdoor"><p class="ce-sec__t">Nắng &amp; Ngoại cảnh</p><div class="ce-blends" data-cat="outdoor" role="list"></div></div>
+            <div class="ce-sec" data-sec="bl-wedding"><p class="ce-sec__t">Cưới &amp; Tiệc</p><div class="ce-blends" data-cat="wedding" role="list"></div></div>
+            <div class="ce-sec" data-sec="bl-cinema"><p class="ce-sec__t">Điện ảnh &amp; Cổ điển</p><div class="ce-blends" data-cat="cinema" role="list"></div></div>
+            <div class="ce-sec" data-sec="bl-mono"><p class="ce-sec__t">Đen trắng Pro</p><div class="ce-blends" data-cat="mono" role="list"></div></div>
 <?php elseif ($gid === 'collage'): ?>
             <div class="ce-co__grid ce-co__grid--2 ce-co__mode" role="radiogroup" aria-label="Kiểu ghép">
               <button type="button" class="ce-co__b ce-co__b--s is-on" data-co="mode" data-v="ba" role="radio" aria-checked="true" disabled><span>Trước / Sau</span></button>
               <button type="button" class="ce-co__b ce-co__b--s" data-co="mode" data-v="multi" role="radio" aria-checked="false" disabled><span>Nhiều ảnh</span></button>
             </div>
             <div class="ce-co__ba">
-            <p class="ce-note2">Ghép ảnh gốc và ảnh đã chỉnh thành một ảnh Trước / Sau để khoe. Xem ngay trên khung ảnh, ưng thì bấm Tải.</p>
             <div class="ce-co__ims">
               <div class="ce-co__im" data-side="b">
                 <p class="ce-co__il">Ảnh Trước</p>
@@ -306,7 +488,7 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
                 <input type="file" accept="image/*" hidden />
               </div>
             </div>
-            <p class="ce-co__bh" hidden>Kéo trên ảnh nhỏ để chọn phần giữ lại.</p>
+            <p class="ce-co__bh" hidden>Lăn chuột trên ảnh để phóng to, kéo để di chuyển khung.</p>
             <p class="ce-co__t">Bố cục</p>
             <div class="ce-co__grid ce-co__grid--3" role="radiogroup" aria-label="Bố cục Trước / Sau">
               <button type="button" class="ce-co__b is-on" data-co="lay" data-v="side" role="radio" aria-checked="true" disabled><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="2" y="3" width="11" height="14" rx="2"/><rect x="15" y="3" width="11" height="14" rx="2"/></svg><span>Cạnh nhau</span></button>
@@ -407,19 +589,28 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
             </div>
             <div class="ce-curve"><canvas class="ce-curve__cv" width="480" height="480" aria-label="Đường cong: bấm để thêm điểm, kéo để uốn, kéo điểm ra ngoài khung để xoá"></canvas></div>
             <p class="ce-curve__info">Bấm để thêm điểm · kéo điểm ra ngoài để xoá</p>
-            <div class="ce-cvpre" role="group" aria-label="Đường cong có sẵn">
-<?php foreach ([['s', 'Tương phản S'], ['fade', 'Phim mờ'], ['lift', 'Sáng dịu'], ['deep', 'Đậm sâu']] as [$cp, $cpn]): ?>
-              <button type="button" class="ce-zbtn" data-cv="<?php echo $cp; ?>" disabled><?php echo esc_html($cpn); ?></button>
-<?php endforeach; ?>
+            <div class="ce-cvopts">
+              <button type="button" class="ce-zbtn ce-cvluma" aria-pressed="false" title="Uốn sáng tối kênh tổng mà giữ nguyên sắc độ da (giống Luma Curve của Capture One)" disabled>Giữ màu da (Luma)</button>
             </div>
-            <button type="button" class="ce-wheel__clr ce-curve__reset" disabled>Đặt lại kênh đang chọn</button>
+            <div class="ce-cvpre" role="group" aria-label="Đường cong có sẵn">
+              <button type="button" class="ce-cvcard" data-cv="studio" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C9 20 15 11 25 3"/></svg><span>Trong trẻo</span></button>
+              <button type="button" class="ce-cvcard" data-cv="softs" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C10 23 18 5 25 3"/></svg><span>Khối S mượt</span></button>
+              <button type="button" class="ce-cvcard" data-cv="kodak" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 23.5C9 21 18 7.5 25 4.5"/></svg><span>Phim Kodak</span></button>
+              <button type="button" class="ce-cvcard" data-cv="korea" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 24C8 16.5 16 8 25 3.5"/></svg><span>Hàn Quốc</span></button>
+              <button type="button" class="ce-cvcard" data-cv="warm" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 24C10 19.5 16.5 9 25 4.2"/></svg><span>Nắng ấm</span></button>
+              <button type="button" class="ce-cvcard" data-cv="cinema" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C11 24 17 8.5 25 4"/></svg><span>Điện ảnh</span></button>
+            </div>
+            <div class="ce-cvacts">
+              <button type="button" class="ce-wheel__clr ce-curve__reset" disabled>Đặt lại kênh</button>
+              <button type="button" class="ce-wheel__clr ce-curve__resetall" disabled>Đặt lại tất cả</button>
+            </div>
 <?php else: if ($gid === 'light'): ?>
             <button type="button" class="ce-auto" title="Đo ảnh (và khuôn mặt nếu có) rồi tự cân độ sáng, tương phản, vùng sáng, vùng tối và cân màu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động chỉnh sáng</button>
 <?php endif; $sec = false; foreach ($list as [$key, $name, $min, $max, $step, $attr, $def]): ?>
 <?php if ($key === '#'): ?>
 <?php if ($sec): ?>            </div>
 <?php endif; $sec = true; ?>
-            <div class="ce-sec"<?php echo isset($secKey[$name]) && in_array($gid, ['makeup', 'skin', 'face', 'light', 'detail'], true) ? ' data-sec="' . $secKey[$name] . '"' : ''; ?>><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
+            <div class="ce-sec"<?php echo isset($secKey[$name]) && in_array($gid, ['makeup', 'light', 'detail'], true) ? ' data-sec="' . $secKey[$name] . '"' : ''; ?>><p class="ce-sec__t"><?php echo esc_html($name); ?></p>
 <?php $cbm = ['Môi' => 'lips', 'Má hồng' => 'blush', 'Chân mày' => 'brow', 'Glow bông' => 'bloom']; if (($gid === 'makeup' || $gid === 'detail') && isset($cbm[$name])) $renderCbox($cbm[$name]); ?>
 <?php continue; endif; ?>
             <div class="ce-row<?php echo isset($trk[$key]) ? ' ce-row--trk' : ''; ?>"<?php echo isset($trk[$key]) ? ' style="--trk: ' . $trk[$key] . '"' : ''; ?>>
@@ -430,6 +621,45 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
 <?php endforeach; if ($sec): ?>
             </div>
 <?php endif; ?>
+<?php if ($gid === 'makeup'): /* Đánh khối */ ?>
+            <div class="ce-sec" data-sec="contour"><p class="ce-sec__t">Đánh khối</p>
+            <div class="ce-row">
+              <label for="ce-sculpt">Nổi khối 3D (theo sáng thật)</label>
+              <output for="ce-sculpt">0</output>
+              <input id="ce-sculpt" type="range" min="0" max="1" step="0.01" value="0" data-k="sculpt" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptLi">Tăng sáng khối</label>
+              <output for="ce-sculptLi">55</output>
+              <input id="ce-sculptLi" type="range" min="0" max="1" step="0.01" value="0.55" data-k="sculptLi" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptDa">Tăng tối khối</label>
+              <output for="ce-sculptDa">55</output>
+              <input id="ce-sculptDa" type="range" min="0" max="1" step="0.01" value="0.55" data-k="sculptDa" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptNose">Nhấn khối sống mũi</label>
+              <output for="ce-sculptNose">0</output>
+              <input id="ce-sculptNose" type="range" min="0" max="1" step="0.01" value="0" data-k="sculptNose" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptSoft">Độ mềm khối</label>
+              <output for="ce-sculptSoft">35</output>
+              <input id="ce-sculptSoft" type="range" min="0" max="1" step="0.01" value="0.35" data-k="sculptSoft" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptHand">Độ mạnh nét cọ</label>
+              <output for="ce-sculptHand">50</output>
+              <input id="ce-sculptHand" type="range" min="0" max="1" step="0.01" value="0.5" data-k="sculptHand" data-face disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-sculptHandSoft">Độ mềm nét cọ</label>
+              <output for="ce-sculptHandSoft">50</output>
+              <input id="ce-sculptHandSoft" type="range" min="0" max="1" step="0.01" value="0.5" data-k="sculptHandSoft" data-face disabled />
+            </div>
+            </div>
+<?php endif; ?>
 <?php if ($gid === 'color'): ?>
             <div class="ce-sub" role="tablist" aria-label="Công cụ màu">
               <button type="button" class="ce-sub__b is-on" role="tab" aria-selected="true" data-sub="mix">Trộn màu</button>
@@ -437,10 +667,6 @@ $secKey = ['Làm mịn' => 'skinsm', 'Đều màu & sửa lỗi' => 'skinfix', '
             </div>
             <div class="ce-subp" data-sub="mix"><?php $renderMix(); ?></div>
             <div class="ce-subp" data-sub="grade" hidden><?php $renderGrade(); ?></div>
-<?php endif; ?>
-<?php if ($gid === 'skin'): ?>
-            <button type="button" class="ce-skinview" aria-pressed="false" disabled>Xem vùng da đang được làm mịn</button>
-            <details class="ce-tip"><summary>Mẹo dùng nhóm này</summary><p>Mịn da làm sạch mụn, vết thâm, lỗ chân lông; Giữ kết cấu trả lại độ "da thật" cho đỡ nhựa. Đều màu da cân lại vùng da chỗ đậm chỗ nhạt. Web tự nhận vùng da theo màu da của bạn; nếu bắt thiếu hoặc thừa thì chỉnh Phạm vi da.</p></details>
 <?php endif; ?>
 <?php endif; ?>
           </div></div>

@@ -6,6 +6,10 @@ const LIPS_OUT = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 2
 const LIPS_IN = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191];
 const EYE_R = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]; // mắt phải của người trong ảnh
 const EYE_L = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+const UPPER_LID_R = [33, 246, 161, 160, 159, 158, 157, 173, 133];
+const UPPER_LID_L = [362, 398, 384, 385, 386, 387, 388, 466, 263];
+const LOWER_LID_R = [33, 7, 163, 144, 145];
+const LOWER_LID_L = [263, 249, 390, 373, 374];
 const BROW_R = [70, 63, 105, 66, 107, 55, 65, 52, 53, 46];
 const BROW_L = [300, 293, 334, 296, 336, 285, 295, 282, 283, 276];
 
@@ -105,10 +109,14 @@ function drawLips(src, f, cw, ch, sc, lipCtx) {
   let dz = 0; // khoảng cách (theo độ lệch chuẩn) tới màu môi gần nhất
   const ll = (S, i, s, lip) => { let r = 0, d = 0; for (let c = 0; c < 3; c++) { const v = F[c][i]; if (lip && c === 2 && v > S[2][0] && s > 0) continue; // vệt bóng trên môi: không vì sáng mà loại
     const z = (v - S[c][0]) / S[c][1], zc = Math.min(4, Math.abs(z)); r += WT[c] * (-0.5 * zc * zc - Math.log(S[c][1])); d += WT[c] * z * z; } if (lip) dz = Math.min(dz, Math.sqrt(d)); return r; };
+  const cL = T(Ps[61]), cR = T(Ps[291]);
+  const sstp = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   for (let i = 0; i < n; i++) {
     const s = sd[i];
-    let prior = Math.max(-6, Math.min(6, s / 0.06)); if (s < -0.05) prior -= (-0.05 - s) / 0.02; // càng xa khung càng chắc không phải môi
-    if (inner[i]) prior -= 1 + dInner[i] / mwR / 0.02;                     // trong lòng miệng: chắc chắn hơn nữa là không phải môi
+    // Chặn lem sát viền môi thật: ngoài mép LIPS_OUT rơi nhanh để son không tràn ra da mép môi & khoé miệng
+    let prior = Math.max(-6, Math.min(6, s / 0.044));
+    if (s < -0.008) prior -= (-0.008 - s) / 0.011;
+    if (inner[i]) prior -= 2.2 + dInner[i] / mwR / 0.012;
     let llr = 0, proj = 0;
     if (conf > 0) {
       dz = Infinity; const lsk = ll(Ss, i, s, false); let best = -Infinity;
@@ -117,20 +125,97 @@ function drawLips(src, f, cw, ch, sc, lipCtx) {
         let num = 0, den = 0; for (let c = 0; c < 3; c++) { const dmu = S[c][0] - Ss[c][0], w2 = WT[c] / ((S[c][1] ** 2 + Ss[c][1] ** 2) / 2); num += w2 * (F[c][i] - Ss[c][0]) * dmu; den += w2 * dmu * dmu; }
         q = den > 0 ? num / den : 0; proj = Math.max(proj, q);
       }
-      llr = best - lsk - Math.max(0, dz - 3) * 1.5; // không giống màu môi nào (răng, lưỡi, khoang miệng, tóc…) → không phải môi
+      llr = best - lsk - Math.max(0, dz - 2.4) * 1.9;
     }
-    let lg = conf * Math.max(-6, Math.min(6, llr * 0.7)) + prior;
-    const av = F[0][i]; if (av < 6 && F[2][i] > 18) lg -= (6 - av) * 0.9;   // không có sắc đỏ/hồng/nâu của môi (răng, cánh hoa, tóc, nền…) → không tô; khe tối giữa 2 môi vẫn giữ
-    p[i] = 1 / (1 + Math.exp(-lg));
-    G[i] = conf > 0.3 ? Math.max(-0.5, Math.min(1.5, proj)) : Lc[i] / 100; // ảnh dẫn: "độ giống môi" theo màu (hoặc độ sáng khi môi nhạt)
+    const edgeTrust = s < 0.03 ? 0.96 : 0.78;
+    let lg = conf * Math.max(-6.5, Math.min(6, llr * edgeTrust)) + prior;
+    const av = F[0][i];
+    if (av < 6.5 && F[2][i] > 18 && (inner[i] || s < 0.018)) lg -= (6.5 - av) * 1.15; // loại răng, da trắng ngoài viền, cánh hoa (giữ trọn vệt bóng ẩm trên thân môi!)
+    if (inner[i] && F[2][i] > 66 && av < 12) lg -= 5.2; // loại răng sáng tuyệt đối trong khoang miệng
+    let prob = 1 / (1 + Math.exp(-lg));
+    // Giảm mạnh hai khoé miệng (61, 291) để son không kéo vệt nhọn giả ra ngoài khóe môi
+    const px0 = i % W, py0 = (i / W) | 0;
+    const dCor = Math.min(Math.hypot(px0 - cL[0], py0 - cL[1]), Math.hypot(px0 - cR[0], py0 - cR[1])) / mwR;
+    prob *= 0.28 + 0.72 * sstp(0.018, 0.13, dCor);
+    p[i] = prob;
+    G[i] = conf > 0.3 ? Math.max(-0.5, Math.min(1.5, proj)) : Lc[i] / 100;
   }
-  const q = guided(G, p, W, H, Math.max(2, Math.round(mwR * 0.018)), conf > 0.3 ? 0.012 : 0.0015);
+  const q = guided(G, p, W, H, Math.max(1, Math.round(mwR * 0.011)), conf > 0.3 ? 0.006 : 0.0012);
   const out = rx.createImageData(W, H); let sY = 0, sW = 0;
-  for (let i = 0; i < n; i++) { const v = Math.round(q[i] * 255); out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = v; out.data[i * 4 + 3] = 255; if (q[i] > 0.5) { sY += Y[i] * q[i]; sW += q[i]; } }
+  for (let i = 0; i < n; i++) {
+    const qv = Math.min(1, Math.max(0, q[i]));
+    const v = Math.round(qv * 255);
+    out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = v; out.data[i * 4 + 3] = 255;
+    if (qv > 0.5) { sY += Y[i] * qv; sW += qv; }
+  }
   rx.putImageData(out, 0, 0);
   lipCtx.save(); lipCtx.globalCompositeOperation = 'lighten'; lipCtx.imageSmoothingQuality = 'high';
   lipCtx.drawImage(rc, X0 * sc, Y0 * sc, (X1 - X0) * sc, (Y1 - Y0) * sc); lipCtx.restore();
   return [sY, sW];
+}
+
+// ---------- CHÂN MÀY PRO: bám đúng sợi lông mày thật + phẩy bột mềm lõi giữa (không vẽ khối hộp bệt ra trán) ----------
+function drawBrows(src, f, cw, ch, sc, browCtx) {
+  const Ps = f.map(([x, y]) => [x * cw, y * ch]);
+  const sstp = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  for (const [loop, headIdx, tailIdx] of [[BROW_R, 107, 70], [BROW_L, 336, 300]]) {
+    const xs = loop.map((i) => Ps[i][0]), ys = loop.map((i) => Ps[i][1]);
+    const bw = Math.max(8, dist(Ps[headIdx], Ps[tailIdx])), pad = bw * 0.28;
+    const X0 = Math.max(0, Math.floor(Math.min(...xs) - pad)), Y0 = Math.max(0, Math.floor(Math.min(...ys) - pad));
+    const X1 = Math.min(cw, Math.ceil(Math.max(...xs) + pad)), Y1 = Math.min(ch, Math.ceil(Math.max(...ys) + pad));
+    if (X1 - X0 < 6 || Y1 - Y0 < 6) continue;
+    const k = Math.min(1, 260 / bw), W = Math.max(6, Math.round((X1 - X0) * k)), H = Math.max(6, Math.round((Y1 - Y0) * k));
+    const bwR = bw * k;
+    const T = (q) => [(q[0] - X0) * k, (q[1] - Y0) * k];
+
+    const rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d', { willReadFrequently: true });
+    rx.fillStyle = '#000'; rx.fillRect(0, 0, W, H);
+    rx.fillStyle = '#fff'; rx.beginPath(); loop.forEach((i, j) => { const q = T(Ps[i]); j ? rx.lineTo(q[0], q[1]) : rx.moveTo(q[0], q[1]); }); rx.closePath(); rx.fill();
+    const rb = rx.getImageData(0, 0, W, H).data, n = W * H, bin = new Uint8Array(n), nbin = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { bin[i] = rb[i * 4] > 127 ? 1 : 0; nbin[i] = 1 - bin[i]; }
+    const dIn = chamfer(bin, W, H), dOut = chamfer(nbin, W, H);
+    let maxIn = 1; for (let i = 0; i < n; i++) if (dIn[i] > maxIn) maxIn = dIn[i];
+
+    const ic = document.createElement('canvas'); ic.width = W; ic.height = H; const ix = ic.getContext('2d', { willReadFrequently: true });
+    ix.imageSmoothingQuality = 'high'; ix.drawImage(src, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, W, H);
+    const px = ix.getImageData(0, 0, W, H).data, L = new Float32Array(n);
+    const skinRing = [];
+    for (let i = 0; i < n; i++) {
+      const l = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255;
+      L[i] = l;
+      if (!bin[i] && dOut[i] > maxIn * 0.4 && dOut[i] < maxIn * 1.8 && l > 0.22) skinRing.push(l);
+    }
+    const skinL = skinRing.length > 15 ? Float32Array.from(skinRing).sort()[Math.floor(skinRing.length * 0.65)] : 0.68;
+
+    const pH = T(Ps[headIdx]), pT = T(Ps[tailIdx]);
+    const bx = pT[0] - pH[0], by = pT[1] - pH[1], bl2 = Math.max(1, bx * bx + by * by);
+    const p = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const s = bin[i] ? dIn[i] / maxIn : -dOut[i] / maxIn;
+      if (s < -0.45) { p[i] = 0; continue; }
+      const qx = i % W, qy = (i / W) | 0;
+      // Vị trí dọc lông mày: t = 0 ở đầu mày (phẩy mềm tự nhiên kiểu bột lông mày Hàn, tránh khối vuông cứng), t = 1 ở đuôi mày (thuôn nhọn)
+      const tAlong = Math.max(0, Math.min(1, ((qx - pH[0]) * bx + (qy - pH[1]) * by) / bl2));
+      const headSoft = 0.22 + 0.78 * sstp(0.0, 0.30, tAlong);
+      const tailShape = 0.38 + 0.62 * (1 - sstp(0.84, 1.0, tAlong));
+      // Độ đậm sợi lông mày thật so với vùng da trán quanh đó
+      const dark = sstp(0.03, 0.18, skinL - L[i]);
+      // Trong khung mày: bám sát sợi lông mày thật + phủ bột thật khẽ dọc sống lõi giữa (tuyệt đối không tạo mảng hộp trên da trán!)
+      const zone = sstp(-0.20, 0.32, s);
+      const spine = sstp(0.32, 0.90, s) * 0.20 * sstp(0.08, 0.34, tAlong);
+      const hair = zone * dark * 0.96;
+      p[i] = Math.min(1, Math.max(hair, spine * zone) * headSoft * tailShape);
+    }
+    const q = guided(L, p, W, H, Math.max(1, Math.round(bwR * 0.028)), 0.0022);
+    const out = rx.createImageData(W, H);
+    for (let i = 0; i < n; i++) {
+      const v = Math.round(Math.min(1, Math.max(0, q[i])) * 255);
+      out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = v; out.data[i * 4 + 3] = 255;
+    }
+    rx.putImageData(out, 0, 0);
+    browCtx.save(); browCtx.globalCompositeOperation = 'lighten'; browCtx.imageSmoothingQuality = 'high';
+    browCtx.drawImage(rc, X0 * sc, Y0 * sc, (X1 - X0) * sc, (Y1 - Y0) * sc); browCtx.restore();
+  }
 }
 
 // ---------- DA: bản đồ xác suất da (như "chọn vùng da" của thợ retouch chuyên nghiệp) ----------
@@ -210,12 +295,250 @@ function skinMap(faces, src, w, h, sc, df, dp, cw, ch) {
   return res;
 }
 
+// ---------- NỔI KHỐI 3D THEO ÁNH SÁNG & PHẤN KHỐI THẬT (Portrait Volumes Pro) ----------
+// Đọc trực tiếp bản đồ sáng-tối mảng rộng (30–140px) trên ĐÚNG vùng da thật của khuôn mặt bằng tích chập chuẩn hoá (loại sạch tóc, mắt, mi, môi & phụ kiện/sticker),
+// kích đúng chỗ đèn & MUA đã đánh sáng/tối sẵn + bảo vệ tuyệt đối quầng thâm dưới mắt và rãnh cười để mặt nổi khối 3D tự nhiên mà không rập khuôn!
+function drawPortraitVolumes(src, f, cw, ch, sc, volHiCtx, volShCtx) {
+  const Ps = f.map(([x, y]) => [x * cw, y * ch]);
+  const FwSrc = dist(Ps[234], Ps[454]);
+  if (FwSrc < 24) return;
+  const xs = FACE_OVAL.map((i) => Ps[i][0]), ys = FACE_OVAL.map((i) => Ps[i][1]);
+  const pad = FwSrc * 0.12;
+  const X0 = Math.max(0, Math.floor(Math.min(...xs) - pad)), Y0 = Math.max(0, Math.floor(Math.min(...ys) - pad));
+  const X1 = Math.min(cw, Math.ceil(Math.max(...xs) + pad)), Y1 = Math.min(ch, Math.ceil(Math.max(...ys) + pad));
+  if (X1 - X0 < 16 || Y1 - Y0 < 16) return;
+
+  const k = Math.min(1, 180 / FwSrc);
+  const W = Math.max(16, Math.round((X1 - X0) * k)), H = Math.max(16, Math.round((Y1 - Y0) * k)), n = W * H;
+  const FwR = FwSrc * k;
+  const T = (q) => [(q[0] - X0) * k, (q[1] - Y0) * k];
+  const P = Ps.map(T);
+  const L2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const sstp = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+
+  // 1) Lấy ảnh vùng mặt & quy đổi Lab + độ sáng tuyến tính
+  const ic = document.createElement('canvas'); ic.width = W; ic.height = H;
+  const ix = ic.getContext('2d', { willReadFrequently: true });
+  ix.imageSmoothingQuality = 'high'; ix.drawImage(src, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, W, H);
+  const px = ix.getImageData(0, 0, W, H).data;
+  const L01 = new Float32Array(n), Llab = new Float32Array(n), Alab = new Float32Array(n), Blab = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = SRGB_LIN[px[j]], g = SRGB_LIN[px[j + 1]], b = SRGB_LIN[px[j + 2]];
+    const fx = labF((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505);
+    const fy = labF(0.2126 * r + 0.7152 * g + 0.0722 * b);
+    const fz = labF((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089);
+    Llab[i] = 116 * fy - 16; Alab[i] = 500 * (fx - fy); Blab[i] = 200 * (fy - fz);
+    L01[i] = (0.2126 * px[j] + 0.7152 * px[j + 1] + 0.0722 * px[j + 2]) / 255;
+  }
+
+  // 2) Khung bầu mặt sạch (trừ trọn ổ mắt + mí trên + chân mày + môi) để học màu da thật và loại sạch phấn mắt, tóc đen, sticker/phụ kiện
+  const ORBIT_R = [33, 7, 163, 144, 145, 153, 154, 155, 133, 55, 107, 66, 105, 63, 70, 46];
+  const ORBIT_L = [362, 382, 381, 380, 374, 373, 390, 249, 263, 276, 300, 293, 334, 296, 336, 285];
+  const [fmC, fm] = mk(W, H);
+  fm.fillStyle = '#fff'; fm.beginPath(); path(fm, P, FACE_OVAL); fm.fill();
+  fm.fillStyle = fm.strokeStyle = '#000'; fm.lineWidth = Math.max(2, FwR * 0.032); fm.lineJoin = 'round';
+  for (const loop of [ORBIT_R, ORBIT_L, EYE_R, EYE_L, BROW_R, BROW_L, LIPS_OUT]) { fm.beginPath(); path(fm, P, loop); fm.fill(); fm.stroke(); }
+  soften(fmC, Math.max(2, Math.round(FwR * 0.020)));
+  const fmd = fm.getImageData(0, 0, W, H).data;
+
+  const sA = [], sB = [], sL = [];
+  for (let i = 0; i < n; i += 2) {
+    if (fmd[i * 4] > 210 && Llab[i] > 24 && Llab[i] < 96) { sA.push(Alab[i]); sB.push(Blab[i]); sL.push(Llab[i]); }
+  }
+  if (sA.length < 40) return;
+  const med = (arr) => { const s = Float32Array.from(arr).sort(); return s[s.length >> 1]; };
+  const medA = med(sA), medB = med(sB), medL = med(sL);
+  const madA = Math.max(2.2, 1.4826 * med(sA.map((v) => Math.abs(v - medA))));
+  const madB = Math.max(2.2, 1.4826 * med(sB.map((v) => Math.abs(v - medB))));
+
+  // Loại sợi tóc mái (kể cả tóc nâu trùng tông ấm da) bằng độ biến thiên cục bộ + ngưỡng sáng tương đối so với da mặt
+  const rTex = Math.max(1, Math.round(FwR * 0.011));
+  const mL1 = boxMean(L01, W, H, rTex);
+  const L01Sq = new Float32Array(n); for (let i = 0; i < n; i++) L01Sq[i] = L01[i] * L01[i];
+  const mL2 = boxMean(L01Sq, W, H, rTex);
+  const sdLoc = new Float32Array(n), sSd = [];
+  for (let i = 0; i < n; i++) {
+    sdLoc[i] = Math.sqrt(Math.max(0, mL2[i] - mL1[i] * mL1[i]));
+    if (fmd[i * 4] > 210 && Llab[i] > medL * 0.72) sSd.push(sdLoc[i]);
+  }
+  const sdRef = Math.max(0.014, sSd.length > 30 ? med(sSd) : 0.025);
+
+  const Wskin = new Float32Array(n), Lweighted = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const inM = fmd[i * 4] / 255;
+    if (inM < 0.02) continue;
+    const da = (Alab[i] - medA) / (madA * 2.4);
+    const db = (Blab[i] - medB) / (madB * 2.4);
+    const colOk = 1 - sstp(1.05, 2.30, Math.hypot(da, db));
+    const lumOk = sstp(Math.max(18, medL * 0.44), Math.max(34, medL * 0.70), Llab[i]);
+    const texOk = 1 - sstp(2.1, 4.3, sdLoc[i] / sdRef);
+    const w0 = inM * colOk * lumOk * texOk;
+    Wskin[i] = w0;
+    Lweighted[i] = L01[i] * w0;
+  }
+
+  // 3) Tích chập chuẩn hoá 2 tầng (bỏ hoàn toàn tóc/mi/phấn mắt/sticker -> KHÔNG quầng giả, KHÔNG nổi lại hạt da/mụn!)
+  const normBlur2 = (r) => {
+    const num = boxMean(boxMean(Lweighted, W, H, r), W, H, r);
+    const den = boxMean(boxMean(Wskin, W, H, r), W, H, r);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = den[i] > 0.035 ? num[i] / den[i] : -1;
+    return out;
+  };
+  const rMid = Math.max(3, Math.round(FwR * 0.042)); // mảng khối 3D (sống mũi, thành mũi, đỉnh gò má, hõm má, trán, cằm)
+  const rEnv = Math.max(10, Math.round(FwR * 0.19)); // nền sáng rộng xung quanh mặt
+  const Lmid = normBlur2(rMid), Lenv = normBlur2(rEnv);
+
+  const validL = [];
+  for (let i = 0; i < n; i++) if (Wskin[i] > 0.50 && Lmid[i] >= 0) validL.push(Lmid[i]);
+  if (validL.length < 40) return;
+  const Lface = med(validL);
+  const Lmad = Math.max(0.016, 1.4826 * med(validL.map((v) => Math.abs(v - Lface))));
+  const normScale = Math.max(0.028, Math.min(0.082, Lmad * 1.75));
+
+  // 4) Lớp bảo vệ & tăng cường giải phẫu chuẩn Beauty (luôn thuận sáng thật, không bao giờ rập khuôn ngược đèn):
+  //    - CẤM làm tối ổ mắt/mí trên, quầng thâm dưới mắt & rãnh cười (giữ mẫu trẻ trung, sạch phấn mắt!)
+  //    - Tăng cường nhẹ các mặt phẳng khối MUA (tam giác trán, sống mũi, gò má sáng, cằm / 2 thành mũi, hõm má, hàm, thái dương) CHỈ KHI thuận chiều sáng thật
+  const up = [P[168][0] - P[4][0], P[168][1] - P[4][1]], ul = Math.hypot(...up) || 1, ux = up[0] / ul, uy = up[1] / ul;
+  const dR = dist(P[1], P[234]), dL = dist(P[1], P[454]);
+  const vR = sstp(0.30, 0.44, dR / (dR + dL)), vL = sstp(0.30, 0.44, dL / (dR + dL)), vM = Math.min(vR, vL) * 0.6 + 0.4;
+  const softBlob = (ctx, pt, r, rgba) => {
+    const g = ctx.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
+    g.addColorStop(0, rgba); g.addColorStop(0.58, rgba.replace(/[\d.]+\)$/, (m) => (parseFloat(m) * 0.45).toFixed(2) + ')'));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
+  };
+  const strokeMask = (ctx, ids, width, color, dyOff = 0) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ids.forEach((id, j) => {
+      const q = [P[id][0] - ux * dyOff, P[id][1] - uy * dyOff];
+      j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+    });
+    ctx.stroke();
+  };
+  const spraySeg = (ctx, a, b, rad, alpha, steps = 6) => {
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      softBlob(ctx, L2(a, b, t), rad * (1 - 0.30 * Math.abs(t - 0.5) * 2), `rgba(255,255,255,${alpha.toFixed(2)})`);
+    }
+  };
+
+  // Bản đồ cho phép TỐI (allowSh): mặc định 1.0 trên da mặt, trừ sạch ổ mắt/mí trên, quầng thâm mắt, rãnh cười, vùng nhân trung/môi & sống mũi-ấn đường
+  const [shGC, shG] = mk(W, H);
+  shG.fillStyle = '#fff'; shG.fillRect(0, 0, W, H);
+  // Cấm hoàn toàn vùng ổ mắt + mí trên (bảo vệ phấn mắt & bầu mắt trên)
+  shG.fillStyle = shG.strokeStyle = '#000'; shG.lineWidth = Math.max(2, FwR * 0.036); shG.lineJoin = 'round';
+  for (const loop of [ORBIT_R, ORBIT_L]) { shG.beginPath(); path(shG, P, loop); shG.fill(); shG.stroke(); }
+  // Bảo vệ quầng thâm dưới 2 mắt
+  strokeMask(shG, [33, 7, 163, 144, 145, 153, 154, 155, 133], FwR * 0.088, 'rgba(0,0,0,0.96)', FwR * 0.052);
+  strokeMask(shG, [263, 249, 390, 373, 374, 380, 381, 382, 362], FwR * 0.088, 'rgba(0,0,0,0.96)', FwR * 0.052);
+  // Bảo vệ ấn đường giữa 2 mày + toàn bộ sống mũi & chóp mũi (không tạo vệt tối nhíu mày hay bầm sống mũi)
+  strokeMask(shG, [151, 9, 168, 6, 197, 195, 5, 4], FwR * 0.068, 'rgba(0,0,0,0.94)', 0);
+  // Bảo vệ chân mũi, nhân trung, viền môi trên/dưới & khóe miệng (tuyệt đối không làm tối nhân trung hay tạo bóng ria!)
+  strokeMask(shG, [64, 2, 294], FwR * 0.075, 'rgba(0,0,0,0.95)', 0);
+  strokeMask(shG, [2, 0], FwR * 0.090, 'rgba(0,0,0,0.96)', 0);
+  strokeMask(shG, [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291], FwR * 0.082, 'rgba(0,0,0,0.95)', 0);
+  strokeMask(shG, [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291], FwR * 0.072, 'rgba(0,0,0,0.92)', 0);
+  softBlob(shG, P[61], FwR * 0.078, 'rgba(0,0,0,0.94)');
+  softBlob(shG, P[291], FwR * 0.078, 'rgba(0,0,0,0.94)');
+  // Bảo vệ 2 đường rãnh cười (từ cánh mũi xuống khóe miệng & má dưới)
+  strokeMask(shG, [64, 203, 206, 216, 212], FwR * 0.088, 'rgba(0,0,0,0.95)', 0);
+  strokeMask(shG, [294, 423, 426, 436, 432], FwR * 0.088, 'rgba(0,0,0,0.95)', 0);
+  // Bảo vệ đỉnh cằm sáng
+  softBlob(shG, L2(P[152], P[17], 0.45), FwR * 0.092, 'rgba(0,0,0,0.88)');
+  soften(shGC, Math.max(2, Math.round(FwR * 0.022)));
+  const shAllow = shG.getImageData(0, 0, W, H).data;
+
+  // Bản đồ cho phép SÁNG (allowHi): mạnh nhất ở mặt phẳng trung tâm (trán, sống mũi, gò má, dưới mắt, cằm), dịu dần ra rìa hàm/tóc
+  const [hiGC, hiG] = mk(W, H);
+  hiG.fillStyle = 'rgb(145,145,145)'; hiG.fillRect(0, 0, W, H);
+  softBlob(hiG, P[151], FwR * 0.22, 'rgba(255,255,255,0.95)'); // tam giác trán
+  strokeMask(hiG, [9, 168, 6, 197, 195, 5, 4], FwR * 0.085, 'rgba(255,255,255,0.95)', 0); // sống mũi + chóp mũi
+  if (vR > 0.1) softBlob(hiG, L2(P[145], P[205], 0.52), FwR * 0.16, 'rgba(255,255,255,0.92)'); // tam giác sáng dưới mắt & gò má phải
+  if (vL > 0.1) softBlob(hiG, L2(P[374], P[425], 0.52), FwR * 0.16, 'rgba(255,255,255,0.92)'); // tam giác sáng dưới mắt & gò má trái
+  softBlob(hiG, L2(P[152], P[17], 0.45), FwR * 0.11, 'rgba(255,255,255,0.92)'); // giữa cằm
+  // Giảm sáng sát mép rìa ngoài hàm & thái dương để tránh quầng sáng quanh viền mặt/tóc
+  strokeMask(hiG, [21, 54, 103, 67, 10, 297, 332, 284, 251], FwR * 0.09, 'rgba(0,0,0,0.65)', 0);
+  strokeMask(hiG, [132, 58, 172, 136, 150, 149, 152, 378, 379, 365, 397, 288, 361], FwR * 0.09, 'rgba(0,0,0,0.70)', 0);
+  soften(hiGC, Math.max(2, Math.round(FwR * 0.030)));
+  const hiAllow = hiG.getImageData(0, 0, W, H).data;
+
+  // Bản đồ ưu tiên mặt phẳng Beauty MUA (CHỈ cộng nhẹ khi thuận ánh sáng thật — tạo độ nổi khối chuẩn studio trên cả ảnh ánh sáng dịu!)
+  const [pHC, pHx] = mk(W, H);
+  // Tam giác ngược trán (rộng phía trên, thuôn về giữa hai mày)
+  softBlob(pHx, L2(P[10], P[151], 0.55), FwR * 0.145, 'rgba(255,255,255,0.82)');
+  softBlob(pHx, L2(P[151], P[9], 0.55), FwR * 0.095, 'rgba(255,255,255,0.78)');
+  // Sống mũi & chóp mũi
+  strokeMask(pHx, [168, 6, 197, 195], FwR * 0.036, `rgba(255,255,255,${(0.76 * vM).toFixed(2)})`, 0);
+  softBlob(pHx, L2(P[4], P[1], 0.25), FwR * 0.044, `rgba(255,255,255,${(0.84 * vM).toFixed(2)})`);
+  // 2 tam giác sáng gò má trên / dưới mắt
+  if (vR > 0.1) softBlob(pHx, L2(P[118], P[205], 0.50), FwR * 0.125, `rgba(255,255,255,${(0.76 * vR).toFixed(2)})`);
+  if (vL > 0.1) softBlob(pHx, L2(P[347], P[425], 0.50), FwR * 0.125, `rgba(255,255,255,${(0.76 * vL).toFixed(2)})`);
+  // Đỉnh cằm
+  softBlob(pHx, L2(P[152], P[17], 0.45), FwR * 0.075, 'rgba(255,255,255,0.80)');
+  soften(pHC, Math.max(2, Math.round(FwR * 0.025)));
+  const pHi = pHx.getImageData(0, 0, W, H).data;
+
+  const [pSC, pSx] = mk(W, H);
+  // 2 thành sống mũi (luôn giữ cả 2 bên song song kể cả khi mặt nghiêng 3/4 nhờ khoảng cách tới 2 khóe mắt trong!)
+  const eR2 = dist(P[6], P[133]), eL2 = dist(P[6], P[362]), eSum2 = Math.max(1, eR2 + eL2);
+  const nvR = sstp(0.14, 0.32, eR2 / eSum2), nvL = sstp(0.14, 0.32, eL2 / eSum2);
+  if (nvR > 0.08) strokeMask(pSx, [193, 122, 196, 3, 51], FwR * 0.032, `rgba(255,255,255,${(0.76 * nvR).toFixed(2)})`, 0);
+  if (nvL > 0.08) strokeMask(pSx, [417, 351, 419, 248, 281], FwR * 0.032, `rgba(255,255,255,${(0.76 * nvL).toFixed(2)})`, 0);
+  // Hõm má xéo từ mang tai hướng về khoé miệng (dừng sớm ngoài rãnh cười)
+  if (vR > 0.08) spraySeg(pSx, L2(P[234], P[93], 0.45), L2(L2(P[234], P[93], 0.45), P[61], 0.46), FwR * 0.072, 0.46 * vR, 6);
+  if (vL > 0.08) spraySeg(pSx, L2(P[454], P[323], 0.45), L2(L2(P[454], P[323], 0.45), P[291], 0.46), FwR * 0.072, 0.46 * vL, 6);
+  // Viền xương hàm & 2 góc thái dương
+  if (vR > 0.08) strokeMask(pSx, [132, 58, 172, 136, 150], FwR * 0.068, `rgba(255,255,255,${(0.68 * vR).toFixed(2)})`, 0);
+  if (vL > 0.08) strokeMask(pSx, [361, 288, 397, 365, 379], FwR * 0.068, `rgba(255,255,255,${(0.68 * vL).toFixed(2)})`, 0);
+  if (vR > 0.12) strokeMask(pSx, [21, 54, 103], FwR * 0.080, `rgba(255,255,255,${(0.55 * vR).toFixed(2)})`, 0);
+  if (vL > 0.12) strokeMask(pSx, [251, 284, 332], FwR * 0.080, `rgba(255,255,255,${(0.55 * vL).toFixed(2)})`, 0);
+  soften(pSC, Math.max(2, Math.round(FwR * 0.025)));
+  const pSh = pSx.getImageData(0, 0, W, H).data;
+
+  // 5) Tổng hợp bản đồ Nổi khối Sáng (Dodge) & Nổi khối Tối (Burn) thuận 100% theo ánh sáng + phấn khối MUA sẵn có
+  const hiArr = new Float32Array(n), shArr = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const ws = Wskin[i];
+    if (ws < 0.02 || Lmid[i] < 0 || Lenv[i] < 0) continue;
+    const delta = 0.74 * (Lmid[i] - Lenv[i]) + 0.26 * (Lmid[i] - Lface);
+    const dn = delta / normScale;
+    const aH = hiAllow[i * 4] / 255;
+    const aS = shAllow[i * 4] / 255;
+    const sH = dn > 0 ? sstp(0.03, 0.98, dn) : 0;
+    const sS = dn < 0 ? sstp(0.03, 0.96, -dn) : 0;
+    // Chỉ tăng cường vùng khối MUA nếu cùng chiều với ánh sáng thực tế (hiCons / shCons = 0 nếu ngược sáng!)
+    const hiCons = sstp(-0.32, 0.25, dn);
+    const shCons = sstp(-0.32, 0.25, -dn);
+    const rawH = Math.min(1, (sH + 0.30 * (pHi[i * 4] / 255) * hiCons) * aH * ws);
+    const rawS = Math.min(1, (sS + 0.32 * (pSh[i * 4] / 255) * shCons) * aS * ws);
+    hiArr[i] = Math.max(0, rawH - rawS * 0.65);
+    shArr[i] = Math.max(0, rawS - rawH * 0.65);
+  }
+  const rSm = Math.max(2, Math.round(FwR * 0.020));
+  const hiSm = boxMean(hiArr, W, H, rSm), shSm = boxMean(shArr, W, H, rSm);
+
+  const blitVol = (arr, dstCtx) => {
+    const tc = document.createElement('canvas'); tc.width = W; tc.height = H;
+    const tx = tc.getContext('2d'); const img = tx.createImageData(W, H);
+    for (let i = 0; i < n; i++) {
+      const v = Math.round(Math.min(1, Math.max(0, arr[i])) * 255);
+      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255;
+    }
+    tx.putImageData(img, 0, 0);
+    dstCtx.save(); dstCtx.globalCompositeOperation = 'lighten'; dstCtx.imageSmoothingQuality = 'high';
+    dstCtx.drawImage(tc, X0 * sc, Y0 * sc, (X1 - X0) * sc, (Y1 - Y0) * sc); dstCtx.restore();
+  };
+  blitVol(hiSm, volHiCtx);
+  blitVol(shSm, volShCtx);
+}
+
 export function buildMasks(faces, cw, ch, src = null) {
   const sc = Math.min(1, MASK_LONG / Math.max(cw, ch));
   const w = Math.max(2, Math.round(cw * sc)), h = Math.max(2, Math.round(ch * sc));
   const [lipC, lip] = mk(w, h), [teethC, teeth] = mk(w, h), [scleraC, sclera] = mk(w, h), [browC, brow] = mk(w, h), [blushC, blush] = mk(w, h), [shadowC, shadow] = mk(w, h);
-  const sctx = src ? src.getContext('2d', { willReadFrequently: true }) : null; // đọc độ sáng má để biết hướng sáng
-  const [hlC, hl] = mk(w, h), [ctC, ct] = mk(w, h), [nsC, ns] = mk(w, h), [hnC, hn] = mk(w, h); // ns = khối tối 2 bên sống mũi (làm mềm ít hơn để rõ nét mũi) // Khối sáng tối: hl = vùng bắt sáng, ct = vùng tạo khối tối
+  const [hlC, hl] = mk(w, h), [ctC, ct] = mk(w, h), [nsC, ns] = mk(w, h), [hnC, hn] = mk(w, h); // hl/ct = Khối 3D theo sáng thật · hn/ns = Khối sống mũi tinh tế (tùy chọn)
   const [protC, prot] = mk(w, h), [faceC, faceM] = mk(w, h); let lipY = 0, lipW = 0; // prot: vùng bảo vệ khi làm mịn da (mắt, chân mày, môi) · faceM: bên trong khuôn mặt
   for (const f of faces) {
     const P = f.map(([x, y]) => [x * cw * sc, y * ch * sc]);
@@ -226,83 +549,167 @@ export function buildMasks(faces, cw, ch, src = null) {
     for (const loop of [EYE_R, EYE_L, BROW_R, BROW_L, LIPS_OUT]) { prot.beginPath(); path(prot, P, loop); prot.fill(); prot.stroke(); }
     faceM.fillStyle = '#fff'; faceM.beginPath(); path(faceM, P, FACE_OVAL); faceM.fill();
     teeth.fillStyle = '#fff'; teeth.beginPath(); path(teeth, P, LIPS_IN); teeth.fill();
-    // ---- KHỐI SÁNG TỐI theo bản đồ đánh khối chuẩn của thợ trang điểm (mỗi vùng bám đúng điểm mốc khuôn mặt) ----
-    // SÁNG: sống mũi (thẳng từ giữa 2 đầu mày xuống) · đỉnh chóp mũi · giữa trán · tam giác dưới mắt (hình chữ Y ngược) · nhân trung · giữa cằm
-    // TỐI : 2 bên sống mũi · hõm dưới gò má · thái dương + chân tóc 2 bên trán · viền hàm · dưới chóp mũi 2 bên cánh mũi (nhẹ)
     const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     const blob = (x, pt, r, a = 0.9) => { if (a <= 0.01) return; const g = x.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.55, `rgba(255,255,255,${a * 0.45})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r); };
     const spray = (x, a, b, r, al, n = 7) => { for (let k = 0; k <= n; k++) { const t = k / n; blob(x, L(a, b, t), r * (1 - 0.35 * Math.abs(t - 0.5) * 2), al); } }; // dải phấn: dày giữa, mỏng 2 đầu
     const path2 = (x, ids, r, al) => { for (let k = 0; k < ids.length - 1; k++) spray(x, P[ids[k]], P[ids[k + 1]], r, al, 4); }; // dải theo chuỗi điểm mốc
-    const poly = (x, pts, al) => { x.fillStyle = `rgba(255,255,255,${al})`; x.beginPath(); pts.forEach((q, k) => (k ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.closePath(); x.fill(); };
-    const off = (q, dx, dy) => [q[0] + dx, q[1] + dy];
     // mặt quay nghiêng: bên khuất giảm dần (mũi gần mép mặt bên đó)
     const dR = dist(P[1], P[234]), dL = dist(P[1], P[454]), sm = (t) => Math.min(1, Math.max(0, (t - 0.32) / 0.12)), vR = sm(dR / (dR + dL)), vL = sm(dL / (dR + dL)), vM = Math.min(vR, vL) * 0.6 + 0.4;
-    // hướng "xuống" của khuôn mặt (từ giữa 2 mắt tới chóp mũi) để đặt các dải đúng góc khi mặt nghiêng/cúi
-    const up = [P[168][0] - P[4][0], P[168][1] - P[4][1]], ul = Math.hypot(...up) || 1, ux = up[0] / ul, uy = up[1] / ul; // hướng lên
-    // PHÂN TÍCH (như thợ trang điểm nhìn mặt trước khi đánh khối):
-    // · dáng mặt: rộng/tròn → nhấn hõm má + viền hàm; dài → tối nhẹ chân tóc giữa trán + đáy cằm · mũi to → nhấn 2 bên sống mũi
-    // · hướng sáng: má nào sáng hơn → bên đó bắt sáng rõ hơn, bên tối tạo khối sâu hơn (thuận ánh sáng thật của ảnh, không "vẽ đè")
-    const ratio = Fw / (dist(P[10], P[152]) || 1), cl = (t) => Math.min(1, Math.max(0, t));
-    const wide = cl((ratio - 0.8) / 0.15), long = cl((0.72 - ratio) / 0.1), bigNose = cl((dist(P[129], P[358]) / Fw - 0.22) / 0.08);
-    let dir = 0;
-    if (sctx) { const lum = (q) => { const x0 = Math.round(q[0] / sc) - 6, y0 = Math.round(q[1] / sc) - 6; try { const d = sctx.getImageData(Math.max(0, x0), Math.max(0, y0), 13, 13).data; let t = 0; for (let k = 0; k < d.length; k += 4) t += 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]; return t / (d.length / 4); } catch { return 0; } };
-      const a = lum(P[205]), b = lum(P[425]); dir = Math.max(-1, Math.min(1, ((a - b) / (a + b + 1)) * 4)); }
-    const hR = 1 + 0.3 * dir, hL = 1 - 0.3 * dir, cR = 1 - 0.3 * dir, cL = 1 + 0.3 * dir; // dir > 0: má phải (trái ảnh) sáng hơn
-    // == MŨI (quan trọng nhất) — mặt nạ nét (hn/ns) làm mềm ít để mũi sắc, cao ==
-    path2(hn, [9, 168, 6, 197, 195, 5], Fw * 0.024, 0.9 * vM);                          // sáng: sống mũi, dải hẹp thẳng từ giữa đầu mày xuống
-    blob(hn, L(P[4], P[1], 0.3), Fw * 0.04, 0.95 * vM);                                   // sáng: đỉnh chóp mũi
-    for (const [ids, v] of [[[193, 122, 196, 3, 51, 45], vR], [[417, 351, 419, 248, 281, 275], vL]]) // tối: 2 bên sống mũi, bám thành mũi từ đầu mày xuống cánh mũi
-      if (v > 0.05) path2(ns, ids, Fw * 0.026, Math.min(0.9, 0.6 * v * (1 + 0.35 * bigNose)));
-    for (const [w, v] of [[P[64], vR], [P[294], vL]]) if (v > 0.05) blob(ns, L(w, P[2], 0.25), Fw * 0.03, 0.35 * v); // tối nhẹ: hai bên dưới chóp, sát cánh mũi
-    // == SÁNG khác ==
-    blob(hl, P[151], Fw * 0.15, 0.7); blob(hl, L(P[151], P[9], 0.5), Fw * 0.1, 0.6);   // giữa trán (dải ngang mềm) nối xuống đầu sống mũi
-    for (const [lo, li, lc, cheek, v] of [[P[33], P[133], P[145], P[205], vR], [P[263], P[362], P[374], P[425], vL]]) { // tam giác sáng dưới mắt (chữ Y ngược)
-      if (v < 0.05) continue;
-      const dn = Fw * 0.035; const a = off(L(lc, li, 0.55), -ux * dn, -uy * dn), b = off(L(lc, lo, 0.6), -ux * dn, -uy * dn), c3 = L(lc, cheek, 0.75);
-      poly(hl, [a, b, c3], Math.min(0.95, 0.75 * v * (lo === P[33] ? hR : hL)));
-      blob(hl, L(c3, lo, 0.45), Fw * 0.06, 0.45 * v * (lo === P[33] ? hR : hL)); // đỉnh gò má (nối tam giác ra phía đuôi mắt)
+    // hướng "lên" của khuôn mặt (từ chóp mũi lên giữa 2 mắt)
+    const up = [P[168][0] - P[4][0], P[168][1] - P[4][1]], ul = Math.hypot(...up) || 1, ux = up[0] / ul, uy = up[1] / ul;
+    const cl = (t) => Math.min(1, Math.max(0, t));
+    const bigNose = cl((dist(P[129], P[358]) / Fw - 0.22) / 0.08);
+
+    // 1) NỔI KHỐI 3D THEO ÁNH SÁNG & PHẤN KHỐI THẬT (Portrait Volumes Pro)
+    if (src) {
+      drawPortraitVolumes(src, f, cw, ch, sc, hl, ct);
+    } else {
+      blob(hl, P[151], Fw * 0.15, 0.65);
+      blob(hl, L(P[152], P[17], 0.45), Fw * 0.07, 0.65);
+      for (const [ear, mouth, v] of [[L(P[234], P[93], 0.5), P[61], vR], [L(P[454], P[323], 0.5), P[291], vL]])
+        if (v > 0.05) spray(ct, ear, L(ear, mouth, 0.45), Fw * 0.06, 0.45 * v, 7);
     }
-    blob(hn, L(P[164], P[0], 0.5), Fw * 0.03, 0.65 * vM);                                  // nhân trung (trên môi trên)
-    blob(hl, L(P[152], P[17], 0.45), Fw * 0.07, 0.75);                                       // giữa cằm
-    // == TỐI khác ==
-    for (const [ear, mouth, v] of [[L(P[234], P[93], 0.5), P[61], vR], [L(P[454], P[323], 0.5), P[291], vL]]) // hõm dưới gò má: từ trước tai chéo xuống, dừng giữa má
-      if (v > 0.05) spray(ct, ear, L(ear, mouth, 0.42 + 0.1 * wide), Fw * 0.06, Math.min(0.8, 0.45 * v * (1 + 0.45 * wide) * (ear[0] < P[1][0] ? cR : cL)), 8);
-    for (const [ids, v] of [[[21, 54, 103, 67], vR], [[251, 284, 332, 297], vL]]) if (v > 0.05) path2(ct, ids, Fw * 0.05, 0.32 * v * (1 + 0.3 * wide)); // thái dương + chân tóc 2 bên trán
-    for (const [ids, v] of [[[132, 58, 172, 136, 150, 149], vR], [[361, 288, 397, 365, 379, 378], vL]]) if (v > 0.05) path2(ct, ids, Fw * 0.045, Math.min(0.7, 0.3 * v * (1 + 0.7 * wide))); // viền hàm (mặt tròn/rộng nhấn rõ hơn)
-    if (long > 0.05) { blob(ct, L(P[10], P[151], 0.12), Fw * 0.14, 0.35 * long); blob(ct, P[152], Fw * 0.1, 0.3 * long); } // mặt dài: tối nhẹ chân tóc giữa trán + đáy cằm
+
+    // 2) KHỐI SỐNG MŨI 3D CHUẨN MAKEUP CHUYÊN NGHIỆP (MUA Nose Contouring):
+    //    - Khối sáng (hn): dải sáng mảnh gọn CHÍNH GIỮA sống mũi (168→6→197→195) + chấm ngọc trai chóp mũi (!)
+    //    - Khối tối (ns): HAI đường song song ôm đều CẢ 2 thành mũi từ hốc đầu mày xuống cánh mũi + chữ V/U nâng chóp mũi
+    //    - Dùng khoảng cách khóe mắt trong tới sống mũi (eR/eL) để mặt nghiêng 3/4 vẫn giữ ĐỦ cả 2 thành sống mũi!
+    const eR = dist(P[6], P[133]), eL = dist(P[6], P[362]), eSum = Math.max(1, eR + eL);
+    const nVisR = cl((eR / eSum - 0.14) / 0.18), nVisL = cl((eL / eSum - 0.14) / 0.18);
+    const nVisM = Math.max(0.55, Math.min(nVisR, nVisL) * 0.5 + 0.5);
+    // Trục ngang của mũi (từ mắt trái sang mắt phải = theo góc nghiêng mặt)
+    const rx0 = P[133][0] - P[362][0], ry0 = P[133][1] - P[362][1], rl0 = Math.hypot(rx0, ry0) || 1;
+    const rx = rx0 / rl0, ry = ry0 / rl0;
+    const ridgePts = [168, 6, 197, 195].map((id) => P[id]);
+    const tipPt = L(P[4], P[5], 0.16);
+    const strokeSmooth = (ctx, pts, width, alpha) => {
+      if (alpha <= 0.01 || pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+      ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length - 1; k++) {
+        const mx = (pts[k][0] + pts[k + 1][0]) * 0.5, my = (pts[k][1] + pts[k + 1][1]) * 0.5;
+        ctx.quadraticCurveTo(pts[k][0], pts[k][1], mx, my);
+      }
+      ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // (a) Khối SÁNG chính giữa sống mũi (mảnh gọn, thẳng trục sống mũi) + chấm sáng đầu mũi (!)
+    const bridgeW = Math.max(2, Fw * 0.025);
+    strokeSmooth(hn, ridgePts, bridgeW, 0.94 * nVisM);
+    strokeSmooth(hn, ridgePts, bridgeW * 0.55, 0.72 * nVisM); // lõi sáng tập trung đỉnh sống mũi
+    blob(hn, tipPt, Math.max(3, Fw * 0.030), 0.96 * nVisM);
+
+    // (b) HAI đường khối TỐI song song ôm sát 2 bên thành sống mũi (từ hốc đầu chân mày → dọc thành mũi → ôm chữ U gọn chóp mũi)
+    const wallSpan = Math.min(Fw * 0.072, eSum * 0.25);
+    const buildWall = (browInner, eyeInner, wallIds, sideSign, vis) => {
+      if (vis <= 0.05) return;
+      const persp = sideSign > 0 ? Math.max(0.58, Math.min(1.12, (eR / eSum) * 2.0)) : Math.max(0.58, Math.min(1.12, (eL / eSum) * 2.0));
+      const off = wallSpan * persp;
+      // Điểm hốc đầu mày nối mượt chữ C vào gốc mũi (kỹ thuật MUA tạo hốc mắt sâu & sống mũi cao tự nhiên)
+      const pSocket = L(P[browInner], P[wallIds[0]], 0.42);
+      const pTop = L(P[wallIds[0]], [P[168][0] + rx * sideSign * off * 1.05, P[168][1] + ry * sideSign * off * 1.05], 0.55);
+      const pMid1 = L(P[wallIds[1]], [P[6][0] + rx * sideSign * off * 0.92, P[6][1] + ry * sideSign * off * 0.92], 0.62);
+      const pMid2 = L(P[wallIds[2]], [P[197][0] + rx * sideSign * off * 0.90, P[197][1] + ry * sideSign * off * 0.90], 0.65);
+      const pLow = L(P[wallIds[3]], [P[195][0] + rx * sideSign * off * 0.94, P[195][1] + ry * sideSign * off * 0.94], 0.60);
+      const pTipSide = L(P[wallIds[4]], [P[5][0] + rx * sideSign * off * 1.08, P[5][1] + ry * sideSign * off * 1.08], 0.52);
+      const wallW = Math.max(2.6, Fw * 0.032 * (0.76 + 0.24 * persp));
+      const wallA = Math.min(0.92, (0.72 + 0.16 * bigNose) * vis);
+      // Đoạn nối hốc đầu chân mày (tán rất mềm để hòa vào hốc mắt tự nhiên, không tạo vệt đậm sắc)
+      strokeSmooth(ns, [pSocket, pTop, pMid1], wallW * 1.15, wallA * 0.36);
+      // Thân thành sống mũi thẳng song song (tán phấn mềm 2 lớp: viền rộng êm + lõi mảnh rõ trục)
+      strokeSmooth(ns, [pTop, pMid1, pMid2, pLow, pTipSide], wallW * 1.32, wallA * 0.44);
+      strokeSmooth(ns, [pTop, pMid1, pMid2, pLow, pTipSide], wallW * 0.78, wallA * 0.68);
+      // Khối chữ U nhẹ ôm sát bờ dưới chóp mũi & cánh mũi (thu gọn đầu mũi, tuyệt đối không lem xuống nhân trung!)
+      const wingPt = L(P[wallIds[5]], P[2], 0.22);
+      strokeSmooth(ns, [pTipSide, wingPt], wallW * 0.92, wallA * 0.42);
+    };
+    buildWall(55, 133, [193, 122, 196, 3, 45, 64], 1, nVisR);
+    buildWall(285, 362, [417, 351, 419, 248, 275, 294], -1, nVisL);
+    // Nếp nhấn thật khẽ ngay trên đầu chóp mũi (supratip break) giúp chóp mũi bay cao kiểu Hàn
+    blob(ns, L(P[195], P[5], 0.62), Math.max(2, Fw * 0.017), 0.34 * nVisM);
+    // Bóng chữ V tinh tế ngay dưới đáy chóp mũi (giữ gọn sát chóp, tách khỏi nhân trung)
+    blob(ns, L(P[4], P[2], 0.62), Math.max(2.2, Fw * 0.022), 0.42 * nVisM);
+    // Cắt sạch tròng mắt khỏi mặt nạ khối mũi
+    ns.fillStyle = '#000';
+    for (const loop of [EYE_R, EYE_L]) { ns.beginPath(); path(ns, P, loop); ns.fill(); }
     for (const [eye, iris] of [[EYE_R, 468], [EYE_L, 473]]) {
       sclera.fillStyle = '#fff'; sclera.beginPath(); path(sclera, P, eye); sclera.fill();
       const r = (dist(P[iris], P[iris + 1]) + dist(P[iris], P[iris + 2]) + dist(P[iris], P[iris + 3]) + dist(P[iris], P[iris + 4])) / 4;
-      sclera.fillStyle = '#000'; sclera.beginPath(); sclera.arc(P[iris][0], P[iris][1], r * 1.2, 0, 7); sclera.fill(); // bỏ tròng đen
+      sclera.fillStyle = '#000'; sclera.beginPath(); sclera.arc(P[iris][0], P[iris][1], r * 1.15, 0, 7); sclera.fill(); // bỏ tròng đen
     }
-    brow.fillStyle = '#fff'; [BROW_R, BROW_L].forEach((b) => { brow.beginPath(); path(brow, P, b); brow.fill(); });
-    for (const c of [205, 425]) { // má hồng: quầng tròn mờ trên gò má
-      const g = blush.createRadialGradient(P[c][0], P[c][1], 0, P[c][0], P[c][1], Fw * 0.17);
-      g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      blush.fillStyle = g; blush.fillRect(P[c][0] - Fw * 0.2, P[c][1] - Fw * 0.2, Fw * 0.4, Fw * 0.4);
+    // Chân mày Pro: tách sợi lông mày thật bằng Guided Filter theo độ sáng ảnh (thay vì tô khối đa giác cứng)
+    if (src) drawBrows(src, f, cw, ch, sc, brow);
+    else { brow.fillStyle = '#fff'; [BROW_R, BROW_L].forEach((b) => { brow.beginPath(); path(brow, P, b); brow.fill(); }); }
+
+    // Má hồng Pro: tán chéo mềm theo đỉnh gò má hướng về thái dương (draping blush tự nhiên, không tụ cục gần cánh mũi)
+    for (const [apple, outer, v] of [[L(P[118], P[50], 0.45), L(P[123], P[117], 0.5), vR], [L(P[347], P[280], 0.45), L(P[352], P[346], 0.5), vL]]) {
+      if (v < 0.05) continue;
+      spray(blush, apple, outer, Fw * 0.135, 0.52 * v, 6);
     }
-    for (const [lid, bw, inner, outer, eye] of [[159, 105, 133, 33, EYE_R], [386, 334, 362, 263, EYE_L]]) { // phấn mắt: elip giữa mí và chân mày, trừ phần mắt mở
-      const a = P[lid], b = P[bw], ctr = [a[0] + (b[0] - a[0]) * 0.5, a[1] + (b[1] - a[1]) * 0.5];
-      const rot = Math.atan2(P[outer][1] - P[inner][1], P[outer][0] - P[inner][0]);
-      shadow.fillStyle = '#fff'; shadow.beginPath(); shadow.ellipse(ctr[0], ctr[1], dist(P[inner], P[outer]) * 0.62, Math.max(2, dist(a, b)) * 0.55, rot, 0, 7); shadow.fill();
-      shadow.fillStyle = '#000'; shadow.beginPath(); path(shadow, P, eye); shadow.fill();
+
+    // Phấn mắt Pro: ôm cong theo nếp mí trên + loang nhẹ đuôi mắt (cat-eye mềm) + viền dưới đuôi mắt tinh tế, trừ sạch tròng mắt & lông mày
+    for (const [uIds, lIds, lid, bw, inner, outer, eye, br] of [
+      [UPPER_LID_R, LOWER_LID_R, 159, 105, 133, 33, EYE_R, BROW_R],
+      [UPPER_LID_L, LOWER_LID_L, 386, 334, 362, 263, EYE_L, BROW_L],
+    ]) {
+      const eyeW = Math.max(4, dist(P[inner], P[outer]));
+      const lidGap = Math.max(3, dist(P[lid], P[bw]));
+      // Dải phấn mí trên bám cong theo bờ mí, dày dần về đuôi mắt ngoài
+      for (let k = 0; k < uIds.length; k++) {
+        const t = k / (uIds.length - 1); // 0 = đuôi ngoài (R) hoặc đầu trong (L)
+        const outW = uIds === UPPER_LID_R ? (1 - t) : t; // 1 = đuôi mắt ngoài, 0 = khóe trong
+        const lift = lidGap * (0.14 + 0.16 * outW);
+        const rad = Math.min(lidGap * 0.42, eyeW * (0.14 + 0.12 * outW));
+        const q = P[uIds[k]];
+        blob(shadow, [q[0] + ux * lift, q[1] + uy * lift], rad, 0.42 + 0.34 * outW);
+      }
+      // Nhấn nhẹ đuôi mí dưới (tạo chiều sâu mắt Hàn)
+      for (let k = 0; k < Math.min(3, lIds.length); k++) {
+        const w = 1 - k * 0.3;
+        const q = P[lIds[k]];
+        blob(shadow, [q[0] - ux * lidGap * 0.08, q[1] - uy * lidGap * 0.08], eyeW * 0.11, 0.24 * w);
+      }
+      shadow.fillStyle = '#000';
+      shadow.beginPath(); path(shadow, P, eye); shadow.fill();
+      shadow.beginPath(); path(shadow, P, br); shadow.fill();
     }
   }
-  soften(hlC, 12); soften(ctC, 14); soften(nsC, 5); soften(hnC, 4); // khối sáng tối: rất mềm, không có mép
-  soften(teethC, 2); soften(scleraC, 2); soften(browC, 2); soften(blushC, 4); soften(shadowC, 6); soften(protC, 3); soften(faceC, 10); // môi KHÔNG làm mềm thêm: giữ mép gọn
+  if (!src) { soften(hlC, 12); soften(ctC, 14); } else { soften(hlC, 4); soften(ctC, 4); }
+  soften(nsC, 5); soften(hnC, 4);
+  soften(teethC, 2); soften(scleraC, 2); if (!src) soften(browC, 2); soften(blushC, 6); soften(shadowC, 5); soften(protC, 3); soften(faceC, 10);
+  // Cắt sạch lại vùng tròng mắt & lông mày trên lớp phấn mắt SAU khi làm mềm để phấn không bao giờ phủ mờ mắt/mi
+  for (const f of faces) {
+    const P = f.map(([x, y]) => [x * cw * sc, y * ch * sc]);
+    shadow.fillStyle = '#000';
+    for (const loop of [EYE_R, EYE_L, BROW_R, BROW_L]) { shadow.beginPath(); path(shadow, P, loop); shadow.fill(); }
+  }
+  soften(shadowC, 2);
   const data = (x) => x.getImageData(0, 0, w, h).data;
   const dl = data(lip);
   const dt = data(teeth), ds = data(sclera), db = data(brow), dbl = data(blush), dsh = data(shadow), dp = data(prot), df = data(faceM);
   const dhl = data(hl), dct = data(ct), dns = data(ns), dhn = data(hn);
-  const A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), C = new Uint8Array(w * h * 4);
+  const A = new Uint8Array(w * h * 4), B = new Uint8Array(w * h * 4), C = new Uint8Array(w * h * 4), N = new Uint8Array(w * h * 4);
   const skinA = src ? skinMap(faces, src, w, h, sc, df, dp, cw, ch) : null; // bản đồ da (null → dùng bầu mặt như cũ)
   for (let i = 0, n = w * h; i < n; i++) {
     const k = i * 4;
     A[k] = dl[k]; A[k + 1] = dt[k]; A[k + 2] = ds[k]; A[k + 3] = db[k];
     B[k] = dbl[k]; B[k + 1] = dsh[k]; B[k + 2] = dp[k]; B[k + 3] = skinA ? skinA[i] : df[k]; // B.b = bảo vệ, B.a = xác suất da (bản đồ da; không có thì = trong khuôn mặt)
-    const inF = df[k] / 255, pr = 1 - dp[k] / 255; C[k] = Math.max(dhl[k] * inF * pr, dhn[k] * inF); C[k + 1] = Math.max(dct[k] * Math.min(1, inF * 1.6) * pr, dns[k] * Math.min(1, inF * 1.6)); // khối sáng tối chỉ trong mặt, tránh mắt/môi/chân mày
+    const inF = df[k] / 255, pr = 1 - dp[k] / 255;
+    const skP = skinA ? Math.min(1, (skinA[i] / 255) * 1.15) : 1;
+    C[k] = Math.round(dhl[k] * inF * pr * skP);
+    C[k + 1] = Math.round(dct[k] * Math.min(1, inF * 1.45) * pr * skP);
+    // Tách sạch tuyệt đối khối Sáng giữa sống mũi (N.r) & 2 đường khối Tối 2 bên thành mũi (N.g) để không bao giờ triệt tiêu nhau!
+    const rawNH = dhn[k] * inF * pr * skP;
+    const rawNS = dns[k] * inF * pr * skP;
+    N[k] = Math.round(Math.max(0, rawNH - rawNS * 0.85));
+    N[k + 1] = Math.round(Math.max(0, rawNS - rawNH * 0.90));
   }
-  return { A, B, C, w, h, skinMap: !!skinA, lipL: lipW > 0 ? lipY / lipW : 0.45 }; // lipL = độ sáng trung bình của môi (để tô son giữ nguyên vân, sáng tối)
+  return { A, B, C, N, w, h, skinMap: !!skinA, lipL: lipW > 0 ? lipY / lipW : 0.45 }; // C = Portrait Volumes theo sáng thật · N = Khối sống mũi 3D riêng
 }
 
 // Màu da mẫu (Cb, Cr, thang 0..1) lấy trung vị trên má và trán của các khuôn mặt — để mặt nạ da tự thích ứng với màu da của người trong ảnh.

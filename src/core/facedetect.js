@@ -12,8 +12,9 @@ import wasmLoader from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinary from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 import modelUrl from '../assets/face_landmarker.task?url';
 import detUrl from '../assets/face_detector.tflite?url';
+import poseUrl from '../assets/pose_landmarker_full.task?url';
 
-let det = null, lmk = null;
+let det = null, lmk = null, poseLmk = null;
 let chain = Promise.resolve(); // MediaPipe chỉ chạy được MỘT ảnh một lúc → xếp hàng
 const queued = (fn) => { const p = chain.then(fn); chain = p.catch(() => {}); return p; };
 
@@ -24,6 +25,21 @@ async function models() {
     det = await FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: detUrl, delegate: 'CPU' }, runningMode: 'IMAGE', minDetectionConfidence: 0.55, minSuppressionThreshold: 0.3 });
     lmk = await FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 3, minFaceDetectionConfidence: 0.3, minFacePresenceConfidence: 0.4 });
   }
+}
+
+async function poseModel() {
+  if (!poseLmk) {
+    const { PoseLandmarker } = await import('@mediapipe/tasks-vision');
+    const files = { wasmLoaderPath: wasmLoader, wasmBinaryPath: wasmBinary };
+    poseLmk = await PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: poseUrl, delegate: 'CPU' },
+      runningMode: 'IMAGE',
+      numPoses: 6,
+      minPoseDetectionConfidence: 0.24,
+      minPosePresenceConfidence: 0.24,
+    });
+  }
+  return poseLmk;
 }
 
 // vẽ vùng (sx, sy, sw, sh) của `src`, xoay `deg` độ, cạnh dài = `out` px. Trả canvas + hàm đổi điểm (px trên canvas) về toạ độ px của `src`
@@ -186,6 +202,75 @@ async function findNear(canvas, cx, cy, side) {
   return [];
 }
 
+async function findPoses(canvas, knownFaces = []) {
+  const pl = await poseModel();
+  const natW = canvas.width, natH = canvas.height;
+  const scale = Math.min(1, 960 / Math.max(natW, natH));
+  const w = Math.max(64, Math.round(natW * scale)), h = Math.max(64, Math.round(natH * scale));
+  const detCv = document.createElement('canvas'); detCv.width = w; detCv.height = h;
+  const dCtx = detCv.getContext('2d'); dCtx.imageSmoothingQuality = 'high'; dCtx.drawImage(canvas, 0, 0, w, h);
+
+  const res = pl.detect(detCv);
+  const poses = (res?.landmarks || []).slice();
+
+  // Stage 2: Face-guided vertical column crop for group photos when full-frame Pose misses shoulder-to-shoulder people
+  if (Array.isArray(knownFaces) && knownFaces.length > poses.length) {
+    const hasNear = (fx, fy, tol = 0.085) => poses.some((p) => p && p[0] && Math.hypot(p[0].x - fx, p[0].y - fy) < tol);
+    for (const f of knownFaces) {
+      if (!f || f.length < 468) continue;
+      const fx = Array.isArray(f[1]) ? f[1][0] : f[1].x;
+      const fy = Array.isArray(f[1]) ? f[1][1] : f[1].y;
+      if (hasNear(fx, fy)) continue;
+      const x234 = Array.isArray(f[234]) ? f[234][0] : f[234].x, y234 = Array.isArray(f[234]) ? f[234][1] : f[234].y;
+      const x454 = Array.isArray(f[454]) ? f[454][0] : f[454].x, y454 = Array.isArray(f[454]) ? f[454][1] : f[454].y;
+      const x10 = Array.isArray(f[10]) ? f[10][0] : f[10].x, y10 = Array.isArray(f[10]) ? f[10][1] : f[10].y;
+      const x152 = Array.isArray(f[152]) ? f[152][0] : f[152].x, y152 = Array.isArray(f[152]) ? f[152][1] : f[152].y;
+      const faceW = Math.max(0.03, Math.hypot(x454 - x234, y454 - y234));
+      const faceH = Math.max(0.04, Math.hypot(x152 - x10, y152 - y10));
+      const colW = Math.round(Math.max(0.22, Math.min(0.56, faceW * 4.4)) * natW);
+      const sx = Math.max(0, Math.min(natW - colW, Math.round(fx * natW - colW * 0.5)));
+      const sy = Math.max(0, Math.round((fy - faceH * 1.45) * natH));
+      const sw = Math.min(colW, natW - sx), sh = Math.max(64, natH - sy);
+      const cs = Math.min(1, 640 / Math.max(sw, sh));
+      const cw = Math.max(64, Math.round(sw * cs)), ch = Math.max(64, Math.round(sh * cs));
+      const colCv = document.createElement('canvas'); colCv.width = cw; colCv.height = ch;
+      colCv.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, cw, ch);
+      const colPoses = pl.detect(colCv)?.landmarks || [];
+      let best = null, bestD = 0.11;
+      for (const cp of colPoses) {
+        const mapped = cp.map((p) => ({ x: (sx + p.x * sw) / natW, y: (sy + p.y * sh) / natH, z: p.z * (sw / natW), visibility: p.visibility }));
+        if (mapped[0]) {
+          const d = Math.hypot(mapped[0].x - fx, mapped[0].y - fy);
+          if (d < bestD) { bestD = d; best = mapped; }
+        }
+      }
+      if (best && !hasNear(best[0].x, best[0].y, 0.06)) poses.push(best);
+    }
+  }
+
+  // Deduplicate overlapping poses (e.g. MediaPipe returning 2 skeletons on one person)
+  const unique = [];
+  for (const p of poses) {
+    if (!p || p.length < 13) continue;
+    const hx = p[0]?.x ?? 0.5 * (p[11].x + p[12].x);
+    const hy = p[0]?.y ?? 0.5 * (p[11].y + p[12].y);
+    const sx = 0.5 * (p[11].x + p[12].x), sy = 0.5 * (p[11].y + p[12].y);
+    const dup = unique.some((u) => {
+      const uhx = u[0]?.x ?? 0.5 * (u[11].x + u[12].x), uhy = u[0]?.y ?? 0.5 * (u[11].y + u[12].y);
+      const usx = 0.5 * (u[11].x + u[12].x), usy = 0.5 * (u[11].y + u[12].y);
+      return Math.hypot(hx - uhx, hy - uhy) < 0.065 || Math.hypot(sx - usx, sy - usy) < 0.06;
+    });
+    if (!dup) unique.push(p);
+  }
+  unique.sort((a, b) => {
+    const ax = a[0]?.x ?? 0.5 * ((a[11]?.x ?? 0.5) + (a[12]?.x ?? 0.5));
+    const bx = b[0]?.x ?? 0.5 * ((b[11]?.x ?? 0.5) + (b[12]?.x ?? 0.5));
+    return ax - bx;
+  });
+  return unique;
+}
+
 export const detectFaces = (canvas) => queued(() => findFaces(canvas));
+export const detectPoses = (canvas, knownFaces = []) => queued(() => findPoses(canvas, knownFaces));
 export const detectInBox = (canvas, x0, y0, x1, y1) => queued(() => findNear(canvas, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, (y1 - y0) * canvas.height / canvas.width) * canvas.width / Math.min(canvas.width, canvas.height) * 1.3));
 export const detectAround = (canvas, nx, ny) => queued(() => findNear(canvas, nx, ny, 0.25));
