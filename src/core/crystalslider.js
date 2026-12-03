@@ -59,37 +59,6 @@ function boom(g, x, p, seed) { // thả tay: vòng phép + chùm sao
   for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU + hash(i + seed), d = 8 + e * (18 + 18 * hash(i * 3 + seed)); star(g, x + Math.cos(an) * d * 1.25, CY + Math.sin(an) * d * 0.72 + p * p * 6, (3 + 2.5 * hash(i)) * a, a); }
 }
 
-// Hít mốc khi kéo bằng chuột / ngón tay: mỗi phía mốc gốc chia 100 nấc, mốc chia hết cho 5 được "vùng bắt" rộng hơn
-// (25 rộng nhất) nhưng số lẻ vẫn còn chỗ. Chỉ áp cho thanh có số nấc mỗi phía chia được cho 20 và không quá 200.
-function stickyTable(min, max, step, origin) {
-  const n = Math.round((max - min) / step), sideA = Math.round((origin - min) / step), sideB = Math.round((max - origin) / step);
-  if (![sideA, sideB].every((s) => s === 0 || (s % 20 === 0 && s <= 200))) return null;
-  const acc = []; let sum = 0;
-  for (let i = 0; i <= n; i++) {
-    const rel = i - sideA, side = rel < 0 ? sideA : sideB, a = Math.abs(rel);
-    sum += !side ? 1 : a % (side / 4) === 0 ? 4 : a % (side / 20) === 0 ? 2.4 : 1;
-    acc.push(sum);
-  }
-  return (u) => { const t = Math.max(0, Math.min(1, u)) * acc[n]; let i = 0; while (i < n && acc[i] < t) i++; return +(min + i * step).toFixed(4); };
-}
-
-function snap(r) {
-  const inp = r.inp; let px = null, down = false;
-  const apply = () => {
-    if (!down || px == null) return;
-    const min = +inp.min, max = +inp.max, step = +inp.step || 1, o = r.zero(), key = [min, max, step, o].join();
-    if (r.key !== key) { r.key = key; r.table = stickyTable(min, max, step, o); }
-    if (!r.table) return;
-    const b = inp.getBoundingClientRect(); if (b.width < 20) return;
-    const v = r.table((px - b.left - 9) / (b.width - 18));
-    if (+inp.value !== v) inp.value = v;
-  };
-  inp.addEventListener('pointerdown', (e) => { down = true; px = e.clientX; });
-  inp.addEventListener('pointermove', (e) => { if (down) px = e.clientX; });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) inp.addEventListener(ev, () => { down = false; });
-  inp.addEventListener('input', apply, true); // bắt trước, để mọi nơi đọc giá trị đã hít
-}
-
 function draw(r, st, t, dt, drag) {
   const { g, w } = st, inp = r.inp, min = +inp.min, max = +inp.max, val = +inp.value, origin = r.zero(), full = w + PAD * 2;
   g.clearRect(0, 0, full, H);
@@ -136,7 +105,6 @@ function draw(r, st, t, dt, drag) {
 // rows: [{ row, canvas, inp, zero(), isShown(), width() }]
 export function crystalSliders(rows, still) {
   const states = new Map(); let raf = 0, last = 0, timer = 0, seed = 0;
-  rows.forEach(snap);
   const frame = (now) => {
     raf = 0;
     if (document.hidden) return wait();
