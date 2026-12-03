@@ -488,12 +488,27 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-row input[type="range"]::-moz-range-track { background: linear-gradient(90deg, rgba(244,235,220,.16) var(--lo), transparent var(--lo), transparent var(--hi), rgba(244,235,220,.16) var(--hi)); }
 .ce-row.is-lit input[type="range"]::-webkit-slider-runnable-track, .ce-row.is-drag input[type="range"]::-webkit-slider-runnable-track { box-shadow: none; }
 .ce-row.is-lit input[type="range"]::-moz-range-track, .ce-row.is-drag input[type="range"]::-moz-range-track { box-shadow: none; }
-.ce-energy { grid-column: 1 / -1; grid-row: 2; align-self: center; z-index: 0; height: 4px; width: 100%; border-radius: 4px; pointer-events: none;
-  clip-path: inset(0 calc(100% - var(--hi, 0%)) 0 var(--lo, 0%) round 4px);
-  background: linear-gradient(90deg, #b8661a, #e49c23 45%, #ffcf6e); }
-.ce-row.is-neg .ce-energy { background: linear-gradient(270deg, #b8661a, #e49c23 45%, #ffcf6e); }
-.ce-row.is-drag .ce-energy { height: 6px; background: linear-gradient(90deg, #d47e1c, #ffb43a 40%, #ffe3a0); }
-.ce-row.is-drag.is-neg .ce-energy { background: linear-gradient(270deg, #d47e1c, #ffb43a 40%, #ffe3a0); }
+/* dòng năng lượng phép thuật: chạy từ gốc thanh DỒN VÀO núm vàng (xung sáng trắng + hạt lấp lánh + đầu thanh nóng hồng-tím), kéo thì chảy nhanh và bùng sáng
+   (dùng margin/width thay clip-path để quầng sáng không bị cắt) */
+.ce-energy { grid-column: 1 / -1; grid-row: 2; align-self: center; z-index: 0; height: 4px; margin-left: var(--lo, 0%); width: calc(var(--hi, 0%) - var(--lo, 0%)); border-radius: 4px; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0, rgba(255,250,232,.95) 50%, transparent 100%) 0 0 / 46px 100% repeat-x,
+    radial-gradient(circle, #fff 0 .8px, transparent 1.6px) 0 50% / 13px 100% repeat-x,
+    linear-gradient(90deg, rgba(184,102,26,.45), #e49c23 35%, #ffcf6e 72%, #ffd3ec 92%, #fff6fb 100%);
+  box-shadow: 0 0 6px rgba(255,190,90,.6), 0 0 14px rgba(238,122,160,.3);
+  animation: ce-flow 1.4s linear infinite, ce-glow 2.4s ease-in-out infinite; transition: height .2s; }
+.ce-row.is-neg .ce-energy { background:
+    linear-gradient(90deg, transparent 0, rgba(255,250,232,.95) 50%, transparent 100%) 0 0 / 46px 100% repeat-x,
+    radial-gradient(circle, #fff 0 .8px, transparent 1.6px) 0 50% / 13px 100% repeat-x,
+    linear-gradient(270deg, rgba(184,102,26,.45), #e49c23 35%, #ffcf6e 72%, #ffd3ec 92%, #fff6fb 100%);
+  animation-name: ce-flow-neg, ce-glow; }
+.ce-row.is-drag .ce-energy { height: 6px; animation: ce-flow .45s linear infinite, ce-surge .9s ease-in-out infinite; }
+.ce-row.is-drag.is-neg .ce-energy { animation-name: ce-flow-neg, ce-surge; }
+@keyframes ce-flow { to { background-position: 46px 0, 26px 50%, 0 0; } }
+@keyframes ce-flow-neg { to { background-position: -46px 0, -26px 50%, 0 0; } }
+@keyframes ce-glow { 0%, 100% { box-shadow: 0 0 6px rgba(255,190,90,.55), 0 0 14px rgba(238,122,160,.25); } 50% { box-shadow: 0 0 9px 1px rgba(255,214,140,.8), 0 0 20px 2px rgba(190,120,255,.35); } }
+@keyframes ce-surge { 0%, 100% { box-shadow: 0 0 8px 1px rgba(255,200,100,.8), 0 0 20px rgba(238,122,160,.5); } 50% { box-shadow: 0 0 14px 3px rgba(255,226,150,.95), 0 0 34px 6px rgba(190,120,255,.55); } }
+@media (prefers-reduced-motion: reduce) { .ce-energy, .ce-row.is-drag .ce-energy { animation: none; } }
 
 /* =====================================================================================================
    30.11 (2) — KHUNG CHỈNH "PRO": các thanh nền sâu mượt mà (bỏ backdrop-filter & fixed gây nghẽn raster GPU)

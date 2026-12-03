@@ -70,7 +70,7 @@ void main(){
   gl_FragColor = vec4(sum / ws, 1.);
 }`;
 
-const FS_MAIN_SRC = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs; uniform float useSm, useD, useMk, dbg, dspFloat, showFreeze, lutW, lutH, curveLuma; uniform vec4 crE, crC, crH, crS, crW, crB; uniform vec3 lipColor, uRef;
+const FS_MAIN_SRC = `precision highp float; varying vec2 vuv, ouv; uniform vec4 crop; uniform sampler2D tex, sm, dsp, mA, mB, sm3, mC, lut; uniform vec2 px, gs; uniform float useSm, useD, useMk, dbg, dspFloat, showFreeze, lutW, lutH, curveLuma; uniform vec4 crE, crC, crH, crS, crW, crB, crT, crTn; uniform vec3 lipColor, uRef;
 // ---- BIÊN DỊCH THEO TÍNH NĂNG: bản chuyên biệt (SPEC) chỉ giữ khối đang bật ----
 #ifdef SPEC
 #ifdef F_WARP
@@ -257,6 +257,11 @@ vec3 crTone(vec3 c, vec4 q) {
   float yT = mix(crAt(Y, q.x).g, crAt(Y, q.y).g, q.z);
   vec3 pb = Y > 1e-4 ? fitL(c * (yT / Y)) : vec3(yT);
   return clamp(mix(pb, pa, q.w), 0., 1.);
+}
+// Nhiệt độ / Sắc thái như Camera Raw mở JPG: 3 đường cong RIÊNG cho R, G, B (đo 3.12; Nhiệt độ âm là ước lượng)
+vec3 crWB(vec3 c, vec4 q) {
+  c = clamp(c, 0., 1.);
+  return mix(vec3(crAt(c.r, q.x).r, crAt(c.g, q.x).g, crAt(c.b, q.x).b), vec3(crAt(c.r, q.y).r, crAt(c.g, q.y).g, crAt(c.b, q.y).b), q.z);
 }
 // Vùng tối THEO VÙNG: kênh B của hàng = đường cong trên lớp nền B (độ sáng vùng quanh điểm ảnh); 75% theo vùng + 25% toàn ảnh (đo 3.12: lệch +100 từ 5,3 xuống 4,0)
 vec3 crToneL(vec3 c, vec4 q, float B) {
@@ -584,8 +589,9 @@ void main(){
     }
   }
 
-  // ---- Nhiệt màu / Sắc: Bradford, giữ độ sáng ----
-  if (temp != 0. || tint != 0.) c = toSrgb(applyBradfordWB(toLin(c), temp * 1.25, tint * 1.25));
+  // ---- Nhiệt độ / Sắc thái = đường cong từng kênh đo từ Camera Raw (mở JPG) ----
+  if (temp != 0.) c = crWB(c, crT);
+  if (tint != 0.) c = crWB(c, crTn);
   // ---- Phơi sáng · Tương phản · Vùng sáng · Vùng tối · Màu trắng · Màu đen = ĐƯỜNG CONG ĐO TỪ CAMERA RAW (3.12) ----
   // đo trên 63 ảnh anh Hào xuất từ Lightroom (mỗi thanh −100/−50/+50/+100, Phơi sáng −2…+2): lệch trung bình 1–3/255 so với Camera Raw
   if (exposure != 0.) c = crTone(c, crE);
@@ -786,7 +792,7 @@ export function createEditor(canvas) {
   const canNose = mnUnit >= 0;
   const featDefs = (canBloom ? '#define HAS_BL\n' : '') + (canNose ? '#define HAS_MN\n' : '');
   const MAIN_NAMES = [
-    'tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'dspFloat', 'showFreeze', 'lutW', 'lutH', 'curveLuma', 'crE', 'crC', 'crH', 'crS', 'crW', 'crB',
+    'tex', 'sm', 'dsp', 'mA', 'mB', 'sm3', 'px', 'gs', 'useSm', 'useD', 'useMk', 'dbg', 'dspFloat', 'showFreeze', 'lutW', 'lutH', 'curveLuma', 'crE', 'crC', 'crH', 'crS', 'crW', 'crB', 'crT', 'crTn',
     'lipColor', 'uRef', 'useMix', 'useGrade', 'lipR', 'blushColor', 'browColor', 'crop', 'mC', 'mN', 'lut', 'useCurve', 'useLocal',
     'lipL', 'mkOn', 'mkView', 'mkViewB', 'ctView', 'handOn', 'dith', 'bl', 'cb', 'bloomA', 'bloomColor', ...MAIN_DKEYS,
   ];
@@ -859,7 +865,7 @@ export function createEditor(canvas) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   };
   // mức thanh → (hàng dưới, hàng trên, tỉ lệ, tỉ lệ từng kênh); thanh = 0 thì hàng 0 (shader bỏ qua)
-  const CR_U = [['crE', 'exposure'], ['crC', 'contrast'], ['crH', 'highlights'], ['crS', 'shadows'], ['crW', 'whites'], ['crB', 'blacks']];
+  const CR_U = [['crE', 'exposure'], ['crC', 'contrast'], ['crH', 'highlights'], ['crS', 'shadows'], ['crW', 'whites'], ['crB', 'blacks'], ['crT', 'temp'], ['crTn', 'tint']];
   const crQ = (k, v) => {
     const I = CR_CURVES.info[k]; if (!I || !v) return [0, 0, 0, 0];
     const lv = [...I.lv, 0].sort((a, b) => a - b), at = (L) => I.lv.indexOf(L);
