@@ -64,7 +64,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Miracle Glow · Chỉnh ảnh · Xuân Hào</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#120d09" /><!-- trang nền tối: theme-color = màu nền, để iPhone không tô dải lạ ở đáy -->
+  <meta name="theme-color" content="#0b0818" /><!-- trang nền tối: theme-color = màu nền, để iPhone không tô dải lạ ở đáy -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <script>/* màn tách khung logo (src/core/curtain.js): chọn trạng thái trước khi trang kịp vẽ */try{(function(d,s){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add(s.getItem('xh-wipe')==='1'?'xh-in':'xh-intro');setTimeout(function(){d.classList.remove('xh-in','xh-intro')},9000)})(document.documentElement,sessionStorage)}catch(e){}</script>
   <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation:none}html{scrollbar-gutter:stable;overflow-x:clip}body{overflow-x:clip;margin:0}</style>
@@ -75,7 +75,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
   <div class="cursor" aria-hidden="true"><div class="cursor__box"><i></i><i></i><i></i><i></i></div><div class="cursor__dot"></div></div>
   <div class="backdrop" aria-hidden="true"><svg class="backdrop__rings" viewBox="-500 -500 1000 1000"></svg></div>
   <!-- nền "phép thuật": 3 quầng sáng màu trôi chậm + bầu trời sao lấp lánh (vẽ bằng canvas trong chinh-anh.js) -->
-  <div class="ce-magic" aria-hidden="true"><i></i><i></i><i></i><canvas class="ce-stars"></canvas><span class="pf-ambient__grain"></span></div>
+  <div class="ce-magic" aria-hidden="true"><i></i><i></i><i></i><div class="ce-shards"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><canvas class="ce-stars"></canvas><span class="pf-ambient__grain"></span></div>
 
   <main class="ce" data-dark>
     <header class="ce-head">
@@ -440,7 +440,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <div class="ce-mstage">
                 <i class="ce-mstage__aur" aria-hidden="true"></i><i class="ce-mstage__aur ce-mstage__aur--2" aria-hidden="true"></i>
                 <button type="button" class="ce-mbtn" disabled aria-label="Làm đẹp Miracle: một chạm, máy tự làm ảnh đẹp nhất">
-                  <i class="ce-mbtn__ring" aria-hidden="true"></i><i class="ce-mbtn__ring ce-mbtn__ring--2" aria-hidden="true"></i>
+                  <i class="ce-mbtn__gem" aria-hidden="true"></i><canvas class="ce-gemfx" aria-hidden="true"></canvas><i class="ce-mbtn__ring" aria-hidden="true"></i><i class="ce-mbtn__ring ce-mbtn__ring--2" aria-hidden="true"></i>
                   <svg class="ce-mbtn__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18.5 14c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z"/><path d="M5 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/></svg>
                 </button>
                 <p class="ce-mtitle"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span></p>

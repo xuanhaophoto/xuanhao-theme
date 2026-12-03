@@ -1,0 +1,211 @@
+// Thanh kéo "tinh thể" của trang chỉnh ảnh: rãnh mảnh, vạch mốc chìm, núm là mũi tinh thể, tia sét + phép thuật chạy từ mốc gốc vào núm.
+// Mỗi thanh một canvas vẽ đè lên <input range> (input vẫn nhận chuột / ngón tay / bàn phím; rãnh và núm gốc bị ẩn bằng .ce-row--xtal).
+// Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
+import shardUrl from '../assets/ce-xtal.png';
+
+const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 27;
+const im = new Image(); im.src = shardUrl;
+
+const hash = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const halo = (g, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(226,196,255,${a})`); gr.addColorStop(0.4, `rgba(160,112,255,${a * 0.45})`); gr.addColorStop(1, 'rgba(120,80,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const star = (g, x, y, r, a) => { // sao 4 cánh
+  if (a <= 0 || r <= 0) return;
+  halo(g, x, y, r * 0.8, a * 0.7); g.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[r, 0.55], [0.55, r]]) { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y, x, y - h); g.quadraticCurveTo(x, y, x + w, y); g.quadraticCurveTo(x, y, x, y + h); g.quadraticCurveTo(x, y, x - w, y); g.fill(); }
+};
+const dot = (g, x, y, r, c, a) => { if (a <= 0) return; g.fillStyle = `rgba(${c},${a * 0.12})`; g.beginPath(); g.arc(x, y, r * 2.1, 0, TAU); g.fill(); g.fillStyle = `rgba(${c},${Math.min(1, a)})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+const TINT = ['255,255,255', '214,180,255', '255,170,232', '170,214,255'];
+
+const bolt = (d, len, amp, flow, ph) => {
+  const env = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(d / len, 0.85))), 0.7), q = (d - flow) * 0.052 + ph;
+  return CY + (Math.sin(q) + 0.38 * Math.sin(q * 2.7 + ph * 2) + 0.14 * Math.sin(q * 6.3)) * amp * env;
+};
+function wisp(g, x0, x1, amp, flow, a, ph) { // một sợi sét: 3 lớp nét (không dùng shadowBlur cho nhẹ máy)
+  const len = Math.abs(x1 - x0), dir = x1 < x0 ? -1 : 1; if (len < 6) return;
+  g.beginPath();
+  for (let d = 0; d <= len; d += 2) { const y = bolt(d, len, amp, flow, ph); d ? g.lineTo(x0 + dir * d, y) : g.moveTo(x0, y); }
+  const fade = (c, al) => { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.35, `rgba(${c},${al * 0.75})`); gr.addColorStop(1, `rgba(${c},${al})`); return gr; };
+  g.lineWidth = 7; g.strokeStyle = fade('150,95,255', 0.16 * a); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = fade('172,118,255', 0.55 * a); g.stroke();
+  g.lineWidth = 1.1; g.strokeStyle = fade('250,240,255', a); g.stroke();
+}
+function dust(g, x0, x1, t, k, flow, amp, seed) { // hạt sáng quấn theo tia + sao nở dọc đường
+  const len = Math.abs(x1 - x0), dir = x1 < x0 ? -1 : 1; if (len < 14) return;
+  const n = Math.min(20, 5 + len / 10) * (1 + 0.4 * k);
+  for (let i = 0; i < n; i++) {
+    const h = hash(i + seed * 31), u = (h + t * (0.12 + 0.16 * hash(i + 5)) * (1 + 1.3 * k)) % 1, d = u * len;
+    const y = hash(i + 9) > 0.62 ? CY + Math.sin(t * 2 + i) * 3 - (hash(i + 3) - 0.35) * 24 * Math.sin(Math.PI * u) : bolt(d, len, amp, flow, seed) + Math.sin(t * 5 + i * 2) * 2;
+    dot(g, x0 + dir * d, y, 0.5 + hash(i + 2), TINT[i % 4], (0.55 + 0.45 * Math.sin(t * (6 + 5 * h) + i * 3)) * Math.min(1, u * 4) * Math.min(1, (1 - u) * 6 + 0.3));
+  }
+  for (let i = 0, m = Math.min(3, 1 + Math.floor(len / 70)); i < m; i++) {
+    const q = t * (0.55 + 0.25 * hash(i + seed)) + i * 0.37 + seed * 0.21, p = q % 1, c = Math.floor(q);
+    star(g, x0 + dir * len * (0.12 + 0.76 * hash(c * 13 + i * 5 + seed)), CY + (hash(c * 7 + i) - 0.5) * 24, Math.sin(Math.PI * p) * (4 + 2 * k), Math.sin(Math.PI * p));
+  }
+}
+function orbit(g, x, t, k, seed, front) { // hai đốm phép bay quanh núm
+  [[19, 7, -0.45, 2.5, '255,255,255'], [16, 6, 0.55, -3.1, '255,170,232']].forEach(([rx, ry, tilt, sp, c], j) => {
+    const R = 1 + 0.18 * k, cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp * (1 + 0.7 * k) + seed + j * 2;
+    for (let i = 10; i >= 0; i--) {
+      const an = head - Math.sign(sp) * i * 0.15; if ((Math.sin(an) > 0) !== front) continue;
+      const px = Math.cos(an) * rx * R, py = Math.sin(an) * ry * R, f = 1 - i / 11, X = x + px * cs - py * sn, Y = CY + px * sn + py * cs;
+      g.fillStyle = `rgba(${c},${f * f * (front ? 0.95 : 0.5)})`; g.beginPath(); g.arc(X, Y, 0.4 + 1.4 * f, 0, TAU); g.fill();
+      if (!i) star(g, X, Y, 3.8, front ? 0.9 : 0.45);
+    }
+  });
+}
+function boom(g, x, p, seed) { // thả tay: vòng phép + chùm sao
+  const e = 1 - Math.pow(1 - p, 3), a = 1 - p;
+  g.strokeStyle = `rgba(228,204,255,${a})`; g.lineWidth = 1.6 * a + 0.3; g.beginPath(); g.ellipse(x, CY, 8 + 26 * e, 6 + 19 * e, 0, 0, TAU); g.stroke();
+  for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU + hash(i + seed), d = 8 + e * (18 + 18 * hash(i * 3 + seed)); star(g, x + Math.cos(an) * d * 1.25, CY + Math.sin(an) * d * 0.72 + p * p * 6, (3 + 2.5 * hash(i)) * a, a); }
+}
+
+// Hít mốc khi kéo bằng chuột / ngón tay: mỗi phía mốc gốc chia 100 nấc, mốc chia hết cho 5 được "vùng bắt" rộng hơn
+// (25 rộng nhất) nhưng số lẻ vẫn còn chỗ. Chỉ áp cho thanh có số nấc mỗi phía chia được cho 20 và không quá 200.
+function stickyTable(min, max, step, origin) {
+  const n = Math.round((max - min) / step), sideA = Math.round((origin - min) / step), sideB = Math.round((max - origin) / step);
+  if (![sideA, sideB].every((s) => s === 0 || (s % 20 === 0 && s <= 200))) return null;
+  const acc = []; let sum = 0;
+  for (let i = 0; i <= n; i++) {
+    const rel = i - sideA, side = rel < 0 ? sideA : sideB, a = Math.abs(rel);
+    sum += !side ? 1 : a % (side / 4) === 0 ? 4 : a % (side / 20) === 0 ? 2.4 : 1;
+    acc.push(sum);
+  }
+  return (u) => { const t = Math.max(0, Math.min(1, u)) * acc[n]; let i = 0; while (i < n && acc[i] < t) i++; return +(min + i * step).toFixed(4); };
+}
+
+function snap(r) {
+  const inp = r.inp; let px = null, down = false;
+  const apply = () => {
+    if (!down || px == null) return;
+    const min = +inp.min, max = +inp.max, step = +inp.step || 1, o = r.zero(), key = [min, max, step, o].join();
+    if (r.key !== key) { r.key = key; r.table = stickyTable(min, max, step, o); }
+    if (!r.table) return;
+    const b = inp.getBoundingClientRect(); if (b.width < 20) return;
+    const v = r.table((px - b.left - 9) / (b.width - 18));
+    if (+inp.value !== v) inp.value = v;
+  };
+  inp.addEventListener('pointerdown', (e) => { down = true; px = e.clientX; });
+  inp.addEventListener('pointermove', (e) => { if (down) px = e.clientX; });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) inp.addEventListener(ev, () => { down = false; });
+  inp.addEventListener('input', apply, true); // bắt trước, để mọi nơi đọc giá trị đã hít
+}
+
+function draw(r, st, t, dt, drag) {
+  const { g, w } = st, inp = r.inp, min = +inp.min, max = +inp.max, val = +inp.value, origin = r.zero(), full = w + PAD * 2;
+  g.clearRect(0, 0, full, H);
+  const X = (v) => PAD + 9 + (w - 18) * ((v - min) / (max - min || 1)), x0 = X(origin), x1 = X(val), on = !inp.disabled && val !== origin, k = st.k;
+  const line = (a, b, lw, style) => { g.lineCap = 'round'; g.lineWidth = lw; g.strokeStyle = style; g.beginPath(); g.moveTo(a, CY); g.lineTo(b, CY); g.stroke(); };
+  line(X(min), X(max), 5, '#2b2250'); line(X(min), X(max), 1, 'rgba(214,196,255,.28)');
+  // vạch mốc chìm; đang kéo mới hiện số (chỉ thanh thang 0…100)
+  g.textAlign = 'center'; g.font = "600 9px 'Manrope Variable', 'Manrope', sans-serif";
+  for (const side of [min - origin, max - origin]) {
+    if (!side) continue;
+    const pct = Math.abs(side) === 100 || Math.abs(side) === 1;
+    for (let q = 0; q <= 4; q++) {
+      const x = Math.round(X(origin + (side * q) / 4)) + 0.5, hit = Math.abs(val - origin - (side * q) / 4) < 1e-6;
+      g.fillStyle = `rgba(200,180,250,${hit ? 0.75 : 0.22})`; g.fillRect(x - 0.5, CY + 5, 1, q ? 2.5 : 4.5);
+      if (pct && k > 0.05) { g.fillStyle = `rgba(214,200,250,${k * (hit ? 1 : 0.5)})`; g.fillText(String(q * 25), x, CY + 19); }
+    }
+  }
+  const amp = (7 + 3.5 * k) * st.grow;
+  if (on) {
+    const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(130,90,255,0)'); gr.addColorStop(0.55, '#a67cff'); gr.addColorStop(1, '#fff');
+    g.globalCompositeOperation = 'lighter';
+    line(x0, x1, 9, 'rgba(150,100,255,.2)'); line(x0, x1, 2.5, gr);
+    wisp(g, x0, x1, amp, st.flow, 0.95, st.seed); wisp(g, x0, x1, amp * 0.8, st.flow * 1.55, 0.7, st.seed + 3.3);
+    dust(g, x0, x1, t, k, st.flow, amp, st.seed);
+  }
+  const live = on || k > 0.05, pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + st.seed);
+  g.globalCompositeOperation = 'lighter';
+  halo(g, x1, CY, 22 + 7 * k, live ? 0.45 + 0.14 * pulse + 0.3 * k : 0.12);
+  if (live) orbit(g, x1, t, k, st.seed, false);
+  g.globalCompositeOperation = 'source-over';
+  const h = KNOB * (1 + 0.1 * k), wd = (h * im.width) / im.height;
+  g.save(); if (!live) g.globalAlpha = 0.82; g.drawImage(im, x1 - wd / 2, CY - h / 2, wd, h); g.restore();
+  g.globalCompositeOperation = 'lighter';
+  if (live) {
+    g.save(); g.globalAlpha = 0.1 * pulse + 0.2 * k; g.drawImage(im, x1 - wd / 2, CY - h / 2, wd, h); g.restore(); // tinh thể bừng sáng
+    orbit(g, x1, t, k, st.seed, true);
+    star(g, x1 - wd * 0.1, CY - h * 0.22, 3 + 4 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 2 * k, 0.9);
+  }
+  if (st.boom != null) boom(g, x1, st.boom, st.seed);
+  g.globalCompositeOperation = 'source-over';
+  if (st.focus) { g.strokeStyle = 'rgba(214,190,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x1, CY, 16, 0, TAU); g.stroke(); } // đang dùng bàn phím
+}
+
+// rows: [{ row, canvas, inp, zero(), isShown(), width() }]
+export function crystalSliders(rows, still) {
+  const states = new Map(); let raf = 0, last = 0, timer = 0, seed = 0;
+  rows.forEach(snap);
+  const frame = (now) => {
+    raf = 0;
+    if (document.hidden) return wait();
+    const dragging = rows.some((r) => r.row.classList.contains('is-drag'));
+    if (!dragging && now - last < 30) return go();
+    const dt = Math.min(0.06, (now - (last || now)) / 1000); last = now;
+    let any = false;
+    for (const r of rows) {
+      if (!r.isShown()) continue;
+      const w = Math.round(r.width()); if (w < 20) continue;
+      let st = states.get(r);
+      if (!st) { st = { g: r.canvas.getContext('2d'), w: 0, k: 0, flow: 0, grow: 0, boom: null, drag: false, sig: '', seed: seed++ }; states.set(r, st); }
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      if (st.w !== w || st.dpr !== dpr) { st.w = w; st.dpr = dpr; r.canvas.width = Math.round((w + PAD * 2) * dpr); r.canvas.height = Math.round(H * dpr); r.canvas.style.width = r.canvas.width / dpr + 'px'; st.g.setTransform(dpr, 0, 0, dpr, 0, 0); st.sig = ''; }
+      const drag = r.row.classList.contains('is-drag');
+      st.focus = document.activeElement === r.inp && r.inp.matches(':focus-visible');
+      const on = !r.inp.disabled && +r.inp.value !== r.zero(), moving = !still && (on || drag || st.k > 0.01 || st.boom != null);
+      const sig = [r.inp.value, r.inp.min, r.inp.max, w, st.focus, r.inp.disabled].join();
+      if (st.drag && !drag && !still) st.boom = 0;
+      st.drag = drag;
+      if (!moving && st.sig === sig) continue;
+      st.sig = sig;
+      st.k = still ? 0 : st.k + ((drag ? 1 : 0) - st.k) * Math.min(1, dt * 9);
+      st.grow = still ? 1 : st.grow + ((on || drag ? 1 : 0) - st.grow) * Math.min(1, dt * 6);
+      st.flow += dt * (26 + 90 * st.k);
+      if (st.boom != null) { st.boom += dt * 1.5; if (st.boom >= 1) st.boom = null; st.sig = ''; }
+      draw(r, st, still ? 0 : now / 1000, dt, drag);
+      if (moving) any = true;
+    }
+    any ? go() : wait();
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const wait = () => { clearTimeout(timer); timer = setTimeout(() => { last = 0; go(); }, 120); }; // không có gì chuyển động: ngó lại ~8 lần/giây
+  const kick = () => { clearTimeout(timer); go(); };
+  im.decode().then(() => { rows.forEach((r) => r.row.classList.add('ce-row--xtal')); kick(); }).catch(() => {}); // ảnh núm lỗi → giữ thanh gốc của trình duyệt
+  return { kick };
+}
+
+// Nút Miracle: vài tia sét chạy vòng quanh khối tinh thể + đốm sao, cùng chất với thanh kéo. Canvas lớn hơn nút (CSS).
+export function crystalGem(btn, still) {
+  const cv = btn.querySelector('.ce-gemfx'); if (!cv) return;
+  const g = cv.getContext('2d'); let last = 0, size = 0, timer = 0;
+  const paint = (t) => {
+    const s = cv.clientWidth, c = s / 2, R = btn.clientWidth * 0.56;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (size !== s * dpr) { size = s * dpr; cv.width = cv.height = Math.round(size); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, s, s);
+    if (btn.disabled) return;
+    g.globalCompositeOperation = 'lighter';
+    halo(g, c, c, R * 1.5, 0.28 + 0.1 * Math.sin(t * 2.4));
+    for (let k = 0; k < 3; k++) { // 3 cung sét, mỗi cung một tốc độ
+      const a0 = t * (k % 2 ? -1.1 : 0.8) + k * 2.1, span = 1.7 + 0.5 * Math.sin(t * 1.3 + k);
+      g.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const u = i / 36, an = a0 + u * span, r = R * (1 + 0.04 * k) + (Math.sin(u * 23 + t * 9 + k) + 0.5 * Math.sin(u * 61 - t * 13)) * R * 0.07 * Math.sin(Math.PI * u);
+        const x = c + Math.cos(an) * r, y = c + Math.sin(an) * r * 1.04; i ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      for (const [w, col] of [[6, 'rgba(150,95,255,.14)'], [2.6, 'rgba(172,118,255,.45)'], [1, 'rgba(250,240,255,.9)']]) { g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.stroke(); }
+    }
+    for (let i = 0; i < 7; i++) {
+      const p = (t * (0.35 + 0.2 * hash(i)) + hash(i + 4)) % 1, an = hash(i + 11) * TAU + t * 0.25, r = R * (0.85 + 0.55 * p);
+      star(g, c + Math.cos(an) * r, c + Math.sin(an) * r - p * 8, 2 + 3.5 * hash(i + 2), Math.sin(Math.PI * p));
+    }
+    g.globalCompositeOperation = 'source-over';
+  };
+  const frame = (now) => {
+    if (document.hidden || !cv.clientWidth || !cv.offsetParent) { timer = setTimeout(() => requestAnimationFrame(frame), 250); return; }
+    if (now - last >= 32) { last = now; paint(still ? 0 : now / 1000); }
+    if (still || btn.disabled) timer = setTimeout(() => requestAnimationFrame(frame), 250); else requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}

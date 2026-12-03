@@ -15,7 +15,7 @@ import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
 import { DEFAULT_FACE_RESHAPE } from './core/faceReshape.js';
 import { DEFAULT_BODY_RESHAPE, describePoseCoverage } from './core/bodyReshape.js';
 import { initTour } from './core/tour.js';
-import { energyBeams } from './core/energybeam.js';
+import { crystalSliders, crystalGem } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
 
@@ -116,7 +116,7 @@ function placePuck(w) {
   pk.style.left = 50 + x * 50 + '%'; pk.style.top = 50 + y * 50 + '%';
   const on = Math.hypot(x, y) > 0.004; w.classList.toggle('is-lit', on);
   const hue = (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360, amt = Math.min(1, Math.hypot(x, y));
-  const pc = on ? `hsl(${hue} 85% ${70 - amt * 18}%)` : '#f4ebdc';
+  const pc = on ? `hsl(${hue} 85% ${70 - amt * 18}%)` : '#f1ecff';
   pk.style.setProperty('--pc', pc);
   const tab = document.querySelector(`.ce-wz__b[data-zone="${w.dataset.zone}"]`); // chấm màu trên nút vùng: thấy ngay vùng nào đã phủ màu gì
   if (tab) { tab.classList.toggle('is-lit', on); tab.style.setProperty('--pc', pc); }
@@ -1634,6 +1634,7 @@ function analyze() {
   return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
+if (mBtn) crystalGem(mBtn, matchMedia('(prefers-reduced-motion: reduce)').matches); // nút Miracle: khối tinh thể có sét quấn quanh
 // Đo sẵn lúc rảnh (sau khi mở ảnh / nhận diện mặt xong): bấm Miracle khỏi khựng ~60 ms vì phân tích ảnh. Khoá = ảnh + khung cắt + danh sách mặt; lệch khoá (đổi ảnh, cắt lại) thì đo lại lúc bấm như cũ.
 let miPre = null, miTimer = 0;
 const miKey = () => ({ id: loadId, src: ed.source, cr: ed.view.key, faces: items[cur]?.faces || null });
@@ -1874,7 +1875,7 @@ const Curve = (() => {
   const cv = $('.ce-curve__cv'), x = cv.getContext('2d'), chB = [...panel.querySelectorAll('.ce-cvch__b')];
   const infoEl = $('.ce-curve__info');
   const DEFAULT_INFO = 'Bấm để thêm điểm · kéo điểm ra ngoài để xoá';
-  const COL = { m: '#f4ebdc', r: '#ff5d5d', g: '#5fd47a', b: '#5d8dff' };
+  const COL = { m: '#f1ecff', r: '#ff5d5d', g: '#5fd47a', b: '#5d8dff' };
   let pts = { m: CV_ID(), r: CV_ID(), g: CV_ID(), b: CV_ID() }, ch = 'm', lumaMode = false, drag = -1, gone = null, histo = null;
   const S = cv.width, PAD = 12, I = S - PAD * 2;
   const toC = (q) => [PAD + q[0] * I, PAD + (1 - q[1]) * I];
@@ -1894,15 +1895,15 @@ const Curve = (() => {
         fillHist(histo.r, 'rgba(255, 86, 86, .17)');
         fillHist(histo.g, 'rgba(84, 214, 122, .16)');
         fillHist(histo.b, 'rgba(86, 146, 255, .19)');
-        fillHist(histo.m, 'rgba(244, 235, 220, .09)');
+        fillHist(histo.m, 'rgba(232, 226, 255, .09)');
       } else {
-        fillHist(histo.m, 'rgba(244, 235, 220, .06)');
+        fillHist(histo.m, 'rgba(232, 226, 255, .06)');
         const hc = { r: 'rgba(255, 93, 93, .28)', g: 'rgba(95, 212, 122, .26)', b: 'rgba(93, 141, 255, .28)' }[ch];
         fillHist(histo[ch], hc);
       }
       x.restore();
     }
-    x.strokeStyle = 'rgba(244,235,220,.1)'; x.lineWidth = 2;
+    x.strokeStyle = 'rgba(232,226,255,.1)'; x.lineWidth = 2;
     for (let k = 1; k < 4; k++) { const v = PAD + (k / 4) * I; x.beginPath(); x.moveTo(v, PAD); x.lineTo(v, PAD + I); x.moveTo(PAD, v); x.lineTo(PAD + I, v); x.stroke(); }
     x.setLineDash([6, 8]); x.beginPath(); x.moveTo(PAD, PAD + I); x.lineTo(PAD + I, PAD); x.stroke(); x.setLineDash([]);
     for (const k of ['m', 'r', 'g', 'b']) {
@@ -2652,12 +2653,9 @@ sliders.forEach((s) => {
   s.addEventListener('dblclick', () => { ed.setInteracting?.(false); s.value = zeroOf(s); showVal(s); applyOne(s); if (s.dataset.k && /^sk/.test(s.dataset.k)) syncSkinUI(); Hist.commit(); });
 });
 
-// ---------- hiệu ứng "phép thuật" khi kéo thanh: núm phát sáng + vài ngôi sao nhỏ toả ra nhẹ nhàng, mượt ----------
+// ---------- thanh kéo tinh thể (core/crystalslider.js): mỗi thanh một canvas vẽ rãnh, núm và phép thuật ----------
 const calmFx = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PAL = ['#ffd27a', '#fff1c9', '#ffe3a1', '#ffc4de', '#d9c4ff', '#bdefff'];
-const idle = []; // các thanh có hiệu ứng, để núm đã kéo thỉnh thoảng toả thêm một ngôi sao
 const appEl = $('.ce-app');
-let dragCount = 0;
 const inpWidths = new WeakMap();
 const beamRows = []; let beams = null;
 const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
@@ -2665,11 +2663,9 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
 }) : null;
 [...panel.querySelectorAll('.ce-row'), ...view.querySelectorAll('.ce-brushpop .ce-row')].forEach((row) => { // gồm cả 2 thanh trong bảng chuột phải của cọ
   const inp = row.querySelector('input[type="range"]'); if (!inp) return;
-  const fx = document.createElement('i'); fx.className = 'ce-fx'; fx.setAttribute('aria-hidden', 'true'); row.append(fx);
   if (!inp.title) inp.title = 'Bấm đúp để đưa thanh này về mặc định';
-  const en = document.createElement('canvas'); en.className = 'ce-energy'; en.setAttribute('aria-hidden', 'true'); row.insertBefore(en, inp); // dòng năng lượng chảy trong phần đã kéo (core/energybeam.js)
+  const en = document.createElement('canvas'); en.className = 'ce-xtal'; en.setAttribute('aria-hidden', 'true'); row.insertBefore(en, inp);
   inpRO?.observe(inp);
-  let lastT = 0, lastV = +inp.value, alive = 0, inpW = 168, isRowDrag = false;
   const grp = row.closest('.ce-group'), sec = row.closest('.ce-sec[data-sec]'), subp = row.closest('.ce-subp'), pop = row.closest('.ce-brushpop');
   const isShown = () => (!appEl || !appEl.classList.contains('is-closed'))
     && !row.hidden
@@ -2677,59 +2673,12 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
     && (!sec || sec.classList.contains('is-open'))
     && (!subp || !subp.hidden)
     && (!pop || !pop.hidden);
-  const thumbX = () => {
-    const w = inpWidths.get(inp) || inpW;
-    return 9 + (w - 18) * ((+inp.value - +inp.min) / (+inp.max - +inp.min)); // tâm núm (núm rộng 18px), không đọc DOM layout khi kéo
-  };
-  const star = (x, far = 1) => { // một ngôi sao: hiện dần, trôi nhẹ ra xa theo hướng ngẫu nhiên, xoay chậm, mờ dần
-    if (alive > 28) return; alive++;
-    const e = document.createElement('i'); e.className = 'ce-spark';
-    const s = 7 + Math.random() * 10, ang = Math.random() * Math.PI * 2, r = (16 + Math.random() * 26) * far, rot = (Math.random() - 0.5) * 140;
-    const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r - 8;
-    e.style.cssText = `left:${x}px;top:14px;width:${s}px;height:${s}px;color:${PAL[(Math.random() * PAL.length) | 0]}`;
-    fx.append(e);
-    e.animate([
-      { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 0 },
-      { transform: `translate(calc(-50% + ${dx * 0.4}px), calc(-50% + ${dy * 0.4}px)) scale(1) rotate(${rot * 0.4}deg)`, opacity: 1, offset: 0.3 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2) rotate(${rot}deg)`, opacity: 0 },
-    ], { duration: 1200 + Math.random() * 800, easing: 'cubic-bezier(.3,.1,.2,1)' }).onfinish = () => { e.remove(); alive--; };
-  };
-  const ring = (x, big = true, delay = 0) => { // vòng sáng toả ra từ núm
-    const r = document.createElement('i'); r.className = 'ce-ring'; r.style.left = x + 'px'; fx.append(r);
-    r.animate([{ transform: 'scale(.3)', opacity: 0.95 }, { transform: `scale(${big ? 4 : 2.4})`, opacity: 0 }], { duration: big ? 900 : 650, delay, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }).onfinish = () => r.remove();
-  };
-  inp.addEventListener('input', () => {
-    if (calmFx) return;
-    const now = performance.now(), v = +inp.value, speed = Math.abs(v - lastV) / (+inp.max - +inp.min); lastV = v;
-    if (now - lastT < 65) return; lastT = now; // ~15 đợt/giây khi kéo để mượt tuyệt đối
-    const x = thumbX(), n = 1 + (speed > 0.015 ? 1 : 0) + (speed > 0.045 ? 1 : 0);
-    for (let i = 0; i < n; i++) star(x + (Math.random() - 0.5) * 8);
-  });
-  inp.addEventListener('pointerdown', (e) => {
-    if (!isRowDrag) { isRowDrag = true; dragCount++; }
-    row.classList.add('is-drag');
-    const r = inp.getBoundingClientRect();
-    if (r.width > 0) { inpW = r.width; inpWidths.set(inp, r.width); }
-    if (calmFx) return;
-    // lúc bấm, giá trị thanh CHƯA kịp đổi → lấy đúng điểm ngón tay/chuột bấm vào, không lấy vị trí núm cũ
-    const x = Math.min(inpW - 9, Math.max(9, e.clientX - r.left));
-    ring(x, true); ring(x, true, 140); // hai vòng tròn lớn toả ra liên tiếp
-    for (let i = 0; i < 6; i++) star(x, 1.4);
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => {
-    if (!isRowDrag) return;
-    isRowDrag = false; dragCount = Math.max(0, dragCount - 1);
-    row.classList.remove('is-drag');
-    if (calmFx) return;
-    // kéo xong: đầu thanh toả một chùm sao lấp lánh, ra dần trong ~0,7 giây
-    const x = thumbX(); ring(x, false);
-    for (let i = 0; i < 12; i++) setTimeout(() => star(thumbX(), 1.3 + Math.random() * 0.6), i * 55);
-  }));
-  idle.push({ row, star, thumbX, isShown });
+  inp.addEventListener('pointerdown', () => { row.classList.add('is-drag'); beams?.kick(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => { row.classList.remove('is-drag'); beams?.kick(); }));
+  inp.addEventListener('input', () => beams?.kick());
   beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
-  inp.addEventListener('input', () => beams?.kick()); inp.addEventListener('pointerdown', () => beams?.kick());
 });
-beams = energyBeams(beamRows, calmFx);
+beams = crystalSliders(beamRows, calmFx);
 // chuyển phân mục (.ce-sub) theo từng nhóm (Màu sắc: Trộn/Phối · Khuôn mặt: Ngũ quan/Vóc dáng)
 panel.querySelectorAll('.ce-sub__b').forEach((b) => b.addEventListener('click', () => {
   const grp = b.closest('.ce-group'), k = b.dataset.sub;
@@ -2737,12 +2686,6 @@ panel.querySelectorAll('.ce-sub__b').forEach((b) => b.addEventListener('click', 
   grp.querySelectorAll('.ce-subp').forEach((p) => { p.hidden = p.dataset.sub !== k; });
   if (grp.dataset.g === 'face' && k !== 'bsub') { BustPin.set(false); LiqBrush.set(null); }
 }));
-// núm đã kéo (is-lit) vẫn lấp lánh: thỉnh thoảng toả một ngôi sao tại điểm đó (chỉ thanh đang nhìn thấy, tab đang mở, tạm nghỉ khi đang kéo)
-if (!calmFx) setInterval(() => {
-  if (document.hidden || dragCount > 0) return;
-  for (const r of idle) if (r.row.classList.contains('is-lit') && !r.row.classList.contains('is-drag') && r.isShown()) { r.star(r.thumbX()); if (Math.random() < 0.5) r.star(r.thumbX()); }
-}, 600);
-
 document.querySelectorAll('.ce-reset').forEach((b) => b.addEventListener('click', () => {
   LiqBrush.set(null); BustPin.set(false); targetPerson = 'all'; globalReshape = { ...RESHAPE_DEFAULTS }; perPersonReshape = {}; bustOverrides = {};
   ed.showMask(0); ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG }); zero(); ed.clearWarp(); ed.setHeals([]); ed.setMkStrokes([]); Crop.set(null); Levels.set(null); Curve.set(null); Blend.set(null);
@@ -2812,7 +2755,7 @@ const Collage = (() => {
   const cv = document.createElement('canvas'); cv.className = 'ce-co__cv'; ov.append(cv); view.append(ov);
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'dblclick', 'contextmenu']) ov.addEventListener(t, (e) => e.stopPropagation());
   ov.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-  const S = { mode: 'ba', lay: 'side', ratio: 'auto', gap: 0.25, rad: 0.2, pos: 0.5, sz: 0.5, labels: true, tb: 'Trước', ta: 'Sau', at: 'top', bg: '#f4ebdc' };
+  const S = { mode: 'ba', lay: 'side', ratio: 'auto', gap: 0.25, rad: 0.2, pos: 0.5, sz: 0.5, labels: true, tb: 'Trước', ta: 'Sau', at: 'top', bg: '#f1ecff' };
   let cB = null, cA = null, open = false, cellAR = 1, lastCells = []; // cB/cA = ảnh gốc / ảnh đã chỉnh giữ NGUYÊN kích thước thực
   const SD = { b: { c: null, fx: 0.5, fy: 0.5, z: 1 }, a: { c: null, fx: 0.5, fy: 0.5, z: 1 } }; // mỗi ảnh Trước / Sau có độ zoom (z) và vùng cắt (fx, fy) riêng
   const isSamePhoto = () => !SD.b.c && !SD.a.c; // true = cùng 1 ảnh (chỉnh đồng bộ cả 2) · false = 2 ảnh khác nhau (chỉnh riêng từng bên)
@@ -2900,10 +2843,10 @@ const Collage = (() => {
       const dx = L.p2[0] - L.p1[0], dy = L.p2[1] - L.p1[1], dl = Math.hypot(dx, dy) || 1, ex = (dx / dl) * r, ey = (dy / dl) * r;
       x.lineCap = 'butt'; x.beginPath(); x.moveTo(L.p1[0] - ex, L.p1[1] - ey); x.lineTo(L.p2[0] + ex, L.p2[1] + ey);
       x.strokeStyle = 'rgba(18,13,9,.5)'; x.lineWidth = 4 * u; x.stroke(); // viền tối mảnh
-      x.shadowColor = 'rgba(255,214,140,.7)'; x.shadowBlur = 16 * u; x.strokeStyle = '#f4ebdc'; x.lineWidth = 2 * u; x.stroke(); x.shadowColor = 'transparent'; // nét kem + quầng vàng
+      x.shadowColor = 'rgba(255,214,140,.7)'; x.shadowBlur = 16 * u; x.strokeStyle = '#f1ecff'; x.lineWidth = 2 * u; x.stroke(); x.shadowColor = 'transparent'; // nét kem + quầng vàng
       x.translate(L.mx, L.my); x.rotate(L.ang);
       x.shadowColor = 'rgba(255,214,140,.65)'; x.shadowBlur = 18 * u; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fillStyle = 'rgba(18,13,9,.82)'; x.fill(); x.shadowColor = 'transparent';
-      x.lineWidth = 2 * u; x.strokeStyle = '#f4ebdc'; x.stroke(); // viền kem
+      x.lineWidth = 2 * u; x.strokeStyle = '#f1ecff'; x.stroke(); // viền kem
       x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 2 * u; const k = 6.5 * u, hh = 4.6 * u, dd = 2.5 * u; // hai mũi tên ‹ ›
       x.beginPath(); x.moveTo(-k + dd, -hh); x.lineTo(-k - dd, 0); x.lineTo(-k + dd, hh); x.moveTo(k - dd, -hh); x.lineTo(k + dd, 0); x.lineTo(k - dd, hh); x.stroke(); x.restore();
     }
@@ -3236,7 +3179,7 @@ const Collage = (() => {
 (() => {
   const cv = $('.ce-stars'); if (!cv) return;
   const cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLORS = ['255,246,228', '255,246,228', '255,246,228', '255,214,140', '206,186,255', '255,190,220'];
+  const COLORS = ['240,236,255', '240,236,255', '240,236,255', '190,150,255', '170,214,255', '255,190,240'];
   let W = 0, H = 0, stars = [], shoot = null;
   const init = () => {
     const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -3259,7 +3202,7 @@ const Collage = (() => {
     if (shoot) {
       shoot.k += 0.022; const k = shoot.k, len = 140, dx = 7 * k * 60, x = shoot.x + dx, y = shoot.y + dx * 0.42;
       const g = cx.createLinearGradient(x - len, y - len * 0.42, x, y); const al = Math.sin(Math.min(1, k) * Math.PI);
-      g.addColorStop(0, 'rgba(255,220,150,0)'); g.addColorStop(1, `rgba(255,246,228,${al})`);
+      g.addColorStop(0, 'rgba(170,130,255,0)'); g.addColorStop(1, `rgba(240,232,255,${al})`);
       cx.strokeStyle = g; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(x - len, y - len * 0.42); cx.lineTo(x, y); cx.stroke();
       if (k >= 1) shoot = null;
     }

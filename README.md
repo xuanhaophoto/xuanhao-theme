@@ -60,6 +60,15 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 — GIAO DIỆN TINH THỂ cho /chinh-anh/ (CHƯA lên host, anh đang xem thử)
+
+- Thanh kéo tinh thể A (`src/core/crystalslider.js`, thay `energybeam.js`), núm `src/assets/ce-xtal.png`; mọi thanh cùng một kiểu, không còn rãnh màu Nhiệt độ/Sắc độ.
+- Tông tím CHỈ trong `<main class="ce">` (và `.ce-tour`); loader, menu, chân trang giữ màu web. ĐỪNG đè biến màu lên `body` (đã làm lan, anh chê).
+- Nền chàm + cụm tinh thể (`.ce-shards`), chữ Glow cắt giác, nút Miracle là khối tinh thể lơ lửng có sét (`crystalGem`), không ô, không viền. theme-color `#0b0818`.
+- **Quay về bản cũ:** `git revert` commit "Giao diện tinh thể" (mốc trước đó: tag `truoc-giao-dien-tinh-the`).
+- Còn hỏi anh: ảnh tinh thể gốc anh tự tạo hay lấy trên mạng (núm/nền cắt từ ảnh đó) → trả lời trước khi up host. Tên "Miracle Glow": em khuyên giữ, anh chưa chốt.
+- Chưa thử: iPhone thật, màn hướng dẫn lần đầu.
+
 ## BÀN GIAO 1.12 (khuya) — ENGINE MÀU/SÁNG KIỂU CAMERA RAW (ĐÃ LÊN HOST cùng đợt này; phiên sau LÀM TIẾP VỀ MÀU)
 Mục tiêu anh Hào: kéo thanh trên JPG/ảnh điện thoại ra **giống Camera Raw/Lightroom**, không bệch, không vỡ (quyết định khách có dùng app hay không).
 - **File:** `src/core/photoeditor.js` (FS_MAIN, đoạn sau trang điểm: "vec3 lin = toLin(c)" → hết khối Bão hoà), `templates/chinh-anh.php` (nhóm Ánh sáng).
