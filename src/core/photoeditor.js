@@ -621,17 +621,21 @@ void main(){
 
   if (sat != 0. || vib != 0.) { // Bão hoà / Sống động trong OKLab: đổi độ đậm, giữ độ sáng + sắc; màu sắp tràn khung được NÉN MỀM (không cắt → không bết, không lệch sắc)
     c = clamp(c, 0., 1.);
-    if (vib < 0.) { float Ys = dot(c, vec3(.2126, .7152, .0722)); c = clamp(mix(vec3(Ys), vec3(dot(c, vec3(.019, .325, .623))), -vib) + (c - Ys) * (1. + vib), 0., 1.); }
-    // Sống động − như Camera Raw: nhạt màu về một màu xám NGHIÊNG XANH DƯƠNG (da, cam tối đi; trời giữ sáng) — đo 3.12, lệch 3/255
+    if (vib < 0.) { // Sống động − như Camera Raw (mở JPG): nhạt về một màu xám nghiêng xanh dương (da/cam tối đi chút), màu rất đậm còn lại ~30%
+      float Ys = dot(c, vec3(.2126, .7152, .0722)), sp = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+      c = clamp(vec3(mix(Ys, dot(c, vec3(.136, .266, .582)), -vib)) + (c - Ys) * max(1. + vib * (1. - .3 * smoothstep(.1, .45, sp)), 0.), 0., 1.);
+    }
     float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
     float skn = clamp((c.r - c.g) * 5., 0., 1.) * clamp((c.g - c.b) * 5., 0., 1.) * (1. - smoothstep(.3, .55, c.r - c.b)); // màu da người (cam nhạt)
     vec3 o = lin2ok(toLin(c)); float C = length(o.yz);
     if (C > 1e-4) {
       // hệ số ĐO TỪ CAMERA RAW 3.12 (ảnh anh Hào): Sống động + giữ da/đỏ/cam (sắc OKLab −20…70°) chỉ ×1,13 / ×1,6 ở +50 / +100, màu khác ×1,4 / ×2,35; Sống động − và Bão hoà đều cho mọi màu
       float hd = degrees(atan(o.z, o.y)), pw = smoothstep(-25., -5., hd) * (1. - smoothstep(62., 82., hd));
-      float kv = vib > 0. ? 1. + mix(.25 * vib + 1.1 * vib * vib, .6 * vib * vib, pw) : 1.;
-      if (vib > 0.) o.x -= .03 * vib * vib * smoothstep(-170., -140., hd) * (1. - smoothstep(-50., -20., hd)) * smoothstep(0., .02, C); // Sống động +: xanh dương/tím đậm xuống (trời sâu hơn) như Camera Raw
-      float ks = 1. + sat;
+      // đo lại 3.12 tối trên Camera Raw MỞ FILE JPG (app luôn nhận JPG): màu gần xám (C < .03) không phải da tăng ít hơn; Sống động − giữ độ sáng, màu đậm còn lại ~15–30%
+      float bw = smoothstep(-170., -140., hd) * (1. - smoothstep(-50., -20., hd)), gw = smoothstep(70., 95., hd) * (1. - smoothstep(170., 190., hd));
+      float kv = vib > 0. ? 1. + mix((.25 * vib + 1.1 * vib * vib) * mix(.55, 1., smoothstep(.005, .03, C)), .6 * vib * vib, pw) : 1.;
+      if (vib > 0.) o.x -= .02 * vib * vib * bw * smoothstep(0., .02, C); // Sống động +: xanh dương/tím đậm xuống nhẹ
+      float ks = 1. + sat * (sat > 0. ? 1. - .23 * bw + .3 * gw : 1.); // Bão hoà +: xanh dương tăng ít hơn, lục/vàng nhiều hơn (như Camera Raw)
       float C2 = C * max(kv, 0.) * max(ks, 0.);
       // mép khung màu tính THẲNG (không vòng lặp → nhanh trên mọi GPU): đi từ màu xám cùng độ sáng tới màu đích trong ánh sáng tuyến tính, tìm chỗ chạm biên 0..1
       float gy = o.x * o.x * o.x; vec3 g3 = vec3(gy), d = ok2lin(vec3(o.x, o.yz * (C2 / C))) - g3;

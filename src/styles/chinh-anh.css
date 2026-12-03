@@ -97,8 +97,16 @@
 .ce-row.is-lit input[type="range"]::-moz-range-thumb { border-color: #fff3cf; background: radial-gradient(circle, #fff6dc 0 28%, #f0a830 100%); box-shadow: 0 0 0 3px rgba(228,156,35,.25), 0 0 14px 3px rgba(255,205,110,.65); }
 .ce-row.is-lit input[type="range"]::-webkit-slider-runnable-track { box-shadow: 0 0 8px rgba(255,190,90,.45); }
 .ce-row.is-lit input[type="range"]::-moz-range-track { box-shadow: 0 0 8px rgba(255,190,90,.45); }
-.ce-row.is-drag input[type="range"]::-webkit-slider-thumb { border-color: #fff3cf; background: radial-gradient(circle, #fff6dc 0 28%, #f0a830 100%); box-shadow: 0 0 0 5px rgba(228,156,35,.28), 0 0 20px 5px rgba(255,214,130,.85); transform: scale(1.12); }
-.ce-row.is-drag input[type="range"]::-moz-range-thumb { border-color: #fff3cf; background: radial-gradient(circle, #fff6dc 0 28%, #f0a830 100%); box-shadow: 0 0 0 5px rgba(228,156,35,.28), 0 0 20px 5px rgba(255,214,130,.85); }
+/* núm đã kéo khỏi mặc định: sáng lên + quầng phép thuật vàng → hồng → tím "thở" chậm (giống nút Miracle); kéo xong vẫn toả sao (chinh-anh.js) */
+@keyframes ce-thumb-magic {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255,214,140,.35), 0 0 12px 3px rgba(255,200,100,.85), 0 0 26px 6px rgba(238,122,160,.45); }
+  50% { box-shadow: 0 0 0 4px rgba(255,170,210,.38), 0 0 16px 5px rgba(238,122,160,.85), 0 0 32px 9px rgba(170,110,255,.5); }
+}
+.ce-row.is-lit input[type="range"]::-webkit-slider-thumb { border-color: #fffaf0; background: radial-gradient(circle at 40% 35%, #ffffff 0 22%, #ffe2a6 40%, #f4a64a 70%, #e0709a 100%); animation: ce-thumb-magic 2.4s ease-in-out infinite; }
+.ce-row.is-lit input[type="range"]::-moz-range-thumb { border-color: #fffaf0; background: radial-gradient(circle at 40% 35%, #ffffff 0 22%, #ffe2a6 40%, #f4a64a 70%, #e0709a 100%); animation: ce-thumb-magic 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ce-row.is-lit input[type="range"]::-webkit-slider-thumb, .ce-row.is-lit input[type="range"]::-moz-range-thumb { animation: none; } }
+.ce-row.is-drag input[type="range"]::-webkit-slider-thumb { animation: none; border-color: #fff3cf; background: radial-gradient(circle, #fff6dc 0 28%, #f0a830 100%); box-shadow: 0 0 0 5px rgba(228,156,35,.28), 0 0 20px 5px rgba(255,214,130,.85); transform: scale(1.12); }
+.ce-row.is-drag input[type="range"]::-moz-range-thumb { animation: none; border-color: #fff3cf; background: radial-gradient(circle, #fff6dc 0 28%, #f0a830 100%); box-shadow: 0 0 0 5px rgba(228,156,35,.28), 0 0 20px 5px rgba(255,214,130,.85); }
 .ce-row.is-drag input[type="range"]::-webkit-slider-runnable-track { box-shadow: 0 0 12px rgba(255,190,90,.8); }
 .ce-row.is-drag input[type="range"]::-moz-range-track { box-shadow: 0 0 12px rgba(255,190,90,.8); }
 
@@ -1683,6 +1691,8 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* Đặt lại nhóm: nút "ma", chỉ icon + chữ dịu */
 .ce-panel .ce-pfoot .ce-greset { background: transparent; border: 0; color: rgba(244,235,220,.66); }
 .ce-panel .ce-pfoot .ce-greset:disabled { opacity: .35; }
+.ce-panel .ce-pfoot .ce-greset.is-dirty:not(:disabled) { color: #ffe0a0; text-shadow: 0 0 10px rgba(255,190,90,.55); }
+.ce-panel .ce-pfoot .ce-greset.is-dirty:not(:disabled) svg { filter: drop-shadow(0 0 5px rgba(255,190,90,.8)); }
 @media (hover: hover) { .ce-panel .ce-pfoot .ce-greset:hover:not(:disabled) { background: rgba(238,90,90,.13); color: #ffb4b4; border: 0; } }
 /* Xong: nút chính, vàng nhạt, sáng lên thành gradient Miracle khi rê chuột */
 .ce-panel .ce-pfoot .ce-done { min-width: 92px; background: rgba(246,196,110,.13); border: 1px solid rgba(246,196,110,.42); color: #f6c46e; }

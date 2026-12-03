@@ -90,6 +90,7 @@ const showVal = (s, batch = false) => {
   if (/^[hsl]\d$/.test(s.dataset.k || '')) markMix(+s.dataset.k[1]);
   if (s.classList.contains('ce-wheel__x') || s.classList.contains('ce-wheel__y')) placePuck(s.closest('.ce-wheel'));
   if (!batch && mkReady && wasLit !== nowLit) { const sec = s.closest('.ce-sec[data-sec]'); if (sec) markOneSec(sec); }
+  syncGSoon();
 };
 sliders.forEach((s) => { s.value = zeroOf(s); showVal(s); });
 panel.querySelectorAll('input[type="range"]').forEach(paint);
@@ -177,7 +178,7 @@ const showGroup = (g) => {
   ptitle.textContent = g.querySelector('.ce-ghead .label').textContent.toLowerCase().replace(/^./, (c) => c.toUpperCase()).replace(/miracle/i, 'Miracle'); // tên nhóm (template viết hoa toàn bộ)
   picon.innerHTML = rails[i]?.querySelector('svg')?.outerHTML || ''; moveInd(); // biểu tượng nhóm cạnh tên
   panel.querySelector('.ce-pbody').scrollTop = 0;
-  runHooks();
+  runHooks(); syncGSoon();
 };
 const setPanel = (on) => { app.classList.toggle('is-closed', !on); runHooks(); requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
 rails.forEach((r) => r.addEventListener('click', () => {
@@ -210,7 +211,7 @@ const syncEnable = () => {
   });
   quickUI.forEach((b) => { b.disabled = !imgOn; });
   filmBtns.forEach((b) => { b.disabled = !imgOn || (b.dataset.film === 'paste' && !clip); });
-  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-reset'), $('.ce-greset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; });
+  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-reset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; }); syncGSoon();
   if (!imgOn) { $('.ce-zval').textContent = '–'; undoB.disabled = redoB.disabled = true; }
   syncLiq();
 };
@@ -2086,7 +2087,7 @@ const applyState = (s) => {
 const Hist = (() => {
   let stack = [], idx = -1, mute = false, onSync = () => {};
   const same = (a, b) => a.grid === b.grid && a.mk === b.mk && JSON.stringify([a.v, a.gR, a.pR, a.bOv, a.lip, a.blush, a.brow, a.skMask, a.pre, a.heals, a.crop, a.curve, a.blend]) === JSON.stringify([b.v, b.gR, b.pR, b.bOv, b.lip, b.blush, b.brow, b.skMask, b.pre, b.heals, b.crop, b.curve, b.blend]);
-  const sync = () => { undoB.disabled = !imgOn || idx <= 0; redoB.disabled = !imgOn || idx >= stack.length - 1; onSync(); };
+  const sync = () => { undoB.disabled = !imgOn || idx <= 0; redoB.disabled = !imgOn || idx >= stack.length - 1; onSync(); syncGSoon(); };
   const api = {
     reset() { const s0 = snapState(); s0.t = Date.now(); stack = [s0]; idx = 0; sync(); },
     commit() {
@@ -2667,6 +2668,25 @@ document.querySelectorAll('.ce-reset').forEach((b) => b.addEventListener('click'
   People.render(); syncSkinUI(); markSecs(); syncLiq(); Hist.commit();
 })); // đặt lại tất cả (vẫn hoàn tác được)
 $('.ce-pfoot').addEventListener('click', (e) => { e.target.closest('button')?.blur(); }); // bấm xong thả focus: không còn viền dính quanh nút
+// ---------- nút Đặt lại nhóm: chỉ SÁNG khi nhóm đang mở có chỉnh sửa, không có gì thì tối (tắt) ----------
+function gDirty(g) {
+  if (!imgOn || !g) return false;
+  if ([...g.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((s) => Math.abs(+s.value - zeroOf(s)) > 1e-6)) return true;
+  const id = g.dataset.g;
+  if (id === 'quick') return !!preset;
+  if (id === 'skin') return ed.heals.length > 0 || JSON.stringify(ed.getSkinMaskCfg()) !== JSON.stringify(DEFAULT_MASK_CFG);
+  if (id === 'face') return ed.hasWarp || JSON.stringify(globalReshape) !== JSON.stringify(RESHAPE_DEFAULTS) || Object.keys(perPersonReshape).length > 0 || Object.keys(bustOverrides).length > 0;
+  if (id === 'makeup') return (ed.mkStrokes || []).length > 0;
+  if (id === 'curve') return !!Curve.state;
+  if (id === 'blend') return !!Blend.cur;
+  if (id === 'crop') return !!Crop.rect;
+  return false;
+}
+var gRaf = 0;
+function syncGSoon() { // gọi được cả lúc khởi động (trước khi curG có): chờ khung hình sau mới đọc
+  if (gRaf) return;
+  gRaf = requestAnimationFrame(() => { gRaf = 0; const b = $('.ce-greset'); if (!b) return; let d = false; try { d = gDirty(curG); } catch { d = imgOn; } b.disabled = !d; b.classList.toggle('is-dirty', d); });
+}
 $('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh của nhóm đang mở về mặc định
   if (curG.dataset.g === 'quick') clearPreset();
   if (curG.dataset.g === 'skin') { ed.showMask(0); ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG }); }
@@ -2676,7 +2696,7 @@ $('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh củ
   if (curG.dataset.g === 'blend') { Blend.set(null); Curve.setMaster(null); }
   if (curG.dataset.g === 'crop') { Crop.set(null); }
   curG.querySelectorAll('input[data-k], input[data-f], input[data-b]').forEach((s) => { s.value = zeroOf(s); showVal(s); });
-  applyAll(); syncSkinUI(); markSecs(); syncLiq(); Hist.commit();
+  applyAll(); syncSkinUI(); markSecs(); syncLiq(); Hist.commit(); syncGSoon();
 });
 
 // xem ảnh gốc: giữ chuột/ngón tay trên ảnh (xử lý trong khối zoom) hoặc giữ phím \ (như Lightroom)
