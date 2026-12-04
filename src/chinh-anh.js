@@ -2320,12 +2320,25 @@ const editedOf = (st) => !!st && (!!st.grid || !!st.heals?.length || !!st.mk?.le
 const markEdited = () => { const th = list.querySelector('.ce-th.is-cur'); if (th && imgOn) th.classList.toggle('is-edited', editedOf(snapState())); };
 const saveCur = () => { if (cur >= 0 && items[cur] && imgOn) { items[cur].st = snapState(); items[cur].hist = Hist.export(); } };
 
+// Bảng nổi "đang nạp ảnh": ảnh mới phải đọc tệp + chạy nhận diện nên máy có lúc đứng vài giây → báo cho người dùng biết.
+// Hiệu ứng trong bảng chỉ dùng xoay / phóng (CSS) để vẫn chuyển động khi máy đang bận.
+const Loading = (() => {
+  const el = $('.ce-load'), t = el?.querySelector('.ce-load__t'); let guard = 0;
+  const hide = () => { clearTimeout(guard); if (el) el.hidden = true; };
+  return {
+    hide,
+    show(title) { if (!el) return; t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(hide, 30000); }, // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
+    painted: () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 120); }),
+  };
+})();
 // mở ảnh `it` vào bộ chỉnh: nạp ảnh → khôi phục trạng thái của riêng ảnh đó → nhận diện khuôn mặt (nhớ kết quả)
 async function showItem(it) {
   const my = ++loadId;
   say('Đang mở ảnh…');
+  Loading.hide();
+  if (!it.faces) { Loading.show('Đang nạp ảnh…'); await Loading.painted(); if (my !== loadId) return; } // chỉ ảnh mới nạp (ảnh đã đọc rồi thì mở ngay)
   let size;
-  try { size = await ed.load(it.file); } catch (e) { say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
+  try { size = await ed.load(it.file); } catch (e) { if (my === loadId) Loading.hide(); say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
   if (my !== loadId) return; // đã chuyển sang ảnh khác trong lúc chờ
   fileName = it.name; coReset();
   view.hidden = false; film.hidden = false;
@@ -2345,6 +2358,7 @@ async function showItem(it) {
     faceNote('Đang nhận diện khuôn mặt…');
     poseNote('Đang nhận diện dáng người…');
     say(`${width} × ${height} px · đang nhận diện khuôn mặt & dáng người…`);
+    Loading.show('Đang tìm khuôn mặt…'); await Loading.painted(); if (my !== loadId) return;
     try {
       const [{ detectFaces, detectPoses }, fxm] = await Promise.all([import('./core/facedetect.js'), import('./core/facefx.js')]);
       const faces = await detectFaces(ed.source);
@@ -2352,6 +2366,7 @@ async function showItem(it) {
       if (my !== loadId) return;
       ed.setFaces(faces, fxm); hasFaces = faces.length > 0; applyAll(); People.render(); syncEnable(); warmMiracle();
       // Nhận diện 33 khớp dáng người cục bộ (chạy nối tiếp trong hàng đợi MediaPipe)
+      Loading.show('Đang nhận diện dáng người…'); await Loading.painted(); if (my !== loadId) return;
       try {
         const poses = await detectPoses(ed.source, faces);
         it.poses = poses;
@@ -2363,6 +2378,7 @@ async function showItem(it) {
       }
     } catch (err) {
       console.warn('Nhận diện khuôn mặt lỗi:', err);
+      if (my === loadId) Loading.hide();
       if (my === loadId) { faceNote('Không chạy được nhận diện khuôn mặt trên máy này. Các thanh còn lại vẫn dùng bình thường.'); say(`${width} × ${height} px`); }
       return;
     }
@@ -2376,6 +2392,7 @@ async function showItem(it) {
     } catch { it.poses = []; }
   }
   if (my !== loadId) return;
+  Loading.hide();
   faceNote(hasFaces ? `Đã nhận ${it.faces.length} khuôn mặt. Kéo thanh để chỉnh.` : 'Máy chưa tự tìm ra khuôn mặt. Bấm nút dưới đây rồi khoanh một vòng quanh khuôn mặt trên ảnh.');
   const pInfo = describePoseCoverage(it.poses || []);
   poseNote(pInfo.detected ? `Đã nhận dáng người · ${pInfo.label}.` : 'Không thấy rõ dáng người trong ảnh (Cọ nắn thủ công Pro vẫn dùng bình thường).');
@@ -2406,7 +2423,7 @@ function removeMany(idx) { // bỏ một hay nhiều ảnh khỏi danh sách (t�
   const curItem = items[cur], wasCur = del.includes(cur), first = del[del.length - 1];
   for (const i of del) items.splice(i, 1);
   if (!items.length) { // hết ảnh: về màn hình chọn ảnh
-    cur = -1; imgOn = false; loadId++; view.hidden = true; film.hidden = true; say(''); syncEnable(); setEdit(false); return;
+    cur = -1; imgOn = false; loadId++; Loading.hide(); view.hidden = true; film.hidden = true; say(''); syncEnable(); setEdit(false); return;
   }
   if (wasCur) { cur = Math.min(first, items.length - 1); renderFilm(); showItem(items[cur]); }
   else { cur = items.indexOf(curItem); renderFilm(); }

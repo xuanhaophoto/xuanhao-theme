@@ -60,6 +60,10 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (chiều) — BẢNG NỔI "ĐANG NẠP ẢNH" (CHƯA lên host)
+- `.ce-load` (templates/chinh-anh.php) + `Loading` (src/chinh-anh.js, trong `showItem`): hiện khi mở ảnh MỚI nạp, đổi chữ theo bước (nạp → khuôn mặt → dáng người), tự ẩn khi xong/lỗi/quá 30 giây. Ảnh đã đọc rồi thì không hiện. Ghép ảnh chưa gắn bảng này.
+- LocalWP đã tự chạy được (đã bấm `local-chan-doan/SUA-LOCAL.cmd` và `SUA-LOCAL-2.cmd`).
+
 ## BÀN GIAO 4.12 (trưa) — HIỆU ỨNG MIRACLE MƯỢT + ẢNH ĐỔI THEO ĐƯỜNG SÁNG (CHƯA lên host)
 - `MagicFx` (src/chinh-anh.js): tính ảnh NGAY lúc bấm, che bằng bản chụp ảnh cũ `.ce-ghost`; đường sáng quét lên tới đâu thì `clip-path` rút bản cũ tới đó. Danh sách "đã làm" + thanh Mức phép thuật hiện khi bắt đầu quét; thông báo "Xong" hiện sau cùng.
 - `MagicFx.prime()` chạy nháp hiệu ứng (opacity 0.01) sau khi mở ảnh: hết khựng lần bấm đầu (card đồ hoạ biên dịch nét vẽ). Lớp tia giới hạn ~2,2 triệu điểm ảnh trên màn Retina.
