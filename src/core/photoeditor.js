@@ -3,7 +3,7 @@
 // - Ngũ quan & Vóc dáng: lõi GPU Liquify (core/liquifyEngine.js + faceReshape.js + bodyReshape.js) — 256 toán tử C2 + kéo dài chân không méo mặt + Cọ nắn thủ công Pro (WebGL2 RGBA16F/RGBA32F, fallback WebGL1).
 // - Ánh sáng · Đường cong · Màu sắc · Chi tiết: Bradford LMS WB, kim tự tháp giữ biên 2 tầng (sạch halo), Filmic S-curve giữ sắc da, LUT 1024 mức float + chế độ Giữ màu Luma, Trộn màu C2 Raised-Cosine, Phối màu Soft-Gamut neo đen/trắng, Khử mờ Kênh tối cục bộ, Rõ nét triệt halo, Khử nhiễu YCbCr, Bloom RGBA16F.
 
-import { healSpot } from './heal.js';
+import { healDot } from './healbrush.js';
 import { createSkinV11, SKIN_V11_DEFAULTS, isSkinV11Active } from './skinV11.js';
 import { createLiquifyEngine } from './liquifyEngine.js';
 import { buildPersonRoster, compileReshapePlan, computeBustAnchors } from './bodyReshape.js';
@@ -938,6 +938,7 @@ export function createEditor(canvas) {
   let faces = [], poses = [], roster = [];
   let reshapeGlobal = {}, reshapePerPerson = null, bustOverrides = null;
   let work = null, pristine = null, heals = [];
+  const autoCache = new Map(); // kết quả xoá khuyết điểm tự động theo 'mụn,nâu,ruồi' của ảnh đang mở
   let lipL = 0.45, browColor = [0.357, 0.239, 0.18], blushColor = [0.95, 0.62, 0.62], lipR = [0.002, 0.002], srcCanvas = null, lipColor = [0.78, 0.06, 0.18], hasMasks = false, skinRef = [0, 0, 0];
 
   const recompileReshape = () => {
@@ -1258,7 +1259,7 @@ export function createEditor(canvas) {
       skinV11.setSource(tex, src, w, h);
       liquify.resize(w, h);
       bmp.close?.();
-      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = [];
+      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoCache.clear();
       srcCanvas = src; faces = []; poses = []; roster = []; reshapeGlobal = {}; reshapePerPerson = null; bustOverrides = null;
       hasMasks = false; skinRef = [0, 0, 0];
       for (const [u, t] of [[gl.TEXTURE4, mBTex], [gl.TEXTURE6, mCTex], ...(canNose ? [[gl.TEXTURE0 + mnUnit, mNTex]] : [])]) { gl.activeTexture(u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
@@ -1282,17 +1283,39 @@ export function createEditor(canvas) {
     get skinInfo() { return { webgl2: isWebGL2, halfFloat: skinV11.isHalfFloat, gpuLiquify: liquify.isFloat }; },
     get loaded() { return loaded; },
 
-    // ----- Xoá mụn -----
+    // ----- Xoá khuyết điểm -----
+    // heals = danh sách thao tác, phát lại từ ảnh gốc: phần tử đầu có thể là { auto: 'mụn,nâu,ruồi' } (kết quả lõi tự động, core/blemish.js,
+    // tính trong worker rồi nhớ ở autoCache), còn lại là chấm cọ [nx, ny, nr]. Hoàn tác/Làm lại chỉ cần đổi danh sách.
     heal(nx, ny, nr) { heals.push([nx, ny, nr]); this._healOne(nx, ny, nr, true); },
     setHeals(list) {
-      const same = list.length === heals.length && list.every((h, i) => h === heals[i]);
+      const same = list.length === heals.length && list.every((h, i) => h === heals[i] || JSON.stringify(h) === JSON.stringify(heals[i]));
       if (same || !work) return;
-      heals = list.slice(); work.data.set(pristine);
-      for (const h of heals) this._healOne(h[0], h[1], h[2], false);
+      heals = list.slice();
+      const a = heals[0] && !Array.isArray(heals[0]) ? autoCache.get(heals[0].auto) : null;
+      work.data.set(a || pristine);
+      for (const h of heals) if (Array.isArray(h)) this._healOne(h[0], h[1], h[2], false);
       this._upload([0, 0, sw - 1, sh - 1]);
     },
     get heals() { return heals.slice(); },
-    _healOne(nx, ny, nr, push) { const box = healSpot(work, nx * sw, ny * sh, nr * sw); if (push && box) this._upload(box); },
+    get autoKey() { return heals[0] && !Array.isArray(heals[0]) ? heals[0].auto : null; },
+    hasAuto(key) { return autoCache.has(key); },
+    setAutoResult(key, data) { autoCache.delete(key); autoCache.set(key, data); if (autoCache.size > 3) autoCache.delete(autoCache.keys().next().value); },
+    // dữ liệu cho lõi tự động: ảnh gốc, mặt nạ da V11 (tab Làn da), bản đồ mặt + 478 mốc (điểm ảnh), tỉ lệ k (mặt rộng 1900px = 1)
+    blemishInputs() {
+      if (!work) return null;
+      const n = sw * sh, m8 = skinV11.readMask(params), skin = new Float32Array(n);
+      if (m8) for (let i = 0; i < n; i++) skin[i] = m8[i] / 255; else skin.fill(1);
+      let face = null; const memo = faces.length ? maskMemo.get(faces) : null;
+      if (memo && memo.m.w === sw && memo.m.h === sh) {
+        const B = memo.m.B, fm = new Float32Array(n), prot = new Float32Array(n);
+        for (let i = 0; i < n; i++) { fm[i] = B[i * 4 + 3] / 255; prot[i] = B[i * 4 + 2] / 255; }
+        face = { fm, prot };
+      }
+      const landmarks = faces.map((f) => f.map((p) => [p[0] * sw, p[1] * sh]));
+      const k = faceWpx > 0 ? faceWpx / 1900 : Math.min(1.5, Math.max(0.3, Math.min(sw, sh) / 1700));
+      return { rgba: new Uint8ClampedArray(pristine), W: sw, H: sh, skin, face, landmarks, k };
+    },
+    _healOne(nx, ny, nr, push) { const box = healDot(work, nx * sw, ny * sh, nr * sw); if (push && box) this._upload(box); },
     _upload([x0, y0, x1, y1]) {
       const w = x1 - x0 + 1, h = y1 - y0 + 1, ctx = srcCanvas.getContext('2d');
       ctx.putImageData(work, 0, 0, x0, y0, w, h);

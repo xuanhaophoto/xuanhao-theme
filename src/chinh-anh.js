@@ -38,6 +38,7 @@ const customLip = $('#ce-lipcustom'), undoB = $('[data-h="undo"]'), redoB = $('[
 const MAX_MB = 40;
 let mkReady = false; // thẻ trang điểm đã dựng xong (markSecs dùng được)
 let fileName = 'anh', hasFaces = false, hasPoses = false, loadId = 0, imgOn = false, coReset = () => {};
+let syncBlem = () => {}, ensureBlem = () => {}; // gắn thật ở khối Xoá khuyết điểm (Blem) bên dưới
 const RESHAPE_DEFAULTS = { ...DEFAULT_FACE_RESHAPE, ...DEFAULT_BODY_RESHAPE };
 let targetPerson = 'all', globalReshape = { ...RESHAPE_DEFAULTS }, perPersonReshape = {}, bustOverrides = {};
 
@@ -201,6 +202,7 @@ showGroup(groups[0]);
 const filmBtns = [...document.querySelectorAll('[data-film]')];
 const syncEnable = () => {
   panel.classList.toggle('is-off', !imgOn);
+  syncBlem();
   sliders.forEach((s) => { s.disabled = !imgOn || (s.hasAttribute('data-face') && !hasFaces) || (s.hasAttribute('data-pose') && !hasPoses); });
   lipBtns.forEach((b) => { b.disabled = !imgOn || !hasFaces; });
   customLip.disabled = !imgOn || !hasFaces;
@@ -596,7 +598,7 @@ const Heal = (() => {
   const api = {
     get on() { return on; },
     set(v) {
-      on = v; btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? 'Tắt xoá mụn' : 'Xoá mụn: bấm vào từng nốt';
+      on = v; btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? 'Tắt cọ xoá tay' : 'Cọ xoá tay: bấm vào chỗ còn sót';
       view.classList.toggle('is-brush', v || Brush.on); if (!v && !Brush.on) ring.hidden = true;
     },
     hover(e) { if (on && e.pointerType !== 'touch') { ring.hidden = false; place(e); } },
@@ -610,11 +612,73 @@ const Heal = (() => {
   btn.addEventListener('click', () => {
     if (!on) { Brush.set(false); Pick.off(); }
     api.set(!on);
-    if (on) say('Bấm vào từng nốt mụn trên ảnh. Phóng to ảnh để xoá chính xác hơn; vòng tròn nên to hơn nốt một chút.');
+    if (on) say('Bấm hoặc tô lên chỗ còn sót. Phóng to ảnh để xoá chính xác hơn; vòng tròn nên to hơn nốt một chút.');
   });
   hs.addEventListener('input', () => { size = +hs.value; hs.parentElement.querySelector('output').textContent = size; paint(hs); });
   return api;
 })();
+
+// ---------- Xoá khuyết điểm tự động: lõi core/blemish.js chạy trong worker, dùng mặt nạ da của tab Làn da + 478 mốc mặt ----------
+// 3 thanh riêng: Mụn (đắp từng nốt đỏ) · Tàn nhang & thâm (làm mờ lớp sắc tố) · Nốt ruồi (mặc định 0 = giữ, nốt ruồi là nét riêng).
+// Kết quả nằm trong danh sách heals của bộ chỉnh ({ auto: 'mụn,nâu,ruồi' } đứng đầu) → Hoàn tác/Làm lại, chuyển ảnh đều theo.
+const Blem = (() => {
+  const btn = $('.ce-blemauto'), ins = [...panel.querySelectorAll('input[data-bl]')], hbtn = $('.ce-healbtn'), hs = $('#ce-hsize');
+  if (!btn) return { sync() {}, ensure() {} };
+  let worker = null, seq = 0, busy = false;
+  const keyNow = () => ins.map((s) => (+s.value / 100).toFixed(2)).join(',');
+  const show = (s) => { const o = s.closest('.ce-row')?.querySelector('output'); if (o) o.textContent = s.value; paint(s); s.closest('.ce-row')?.classList.toggle('is-lit', +s.value !== +s.defaultValue); };
+  const run = (input) => new Promise((res, rej) => {
+    worker ||= new Worker(new URL('./core/blemish.worker.js', import.meta.url), { type: 'module' });
+    const id = ++seq;
+    const on = (e) => { if (e.data.id !== id || e.data.progress != null) return; worker.removeEventListener('message', on); if (e.data.error) rej(new Error(e.data.error)); else res(e.data); };
+    worker.addEventListener('message', on);
+    const tr = [input.rgba.buffer, input.skin.buffer]; if (input.face) tr.push(input.face.fm.buffer, input.face.prot.buffer);
+    worker.postMessage({ id, input }, tr);
+  });
+  const sync = () => {
+    const key = ed?.autoKey || null;
+    btn.setAttribute('aria-pressed', String(!!key));
+    btn.textContent = key ? 'Đã xoá khuyết điểm · bấm để tắt' : 'Tự động xoá khuyết điểm';
+    if (key) key.split(',').forEach((v, i) => { if (ins[i]) ins[i].value = Math.round(+v * 100); });
+    ins.forEach((s) => { s.disabled = !imgOn || busy; show(s); });
+    if (hbtn) hbtn.disabled = !imgOn; if (hs) { hs.disabled = !imgOn; paint(hs); }
+  };
+  const apply = async (key, commit = true) => {
+    if (!imgOn || busy) return;
+    const my = loadId;
+    if (!ed.hasAuto(key)) {
+      busy = true; sync();
+      Loading.show('Đang xoá khuyết điểm… chờ em vài giây nhé'); await Loading.painted();
+      try {
+        const [mun, nau, ruoi] = key.split(',').map(Number);
+        const inp = ed.blemishInputs(); if (!inp) return;
+        const r = await run({ ...inp, mun, nau, ruoi });
+        if (my !== loadId) return; // đã chuyển sang ảnh khác
+        ed.setAutoResult(key, r.rgba);
+      } catch (err) { console.error(err); say('Chưa xoá được khuyết điểm trên ảnh này. Bạn thử lại giúp mình nhé.', true); return; }
+      finally { busy = false; Loading.hide(); sync(); }
+    }
+    ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
+    sync(); markSecs(); if (commit) Hist.commit();
+  };
+  btn.addEventListener('click', () => {
+    if (!imgOn) return;
+    if (ed.autoKey) { ed.setHeals(ed.heals.filter(Array.isArray)); sync(); markSecs(); Hist.commit(); say('Đã tắt xoá khuyết điểm tự động.'); return; }
+    apply(keyNow()).then(() => { if (ed.autoKey) say('Xong rồi! Kéo 3 thanh để chỉnh riêng mụn, tàn nhang, nốt ruồi; chỗ còn sót thì dùng cọ xoá tay.'); });
+  });
+  ins.forEach((s) => {
+    paint(s);
+    s.addEventListener('input', () => show(s));
+    s.addEventListener('change', () => apply(keyNow()));
+    s.addEventListener('dblclick', () => { s.value = s.defaultValue; show(s); apply(keyNow()); });
+  });
+  return {
+    sync,
+    // ảnh vừa mở lại / Hoàn tác về trạng thái có xoá tự động mà kết quả chưa có trong bộ nhớ → tính lại
+    ensure() { const key = ed?.autoKey; if (key && !ed.hasAuto(key)) apply(key, false); else sync(); },
+  };
+})();
+syncBlem = Blem.sync; ensureBlem = Blem.ensure;
 
 // ---------- Cọ nắn thủ công Pro (Đẩy nắn · Bóp gọn · Làm đầy · Khóa nền · Phục hồi) + Kéo đặt tâm ngực + Chọn người ảnh nhóm ----------
 const LiqBrush = (() => {
@@ -900,7 +964,7 @@ const Brush = (() => {
   return api;
 })();
 // Trang điểm: mỗi phần (Môi, Răng, Mắt, Chân mày, Má hồng) là một thẻ đóng/mở — chỉ mở một thẻ một lúc, vào lần đầu mở sẵn Môi
-const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'], fshape: [], feye: [], fnose: [], fmouth: [], bupper: [], bbust: [], blower: [], bliq: [], sksmooth: [], skmask: [], skenh: [], lwb: [], llight: [], ldetail: [], lbloom: [], 'bl-studio': [], 'bl-film': [], 'bl-outdoor': [], 'bl-wedding': [], 'bl-cinema': [], 'bl-mono': [] }; // phần → vùng cọ (thẻ không có cọ → rỗng)
+const MKSEC = { skin: [], contour: ['hi', 'sh', 'hs'], lip: ['lip'], teeth: ['teeth'], eye: ['lid', 'sclera'], brow: ['brow'], blush: ['blush'], fshape: [], feye: [], fnose: [], fmouth: [], bupper: [], bbust: [], blower: [], bliq: [], skblem: [], sksmooth: [], skmask: [], skenh: [], lwb: [], llight: [], ldetail: [], lbloom: [], 'bl-studio': [], 'bl-film': [], 'bl-outdoor': [], 'bl-wedding': [], 'bl-cinema': [], 'bl-mono': [] }; // phần → vùng cọ (thẻ không có cọ → rỗng)
 const mkSecs = [...panel.querySelectorAll('.ce-group[data-g="makeup"] .ce-sec[data-sec], .ce-group[data-g="skin"] .ce-sec[data-sec], .ce-group[data-g="face"] .ce-sec[data-sec], .ce-group[data-g="light"] .ce-sec[data-sec], .ce-group[data-g="detail"] .ce-sec[data-sec], .ce-group[data-g="blend"] .ce-sec[data-sec]')];
 const secScope = (sec) => sec.closest('.ce-subp') || sec.closest('.ce-group');
 const isFirst = (sec) => { const sc = secScope(sec); return (sc.querySelector('.ce-sec[data-sec="llight"]') || sc.querySelector('.ce-sec[data-sec]')) === sec; }; // thẻ đầu mỗi nhóm/phân mục mở sẵn
@@ -2064,7 +2128,7 @@ const applyState = (s) => {
   ed.setSkinMaskCfg(s.skMask || DEFAULT_MASK_CFG);
   syncSoft(); applyAll();
   if (s.grid) ed.setGrid(s.grid); else ed.clearWarp();
-  ed.setHeals(s.heals || []);
+  ed.setHeals(s.heals || []); ensureBlem();
   ed.setMkStrokes(s.mk || []); Crop.set(s.crop || null, s.geo || null); Levels.set(s.lv || null); Curve.set(s.curve || null); Blend.set(s.blend || null);
   People.render(); BustPin.render(); syncSkinUI(); markSecs(); syncLiq();
 };
@@ -2684,7 +2748,7 @@ function syncGSoon() { // gọi được cả lúc khởi động (trước khi 
 }
 $('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh của nhóm đang mở về mặc định
   if (curG.dataset.g === 'quick') clearPreset();
-  if (curG.dataset.g === 'skin') { ed.showMask(0); ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG }); }
+  if (curG.dataset.g === 'skin') { ed.showMask(0); ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG }); Heal.set(false); ed.setHeals([]); panel.querySelectorAll('input[data-bl]').forEach((x) => { x.value = x.defaultValue; }); syncBlem(); }
   if (curG.dataset.g === 'face') { LiqBrush.set(null); BustPin.set(false); targetPerson = 'all'; globalReshape = { ...RESHAPE_DEFAULTS }; perPersonReshape = {}; bustOverrides = {}; ed.clearWarp(); People.render(); }
   if (curG.dataset.g === 'makeup') ed.setMkStrokes([]);
   if (curG.dataset.g === 'curve') Curve.set(null);

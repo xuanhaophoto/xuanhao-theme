@@ -1167,6 +1167,26 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       return false;
     },
 
+    // Đọc mặt nạ da V11 (đủ độ phân giải ảnh, hàng trên cùng trước) cho lõi xoá khuyết điểm (core/blemish.js) — dùng đúng vùng da của tab Làn da
+    readMask(p) {
+      if (!srcTex || !width || !height) return null;
+      ensurePool(fullPool, width, height, false);
+      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
+      if (fullPool.maskSig !== mKey || !boxIsFull(fullPool.maskBox)) {
+        runMask(fullPool, p, null);
+        fullPool.maskSig = mKey; fullPool.maskBox = FULL_BOX;
+        fullPool.smoothSig = ''; fullPool.smoothBox = null; fullPool.enhanceSig = ''; fullPool.enhanceBox = null;
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      const raw = new Uint8Array(width * height * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fullPool.fbos.maskA.fbo);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const out = new Uint8Array(width * height); // texture lật dọc (UNPACK_FLIP_Y) → đảo hàng
+      for (let y = 0; y < height; y++) { const src = (height - 1 - y) * width * 4, dst = y * width; for (let x = 0; x < width; x++) out[dst + x] = raw[src + x * 4]; }
+      return out;
+    },
+
     render(p, { maskOnly = false, interactive = false, roiBox = null } = {}) {
       if (!srcTex || !width || !height) return { tex: null, ranHeavy: false };
       const wantBox = (!roiBox || boxIsFull(roiBox)) ? FULL_BOX : roiBox;

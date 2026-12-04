@@ -269,6 +269,36 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
 <?php endif; ?>
 <?php if ($gid === 'skin'): /* Làn da: lõi V11 (core/skinV11.js) */ ?>
+            <div class="ce-sec" data-sec="skblem"><p class="ce-sec__t">Xoá khuyết điểm</p>
+            <div class="ce-mkb ce-blembox">
+              <div class="ce-mkb__btns">
+                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-blemauto" aria-pressed="false" disabled>Tự động xoá khuyết điểm</button>
+              </div>
+            </div>
+            <div class="ce-row">
+              <label for="ce-blMun">Mụn</label>
+              <output for="ce-blMun">100</output>
+              <input id="ce-blMun" type="range" min="0" max="100" step="1" value="100" data-bl="mun" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-blNau">Tàn nhang &amp; thâm</label>
+              <output for="ce-blNau">100</output>
+              <input id="ce-blNau" type="range" min="0" max="100" step="1" value="100" data-bl="nau" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-blRuoi">Nốt ruồi</label>
+              <output for="ce-blRuoi">0</output>
+              <input id="ce-blRuoi" type="range" min="0" max="100" step="1" value="0" data-bl="ruoi" disabled />
+            </div>
+            <div class="ce-heal">
+              <button type="button" class="ce-healbtn" aria-pressed="false" disabled>Cọ xoá tay: bấm vào chỗ còn sót</button>
+              <div class="ce-row">
+                <label for="ce-hsize">Cỡ cọ</label>
+                <output for="ce-hsize">36</output>
+                <input id="ce-hsize" type="range" min="8" max="160" step="1" value="36" disabled />
+              </div>
+            </div>
+            </div>
             <div class="ce-sec" data-sec="sksmooth"><p class="ce-sec__t">Làm mịn đa tầng</p>
             <div class="ce-row">
               <label for="ce-skSmooth">Tổng độ mịn</label>
