@@ -1,5 +1,16 @@
 # Theme WordPress "Xuân Hào"
 
+> ## ANH ĐÃ TỰ TEST XOÁ KHUYẾT ĐIỂM (5.12 khuya, trên dev) — LÀM TRƯỚC TIÊN Ở PHIÊN SAU
+> **Chất lượng: anh khen "rất ok"** — kết hợp Xoá khuyết điểm + Làm mịn da (tab Làn da) ra ảnh đẹp, tự nhiên (ảnh anh gửi: trán/má hết mụn, vẫn còn hạt da, không bệt). Đừng động vào lõi `blemish.js` nếu không cần — giữ nguyên chất lượng này.
+> **Vấn đề duy nhất anh nêu: CHỜ QUÁ LÂU, không phản hồi tức thời.** Anh kéo thanh (Mụn/Tàn nhang/Nốt ruồi) hoặc đang xem thanh so sánh Trước/Sau kéo qua kéo lại — ảnh KHÔNG đổi theo tay ngay, phải đợi vài chục giây (worker tính xong) mới thấy. Anh mong **con trỏ kéo mượt theo chuột**, thấy kết quả ngay như mọi thanh khác trong app.
+> **Việc ưu tiên số 1 của phiên sau — làm cho nhanh/mượt, theo thứ tự gợi ý:**
+>   1. **Kéo thanh Mụn/Tàn nhang/Nốt ruồi khi ĐÃ có một bản auto trong `autoCache`:** đừng tính lại cả lõi mỗi lần thả tay — thử trộn (lerp) giữa ảnh gốc và bản đã tính theo tỉ lệ thanh (giống alpha blend), hoặc chỉ tính lại phần `pig`/`alpha` rẻ, để phản hồi tức thời; tính lại đầy đủ (debounce ~400–600ms sau khi ngừng kéo) chỉ khi cần chính xác.
+>   2. **Giảm thời gian lõi chính nó** (hiện ~2.2 s/MP, ảnh 12MP ước 25–30s): profile `blemish.js`, khả năng blur (~100 lượt) là chỗ nặng nhất (đã ghi ở bàn giao dưới) — cân nhắc downscale ảnh để tính lõi (vd. tính ở ≤2500px rồi upscale/blend biên) nếu chất lượng không đổi rõ, hoặc chuyển blur sang GPU/shader thay vì CPU.
+>   3. **Thanh so sánh Trước/Sau kéo qua kéo lại bị giật/chờ:** kiểm xem đây có phải do ảnh "Sau" phải render lại từ GPU mỗi lần kéo không — nếu vậy, cache canvas kết quả tĩnh khi không có gì đổi, chỉ vẽ lại đường chia.
+>   4. Sau khi nhanh hơn: đo lại thời gian thật (trước/sau) rồi báo anh bằng số, đừng chỉ nói "nhanh hơn rồi".
+> Ảnh anh tự test (thật, không phải ảnh mẫu anh1–8): `gu-miracle/thu-mun/loi/anh-tu-test-truocsau-5-12.webp` (thanh so sánh) + `anh-tu-test-ketqua-5-12.jpg` (full ảnh, đã kết hợp Làm mịn da).
+> Làm xong việc này rồi mới sang kế hoạch Miracle Glow bên dưới.
+>
 > ## KẾ HOẠCH PHIÊN MỚI (anh giao 5.12 khuya) — MIRACLE GLOW: TRANG GIỚI THIỆU + ĐIỆN THOẠI
 > Làm theo thứ tự, MỖI MỤC xong là anh xem trên dev rồi mới làm mục sau. Mục 1 làm trước vì vợ anh đang dùng thật trên iPhone.
 > **Phiên xoá khuyết điểm (5.12) ĐÃ COMMIT xong** → làm được cả 7 mục. Nếu có phiên khác chạy song song: commit CHỈ file của mình (`git add <file>`, không `git add -A`).
