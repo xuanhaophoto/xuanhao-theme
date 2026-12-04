@@ -1,4 +1,4 @@
-import { drawCluster } from './xtal3d.js';
+import { drawCluster, stoneSheet } from './xtal3d.js';
 // Thanh kéo "tinh thể" của trang chỉnh ảnh: rãnh mảnh, vạch mốc chìm, núm là mũi tinh thể, tia sét + phép thuật chạy từ mốc gốc vào núm.
 // Mỗi thanh một canvas vẽ đè lên <input range> (input vẫn nhận chuột / ngón tay / bàn phím; rãnh và núm gốc bị ẩn bằng .ce-row--xtal).
 // Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
@@ -7,6 +7,15 @@ import shardUrl from '../assets/ce-xtal.svg';
 const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 27;
 const im = new Image(); im.src = shardUrl;
 
+// núm = viên đá 3D thật: vẽ sẵn 72 góc quay một lần, mỗi lượt vẽ chỉ chép đúng khung cần (nhẹ máy). Không có WebGL thì dùng hình cũ.
+const PX = 96, FRAMES = 72;
+let sheet; // undefined = chưa vẽ
+const knob = (g, x, y, h, turn) => {
+  if (sheet === undefined) sheet = stoneSheet(PX, FRAMES, { spin: 1, lean: 0.14, wide: 0.9, seed: 2.4 });
+  if (!sheet) { const w = (h * im.width) / im.height; g.drawImage(im, x - w / 2, y - h / 2, w, h); return; }
+  const f = ((Math.floor(turn) % FRAMES) + FRAMES) % FRAMES, d = h * 1.16;
+  g.drawImage(sheet, f * PX, 0, PX, PX, x - d / 2, y - d / 2, d, d);
+};
 const hash = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
 const halo = (g, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(226,196,255,${a})`); gr.addColorStop(0.4, `rgba(160,112,255,${a * 0.45})`); gr.addColorStop(1, 'rgba(120,80,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
 const star = (g, x, y, r, a) => { // sao 4 cánh
@@ -90,11 +99,11 @@ function draw(r, st, t, dt, drag) {
   halo(g, x1, CY, 22 + 7 * k, live ? 0.45 + 0.14 * pulse + 0.3 * k : 0.12);
   if (live) orbit(g, x1, t, k, st.seed, false);
   g.globalCompositeOperation = 'source-over';
-  const h = KNOB * (1 + 0.1 * k), wd = (h * im.width) / im.height;
-  g.save(); if (!live) g.globalAlpha = 0.82; g.drawImage(im, x1 - wd / 2, CY - h / 2, wd, h); g.restore();
+  const h = KNOB * (1 + 0.1 * k), wd = h * 0.64, turn = (live ? t * 20 : 0) + st.seed * 13; // đã kéo thì đá xoay, đứng ở mốc gốc thì yên
+  g.save(); if (!live) g.globalAlpha = 0.9; knob(g, x1, CY, h, turn); g.restore();
   g.globalCompositeOperation = 'lighter';
   if (live) {
-    g.save(); g.globalAlpha = 0.1 * pulse + 0.2 * k; g.drawImage(im, x1 - wd / 2, CY - h / 2, wd, h); g.restore(); // tinh thể bừng sáng
+    g.save(); g.globalAlpha = 0.1 * pulse + 0.2 * k; knob(g, x1, CY, h, turn); g.restore(); // tinh thể bừng sáng
     orbit(g, x1, t, k, st.seed, true);
     star(g, x1 - wd * 0.1, CY - h * 0.22, 3 + 4 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 2 * k, 0.9);
   }

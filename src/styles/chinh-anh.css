@@ -1976,6 +1976,11 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
     linear-gradient(122deg, #f4eeff 0 12%, #b995ff 12% 24%, #8350f5 24% 35%, #d9c6ff 35% 47%, #9a6bff 47% 59%, #6f8cff 59% 68%, #e6dbff 68% 77%, #a272ff 77% 89%, #cfb6ff 89%);
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 0 .14em rgba(160,115,255,.8)); animation: mg-glint 5s ease-in-out infinite; }
 .mg-g::after { top: -.2em; right: -.28em; width: .26em; height: .42em; rotate: 28deg; background: url('../assets/ce-xtal.svg') center / contain no-repeat; clip-path: none; filter: drop-shadow(0 0 .08em #c9a8ff); }
+/* đá 3D thật (core/xtalfill.js) thay hình phẳng */
+.ce-shards b.has-xt { background: none; }
+.ce-shard3d { position: absolute; left: 50%; top: 50%; height: 114%; aspect-ratio: 1; max-width: none; translate: -50% -50%; }
+.mg-g.has-xt::after { display: none; }
+.mg-star { position: absolute; top: -.36em; right: -.46em; width: .62em; height: .62em; max-width: none; pointer-events: none; filter: drop-shadow(0 0 .08em #c9a8ff); }
 @keyframes mg-glint { 0%, 20% { background-position: 130% 0, 0 0, 0 0; } 75%, 100% { background-position: -30% 0, 0 0, 0 0; } }
 .ce-head__title--app { color: #f3efff; }
 .ce-head__title--app::before { background: radial-gradient(closest-side, rgba(150,105,255,.22), rgba(110,150,255,.08) 55%, transparent); }

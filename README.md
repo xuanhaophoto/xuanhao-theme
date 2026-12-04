@@ -10,7 +10,9 @@
 
 > **BÀN GIAO 4.12 (chiều, 7) — TAG TRƯỚC/SAU LÀM LẠI THEO MẪU ANH CHỈ (CHƯA lên host):** anh chê nhãn viên nhộng "phèn". Mới: `src/core/glowtag.js` dùng chung cho khung so sánh (canvas chạy động) và ảnh ghép xuất ra: "Sau" = cụm pha lê 3D + tia điện nút Miracle + chữ cắt giác như chữ Glow, "Trước" chữ mảnh; không khung, chỉ quầng tối mềm. **Gu anh: làm đồ nhận diện Glow thì dùng đúng cụm pha lê + tia điện + chữ Glow (bản tím hiện tại), không chế kiểu khác.**
 
-> **4.12 (tối, 4) — CHƯA up:** bảng chờ của app /chinh-anh/ dùng đá 3D thật: stoneSheet 60 khung, trượt bằng transform steps() nên vẫn xoay khi máy bận (.ce-load__gem b.is-3d). Còn đá hình phẳng ce-xtal.svg ở: .ce-shards, .mg-g (logo app), nút Miracle (.ce-mbtn) — chưa đổi, chờ anh quyết.
+> **4.12 (tối, 5) — CHƯA up:** thay hết đá phẳng còn lại: đá bay màn đầu app + viên đá trên chữ Glow (core/xtalfill.js), núm thanh kéo pha lê (crystalslider.js knob(), stoneSheet 72 khung; dùng cho cả app và /miracle-glow/). Nút Miracle vốn đã là 3D (CSS .ce-mbtn__gem là đoạn cũ không dùng).
+
+> **4.12 (tối, 4) — CHƯA up:** bảng chờ của app /chinh-anh/ dùng đá 3D thật: stoneSheet 60 khung, trượt bằng transform steps() nên vẫn xoay khi máy bận (.ce-load__gem b.is-3d).
 
 > **4.12 (tối, 3) — ĐÃ LÊN HOST, tag host-2026-12-04-1446:** tiêu đề /miracle-glow/ hết bị cắt chân chữ (BẪY: background-clip:text + inline-block phải đệm padding dưới/trên cho span, và overflow:hidden phải chừa chỗ quầng sáng); dấu ✦ trước nhãn nhỏ thay bằng viên đá 3D (.glw-eye__x).
 

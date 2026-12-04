@@ -18,6 +18,7 @@ import { initTour } from './core/tour.js';
 import { drawTag, tagSize, liveTags } from './core/glowtag.js';
 import { createMagic } from './core/magicfx.js';
 import { stoneSheet } from './core/xtal3d.js';
+import { fillStones } from './core/xtalfill.js';
 import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
@@ -1530,6 +1531,7 @@ function analyze() {
   return { white: wn / n, noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
+fillStones(matchMedia('(prefers-reduced-motion: reduce)').matches);
 const railGem = $('.ce-rb .ce-gemico'); if (railGem) crystalGem(railGem, matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (mBtn) crystalGem(mBtn, matchMedia('(prefers-reduced-motion: reduce)').matches); // nút Miracle: khối tinh thể có 5 tia bay quanh
 // Đo sẵn lúc rảnh (sau khi mở ảnh / nhận diện mặt xong): bấm Miracle khỏi khựng ~60 ms vì phân tích ảnh. Khoá = ảnh + khung cắt + danh sách mặt; lệch khoá (đổi ảnh, cắt lại) thì đo lại lúc bấm như cũ.
