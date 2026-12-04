@@ -62,7 +62,7 @@
 
 ## BÀN GIAO 4.12 (11h) — ĐÃ LÊN HOST tag host-2026-12-04-1102
 - Gồm các mục "CHƯA lên host" của 4.12 bên dưới (Miracle mượt, bảng chờ, tia pha lê, chuyển ảnh mượt).
-- Host đang trả `.wasm` sai kiểu MIME (bộ nhận diện vẫn chạy nhờ đường dự phòng, tải chậm hơn một chút) — ĐÃ SỬA bằng `.htaccess` ở gốc theme (host-2026-12-04-1104). File 14,6MB vẫn chưa bật nén (gzip còn ~4,2MB).
+- Host đang trả `.wasm` sai kiểu MIME (bộ nhận diện vẫn chạy nhờ đường dự phòng, tải chậm hơn một chút) — ĐÃ SỬA bằng `.htaccess` ở gốc theme (host-2026-12-04-1104). Đã nén (host-2026-12-04-1107): plugin `brWasm` trong vite.config.js tạo `.wasm.br` lúc build, `.htaccess` gửi bản đó (14,7MB → 3,3MB); host không tự nén được file nặng cỡ này.
 
 ## BÀN GIAO 4.12 (khuya) — CHUYỂN ẢNH MƯỢT HƠN + BẢNG CHỜ CHO VIỆC NẶNG (CHƯA lên host)
 - `setFaces` nhớ mặt nạ khuôn mặt (`maskMemo`, 6 ảnh): chuyển ảnh đã đọc từ ~1,4s đứng hình còn các nhịp ≤0,18s (đo Chrome ngầm, ảnh 24MP).
