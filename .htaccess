@@ -1,0 +1,4 @@
+# Cho máy chủ gửi đúng kiểu file .wasm (bộ nhận diện khuôn mặt, dáng người) để trình duyệt vừa tải vừa biên dịch.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+</IfModule>
