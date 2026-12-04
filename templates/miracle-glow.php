@@ -40,75 +40,114 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
         <p class="glw-hero__sub">Một chạm,<br>ảnh đẹp lên ngay.</p>
       </div>
       <div class="glw-hero__act">
-        <button type="button" class="glw-gem" aria-label="Bấm viên pha lê để làm đẹp ảnh">
-          <canvas class="ce-gemfx ce-gemfx--sau" aria-hidden="true"></canvas><canvas class="ce-xt3d" aria-hidden="true"></canvas><canvas class="ce-gemfx ce-gemfx--truoc" aria-hidden="true"></canvas>
-        </button>
-        <p class="glw-hint"><span class="glw-hint__a">Bấm vào viên pha lê để thử</span><span class="glw-hint__b" hidden>Kéo thanh trên ảnh để so, bấm lần nữa để xem lại</span></p>
+        <p class="glw-call" aria-live="polite"><span class="glw-hint__a">Chạm vào viên pha lê</span><span class="glw-hint__b" hidden>Kéo thanh trên ảnh để so</span></p>
+        <div class="glw-gemwrap"><i class="glw-ripple" aria-hidden="true"></i><i class="glw-ripple" aria-hidden="true"></i><i class="glw-ripple" aria-hidden="true"></i>
+          <button type="button" class="glw-gem" aria-label="Bấm viên pha lê để làm đẹp ảnh">
+            <canvas class="ce-gemfx ce-gemfx--sau" aria-hidden="true"></canvas><canvas class="ce-xt3d" aria-hidden="true"></canvas><canvas class="ce-gemfx ce-gemfx--truoc" aria-hidden="true"></canvas>
+          </button>
+        </div>
         <a class="glw-btn" data-l href="/chinh-anh/">Mở Miracle Glow</a>
       </div>
       <div class="glw-stage">
-        <div class="glw-cmp glw-cmp--hero is-before">
-          <img class="glw-cmp__after" data-img="p2945-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" />
-          <img class="glw-cmp__before" data-img="p2945-truoc" alt="Ảnh gốc" width="1000" height="1500" />
-          <i class="glw-cmp__line" aria-hidden="true"></i>
-          <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
-          <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
-          <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+        <div class="glw-fr">
+          <div class="glw-cmp glw-cmp--hero is-before">
+            <img class="glw-cmp__after" data-img="p2945-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" />
+            <img class="glw-cmp__before" data-img="p2945-truoc" alt="Ảnh gốc" width="1000" height="1500" />
+            <i class="glw-cmp__line" aria-hidden="true"></i>
+            <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
+            <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
+            <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+          </div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
         </div>
         <p class="glw-credit">Ảnh minh hoạ do Xuân Hào hoàn thiện,<br>kết quả của nút Miracle có thể khác.</p>
+      </div>
+    </section>
+
+    <!-- Da: kính lúp pha lê soi ảnh đã chỉnh trên nền ảnh gốc -->
+    <section class="glw-sec glw-skin">
+      <header class="glw-head"><p class="glw-eye">Làm đẹp da</p><h2 class="glw-h"><span class="glw-h__t">Da đẹp,</span><span class="glw-h__b">vẫn là bạn</span></h2><p>Da mịn mà vẫn còn chân lông,<br>không bệt, không giả.</p></header>
+      <div class="glw-skin__row">
+        <div class="glw-fr">
+          <div class="glw-loupe-box">
+            <img class="glw-loupe-box__img" data-img="p3090-truoc" alt="Cận mặt ảnh gốc" width="1400" height="2100" loading="lazy" />
+            <div class="glw-loupe" aria-hidden="true"><div class="glw-loupe__in"></div><span class="glw-loupe__tag">Sau</span></div>
+          </div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
+        </div>
+        <div class="glw-skin__side">
+          <ul class="glw-chips"><li><i aria-hidden="true"></i>Mịn da, giữ kết cấu</li><li><i aria-hidden="true"></i>Xoá mụn và vết thâm</li><li><i aria-hidden="true"></i>Đều màu da</li><li><i aria-hidden="true"></i>Da sáng trong tự nhiên</li></ul>
+          <p class="glw-skin__hint">Rê hoặc chạm vào ảnh,<br>kính pha lê soi da sau khi chỉnh.</p>
+        </div>
       </div>
     </section>
 
     <section class="glw-sec">
       <header class="glw-head"><p class="glw-eye">Đồng bộ cả bộ ảnh</p><h2 class="glw-h"><span class="glw-h__t">Một tông màu,</span><span class="glw-h__b">cho cả bộ ảnh</span></h2><p>Màu sáng và trong,<br>ảnh nào cũng đồng bộ.</p></header>
       <div class="glw-trio">
-<?php foreach (['p3086', 'p3063', 'p3098'] as $p) : ?>
-        <div class="glw-cmp">
-          <img class="glw-cmp__after" data-img="<?php echo $p; ?>-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" loading="lazy" />
-          <img class="glw-cmp__before" data-img="<?php echo $p; ?>-truoc" alt="Ảnh gốc" width="1000" height="1500" loading="lazy" />
-          <i class="glw-cmp__line" aria-hidden="true"></i>
-          <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
-          <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
-          <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+        <div class="glw-fr">
+          <div class="glw-cmp">
+            <img class="glw-cmp__after" data-img="p2958-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" loading="lazy" />
+            <img class="glw-cmp__before" data-img="p2958-truoc" alt="Ảnh gốc" width="1000" height="1500" loading="lazy" />
+            <i class="glw-cmp__line" aria-hidden="true"></i>
+            <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
+            <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
+            <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+          </div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
         </div>
-<?php endforeach; ?>
+        <div class="glw-fr">
+          <div class="glw-cmp">
+            <img class="glw-cmp__after" data-img="p3075-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" loading="lazy" />
+            <img class="glw-cmp__before" data-img="p3075-truoc" alt="Ảnh gốc" width="1000" height="1500" loading="lazy" />
+            <i class="glw-cmp__line" aria-hidden="true"></i>
+            <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
+            <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
+            <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+          </div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
+        </div>
+        <div class="glw-fr">
+          <div class="glw-cmp">
+            <img class="glw-cmp__after" data-img="p3098-sau" alt="Ảnh đã chỉnh" width="1000" height="1500" loading="lazy" />
+            <img class="glw-cmp__before" data-img="p3098-truoc" alt="Ảnh gốc" width="1000" height="1500" loading="lazy" />
+            <i class="glw-cmp__line" aria-hidden="true"></i>
+            <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
+            <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
+            <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+          </div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
+        </div>
       </div>
     </section>
 
-    <section class="glw-sec glw-split">
-      <header class="glw-head"><p class="glw-eye">Làm đẹp da</p><h2 class="glw-h"><span class="glw-h__t">Da đẹp,</span><span class="glw-h__b">vẫn là bạn</span></h2><p>Làm mịn da, xoá mụn, chỉnh dáng và trang điểm.<br>Bạn quyết định chỉnh tới đâu.</p></header>
-      <div class="glw-cmp glw-cmp--zoom">
-        <img class="glw-cmp__after" data-img="p3143-sau" alt="Cận mặt sau khi chỉnh" width="1000" height="1500" loading="lazy" />
-        <img class="glw-cmp__before" data-img="p3143-truoc" alt="Cận mặt ảnh gốc" width="1000" height="1500" loading="lazy" />
-        <i class="glw-cmp__line" aria-hidden="true"></i>
-        <input class="glw-cmp__range" type="range" min="0" max="1000" value="500" aria-label="Kéo để so sánh trước và sau" />
-        <span class="glw-tag glw-tag--a"><canvas aria-hidden="true"></canvas><span>Trước</span></span>
-        <span class="glw-tag glw-tag--b"><canvas aria-hidden="true"></canvas><span>Sau</span></span>
+    <!-- Chỉnh màu: thử trực tiếp, kiểu màu có sẵn tự chạy cho xem -->
+    <section class="glw-sec glw-color">
+      <header class="glw-head"><p class="glw-eye">Chỉnh màu</p><h2 class="glw-h"><span class="glw-h__t">Chỉnh màu,</span><span class="glw-h__b">theo gu riêng</span></h2><p>Bấm thử một kiểu màu,<br>hoặc tự kéo từng thanh.</p></header>
+      <div class="glw-looks" role="group" aria-label="Kiểu màu"><button type="button" data-look="goc" aria-pressed="true">Gốc</button><button type="button" data-look="trong" aria-pressed="false">Trong trẻo</button><button type="button" data-look="am" aria-pressed="false">Nắng ấm</button><button type="button" data-look="phim" aria-pressed="false">Phim cũ</button><button type="button" data-look="lanh" aria-pressed="false">Lạnh</button><button type="button" data-look="dam" aria-pressed="false">Đậm đà</button></div>
+      <div class="glw-color__row">
+        <div class="glw-fr">
+          <div class="glw-lab"><img data-img="p3143-sau" alt="Ảnh thử chỉnh màu" width="1000" height="1500" loading="lazy" /><i class="glw-lab__temp" aria-hidden="true"></i></div>
+          <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
+        </div>
+        <div class="glw-panel"><label class="glw-sl glw-sl--sang"><span class="glw-sl__n">Sáng</span><output>0</output><input type="range" min="-100" max="100" value="0" data-k="sang" /></label><label class="glw-sl glw-sl--tuong"><span class="glw-sl__n">Tương phản</span><output>0</output><input type="range" min="-100" max="100" value="0" data-k="tuong" /></label><label class="glw-sl glw-sl--nhiet"><span class="glw-sl__n">Nhiệt độ</span><output>0</output><input type="range" min="-100" max="100" value="0" data-k="nhiet" /></label><label class="glw-sl glw-sl--ruc"><span class="glw-sl__n">Độ rực</span><output>0</output><input type="range" min="-100" max="100" value="0" data-k="ruc" /></label><label class="glw-sl glw-sl--sac"><span class="glw-sl__n">Sắc màu</span><output>0</output><input type="range" min="-100" max="100" value="0" data-k="sac" /></label>
+          <p class="glw-panel__note">Trong app còn đường cong,<br>trộn màu và lưu kiểu màu riêng.</p>
+        </div>
       </div>
-    </section>
-
-    <section class="glw-sec">
-      <header class="glw-head"><p class="glw-eye">Chỉnh màu</p><h2 class="glw-h"><span class="glw-h__t">Chỉnh màu,</span><span class="glw-h__b">theo gu riêng</span></h2><p>Ánh sáng, đường cong, trộn màu, kiểu màu có sẵn.<br>Ưng bộ nào thì lưu lại dùng tiếp.</p></header>
-      <div class="glw-tabs" role="tablist" aria-label="Xem tính năng">
-        <button type="button" role="tab" aria-selected="true" data-ui="ui-light">Ánh sáng</button>
-        <button type="button" role="tab" aria-selected="false" data-ui="ui-color">Màu sắc</button>
-        <button type="button" role="tab" aria-selected="false" data-ui="ui-blend">Kiểu màu</button>
-      </div>
-      <figure class="glw-shot"><img class="glw-ui" data-img="ui-light" alt="Màn hình chỉnh ảnh của Miracle Glow" width="1200" height="688" loading="lazy" /></figure>
     </section>
 
     <section class="glw-sec">
       <header class="glw-head"><p class="glw-eye">Áp hàng loạt</p><h2 class="glw-h"><span class="glw-h__t">Làm một lần,</span><span class="glw-h__b">áp cho nhiều ảnh</span></h2><p>Chép hiệu ứng sang cả bộ,<br>rồi tải về một lượt.</p></header>
       <div class="glw-film">
-<?php foreach (['p2945', 'p3086', 'p3063', 'p3098', 'p3143'] as $p) : ?>
-        <img data-img="<?php echo $p; ?>-sau" alt="" width="1000" height="1500" loading="lazy" />
+<?php foreach (['p2945', 'p2958', 'p3075', 'p3090', 'p3098', 'p3143'] as $p) : ?>
+        <span class="glw-fr glw-fr--s"><img data-img="<?php echo $p; ?>-sau" alt="" width="1000" height="1500" loading="lazy" /></span>
 <?php endforeach; ?>
       </div>
     </section>
 
     <section class="glw-sec">
       <header class="glw-head"><p class="glw-eye">Ghép trước sau</p><h2 class="glw-h"><span class="glw-h__t">Trước và sau,</span><span class="glw-h__b">khoe ngay</span></h2><p>Ghép hai ảnh cạnh nhau,<br>đăng lên là thấy khác liền.</p></header>
-      <figure class="glw-shot glw-shot--ghep"><img data-img="ghep" alt="Ảnh ghép trước và sau kiểu Miracle Glow" loading="lazy" /></figure>
+      <div class="glw-fr glw-fr--ghep"><figure class="glw-shot glw-shot--ghep"><img data-img="ghep" alt="Ảnh ghép trước và sau kiểu Miracle Glow" width="1400" height="1049" loading="lazy" /></figure><i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i></div>
     </section>
 
     <section class="glw-sec glw-end">

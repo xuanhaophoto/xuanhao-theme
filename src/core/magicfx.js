@@ -2,6 +2,7 @@
 // Nơi dùng đưa vào `host`: parent · ready() · canPrime() · stamp() (đổi ảnh thì bỏ hiệu ứng) · snapshot() (bản chụp ảnh cũ để che)
 // · follow(ghost) trong snapshot style · casting(on) · render() · area() {x,y,w,h} của ảnh trên màn hình · button() · magic(on).
 import { chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './crystalslider.js';
+import { stoneSheet } from './xtal3d.js';
 
 export function createMagic(host) {
   // ~3,5 giây, theo nhịp: tụ MỘT nhịp → phóng 3 đợt (mỗi đợt 3 tia, đường bay ngẫu nhiên) → cả 9 tia chụm vào
@@ -15,8 +16,18 @@ export function createMagic(host) {
   const CHARGE = 700, SHOTS = [820, 950, 1080]; // dài của nhịp tụ và giờ của 3 đợt phóng (ms)
   const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
   const clamp = (v) => Math.max(0, Math.min(1, v)), out = (u) => 1 - (1 - u) ** 3;
+  // mảnh vỡ = đá 3D thật: dựng sẵn 3 viên × 32 góc xoay (lúc máy rảnh), mảnh nào xoay tới đâu lấy khung góc đó
+  const NF = 32, PX = 112, XS = [{ spin: 1, lean: 0.35, wide: 0.9, seed: 1.3 }, { spin: -1, lean: -0.4, wide: 0.86, seed: 5.2 }, { spin: 1, lean: -0.15, wide: 1, seed: 3.7 }];
+  let sheets = null;
+  setTimeout(() => { try { const a = XS.map((o) => stoneSheet(PX, NF, o)); if (a.every(Boolean)) sheets = a; } catch { /* không WebGL → giữ hình phẳng */ } }, 1200);
   const shard = (x, px, py, h, rot, a) => {
-    if (!crystalImg.width || a <= 0) return;
+    if (a <= 0) return;
+    if (sheets) {
+      const v = Math.floor(h * 7) % 3, f = Math.floor((((rot * 0.9) / TAU) % 1 + 1) % 1 * NF) % NF, s = h * 1.35;
+      x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.translate(px, py); x.rotate(rot * 0.35); x.drawImage(sheets[v], f * PX, 0, PX, PX, -s / 2, -s / 2, s, s); x.restore();
+      return;
+    }
+    if (!crystalImg.width) return;
     const w = (h * crystalImg.width) / crystalImg.height;
     x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.translate(px, py); x.rotate(rot); x.drawImage(crystalImg, -w / 2, -h / 2, w, h); x.restore();
   };

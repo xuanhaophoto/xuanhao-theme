@@ -5,7 +5,7 @@ import './styles/base.css';
 import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung các trang "phòng chiếu"
 import './styles/miracle-glow.css';
 import { initPfShell } from './core/pfshell.js';
-import { crystalGem } from './core/crystalslider.js';
+import { crystalGem, crystalSliders } from './core/crystalslider.js';
 import { createMagic } from './core/magicfx.js';
 import { drawTag, tagSize } from './core/glowtag.js';
 import { drawStone } from './core/xtal3d.js';
@@ -34,16 +34,9 @@ $$('.glw-cmp').forEach((box) => {
   range.addEventListener('input', set); set();
 });
 
-// tab ảnh chụp tính năng
-const ui = $('.glw-ui');
-$$('.glw-tabs button').forEach((b) => b.addEventListener('click', () => {
-  $$('.glw-tabs button').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
-  ui.src = IMG[b.dataset.ui];
-}));
-
 // nút pha lê: bấm = hiệu ứng Miracle, ảnh gốc đổi thành ảnh sau, rồi mở thanh kéo so; bấm lần nữa để xem lại
 const gem = $('.glw-gem'), hero = $('.glw-cmp--hero'), before = $('.glw-cmp__before', hero);
-const hintA = $('.glw-hint__a'), hintB = $('.glw-hint__b');
+const hintA = $('.glw-hint__a'), hintB = $('.glw-hint__b'), heroSec = $('.glw-hero');
 crystalGem(gem, shell.reduced);
 let busy = false;
 const magic = createMagic({
@@ -66,13 +59,28 @@ const magic = createMagic({
 gem.addEventListener('click', () => {
   if (busy) return;
   if (!hero.classList.contains('is-before')) { hero.classList.add('is-before'); hintA.hidden = false; hintB.hidden = true; return; }
-  busy = true; shell.lenis?.stop();
-  const done = () => { busy = false; shell.lenis?.start(); hero.classList.add('is-done'); hintA.hidden = true; hintB.hidden = false; };
-  const play = () => magic.play(() => { const r = $('.glw-cmp__range', hero); r.value = 500; r.dispatchEvent(new Event('input')); hero.classList.remove('is-before', 'is-done'); }, done);
+  busy = true; shell.lenis?.stop(); heroSec.classList.add('is-played');
+  const rg = $('.glw-cmp__range', hero), setF = (v) => { rg.value = v; rg.dispatchEvent(new Event('input')); };
+  // xong hiệu ứng: đường so trượt êm từ mép trái vào giữa, nhãn hiện dần
+  const done = () => {
+    shell.lenis?.start(); hero.classList.add('is-done'); hintA.hidden = true; hintB.hidden = false;
+    if (shell.reduced) { setF(500); busy = false; return; }
+    const o = { v: 0 }; shell.gsap.to(o, { v: 500, duration: 1.8, delay: 0.25, ease: 'power3.inOut', onUpdate: () => setF(o.v), onComplete: () => { busy = false; } });
+  };
+  const play = () => magic.play(() => { setF(0); hero.classList.remove('is-before', 'is-done'); }, done);
   // ảnh đang khuất (cuộn dở) thì đưa vào tầm nhìn trước rồi mới phóng tia
   const r = hero.getBoundingClientRect();
   if (r.top < 0 || r.bottom > innerHeight) { scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(play)); } else play();
 });
+
+// ---------- Mọi viên đá trên trang là đá 3D vẽ trực tiếp (xoay mượt như viên chính), không dùng hình phẳng ----------
+const rndO = () => ({ spin: (0.45 + Math.random() * 0.45) * (Math.random() < 0.5 ? -1 : 1), lean: Math.random() - 0.5, wide: 0.82 + Math.random() * 0.2, seed: 1 + Math.random() * 8 });
+const live = []; // { el, o, seen }
+const toCanvas = (el) => { const c = document.createElement('canvas'); c.className = el.className; c.setAttribute('aria-hidden', 'true'); el.replaceWith(c); return c; };
+const seenIO = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.el === e.target); if (l) l.seen = e.isIntersecting; }));
+const addLive = (el) => { const l = { el, o: rndO(), seen: false }; live.push(l); seenIO.observe(el); };
+$$('.glw-fr__x, .glw-chips li i').forEach((el) => addLive(toCanvas(el)));
+{ const star = document.createElement('canvas'); star.className = 'glw-star'; star.setAttribute('aria-hidden', 'true'); $('.glw-hero .mg-g').append(star); addLive(star); }
 
 // ---------- Bầu trời pha lê: 3 lớp tinh thể trôi theo cuộn (xa chậm, gần nhanh) và nghiêng theo chuột ----------
 const { gsap, ScrollTrigger, reduced } = shell;
@@ -82,14 +90,14 @@ const back = Object.assign(document.createElement('div'), { className: 'glw-xt' 
 back.setAttribute('aria-hidden', 'true'); front.setAttribute('aria-hidden', 'true');
 document.body.append(back, front);
 // [số viên PC, điện thoại, cỡ nhỏ, cỡ lớn, độ mờ, độ trong, tốc độ cuộn, độ lệch chuột, 3D?]
-const LAYERS = [[12, 7, 14, 34, 3, 0.45, 0.12, 10, false], [8, 4, 36, 72, 0.6, 0.85, 0.32, 26, false], [4, 2, 120, 190, 0, 1, 0.62, 55, true]];
+const LAYERS = [[12, 7, 16, 32, 2.6, 0.5, 0.12, 10, false], [8, 4, 40, 72, 0.7, 0.88, 0.32, 26, false], [4, 2, 120, 190, 0, 1, 0.62, 55, true]];
 const stones = [];
 LAYERS.forEach(([nd, nm, s0, s1, blur, op, speed, sway, is3d], li) => {
   const n = phone ? nm : nd;
   for (let i = 0; i < n; i++) {
     const size = rnd(s0, s1) * (phone ? 0.62 : 1);
-    const el = document.createElement(is3d ? 'canvas' : 'i');
-    el.style.width = size + 'px'; el.style.height = (is3d ? size : size * 1.55) + 'px';
+    const el = document.createElement('canvas');
+    el.style.width = el.style.height = size + 'px';
     if (blur) el.style.filter = `blur(${blur}px)`;
     el.style.opacity = phone && li === 1 ? 0.5 : op; // điện thoại: chữ chiếm hết bề ngang nên viên vừa mờ bớt
     // viên gần chỉ ở hai mép để không che chữ và ảnh
@@ -106,12 +114,13 @@ const sky = (now) => {
   mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
   const draw3d = now - last3d > 33; if (draw3d) last3d = now;
   for (const s of stones) {
-    const h = s.is3d ? s.size : s.size * 1.55;
+    const h = s.size;
     let y = (s.y * V - sy * s.speed) % V; if (y < 0) y += V; y -= (V - H) / 2 + h / 2;
     const x = s.x * W - s.size / 2 - mx * s.sway, bob = reduced ? 0 : Math.sin(t * 0.8 + s.ph) * 10;
-    s.el.style.transform = `translate3d(${x.toFixed(1)}px,${(y + bob - my * s.sway).toFixed(1)}px,0)` + (s.is3d ? '' : ` rotate(${(s.rot + (reduced ? 0 : t * s.rs)).toFixed(1)}deg)`);
-    if (s.is3d && draw3d && y > -h && y < H) drawStone(s.el, reduced ? 1 : t, s.o);
+    s.el.style.transform = `translate3d(${x.toFixed(1)}px,${(y + bob - my * s.sway).toFixed(1)}px,0)`;
+    if (draw3d && y > -h && y < H) drawStone(s.el, reduced ? 1 : t, s.o);
   }
+  if (draw3d) for (const l of live) if (l.seen) drawStone(l.el, reduced ? 1 : t, l.o);
   if (!reduced) requestAnimationFrame(sky);
 };
 requestAnimationFrame(sky);
@@ -123,8 +132,8 @@ if (!reduced) {
   gsap.timeline({ delay: 0.25 })
     .from('.glw-hero h1', { opacity: 0, scale: 0.86, filter: 'blur(14px)', duration: 1.4, ease: 'expo.out' })
     .from('.glw-hero__sub', { opacity: 0, y: 24, duration: 1, ease: 'expo.out' }, '-=1')
-    .from('.glw-gem', { opacity: 0, y: -60, scale: 0.5, duration: 1.3, ease: 'elastic.out(1, .6)' }, '-=.8')
-    .from('.glw-hint, .glw-hero__act .glw-btn', { opacity: 0, y: 16, stagger: 0.1, duration: 0.8 }, '-=.9')
+    .from('.glw-gemwrap', { opacity: 0, y: -60, scale: 0.5, duration: 1.3, ease: 'elastic.out(1, .6)' }, '-=.8')
+    .from('.glw-call, .glw-hero__act .glw-btn', { opacity: 0, y: 16, stagger: 0.1, duration: 0.8 }, '-=.9')
     .from('.glw-stage', { opacity: 0, x: phone ? 0 : 80, y: phone ? 50 : 0, rotateY: phone ? 0 : -14, transformPerspective: 1200, duration: 1.6, ease: 'expo.out' }, 0.2);
   gsap.to('.glw-stage', { y: -60, ease: 'none', scrollTrigger: { trigger: '.glw-hero', start: 'top top', end: 'bottom top', scrub: true } });
 
@@ -140,12 +149,12 @@ if (!reduced) {
       .from($$('.glw-ln', head), { opacity: 0, y: 22, filter: 'blur(6px)', duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 0.5);
   });
   // ảnh bay vào, nghiêng như được nâng lên
-  $$('.glw-sec .glw-cmp, .glw-shot, .glw-end .glw-btn').forEach((el) => gsap.from(el, { opacity: 0, y: 90, rotateX: 16, scale: 0.9, transformPerspective: 1100, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+  $$('.glw-sec .glw-fr:not(.glw-fr--s), .glw-panel, .glw-chips li, .glw-end .glw-btn').forEach((el) => gsap.from(el, { opacity: 0, y: 90, rotateX: 16, scale: 0.9, transformPerspective: 1100, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   // bộ ba: mỗi khung trôi một tốc độ
-  if (!phone) $$('.glw-trio > .glw-cmp').forEach((el, i) => gsap.fromTo(el, { yPercent: [6, 16, 2][i] }, { yPercent: [-6, -10, -12][i], ease: 'none', scrollTrigger: { trigger: '.glw-trio', start: 'top bottom', end: 'bottom top', scrub: true } }));
+  if (!phone) $$('.glw-trio > .glw-fr').forEach((el, i) => gsap.fromTo(el, { yPercent: [6, 16, 2][i] }, { yPercent: [-6, -10, -12][i], ease: 'none', scrollTrigger: { trigger: '.glw-trio', start: 'top bottom', end: 'bottom top', scrub: true } }));
   // dải ảnh trượt ngang theo cuộn, từng ảnh hiện lần lượt
   gsap.fromTo('.glw-film', { xPercent: 7 }, { xPercent: -7, ease: 'none', scrollTrigger: { trigger: '.glw-film', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.glw-film img', { opacity: 0, y: 70, rotate: (i) => [-6, 4, -3, 5, -4][i], scale: 0.85, stagger: 0.09, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.glw-film', start: 'top 85%', once: true } });
+  gsap.from('.glw-film .glw-fr--s', { opacity: 0, y: 70, rotate: (i) => [-6, 4, -3, 5, -4][i], scale: 0.85, stagger: 0.09, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.glw-film', start: 'top 85%', once: true } });
   // ảnh màn hình + ảnh ghép nghiêng theo chuột
   if (!phone) $$('.glw-shot').forEach((f) => {
     const rx = gsap.quickTo(f, 'rotationX', { duration: 0.8, ease: 'power3' }), ry = gsap.quickTo(f, 'rotationY', { duration: 0.8, ease: 'power3' });
@@ -154,4 +163,70 @@ if (!reduced) {
     f.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
   addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+// ---------- Da: kính lúp pha lê soi ảnh đã chỉnh (phóng 2×) trên nền ảnh gốc ----------
+{
+  const box = $('.glw-loupe-box'), lp = $('.glw-loupe'), lin = $('.glw-loupe__in'), Z = 1.8;
+  lin.style.backgroundImage = `url(${IMG['p3090-sau']})`;
+  let lx = 0.47, ly = 0.36, gx = lx, gy = ly, user = -1e9, on = false;
+  const place = () => {
+    const W = box.clientWidth, H = box.clientHeight, w = lp.offsetWidth, h = lp.offsetHeight, px = lx * W, py = ly * H;
+    lp.style.transform = `translate3d(${(px - w / 2).toFixed(1)}px,${(py - h / 2).toFixed(1)}px,0)`;
+    lin.style.backgroundSize = `${W * Z}px ${H * Z}px`;
+    lin.style.backgroundPosition = `${(w / 2 - 3 - px * Z).toFixed(1)}px ${(h / 2 - 3 - py * Z).toFixed(1)}px`;
+  };
+  const aim = (e) => { const r = box.getBoundingClientRect(); gx = Math.min(0.92, Math.max(0.08, (e.clientX - r.left) / r.width)); gy = Math.min(0.92, Math.max(0.08, (e.clientY - r.top) / r.height)); user = performance.now(); if (reduced) { lx = gx; ly = gy; place(); } };
+  box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') aim(e); });
+  box.addEventListener('pointerdown', aim);
+  // không ai rê thì kính tự lượn quanh khuôn mặt
+  const loop = (now) => {
+    if (!on) return;
+    const t = now / 1000;
+    if (now - user > 2500) { gx = 0.47 + 0.14 * Math.sin(t * 0.55); gy = 0.36 + 0.1 * Math.sin(t * 1.1); }
+    lx += (gx - lx) * 0.08; ly += (gy - ly) * 0.08; place();
+    requestAnimationFrame(loop);
+  };
+  if (reduced) addEventListener('resize', place);
+  else new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(box);
+  place();
+}
+
+// ---------- Chỉnh màu: kiểu màu có sẵn kéo các thanh chạy thật, khách tự kéo cũng được ----------
+{
+  const sec = $('.glw-color'), img = $('.glw-lab img'), temp = $('.glw-lab__temp'), K = ['sang', 'tuong', 'nhiet', 'ruc', 'sac'];
+  const LOOKS = { goc: [0, 0, 0, 0, 0], trong: [22, -14, -20, -8, 0], am: [10, 8, 58, 18, -4], phim: [-6, -30, 32, -48, -6], lanh: [4, 14, -62, -6, 10], dam: [-8, 36, 12, 58, 0] };
+  const v = Object.fromEntries(K.map((k) => [k, 0])), ins = Object.fromEntries($$('.glw-sl input', sec).map((i) => [i.dataset.k, i]));
+  let paint = () => {
+    img.style.filter = `brightness(${1 + v.sang / 260}) contrast(${1 + v.tuong / 220}) saturate(${1 + v.ruc / 95}) hue-rotate(${(v.sac * 0.5).toFixed(1)}deg) sepia(${(Math.max(0, -v.ruc) / 320).toFixed(3)})`;
+    temp.style.background = v.nhiet > 0 ? '#ff9636' : '#3f86ff'; temp.style.opacity = (Math.abs(v.nhiet) / 100 * 0.6).toFixed(3);
+    for (const k of K) { ins[k].value = v[k]; ins[k].previousElementSibling.textContent = (v[k] > 0 ? '+' : '') + Math.round(v[k]); }
+  };
+  // thanh kéo pha lê y như trong app (core/crystalslider.js): núm là mũi tinh thể, tia sét chạy từ mốc 0 tới núm
+  const rows = K.map((k) => {
+    const inp = ins[k], row = inp.closest('.glw-sl'), cv = document.createElement('canvas');
+    cv.className = 'ce-xtal'; cv.setAttribute('aria-hidden', 'true'); row.insertBefore(cv, inp);
+    inp.addEventListener('pointerdown', () => { row.classList.add('is-drag'); beams.kick(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => { row.classList.remove('is-drag'); beams.kick(); }));
+    return { row, canvas: cv, inp, zero: () => 0, isShown: () => sec.getBoundingClientRect().bottom > 0 && sec.getBoundingClientRect().top < innerHeight, width: () => inp.offsetWidth };
+  });
+  const beams = crystalSliders(rows, reduced);
+  const paint0 = paint; paint = () => { paint0(); beams.kick(); };
+  const btns = $$('.glw-looks button', sec);
+  const look = (name, dur = 0.9) => {
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === name)));
+    const to = Object.fromEntries(K.map((k, i) => [k, LOOKS[name][i]]));
+    if (reduced) { Object.assign(v, to); paint(); } else gsap.to(v, { ...to, duration: dur, ease: 'power2.inOut', onUpdate: paint, overwrite: true });
+  };
+  let auto = 0;
+  const stop = () => { clearInterval(auto); auto = -1; };
+  btns.forEach((b) => b.addEventListener('click', () => { stop(); look(b.dataset.look); }));
+  K.forEach((k) => ins[k].addEventListener('input', () => { stop(); gsap.killTweensOf(v); v[k] = +ins[k].value; btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); paint(); }));
+  paint();
+  // tự chạy lần lượt các kiểu màu khi khách cuộn tới, đến khi khách tự bấm
+  if (!reduced) {
+    const order = ['trong', 'am', 'phim', 'lanh', 'dam', 'goc']; let n = 0;
+    ScrollTrigger.create({ trigger: '.glw-color__row', start: 'top 75%', end: 'bottom 20%',
+      onToggle: (st) => { if (auto === -1) return; clearInterval(auto); auto = 0; if (st.isActive) { look(order[n++ % order.length], 1.1); auto = setInterval(() => look(order[n++ % order.length], 1.1), 2800); } } });
+  }
 }

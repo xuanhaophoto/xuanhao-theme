@@ -154,3 +154,21 @@ export function drawStone(target, t, o) {
   g.drawImage(cv, 0, SIZE - px, px, px, 0, 0, px, px);
   return true;
 }
+
+// Dải hình 1 viên đá xoay đủ 1 vòng (n khung, mỗi khung px×px) để làm hình động nhẹ máy (CSS steps). null = không có WebGL.
+export function stoneSheet(px, n, o) {
+  if (ctx === undefined) ctx = init();
+  if (!ctx || ctx.gl.isContextLost()) return null;
+  const { cv, gl, U, count } = ctx, sheet = document.createElement('canvas');
+  px = Math.min(SIZE, px); sheet.width = px * n; sheet.height = px;
+  const g = sheet.getContext('2d');
+  for (let f = 0; f < n; f++) {
+    gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(U.t, o.seed * 7 + f * 0.04); gl.uniform1f(U.power, 0);
+    gl.uniform2f(U.at, 0, 0); gl.uniform1f(U.size, 0.8); gl.uniform1f(U.wide, o.wide);
+    gl.uniform1f(U.spin, o.seed + (f / n) * Math.PI * 2 * Math.sign(o.spin)); gl.uniform1f(U.lean, o.lean); gl.uniform1f(U.seed, o.seed);
+    gl.drawArrays(gl.TRIANGLES, 0, count);
+    g.drawImage(cv, 0, SIZE - px, px, px, f * px, 0, px, px);
+  }
+  return sheet;
+}
