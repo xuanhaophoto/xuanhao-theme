@@ -17,6 +17,7 @@ import { DEFAULT_BODY_RESHAPE, describePoseCoverage } from './core/bodyReshape.j
 import { initTour } from './core/tour.js';
 import { drawTag, tagSize, liveTags } from './core/glowtag.js';
 import { createMagic } from './core/magicfx.js';
+import { stoneSheet } from './core/xtal3d.js';
 import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
@@ -2207,8 +2208,16 @@ const saveCur = () => { if (cur >= 0 && items[cur] && imgOn) { items[cur].st = s
 const Loading = (() => {
   const el = $('.ce-load'), t = el?.querySelector('.ce-load__t'); let guard = 0;
   let locked = false;
+  // viên đá 3D thật: vẽ sẵn 60 góc quay thành một dải, cho trượt bằng transform → máy đang bận đá vẫn xoay
+  let solid = false;
+  const gem3d = () => {
+    const box = el && $('.ce-load__gem b', el); if (solid || !box) return;
+    const sheet = stoneSheet(128, 60, { spin: 1, lean: 0.18, wide: 0.92, seed: 2.4 }); if (!sheet) return; // máy không có WebGL: giữ hình cũ
+    sheet.setAttribute('aria-hidden', 'true'); box.append(sheet); box.classList.add('is-3d'); solid = true;
+  };
+  setTimeout(gem3d, 900);
   const close = () => { clearTimeout(guard); if (el) el.hidden = true; };
-  const open = (title) => { if (!el) return; t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(() => { locked = false; close(); }, 30000); }; // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
+  const open = (title) => { if (!el) return; gem3d(); t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(() => { locked = false; close(); }, 30000); }; // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
   return {
     hide() { if (!locked) close(); },
     show(title) { if (!locked) open(title); },
