@@ -10,6 +10,8 @@
 
 > **BÀN GIAO 4.12 (chiều, 7) — TAG TRƯỚC/SAU LÀM LẠI THEO MẪU ANH CHỈ (CHƯA lên host):** anh chê nhãn viên nhộng "phèn". Mới: `src/core/glowtag.js` dùng chung cho khung so sánh (canvas chạy động) và ảnh ghép xuất ra: "Sau" = cụm pha lê 3D + tia điện nút Miracle + chữ cắt giác như chữ Glow, "Trước" chữ mảnh; không khung, chỉ quầng tối mềm. **Gu anh: làm đồ nhận diện Glow thì dùng đúng cụm pha lê + tia điện + chữ Glow (bản tím hiện tại), không chế kiểu khác.**
 
+> **ĐÃ LÊN HOST 4.12 — tag host-2026-12-04-1441:** toàn bộ trang /miracle-glow/ + menu "Miracle Glow · Mới" + chân trang. Quay lại bản trước: tools/deploy.py --version host-2026-12-04-1239. Chưa thử trên iPhone thật.
+
 > **BÀN GIAO 4.12 (tối, 2) — /miracle-glow/ sửa hiệu ứng cuộn (CHƯA up):** BẪY: ScrollTrigger có pin tạo SAU các trigger nằm dưới nó → chúng chạy sớm đúng bằng đoạn ghim; chữa bằng refreshPriority: 1 trên trigger ghim. BẪY 2: phóng ảnh lớn bằng scale + will-change là bị mờ → phóng bằng width/height/left/top (.glw-cine__cam). Đã sửa: ô số bảng chỉnh màu đứng 0, khoảng cách nút kiểu màu, dải 6 ảnh lệch.
 
 > **BÀN GIAO 4.12 (tối) — TRANG /miracle-glow/ SẴN SÀNG LÊN HOST (CHƯA up):** menu "Miracle Glow · Mới" (chữ kiểu logo, base.css .nav-mg__*), chân trang "Miracle Glow" + dòng nhỏ "Thử nghiệm" (.footer__mg); app vẫn ở /chinh-anh/. Phần Da = cảnh phim ghim theo cuộn (.glw-cine: zoom cận má → vệt sáng pha lê quét đổi ảnh p3090 → zoom ra, 4 câu chạy theo). Nút .glw-btn/.glw-call = mẫu mặt cắt pha lê anh chọn. Viền khung .glw-fr = 2 vệt sao chổi quay 22s + quầng .glw-fr__glow (JS chèn). Giãn khoảng cách tiêu đề/các phần.
