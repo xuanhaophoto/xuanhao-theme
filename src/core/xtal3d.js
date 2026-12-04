@@ -136,3 +136,21 @@ export function drawCluster(target, t, power) {
   const g = target.getContext('2d'); g.clearRect(0, 0, px, px);
   g.drawImage(cv, 0, SIZE - px, px, px, 0, 0, px, px);
 }
+
+// Một viên đá đơn (bầu trời pha lê của trang /miracle-glow/): o = { spin, lean, wide, seed }, xoay theo t.
+export function drawStone(target, t, o) {
+  const s = target.clientWidth, px = Math.min(SIZE, Math.round(s * Math.min(2, window.devicePixelRatio || 1)));
+  if (!px) return false;
+  if (ctx === undefined) ctx = init();
+  if (!ctx || ctx.gl.isContextLost()) return false;
+  const { cv, gl, U, count } = ctx;
+  if (target.width !== px || target.height !== px) { target.width = px; target.height = px; }
+  gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U.t, t % 600); gl.uniform1f(U.power, 0);
+  gl.uniform2f(U.at, 0, 0); gl.uniform1f(U.size, 0.78); gl.uniform1f(U.wide, o.wide);
+  gl.uniform1f(U.spin, (t * o.spin + o.seed) % (Math.PI * 2)); gl.uniform1f(U.lean, o.lean + 0.1 * Math.sin(t * 0.7 + o.seed)); gl.uniform1f(U.seed, o.seed);
+  gl.drawArrays(gl.TRIANGLES, 0, count);
+  const g = target.getContext('2d'); g.clearRect(0, 0, px, px);
+  g.drawImage(cv, 0, SIZE - px, px, px, 0, 0, px, px);
+  return true;
+}

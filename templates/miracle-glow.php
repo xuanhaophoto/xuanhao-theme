@@ -60,7 +60,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
     </section>
 
     <section class="glw-sec">
-      <header class="glw-head"><h2>Cả bộ ảnh cùng một tông</h2><p>Màu sáng và trong,<br>ảnh nào cũng đồng bộ.</p></header>
+      <header class="glw-head"><p class="glw-eye">Đồng bộ cả bộ ảnh</p><h2 class="glw-h"><span class="glw-h__t">Một tông màu,</span><span class="glw-h__b">cho cả bộ ảnh</span></h2><p>Màu sáng và trong,<br>ảnh nào cũng đồng bộ.</p></header>
       <div class="glw-trio">
 <?php foreach (['p3086', 'p3063', 'p3098'] as $p) : ?>
         <div class="glw-cmp">
@@ -76,7 +76,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
     </section>
 
     <section class="glw-sec glw-split">
-      <header class="glw-head"><h2>Da đẹp, vẫn là bạn</h2><p>Làm mịn da, xoá mụn, chỉnh dáng và trang điểm.<br>Bạn quyết định chỉnh tới đâu.</p></header>
+      <header class="glw-head"><p class="glw-eye">Làm đẹp da</p><h2 class="glw-h"><span class="glw-h__t">Da đẹp,</span><span class="glw-h__b">vẫn là bạn</span></h2><p>Làm mịn da, xoá mụn, chỉnh dáng và trang điểm.<br>Bạn quyết định chỉnh tới đâu.</p></header>
       <div class="glw-cmp glw-cmp--zoom">
         <img class="glw-cmp__after" data-img="p3143-sau" alt="Cận mặt sau khi chỉnh" width="1000" height="1500" loading="lazy" />
         <img class="glw-cmp__before" data-img="p3143-truoc" alt="Cận mặt ảnh gốc" width="1000" height="1500" loading="lazy" />
@@ -88,7 +88,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
     </section>
 
     <section class="glw-sec">
-      <header class="glw-head"><h2>Chỉnh màu theo gu riêng</h2><p>Ánh sáng, đường cong, trộn màu, kiểu màu có sẵn.<br>Ưng bộ nào thì lưu lại dùng tiếp.</p></header>
+      <header class="glw-head"><p class="glw-eye">Chỉnh màu</p><h2 class="glw-h"><span class="glw-h__t">Chỉnh màu,</span><span class="glw-h__b">theo gu riêng</span></h2><p>Ánh sáng, đường cong, trộn màu, kiểu màu có sẵn.<br>Ưng bộ nào thì lưu lại dùng tiếp.</p></header>
       <div class="glw-tabs" role="tablist" aria-label="Xem tính năng">
         <button type="button" role="tab" aria-selected="true" data-ui="ui-light">Ánh sáng</button>
         <button type="button" role="tab" aria-selected="false" data-ui="ui-color">Màu sắc</button>
@@ -98,7 +98,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
     </section>
 
     <section class="glw-sec">
-      <header class="glw-head"><h2>Làm một lần,<br>áp cho nhiều ảnh</h2><p>Chép hiệu ứng sang cả bộ,<br>rồi tải về một lượt.</p></header>
+      <header class="glw-head"><p class="glw-eye">Áp hàng loạt</p><h2 class="glw-h"><span class="glw-h__t">Làm một lần,</span><span class="glw-h__b">áp cho nhiều ảnh</span></h2><p>Chép hiệu ứng sang cả bộ,<br>rồi tải về một lượt.</p></header>
       <div class="glw-film">
 <?php foreach (['p2945', 'p3086', 'p3063', 'p3098', 'p3143'] as $p) : ?>
         <img data-img="<?php echo $p; ?>-sau" alt="" width="1000" height="1500" loading="lazy" />
@@ -107,12 +107,12 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
     </section>
 
     <section class="glw-sec">
-      <header class="glw-head"><h2>Khoe ngay trước và sau</h2><p>Ghép hai ảnh cạnh nhau,<br>đăng lên là thấy khác liền.</p></header>
+      <header class="glw-head"><p class="glw-eye">Ghép trước sau</p><h2 class="glw-h"><span class="glw-h__t">Trước và sau,</span><span class="glw-h__b">khoe ngay</span></h2><p>Ghép hai ảnh cạnh nhau,<br>đăng lên là thấy khác liền.</p></header>
       <figure class="glw-shot glw-shot--ghep"><img data-img="ghep" alt="Ảnh ghép trước và sau kiểu Miracle Glow" loading="lazy" /></figure>
     </section>
 
     <section class="glw-sec glw-end">
-      <header class="glw-head"><h2>Ảnh ở lại trên máy bạn</h2><p>Ảnh xử lý ngay trong trình duyệt,<br>không tải lên web.</p></header>
+      <header class="glw-head"><p class="glw-eye">Riêng tư</p><h2 class="glw-h"><span class="glw-h__t">Ảnh của bạn,</span><span class="glw-h__b">ở lại trên máy</span></h2><p>Ảnh xử lý ngay trong trình duyệt,<br>không tải lên web.</p></header>
       <a class="glw-btn glw-btn--big" data-l href="/chinh-anh/">Mở Miracle Glow</a>
       <p class="glw-note">Bản thử nghiệm, kết quả ở mức cơ bản.</p>
     </section>
