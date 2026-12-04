@@ -206,7 +206,7 @@ function xh_gallery_submit(WP_Post $g) {
 
 // giới hạn tần suất theo IP: tối đa 40 lần/phút
 function xh_gallery_rate_ok(): bool {
-  $ip = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '0');
+  $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0'); // không tin header do khách gửi (giả được để né giới hạn)
   $k = 'xh_galrl_' . md5($ip);
   $n = (int) get_transient($k);
   if ($n >= 40) return false;

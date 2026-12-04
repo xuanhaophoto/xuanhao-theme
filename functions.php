@@ -17,6 +17,7 @@ require __DIR__ . '/inc/pf-sync.php';  // Album → Đồng bộ từ máy (đư
 require __DIR__ . '/inc/resources.php'; // Tài nguyên: preset, font, brush… chia sẻ
 require __DIR__ . '/inc/podcast.php';  // Podcast: từng tập + trang /podcast/
 require __DIR__ . '/inc/seo.php';      // thẻ chia sẻ, dữ liệu có cấu trúc, chặn trang rác
+require __DIR__ . '/inc/security.php'; // bịt cửa mặc định WordPress, chống dò mật khẩu
 require __DIR__ . '/inc/sitemap.php';  // /sitemap.xml tự động
 require __DIR__ . '/inc/leads.php';    // Khách đặt lịch (form)
 require __DIR__ . '/inc/gallery.php';  // Giao ảnh: khách chọn + tải ảnh bản web

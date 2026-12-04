@@ -41,6 +41,9 @@ header('X-Content-Type-Options: nosniff');
 function out($ok, $error = null) { echo json_encode(['ok' => $ok, 'error' => $error], JSON_UNESCAPED_UNICODE); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); out(false, 'Sai phương thức'); }
+// chỉ nhận form gửi từ chính web mình (trang lạ không mượn được form để gửi thư)
+$from = (string) parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), PHP_URL_HOST);
+if ($from !== '' && !preg_match('/^((www\.)?xuanhaophoto\.com|xuanhao\.local|localhost|192\.168\.\d+\.\d+)$/', $from)) { http_response_code(403); out(false, 'Nguồn gửi không hợp lệ'); }
 
 // 1. bẫy bot: ô ẩn có chữ, hoặc gửi trong vòng 3 giây sau khi mở trang → giả vờ thành công
 if (!empty($_POST['website'])) out(true);
@@ -55,7 +58,8 @@ if (count($hits) >= MAX_PER_HOUR) { http_response_code(429); out(false, 'Gửi q
 
 // 3. làm sạch dữ liệu
 $clean = fn($k, $max = 200) => trim(mb_substr(strip_tags((string)($_POST[$k] ?? '')), 0, $max));
-$name    = $clean('name', 80);
+// tên không chứa đường link: tên được chép vào thư gửi tới email khách nhập, tránh bị lợi dụng phát tán link rác
+$name    = trim(preg_replace('~(https?:|www\.)\S*|\S+\.(com|net|org|vn|info|xyz|top|ru|io|me|link)(/\S*)?|[<>"]~iu', '', $clean('name', 80)));
 $phone   = preg_replace('/[^0-9+ .]/', '', $clean('phone', 20));
 $email   = filter_var($clean('email', 120), FILTER_VALIDATE_EMAIL) ?: '';
 $SERVICES = ['photo' => 'Chụp ảnh', 'video' => 'Quay phim', 'web' => 'Website'];
@@ -109,12 +113,19 @@ $mailed = is_array($MAILCFG)
   ? smtp_send($MAILCFG, TO_EMAIL, "[Đặt lịch] $service · $package · $name", $html, 'XH Studio', $email)
   : @mail(TO_EMAIL, $enc("[Đặt lịch] $service · $package · $name"), $html, $headers);
 
-// 6. email xác nhận cho khách (nếu có email)
-if ($mailed && $email) {
+// 6. email xác nhận cho khách (nếu có email) — tối đa 2 thư/ngày cho một địa chỉ, 40 thư/ngày cả web (chống dội bom thư)
+$capFile = sys_get_temp_dir() . '/xh_confirm_' . date('Ymd');
+$caps = json_decode((string) @file_get_contents($capFile), true) ?: [];
+$who = md5(strtolower($email));
+$canConfirm = ($caps[$who] ?? 0) < 2 && array_sum($caps) < 40;
+if ($mailed && $email && $canConfirm) {
+  $caps[$who] = ($caps[$who] ?? 0) + 1;
+  @file_put_contents($capFile, json_encode($caps), LOCK_EX);
+  $hn = $h($name);
   $T = [
-    'vi' => ['Mình đã nhận yêu cầu của bạn', "Chào $name, cảm ơn bạn đã liên hệ! Mình đã nhận yêu cầu <b>{$h($service)} · {$h($package)}</b> và sẽ liên hệ lại qua {$h($via)} trong 24 giờ.", 'Xuân Hào · 077 2529 177'],
-    'en' => ['I have received your request', "Hi $name, thank you for reaching out! I received your request for <b>{$h($service)} · {$h($package)}</b> and will contact you within 24 hours.", 'Xuan Hao · +84 77 2529 177'],
-    'ja' => ['ご依頼を受け付けました', "{$name}様、お問い合わせありがとうございます。<b>{$h($service)} · {$h($package)}</b> のご依頼を受け付けました。24時間以内にご連絡いたします。", 'スアン・ハオ · +84 77 2529 177'],
+    'vi' => ['Mình đã nhận yêu cầu của bạn', "Chào $hn, cảm ơn bạn đã liên hệ! Mình đã nhận yêu cầu <b>{$h($service)} · {$h($package)}</b> và sẽ liên hệ lại qua {$h($via)} trong 24 giờ.", 'Xuân Hào · 077 2529 177'],
+    'en' => ['I have received your request', "Hi $hn, thank you for reaching out! I received your request for <b>{$h($service)} · {$h($package)}</b> and will contact you within 24 hours.", 'Xuan Hao · +84 77 2529 177'],
+    'ja' => ['ご依頼を受け付けました', "{$hn}様、お問い合わせありがとうございます。<b>{$h($service)} · {$h($package)}</b> のご依頼を受け付けました。24時間以内にご連絡いたします。", 'スアン・ハオ · +84 77 2529 177'],
   ][$lang];
   $body = "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;background:#f4ebdc;padding:24px;border-radius:12px;color:#2a2118\"><h2 style=\"margin:0 0 12px\">{$T[0]}</h2><p style=\"line-height:1.6\">{$T[1]}</p><p style=\"margin-top:20px;color:#7f4a0e\">{$T[2]}<br>xuanhaophoto.com</p></div>";
   if (is_array($MAILCFG)) smtp_send($MAILCFG, $email, $T[0] . ' · XH Studio', $body, 'XH Studio · Xuân Hào', TO_EMAIL);

@@ -1,6 +1,12 @@
 # Theme WordPress "Xuân Hào"
 
-> ## GHI CHÚ BÀN GIAO MỚI NHẤT (4.12, SEO) — ĐỌC MỤC NÀY TRƯỚC
+> ## GHI CHÚ BÀN GIAO MỚI NHẤT (4.12, BẢO MẬT) — ĐỌC MỤC NÀY TRƯỚC
+> **CHƯA lên host.** `inc/security.php` (ẩn API người dùng/bình luận, tắt XML-RPC + mật khẩu ứng dụng + sửa file trong wp-admin, khoá đăng nhập sau 8 lần sai/15 phút, tiêu đề bảo mật, chặn PHP trong uploads + anh-giao), `public/send.php` (chặn nguồn lạ, bỏ link trong tên, giới hạn thư xác nhận), giới hạn gửi ở `inc/gallery.php`.
+> **Khi up:** deploy.py như thường, RỒI up riêng `public/send.php` ra gốc web (trước đó tải bản trên host về so, đừng đè mù). Sau đó thử form đặt lịch thật 1 lần.
+> **Bẫy:** dò nhiều URL liên tiếp trên host → tường chống bot Mắt Bão chặn IP nhà (trang "One moment, please", FTP timeout). Kiểm bằng FTP/đọc code trước, curl ít và thưa.
+> **Chưa kiểm trên host:** danh sách file gốc web, readme.html/license.txt (đang mở, lộ thông tin WordPress), phiên bản WP/PHP, header thật.
+
+> ## BÀN GIAO 4.12 — SEO
 > **ĐÃ lên host** (tag `host-2026-12-04-1513`, bản trước `host-2026-12-04-1452`). `inc/seo.php`: bổ sung thẻ chia sẻ + JSON-LD (breadcrumb, Service) vào HTML sau khi dịch; ảnh og WebP → JPG trong `uploads/xh-og/`; 404 các trang WordPress mặc định (bài viết, trang, category, feed — gỡ khi làm Tin tức). OG cho `/chinh-anh/` và `/giao-anh/<mã>/` (vẫn noindex). Tiêu đề tìm kiếm mới (home, portfolio, 3 dịch vụ, bảng giá) + EN/JA. Sitemap thêm ảnh album.
 > Ảnh `og-glow.jpg` (anh chọn mẫu A) + `og-giao-anh.jpg` đã up riêng vào `/img`. Còn mở: `/?author=1` lộ tên đăng nhập (chưa chặn, chờ anh).
 > **Anh tự làm:** Google Search Console (xác minh tên miền, gửi sitemap.xml, yêu cầu lập chỉ mục).
