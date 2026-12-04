@@ -60,6 +60,9 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (trưa, 2) — BẤM MIRACLE: TIA QUANH PHA LÊ TỤ LỰC (CHƯA lên host)
+- `chargeGem()` (src/core/crystalslider.js): tia xoay nhanh dần (tới gấp 8), siết vào khối và sáng lên trong 0,82s, tới đợt phóng thì bung ra rồi chậm lại trong 0,9s.
+
 ## BÀN GIAO 4.12 (11h) — ĐÃ LÊN HOST tag host-2026-12-04-1102
 - Gồm các mục "CHƯA lên host" của 4.12 bên dưới (Miracle mượt, bảng chờ, tia pha lê, chuyển ảnh mượt).
 - Host đang trả `.wasm` sai kiểu MIME (bộ nhận diện vẫn chạy nhờ đường dự phòng, tải chậm hơn một chút) — ĐÃ SỬA bằng `.htaccess` ở gốc theme (host-2026-12-04-1104). Đã nén (host-2026-12-04-1107): plugin `brWasm` trong vite.config.js tạo `.wasm.br` lúc build, `.htaccess` gửi bản đó (14,7MB → 3,3MB); host không tự nén được file nặng cỡ này.

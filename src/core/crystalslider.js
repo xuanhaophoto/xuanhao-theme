@@ -174,15 +174,15 @@ const ORBITS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, p
   [0.62, 0.17, -1.12, -2.1, 1.1, '214,180,255'],
   [0.74, 0.12, 0.03, 1.7, 3.2, '255,255,255'],
 ];
-function orbitRay(g, c, cy, W, o, t, front) { // cùng kiểu tia bắn: đuôi mờ + nét điện đi kèm + lõi sáng; ra trước to rõ, vòng ra sau nhỏ mờ (không cắt khúc)
+function orbitRay(g, c, cy, W, o, t, front, pull = 1, glow = 0) { // cùng kiểu tia bắn: đuôi mờ + nét điện đi kèm + lõi sáng; ra trước to rõ, vòng ra sau nhỏ mờ (không cắt khúc)
   const [rx, ry, tilt, sp, ph, col] = o, head = t * sp + ph, cs = Math.cos(tilt), sn = Math.sin(tilt), dir = Math.sign(sp), k = W / 112;
   const at = (back, wob = 0) => { // điểm lùi sau đầu tia "back" radian
     const an = head - dir * back, z = Math.sin(an);
     if (front ? z < -0.05 : z > 0.05) return null; // nửa trước vẽ ở canvas trên, nửa sau vẽ ở canvas dưới để khối tinh thể che đi (chỗ chuyển nằm ngoài khối)
-    const m = 1 + wob, x = Math.cos(an) * rx * W * m, y = Math.sin(an) * ry * W * m;
+    const m = 1 + wob, x = Math.cos(an) * rx * W * m * pull, y = Math.sin(an) * ry * W * m * pull;
     return [c + x * cs - y * sn, cy + x * sn + y * cs, 0.35 + 0.65 * ((Math.sin(an) + 1) / 2)];
   };
-  const near = 0.55 + 0.45 * ((Math.sin(head) + 1) / 2);
+  const near = Math.min(1, 0.55 + 0.45 * ((Math.sin(head) + 1) / 2) + 0.45 * glow);
   comet(g, (i) => at(i * 0.085), 46, 1.2 + W * 0.045, col, 0.17 * near); // đuôi mờ dài
   g.beginPath(); // nét điện chạy dọc theo thân tia
   let pen = false;
@@ -195,6 +195,19 @@ function orbitRay(g, c, cy, W, o, t, front) { // cùng kiểu tia bắn: đuôi 
   for (const [w, cl] of [[7, `rgba(${col},${0.16 * near})`], [3, `rgba(${col},${0.55 * near})`], [1.1, `rgba(250,244,255,${near})`]]) { g.lineWidth = w * Math.max(0.55, k); g.strokeStyle = cl; g.stroke(); }
   comet(g, (i) => at(i * 0.045), 48, 0.8 + W * 0.022, col, near); // lõi
 }
+// Bấm nút Miracle = "tụ lực": tia xoay nhanh dần và siết vào khối, tới lúc phóng thì bung ra rồi chậm lại.
+const CAST_UP = 820, CAST_DOWN = 900; // ms; CAST_UP trùng giờ đợt phóng đầu tiên của hiệu ứng
+export function chargeGem(btn) { if (!btn) return; btn._spin = castState(btn, performance.now()).spin; btn._cast = performance.now(); }
+function castState(btn, now) { // spin = số giây "chạy thêm" cộng dồn (không bao giờ giật lùi) · power 0..1 · pull = độ siết quỹ đạo
+  const base = btn._spin || 0, e = btn._cast ? now - btn._cast : -1;
+  if (e < 0) return { spin: base, power: 0, pull: 1 };
+  const K = 7; // lúc căng nhất xoay nhanh gấp 8
+  if (e < CAST_UP) { const u = e / CAST_UP; return { spin: base + (K * CAST_UP * u ** 3) / 3000, power: u * u, pull: 1 - 0.24 * u * u }; }
+  const v = Math.min(1, (e - CAST_UP) / CAST_DOWN), spin = base + (K * (CAST_UP + CAST_DOWN * (1 - (1 - v) ** 3))) / 3000;
+  if (v >= 1) { btn._spin = spin; btn._cast = 0; return { spin, power: 0, pull: 1 }; }
+  const burst = v < 0.18 ? 0.76 + 0.44 * (v / 0.18) : 1 + 0.2 * ((1 - v) / 0.82) ** 2;
+  return { spin, power: (1 - v) ** 2, pull: burst };
+}
 export function crystalGem(btn, still) {
   const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
   let last = 0, timer = 0;
@@ -206,10 +219,11 @@ export function crystalGem(btn, still) {
     g.setTransform((px / s) * k, 0, 0, (py / h) * k, 0, 0); g.clearRect(0, 0, s / k, h / k);
     return [g, s / 2 / k, h / 2 / k];
   };
-  const paint = (t) => {
+  const paint = (now) => {
+    const cast = castState(btn, performance.now()), t = now + cast.spin, pw = cast.power;
     const [gb, c, mid] = prep(back), [gf] = prep(front), W = ao || btn.clientWidth;
     if (btn.disabled) return;
-    halo(gb, c, mid, Math.min(mid, W * 0.8), 0.3 + 0.12 * Math.sin(t * 2));
+    halo(gb, c, mid, Math.min(mid, W * (0.8 + 0.25 * pw)), Math.min(1, 0.3 + 0.12 * Math.sin(t * 2) + 0.7 * pw));
     // đúng tia điện của thanh kéo: chạy từ hai bên dồn vào khối, nằm phía sau
     gb.save(); gb.globalCompositeOperation = 'lighter'; gb.translate(0, mid + W * 0.08 - CY);
     for (const [dir, seed] of [[-1, 0.7], [1, 3.9]]) {
@@ -222,10 +236,10 @@ export function crystalGem(btn, still) {
     gb.restore();
     const rays = ORBITS.slice(0, W < 80 ? 3 : 5); // khối nhỏ (điện thoại, icon) chỉ 3 tia cho khỏi rối
     gb.globalCompositeOperation = 'lighter';
-    for (const o of rays) orbitRay(gb, c, mid + W * 0.06, W, o, t, false);
+    for (const o of rays) orbitRay(gb, c, mid + W * 0.06, W, o, t, false, cast.pull, pw);
     gb.globalCompositeOperation = 'source-over';
     gf.globalCompositeOperation = 'lighter';
-    for (const o of rays) orbitRay(gf, c, mid + W * 0.06, W, o, t, true);
+    for (const o of rays) orbitRay(gf, c, mid + W * 0.06, W, o, t, true, cast.pull, pw);
     for (const [dx, dy, ph] of [[0.02, -0.5, 0], [-0.17, -0.12, 0.37], [0.2, 0.08, 0.68]]) { // loé ở đỉnh và góc cắt, theo nhịp vệt sáng lướt
       const u = ((t / 3.2 + ph) % 1) / 0.3; if (u < 1) star(gf, c + dx * W, mid + dy * W, W * 0.16 * Math.sin(Math.PI * u), Math.sin(Math.PI * u));
     }

@@ -15,7 +15,7 @@ import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
 import { DEFAULT_FACE_RESHAPE } from './core/faceReshape.js';
 import { DEFAULT_BODY_RESHAPE, describePoseCoverage } from './core/bodyReshape.js';
 import { initTour } from './core/tour.js';
-import { crystalSliders, crystalGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
+import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
 
@@ -1485,7 +1485,7 @@ const MagicFx = (() => {
       let T0 = -1;
       const step = (now) => {
         if (myGen !== gen) return;
-        if (T0 < 0) T0 = now;
+        if (T0 < 0) { T0 = now; if (!warm) chargeGem($('.ce-mbtn')); } // tia quanh khối tinh thể xoay nhanh dần cùng nhịp tụ
         if (ghost) { if (loadId !== photo) flush(); else follow(); }
         const t = warm ? PRIME[wi++] : now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
         // 1) tụ năng lượng một nhịp: vòng thu dần, hạt xoáy vào, khối bừng lên rồi nín thở
