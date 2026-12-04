@@ -60,6 +60,9 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (tối) — THÔNG BÁO CHỜ DÙNG BẢNG NỔI (CHƯA lên host)
+- Chuyển qua lại ảnh đã nạp: không còn thông báo. Dò mặt vùng khoanh và tải ZIP dùng bảng nổi `.ce-load` (`Loading.lock/unlock` giữ tiến độ k/n).
+
 ## BÀN GIAO 4.12 (chiều) — BẢNG NỔI "ĐANG NẠP ẢNH" (CHƯA lên host)
 - `.ce-load` (templates/chinh-anh.php) + `Loading` (src/chinh-anh.js, trong `showItem`): hiện khi mở ảnh MỚI nạp, đổi chữ theo bước (nạp → khuôn mặt → dáng người), tự ẩn khi xong/lỗi/quá 30 giây. Ảnh đã đọc rồi thì không hiện. Ghép ảnh chưa gắn bảng này.
 - LocalWP đã tự chạy được (đã bấm `local-chan-doan/SUA-LOCAL.cmd` và `SUA-LOCAL-2.cmd`).

@@ -503,7 +503,7 @@ const Pick = (() => {
   }));
   const run = async (fn) => {
     const it = items[cur], my = loadId;
-    say('Đang tìm khuôn mặt trong vùng bạn khoanh…');
+    say(''); Loading.show('Đang tìm khuôn mặt…'); await Loading.painted();
     try {
       const [fd, fx] = await Promise.all([import('./core/facedetect.js'), import('./core/facefx.js')]);
       const faces = await fn(fd);
@@ -513,6 +513,7 @@ const Pick = (() => {
       faceNote(`Đã nhận ${faces.length} khuôn mặt. Kéo thanh để chỉnh.`); pickBtns.forEach((b) => { b.hidden = true; });
       say('Đã nhận ra khuôn mặt. Giờ dùng được các nhóm Khuôn mặt và Trang điểm.');
     } catch (err) { console.warn(err); say('Chưa dò được khuôn mặt trên máy này.', true); }
+    finally { if (my === loadId) Loading.hide(); }
   };
   return {
     get on() { return on; },
@@ -2324,17 +2325,22 @@ const saveCur = () => { if (cur >= 0 && items[cur] && imgOn) { items[cur].st = s
 // Hiệu ứng trong bảng chỉ dùng xoay / phóng (CSS) để vẫn chuyển động khi máy đang bận.
 const Loading = (() => {
   const el = $('.ce-load'), t = el?.querySelector('.ce-load__t'); let guard = 0;
-  const hide = () => { clearTimeout(guard); if (el) el.hidden = true; };
+  let locked = false;
+  const close = () => { clearTimeout(guard); if (el) el.hidden = true; };
+  const open = (title) => { if (!el) return; t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(() => { locked = false; close(); }, 30000); }; // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
   return {
-    hide,
-    show(title) { if (!el) return; t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(hide, 30000); }, // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
+    hide() { if (!locked) close(); },
+    show(title) { if (!locked) open(title); },
+    lock(title) { locked = true; open(title); }, // việc nhiều bước (tải ZIP): giữ một dòng tiến độ, bỏ qua thông báo của từng ảnh bên trong
+    unlock() { locked = false; close(); },
     painted: () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 120); }),
   };
 })();
 // mở ảnh `it` vào bộ chỉnh: nạp ảnh → khôi phục trạng thái của riêng ảnh đó → nhận diện khuôn mặt (nhớ kết quả)
 async function showItem(it) {
   const my = ++loadId;
-  say('Đang mở ảnh…');
+  const seen = !!it.faces; // ảnh đã đọc rồi: chuyển qua lại thì mở êm, không thông báo gì
+  say('');
   Loading.hide();
   if (!it.faces) { Loading.show('Đang nạp ảnh…'); await Loading.painted(); if (my !== loadId) return; } // chỉ ảnh mới nạp (ảnh đã đọc rồi thì mở ngay)
   let size;
@@ -2357,7 +2363,6 @@ async function showItem(it) {
   if (!it.faces) {
     faceNote('Đang nhận diện khuôn mặt…');
     poseNote('Đang nhận diện dáng người…');
-    say(`${width} × ${height} px · đang nhận diện khuôn mặt & dáng người…`);
     Loading.show('Đang tìm khuôn mặt…'); await Loading.painted(); if (my !== loadId) return;
     try {
       const [{ detectFaces, detectPoses }, fxm] = await Promise.all([import('./core/facedetect.js'), import('./core/facefx.js')]);
@@ -2397,7 +2402,7 @@ async function showItem(it) {
   const pInfo = describePoseCoverage(it.poses || []);
   poseNote(pInfo.detected ? `Đã nhận dáng người · ${pInfo.label}.` : 'Không thấy rõ dáng người trong ảnh (Cọ nắn thủ công Pro vẫn dùng bình thường).');
   pickBtns.forEach((b) => { b.hidden = hasFaces; });
-  say(`${width} × ${height} px · ${hasFaces ? it.faces.length + ' khuôn mặt' : 'không thấy khuôn mặt'}${pInfo.detected ? ' · ' + pInfo.label : ''}${items.length > 1 ? ` · ảnh ${cur + 1}/${items.length}` : ''}`);
+  if (!seen) say(`${width} × ${height} px · ${hasFaces ? it.faces.length + ' khuôn mặt' : 'không thấy khuôn mặt'}${pInfo.detected ? ' · ' + pInfo.label : ''}${items.length > 1 ? ` · ảnh ${cur + 1}/${items.length}` : ''}`);
   thumbSoon();
 }
 async function activate(i) {
@@ -2579,7 +2584,7 @@ async function zipItems(idxs) { // xử lý lần lượt các ảnh trong idxs 
   saveCur(); const keep = cur, files = [], used = new Set();
   try {
     for (let k = 0; k < idxs.length; k++) {
-      const i = idxs[k]; say(`Đang xử lý ảnh ${k + 1}/${idxs.length}…`);
+      const i = idxs[k]; say(''); Loading.lock(`Đang xử lý ảnh ${k + 1}/${idxs.length}…`); await Loading.painted();
       cur = i; await showItem(items[i]);
       const blob = await ed.toBlob('image/jpeg', 0.98); if (!blob) continue;
       let nm = `${items[i].name}-xuanhao.jpg`, n = 2; while (used.has(nm)) nm = `${items[i].name}-xuanhao-${n++}.jpg`; used.add(nm);
@@ -2588,7 +2593,7 @@ async function zipItems(idxs) { // xử lý lần lượt các ảnh trong idxs 
     download(makeZip(files), 'anh-xuanhao.zip');
     say(`Đã tải ${files.length} ảnh trong tệp ZIP.`);
   } catch (e) { say('Chưa tạo được tệp ZIP. Bạn thử lại nhé.', true); }
-  cur = keep; renderFilm(); await showItem(items[keep]); zipping = false;
+  cur = keep; renderFilm(); const done = msg.textContent, bad = msg.classList.contains('is-bad'); await showItem(items[keep]); Loading.unlock(); if (done) say(done, bad); zipping = false;
 }
 // nút mũi tên cạnh "Tải ảnh về": tải ảnh đang mở / các ảnh đã chọn / tất cả (ZIP)
 // chiều cao thanh dưới đổi theo dải ảnh (hiện/ẩn) → bảng Lịch sử sát mép trên thanh
