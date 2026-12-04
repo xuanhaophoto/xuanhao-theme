@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bộ sưu tập · Xuân Hào</title>
+  <title>Bộ sưu tập ảnh chân dung, cưới, sản phẩm · Xuân Hào</title>
   <meta name="description" content="Những khung hình Xuân Hào chọn giữ lại: chân dung, trẻ em, cưới, sản phẩm, ẩm thực." />
   <meta name="theme-color" content="#120d09" /><!-- trang nền tối: màu kem ở đây làm Safari iPhone tô dải kem dưới thanh địa chỉ -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/portfolio/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Bộ sưu tập · Xuân Hào" />
+  <meta property="og:title" content="Bộ sưu tập ảnh chân dung, cưới, sản phẩm · Xuân Hào" />
   <meta property="og:description" content="Những khung hình Xuân Hào chọn giữ lại: chân dung, trẻ em, cưới, sản phẩm, ẩm thực." />
   <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/portfolio/" />

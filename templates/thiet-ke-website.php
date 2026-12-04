@@ -6,13 +6,13 @@ $desc = 'Thiết kế website ở TP.HCM: landing page từ 5 triệu, website k
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Thiết kế website · Xuân Hào</title>
+  <title>Thiết kế website, landing page ở TP.HCM · Xuân Hào</title>
   <meta name="description" content="<?php echo esc_attr($desc); ?>" />
   <meta name="theme-color" content="#f4ebdc" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/thiet-ke-website/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Thiết kế website · Xuân Hào" />
+  <meta property="og:title" content="Thiết kế website, landing page ở TP.HCM · Xuân Hào" />
   <meta property="og:description" content="<?php echo esc_attr($desc); ?>" />
   <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/thiet-ke-website/" />

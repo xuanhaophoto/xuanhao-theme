@@ -62,8 +62,15 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Chỉnh ảnh chân dung một chạm ngay trên trình duyệt. Ảnh không tải lên web." />
   <title>Miracle Glow · Chỉnh ảnh · Xuân Hào</title>
   <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Miracle Glow · Chỉnh ảnh một chạm" />
+  <meta property="og:description" content="Chỉnh ảnh chân dung một chạm ngay trên trình duyệt. Ảnh không tải lên web." />
+  <meta property="og:image" content="https://xuanhaophoto.com/img/og-glow.jpg" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b0818" /><!-- trang nền tối: theme-color = màu nền, để iPhone không tô dải lạ ở đáy -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <script>/* màn tách khung logo (src/core/curtain.js): chọn trạng thái trước khi trang kịp vẽ */try{(function(d,s){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add(s.getItem('xh-wipe')==='1'?'xh-in':'xh-intro');setTimeout(function(){d.classList.remove('xh-in','xh-intro')},9000)})(document.documentElement,sessionStorage)}catch(e){}</script>

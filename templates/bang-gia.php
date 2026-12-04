@@ -11,13 +11,13 @@ $deposit = xh_pricing_items('deposit');
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bảng giá · Xuân Hào</title>
+  <title>Bảng giá chụp ảnh, quay phim, làm website · Xuân Hào</title>
   <meta name="description" content="<?php echo esc_attr($desc); ?>" />
   <meta name="theme-color" content="#f4ebdc" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/bang-gia/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Bảng giá · Xuân Hào" />
+  <meta property="og:title" content="Bảng giá chụp ảnh, quay phim, làm website · Xuân Hào" />
   <meta property="og:description" content="<?php echo esc_attr($desc); ?>" />
   <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/bang-gia/" />

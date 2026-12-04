@@ -20,7 +20,8 @@ add_action('template_redirect', function () {
     if (!xh_album_live_ids($a->ID)) continue; // album mà mọi ảnh đã bị xoá: không đưa vào
     $m = (int) get_post_modified_time('U', true, $a);
     $pfMod = max($pfMod, $m);
-    $albums[] = ["portfolio/{$a->post_name}/", '0.7', '0.5', gmdate('Y-m-d', $m)];
+    $imgs = array_filter(array_map('wp_get_attachment_url', array_slice(xh_album_live_ids($a->ID), 0, 1000)));
+    $albums[] = ["portfolio/{$a->post_name}/", '0.7', '0.5', gmdate('Y-m-d', $m), $imgs];
   }
   $res = [];
   $rsMod = $mt('templates/tai-nguyen.php', 'i18n/en.json', 'i18n/ja.json');
@@ -40,12 +41,15 @@ add_action('template_redirect', function () {
   status_header(200);
   header('Content-Type: application/xml; charset=UTF-8');
   header('X-Robots-Tag: noindex');
-  echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
-  foreach ($pages as [$p, $prVi, $prOther, $mod]) {
+  echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+  foreach ($pages as $row) {
+    [$p, $prVi, $prOther, $mod] = $row;
     $alt = '';
     foreach (['vi' => '', 'en' => 'en/', 'ja' => 'ja/', 'x-default' => ''] as $hl => $pre) $alt .= '<xhtml:link rel="alternate" hreflang="' . $hl . '" href="' . esc_url("$SITE/$pre$p") . '"/>';
     foreach (['', 'en/', 'ja/'] as $pre) {
-      echo '  <url><loc>' . esc_url("$SITE/$pre$p") . "</loc><lastmod>$mod</lastmod><priority>" . ($pre === '' ? $prVi : $prOther) . "</priority>\n    $alt</url>\n";
+      echo '  <url><loc>' . esc_url("$SITE/$pre$p") . "</loc><lastmod>$mod</lastmod><priority>" . ($pre === '' ? $prVi : $prOther) . "</priority>\n    $alt";
+      if ($pre === '') foreach ($row[4] ?? [] as $u) echo '<image:image><image:loc>' . esc_url(str_starts_with($u, 'http') ? preg_replace('~^https?://[^/]+~', $SITE, $u) : $SITE . $u) . '</image:loc></image:image>';
+      echo "</url>\n";
     }
   }
   echo "</urlset>\n";

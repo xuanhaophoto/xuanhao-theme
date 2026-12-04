@@ -14,7 +14,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Miracle Glow · Chỉnh ảnh một chạm · Xuân Hào" />
   <meta property="og:description" content="<?php echo esc_attr($desc); ?>" />
-  <meta property="og:image" content="https://xuanhaophoto.com/img/og.jpg" />
+  <meta property="og:image" content="https://xuanhaophoto.com/img/og-glow.jpg" />
   <meta property="og:url" content="https://xuanhaophoto.com/miracle-glow/" />
   <meta property="og:locale" content="vi_VN" />
   <link rel="alternate" hreflang="vi" href="https://xuanhaophoto.com/miracle-glow/" />

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Xuân Hào · Nhiếp ảnh, Quay dựng, Website</title>
+  <title>Xuân Hào · Chụp ảnh, Quay phim, Thiết kế website ở TP.HCM</title>
   <meta name="description" content="Xuân Hào kể chuyện bằng khung hình: chụp ảnh chân dung, trẻ em, cưới, sản phẩm, ẩm thực; quay dựng phóng sự cưới, gia tiên; và hơn 9 năm làm front-end." />
   <meta name="theme-color" content="#f4ebdc" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
