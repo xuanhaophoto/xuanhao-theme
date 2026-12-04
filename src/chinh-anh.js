@@ -1411,7 +1411,9 @@ $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
 // ---------- Làm đẹp Miracle: một chạm sửa tất cả + hiệu ứng "bùng nổ tinh thể" ----------
 const MagicFx = (() => {
   // ~3,5 giây, theo nhịp: tụ MỘT nhịp → phóng 3 đợt (mỗi đợt 3 tia, đường bay ngẫu nhiên) → cả 9 tia chụm vào
-  // một điểm giữa ảnh → chớp loé, ảnh đổi ĐÚNG lúc này (apply) → sóng xung kích, mảnh tinh thể văng → màn sáng quét lên.
+  // một điểm giữa ảnh → chớp loé → sóng xung kích, mảnh tinh thể văng → màn sáng quét lên, ảnh đổi THEO đường sáng.
+  // Cho mượt cả trên máy yếu: ảnh mới được tính NGAY lúc bấm (trước khi tia bay), che bằng bản chụp ảnh cũ (.ce-ghost);
+  // trong lúc hiệu ứng chạy không còn việc nặng nào, đường sáng đi tới đâu thì bản chụp rút tới đó.
   const fx = document.createElement('canvas'); fx.className = 'ce-fxlayer'; fx.hidden = true; $('.ce-ed').append(fx);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COL = ['176,128,255', '255,170,232', '170,214,255', '214,180,255', '255,255,255'];
@@ -1429,21 +1431,45 @@ const MagicFx = (() => {
     x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.lineCap = x.lineJoin = 'round';
     x.lineWidth = 9; x.strokeStyle = `rgba(${col},${0.16 * a})`; x.stroke(); x.lineWidth = 3.6; x.strokeStyle = `rgba(${col},${0.6 * a})`; x.stroke(); x.lineWidth = 1.3; x.strokeStyle = `rgba(250,244,255,${a})`; x.stroke();
   };
-  let gen = 0, done = null; // done = phần đổi ảnh còn đang chờ của lần bấm trước
+  let gen = 0, ghost = null, done = null; // done = việc còn chờ khi hiệu ứng của lần bấm trước chưa xong
   const flush = () => { const f = done; done = null; f?.(); };
+  const snapshot = () => { // chụp đúng thứ đang thấy (bản co mịn .ce-disp nếu có) để không bị mờ
+    const src = Disp.on ? $('.ce-disp') : canvas, g = document.createElement('canvas');
+    g.width = src.width; g.height = src.height; g.getContext('2d').drawImage(src, 0, 0);
+    g.className = 'ce-disp ce-ghost'; g.setAttribute('aria-hidden', 'true'); $('.ce-disp').after(g);
+    return g;
+  };
+  const follow = () => { for (const k of ['width', 'height', 'transform']) if (ghost.style[k] !== canvas.style[k]) ghost.style[k] = canvas.style[k]; };
+  // Lần đầu card đồ hoạ vẽ mỗi loại nét phải "học" (dịch chương trình vẽ) → khựng 0,05–0,12 giây giữa chừng.
+  // prime() chạy nháp vài khung gần như vô hình lúc rảnh (sau khi mở ảnh) để lần bấm đầu tiên đã mượt.
+  let primed = false;
+  const PRIME = [350, 950, 1250, 1500, 1640, 1900, 2060, 2200, 2800];
   return {
-    play(apply) {
-      flush(); // bấm dồn: lần trước phải áp xong đã
-      if (calm || !ed.loaded) { apply(); return; }
-      const myGen = ++gen; done = apply;
-      const vr = view.getBoundingClientRect(), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    prime() { if (!primed && !calm && ed.loaded && imgOn && !done) { primed = true; this.play(null, null, true); } },
+    play(apply, after, warm = false) {
+      flush(); // bấm dồn: dọn lần trước đã
+      if (!warm) { primed = true; if (calm || !ed.loaded) { apply(); after?.(); return; } }
+      const myGen = ++gen, photo = loadId;
+      fx.style.opacity = warm ? '0.01' : '';
+      if (!warm) {
+        ghost = snapshot(); follow();
+        app.classList.add('is-casting'); // danh sách "đã làm" + thanh Mức phép thuật chỉ hiện khi đường sáng bắt đầu quét
+        done = () => { ghost?.remove(); ghost = null; app.classList.remove('is-casting'); after?.(); };
+        apply(); ed.renderNow();
+      }
+      fx.hidden = false; fx.style.pointerEvents = warm ? 'none' : 'auto'; // chặn bấm chồng tới lúc nổ
+      const start = () => {
+      if (myGen !== gen) return;
+      const W = innerWidth, H = innerHeight, vr = view.getBoundingClientRect();
+      const dpr = Math.max(1, Math.min(2, devicePixelRatio || 1, Math.sqrt(2.2e6 / (W * H)))); // màn Retina: giới hạn số điểm ảnh phải tô
       const ix = Math.max(vr.left, vr.left + Z.x), iy = Math.max(vr.top, vr.top + Z.y), iw = Math.min(vr.right, vr.left + Z.x + Z.dw * Z.z) - ix, ih = Math.min(vr.bottom, vr.top + Z.y + Z.dh * Z.z) - iy;
       const cx = ix + iw / 2, cy = iy + ih * 0.44, big = Math.max(iw, ih), sc = Math.max(0.55, Math.min(1.4, big / 700));
       const mB = $('.ce-mbtn'), ob = mB?.getBoundingClientRect(), ox = ob && ob.width ? ob.left + ob.width / 2 : cx, oy = ob && ob.width ? ob.top + ob.height / 2 : iy + ih;
-      fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fx.hidden = false; fx.style.pointerEvents = 'auto'; // chặn bấm chồng tới lúc ảnh đổi
+      fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr);
       const x = fx.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       let cast = false;
-      view.classList.add('is-magic');
+      if (!warm) view.classList.add('is-magic');
+      let wi = 0;
       const dist = Math.hypot(cx - ox, cy - oy) || 1, ux = (cx - ox) / dist, uy = (cy - oy) / dist;
       // 9 tia, mỗi lần bấm một kiểu: hướng phóng và đường cong ngẫu nhiên, nhưng cùng chụm vào một điểm đúng một lúc
       const R = (lo, hi) => lo + Math.random() * (hi - lo), inW = (v) => Math.max(14, Math.min(W - 14, v)), inH = (v) => Math.max(14, Math.min(H - 14, v));
@@ -1459,7 +1485,8 @@ const MagicFx = (() => {
       const step = (now) => {
         if (myGen !== gen) return;
         if (T0 < 0) T0 = now;
-        const t = now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+        if (ghost) { if (loadId !== photo) flush(); else follow(); }
+        const t = warm ? PRIME[wi++] : now - T0; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
         // 1) tụ năng lượng một nhịp: vòng thu dần, hạt xoáy vào, khối bừng lên rồi nín thở
         if (t < CHARGE) {
           const u = t / CHARGE, a = Math.sin(Math.PI * u);
@@ -1471,7 +1498,7 @@ const MagicFx = (() => {
           }
         }
         { const u = (t - CHARGE * 0.45) / (SHOTS[0] - CHARGE * 0.45); if (u > 0 && u < 1) crystalHalo(x, ox, oy, 44 + 62 * u, 0.2 + 0.7 * u * u); } // khối bừng dần tới lúc phóng
-        if (!cast && t >= SHOTS[0] - 200) { cast = true; mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast'); }
+        if (!warm && !cast && t >= SHOTS[0] - 200) { cast = true; mB?.classList.remove('is-cast'); void mB?.offsetWidth; mB?.classList.add('is-cast'); }
         SHOTS.forEach((s0, k) => { // mỗi đợt phóng: vòng giật lùi ở khối
           const u = (t - s0) / 300; if (u < 0 || u >= 1) return;
           crystalHalo(x, ox, oy, 50 + 60 * out(u), 0.8 * (1 - u) ** 2);
@@ -1510,7 +1537,7 @@ const MagicFx = (() => {
         }
         const h = (t - HIT) * 1.1; // phần sau cú nổ
         if (h >= 0) {
-          if (done) { fx.style.pointerEvents = 'none'; flush(); ed.renderNow(); } // ảnh đổi ngay dưới chớp sáng
+          fx.style.pointerEvents = 'none';
           // 3) chớp loé (ngắn) + hào quang toả tia
           if (h < 420) {
             const a = (1 - h / 420) ** 2, g = x.createRadialGradient(cx, cy, 0, cx, cy, big * 0.8);
@@ -1547,6 +1574,11 @@ const MagicFx = (() => {
           }
           // 4) màn ánh sáng quét từ chân ảnh lên đỉnh, để lại bụi sao bay lên
           const e = (h - 280) / 1350, ease = (v) => v * v * (3 - 2 * v);
+          if (e > 0) app.classList.remove('is-casting');
+          if (ghost && e > 0) { // phần dưới đường sáng là ảnh mới, phần trên còn là ảnh cũ
+            if (e >= 1) flush();
+            else { const gr = ghost.getBoundingClientRect(), y = iy + ih * (1.04 - 1.1 * ease(e)); ghost.style.clipPath = `inset(0 0 ${(clamp((gr.bottom - y) / (gr.height || 1)) * 100).toFixed(2)}% 0)`; }
+          }
           if (e > 0 && e < 1) {
             const y = iy + ih * (1.04 - 1.1 * ease(e)), a = Math.min(1, e * 6, (1 - e) * 5), tail = ih * 0.24;
             x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip();
@@ -1568,10 +1600,12 @@ const MagicFx = (() => {
           }
         }
         x.globalCompositeOperation = 'source-over';
-        if (t < END) requestAnimationFrame(step);
-        else { fx.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); }
+        if (warm ? wi < PRIME.length : t < END) requestAnimationFrame(step);
+        else { flush(); fx.hidden = true; x.clearRect(0, 0, W, H); view.classList.remove('is-magic'); }
       };
       requestAnimationFrame(step);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(start)); // để trình duyệt vẽ xong ảnh mới rồi mới chạy đồng hồ hiệu ứng
     },
   };
 })();
@@ -1633,7 +1667,7 @@ function warmMiracle() {
   clearTimeout(miTimer); miPre = null;
   if (!imgOn) return;
   const key = miKey();
-  miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, 400);
+  miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; MagicFx.prime(); try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, 400);
 }
 mBtn?.addEventListener('click', () => {
   if (!imgOn) return;
@@ -1717,8 +1751,7 @@ mBtn?.addEventListener('click', () => {
     lastDidSig = '';
     showPreset(); applyPreset('miracle', 1, true);
     Hist.commit();
-    say('Xong phép thuật Miracle Pro. Kéo "Mức phép thuật" để gia giảm, hoặc sang tab khác tinh chỉnh thêm (thông tin Miracle vẫn được giữ).');
-  });
+  }, () => say('Xong phép thuật Miracle Pro. Kéo "Mức phép thuật" để gia giảm, hoặc sang tab khác tinh chỉnh thêm (thông tin Miracle vẫn được giữ).'));
 });
 
 

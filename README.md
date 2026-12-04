@@ -60,6 +60,12 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (trưa) — HIỆU ỨNG MIRACLE MƯỢT + ẢNH ĐỔI THEO ĐƯỜNG SÁNG (CHƯA lên host)
+- `MagicFx` (src/chinh-anh.js): tính ảnh NGAY lúc bấm, che bằng bản chụp ảnh cũ `.ce-ghost`; đường sáng quét lên tới đâu thì `clip-path` rút bản cũ tới đó. Danh sách "đã làm" + thanh Mức phép thuật hiện khi bắt đầu quét; thông báo "Xong" hiện sau cùng.
+- `MagicFx.prime()` chạy nháp hiệu ứng (opacity 0.01) sau khi mở ảnh: hết khựng lần bấm đầu (card đồ hoạ biên dịch nét vẽ). Lớp tia giới hạn ~2,2 triệu điểm ảnh trên màn Retina.
+- Đo Chrome ngầm: bỏ được 2 cú khựng 56ms + 126ms. CHƯA thử trên MacBook thật.
+- LocalWP không start được: xem `../local-chan-doan/` (bộ AppData thật thiếu DB và thư mục nginx vì bộ cài nằm trong ngăn ảo của app Claude). KHÔNG chạy Local từ shell Claude.
+
 ## BÀN GIAO 4.12 (rạng sáng) — SỬA THANH KÉO LỆCH NÚM (ĐÃ LÊN HOST 4.12, tag host-2026-12-04-0050)
 - Gốc lỗi "bấm núm bị tụt số" (mọi thanh): CSS chung `canvas{max-width:100%}` bóp `.ce-xtal` hẹp 32px → núm vẽ lệch trái núm thật tới ~30px. Sửa: `.ce-xtal{max-width:none}`. Khi đo thanh phải lấy `getBoundingClientRect().width` của canvas, KHÔNG lấy `style.width`.
 - `knobGrab()` (src/chinh-anh.js): nắm trúng núm dù lệch tâm thì bấm không đổi số, kéo đi đúng quãng tay; bấm xa núm vẫn nhảy tới.

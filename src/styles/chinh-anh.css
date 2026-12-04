@@ -1040,6 +1040,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* ---------- 2.12 (4) — màn phép thuật Miracle: lớp hạt sáng toàn khung + quả cầu nạp phép + ảnh bừng sáng ---------- */
 .ce-fxlayer { position: fixed; inset: 0; z-index: 400; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; }
 .ce-fxlayer[hidden] { display: none; }
+.ce .is-casting .ce-mdid, .ce .is-casting .ce-mint, .ce.is-casting .ce-mdid, .ce.is-casting .ce-mint { visibility: hidden; } /* đang bắn phép: kết quả hiện khi đường sáng quét */
 .ce-ed .ce-mstage .ce-mbtn__ic { fill: #f5f2fe; stroke: none; filter: drop-shadow(0 0 6px rgba(255, 255, 255,.95)) drop-shadow(0 0 14px rgba(187, 149, 253,.8)); animation: ce-twk 3.2s ease-in-out infinite; }
 .ce-mstage .ce-mbtn:disabled .ce-mbtn__ic { animation: none; }
 @keyframes ce-twk { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.08) rotate(8deg); } }
