@@ -1,9 +1,9 @@
 # Theme WordPress "Xuân Hào"
 
 > ## GHI CHÚ BÀN GIAO MỚI NHẤT (4.12, SEO) — ĐỌC MỤC NÀY TRƯỚC
-> **CHƯA lên host.** `inc/seo.php`: bổ sung thẻ chia sẻ + JSON-LD (breadcrumb, Service) vào HTML sau khi dịch; ảnh og WebP → JPG trong `uploads/xh-og/`; 404 các trang WordPress mặc định (bài viết, trang, category, feed — gỡ khi làm Tin tức). OG cho `/chinh-anh/` và `/giao-anh/<mã>/` (vẫn noindex). Tiêu đề tìm kiếm mới (home, portfolio, 3 dịch vụ, bảng giá) + EN/JA. Sitemap thêm ảnh album.
-> **Khi up:** up RIÊNG FTP `public/img/og-glow.jpg` + `og-giao-anh.jpg` (deploy.py không chép /img). Ảnh Glow đang dùng mẫu A, chờ anh chọn A/B/C (`../gu-miracle/duyet-mau-og.jpg`).
-> **Anh tự làm sau khi up:** Google Search Console (xác minh tên miền, gửi sitemap.xml, yêu cầu lập chỉ mục).
+> **ĐÃ lên host** (tag `host-2026-12-04-1513`, bản trước `host-2026-12-04-1452`). `inc/seo.php`: bổ sung thẻ chia sẻ + JSON-LD (breadcrumb, Service) vào HTML sau khi dịch; ảnh og WebP → JPG trong `uploads/xh-og/`; 404 các trang WordPress mặc định (bài viết, trang, category, feed — gỡ khi làm Tin tức). OG cho `/chinh-anh/` và `/giao-anh/<mã>/` (vẫn noindex). Tiêu đề tìm kiếm mới (home, portfolio, 3 dịch vụ, bảng giá) + EN/JA. Sitemap thêm ảnh album.
+> Ảnh `og-glow.jpg` (anh chọn mẫu A) + `og-giao-anh.jpg` đã up riêng vào `/img`. Còn mở: `/?author=1` lộ tên đăng nhập (chưa chặn, chờ anh).
+> **Anh tự làm:** Google Search Console (xác minh tên miền, gửi sitemap.xml, yêu cầu lập chỉ mục).
 
 > ## BÀN GIAO 4.12 (tối) — Miracle Glow
 > **Trạng thái:** mọi thứ về Miracle Glow đã LÊN HOST, tag `host-2026-12-04-1452` (quay lại bản trước: `python -X utf8 tools/deploy.py --version host-2026-12-04-1446`). Các mục bên dưới còn ghi "CHƯA lên host" là ghi chú cũ, đã lên cả.
