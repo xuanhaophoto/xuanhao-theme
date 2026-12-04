@@ -1243,6 +1243,7 @@ export function createEditor(canvas) {
   };
   const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
 
+  const maskMemo = new Map();
   return {
     async load(file) {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -1312,7 +1313,11 @@ export function createEditor(canvas) {
     setFaces(list, fx) {
       faces = list || []; hasMasks = faces.length > 0; this.fx = fx;
       if (hasMasks) {
-        const m = fx.buildMasks(faces, sw, sh, srcCanvas);
+        // tính mặt nạ mất ~1 giây → nhớ theo danh sách khuôn mặt, chuyển qua lại giữa các ảnh khỏi tính lại (giữ 6 ảnh gần nhất cho đỡ tốn bộ nhớ)
+        let memo = maskMemo.get(faces);
+        if (!memo || memo.w !== sw || memo.h !== sh) memo = { w: sw, h: sh, m: fx.buildMasks(faces, sw, sh, srcCanvas), ref: fx.sampleSkin(srcCanvas, faces) };
+        maskMemo.delete(faces); maskMemo.set(faces, memo); if (maskMemo.size > 6) maskMemo.delete(maskMemo.keys().next().value);
+        const m = memo.m;
         const mw = faces.reduce((a, f) => a + Math.hypot(f[61][0] - f[291][0], (f[61][1] - f[291][1]) * sh / sw), 0) / faces.length;
         lipR = [mw * 0.06, mw * 0.06 * sw / sh];
         faceWpx = Math.max(...faces.map((f) => Math.hypot((f[454][0] - f[234][0]) * sw, (f[454][1] - f[234][1]) * sh)));
@@ -1324,7 +1329,7 @@ export function createEditor(canvas) {
           gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, t);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.w, m.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
         }
-        const ref = fx.sampleSkin(srcCanvas, faces);
+        const ref = memo.ref;
         skinRef = m.skinMap ? [ref ? ref[0] : 0, ref ? ref[1] : 0, 2] : (ref ? [ref[0], ref[1], 1] : [0, 0, 0]);
       }
       roster = buildPersonRoster(faces, poses, srcCanvas);

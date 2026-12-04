@@ -91,7 +91,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
         <div class="ce-load__card">
           <span class="ce-load__gem" aria-hidden="true"><i></i><b></b></span>
           <p class="ce-load__t">Đang nạp ảnh…</p>
-          <p class="ce-load__s">Chờ một chút,<br>máy đang đọc ảnh của bạn.</p>
+          <p class="ce-load__s">Chờ một chút,<br>máy đang làm việc cho bạn.</p>
         </div>
       </div>
       <!-- MÀN ĐẦU (chưa vào chế độ chỉnh): chỉ một ô thả ảnh. Có ảnh rồi thì khung chỉnh .ce-ed phủ kín màn hình (kiểu Pixlr) -->

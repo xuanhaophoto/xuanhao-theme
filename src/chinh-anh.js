@@ -1664,11 +1664,11 @@ if (mBtn) crystalGem(mBtn, matchMedia('(prefers-reduced-motion: reduce)').matche
 let miPre = null, miTimer = 0;
 const miKey = () => ({ id: loadId, src: ed.source, cr: ed.view.key, faces: items[cur]?.faces || null });
 const miSame = (a, b) => a && b && a.id === b.id && a.src === b.src && a.cr === b.cr && a.faces === b.faces;
-function warmMiracle() {
+function warmMiracle(delay = 400) {
   clearTimeout(miTimer); miPre = null;
   if (!imgOn) return;
   const key = miKey();
-  miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; MagicFx.prime(); try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, 400);
+  miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; MagicFx.prime(); try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, delay);
 }
 mBtn?.addEventListener('click', () => {
   if (!imgOn) return;
@@ -2339,10 +2339,10 @@ const Loading = (() => {
 // mở ảnh `it` vào bộ chỉnh: nạp ảnh → khôi phục trạng thái của riêng ảnh đó → nhận diện khuôn mặt (nhớ kết quả)
 async function showItem(it) {
   const my = ++loadId;
-  const seen = !!it.faces; // ảnh đã đọc rồi: chuyển qua lại thì mở êm, không thông báo gì
+  const seen = !!it.faces; // ảnh đã đọc rồi: chỉ hiện bảng chờ ngắn, không báo thêm dòng chữ nào
   say('');
   Loading.hide();
-  if (!it.faces) { Loading.show('Đang nạp ảnh…'); await Loading.painted(); if (my !== loadId) return; } // chỉ ảnh mới nạp (ảnh đã đọc rồi thì mở ngay)
+  Loading.show(seen ? 'Đang mở ảnh…' : 'Đang nạp ảnh…'); const shownAt = performance.now(); await Loading.painted(); if (my !== loadId) return;
   let size;
   try { size = await ed.load(it.file); } catch (e) { if (my === loadId) Loading.hide(); say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
   if (my !== loadId) return; // đã chuyển sang ảnh khác trong lúc chờ
@@ -2356,7 +2356,7 @@ async function showItem(it) {
   if (it.poses) { ed.setPoses(it.poses); hasPoses = it.poses.length > 0; }
   if (it.st) applyState(it.st); else applyState(blankState());
   Curve.hist(ed.source); Blend.invalidate();
-  Z.fit(); People.render(); syncEnable(); renderFilm(); if (it.faces) warmMiracle();
+  Z.fit(); People.render(); syncEnable(); renderFilm(); if (it.faces) warmMiracle(0); // đo sẵn cho nút Miracle ngay lúc bảng chờ còn hiện, khỏi khựng thêm sau đó
   if (it.hist) Hist.import(it.hist); else Hist.reset();
   runHooks();
   const { width, height } = size;
@@ -2397,7 +2397,7 @@ async function showItem(it) {
     } catch { it.poses = []; }
   }
   if (my !== loadId) return;
-  Loading.hide();
+  setTimeout(() => { if (my === loadId) Loading.hide(); }, Math.max(0, 450 - (performance.now() - shownAt))); // hiện tối thiểu ~0,45s cho khỏi chớp nháy
   faceNote(hasFaces ? `Đã nhận ${it.faces.length} khuôn mặt. Kéo thanh để chỉnh.` : 'Máy chưa tự tìm ra khuôn mặt. Bấm nút dưới đây rồi khoanh một vòng quanh khuôn mặt trên ảnh.');
   const pInfo = describePoseCoverage(it.poses || []);
   poseNote(pInfo.detected ? `Đã nhận dáng người · ${pInfo.label}.` : 'Không thấy rõ dáng người trong ảnh (Cọ nắn thủ công Pro vẫn dùng bình thường).');
@@ -2816,7 +2816,9 @@ addEventListener('keydown', (e) => {
 
 // tải ảnh về: 1 ảnh → tải thẳng (JPG chất lượng cao 98% nguyên cỡ); nhiều ảnh → bấm mở danh sách lựa chọn (ảnh đang mở / đã chọn / tất cả)
 async function saveOne() {
-  const blob = await ed.toBlob('image/jpeg', 0.98);
+  say(''); Loading.show('Đang lưu ảnh…'); await Loading.painted();
+  const blob = await ed.toBlob('image/jpeg', 0.98).catch(() => null);
+  Loading.hide();
   if (!blob) { say('Chưa lưu được ảnh. Bạn thử lại nhé.', true); return; }
   download(blob, `${fileName}-xuanhao.jpg`);
   say('Đã lưu ảnh chất lượng cao (JPG 98%) về máy.');
@@ -3061,8 +3063,10 @@ const Collage = (() => {
   mzs.addEventListener('input', () => { if (M.sel < 0) return; M.cells[M.sel].z = +mzs.value; mzs.parentElement.querySelector('output').textContent = (+mzs.value).toFixed(1) + '×'; paint(mzs); mdraw(); });
   const mdl = (png) => {
     if (!M.cells.slice(0, M.n).some((c) => c.c)) { say('Thêm ít nhất một ảnh rồi hãy tải nhé.', true); return; }
+    say(''); Loading.show('Đang lưu ảnh ghép…'); Loading.painted().then(() => {
     const out = document.createElement('canvas'); mcompose(out, 4096, false);
-    out.toBlob((blob) => { if (!blob) { say('Chưa lưu được ảnh ghép. Bạn thử lại nhé.', true); return; } download(blob, `${fileName}-ghep.${png ? 'png' : 'jpg'}`); say(`Đã lưu ảnh ghép chuẩn nét (${out.width}×${out.height}px) về máy.`); }, png ? 'image/png' : 'image/jpeg', 0.98);
+    out.toBlob((blob) => { Loading.hide(); if (!blob) { say('Chưa lưu được ảnh ghép. Bạn thử lại nhé.', true); return; } download(blob, `${fileName}-ghep.${png ? 'png' : 'jpg'}`); say(`Đã lưu ảnh ghép chuẩn nét (${out.width}×${out.height}px) về máy.`); }, png ? 'image/png' : 'image/jpeg', 0.98);
+    });
   };
   let sdrag = false, baDrag = null; // kéo đường chia hoặc kéo di chuyển từng ảnh trong chế độ Trước / Sau
   const inPoly = (p, poly) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p.y) !== (b[1] > p.y) && p.x < (b[0] - a[0]) * (p.y - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
@@ -3188,12 +3192,12 @@ const Collage = (() => {
     }
     else if (k === 'dl') {
       if (S.mode === 'multi') { mdl(v === 'png'); return; }
-      if (!cA) return; ensureFont().then(() => {
-        if (!cA) return;
+      if (!cA) return; say(''); Loading.show('Đang lưu ảnh ghép…'); ensureFont().then(Loading.painted).then(() => {
+        if (!cA) { Loading.hide(); return; }
         const out = document.createElement('canvas'), png = v === 'png';
         const outLong = S.ratio === 'auto' ? Math.min(6000, Math.round(natLong())) : Math.min(4800, Math.max(3600, Math.round(natLong())));
         compose(out, outLong);
-        out.toBlob((blob) => { if (!blob) { say('Chưa lưu được ảnh ghép. Bạn thử lại nhé.', true); return; } download(blob, `${fileName}-truoc-sau.${png ? 'png' : 'jpg'}`); say(`Đã lưu ảnh Trước / Sau chuẩn nét (${out.width}×${out.height}px) về máy.`); }, png ? 'image/png' : 'image/jpeg', 0.98);
+        out.toBlob((blob) => { Loading.hide(); if (!blob) { say('Chưa lưu được ảnh ghép. Bạn thử lại nhé.', true); return; } download(blob, `${fileName}-truoc-sau.${png ? 'png' : 'jpg'}`); say(`Đã lưu ảnh Trước / Sau chuẩn nét (${out.width}×${out.height}px) về máy.`); }, png ? 'image/png' : 'image/jpeg', 0.98);
       });
     }
   });
