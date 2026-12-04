@@ -2005,8 +2005,9 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 .ce-mstage .ce-mbtn:disabled .ce-mbtn__gem::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .ce-mbtn__gem--l, .ce-mbtn__gem--r, .ce-mbtn__gem::after { animation: none; } }
 
-/* khối pha lê 3D (vẽ trong crystalslider.js) */
-.ce-xt3d { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; max-width: none; max-height: none; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 9px rgba(160, 110, 255, .75)); }
+/* khối pha lê 3D (vẽ trong core/xtal3d.js); bỏ mấy ngôi sao vẽ phẳng đè lên đá */
+.ce-ed .ce-mstage .ce-mbtn__ic { display: none; }
+.ce-xt3d { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; max-width: none; max-height: none; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 9px rgba(160, 110, 255, .75)); }
 .ce-gemico .ce-xt3d { filter: drop-shadow(0 0 4px rgba(160, 110, 255, .8)); }
 .ce-rb[aria-pressed="true"] .ce-gemico .ce-xt3d { filter: drop-shadow(0 0 8px rgba(205, 170, 255, 1)) brightness(1.12); }
 
