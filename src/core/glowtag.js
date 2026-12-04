@@ -1,6 +1,6 @@
 // Nhãn "Trước / Sau", dùng chung cho khung so sánh trong app và ảnh ghép xuất ra (anh chọn mẫu 3 ngày 4.12):
 // nền tím đậm, mặt cắt pha lê chỉ hiện ở góc phải, chữ gọn đặt lên trên · "Sau" tím sáng + ngôi sao · "Trước" màu khói trầm.
-const FONT = "'Manrope Variable', 'Manrope', sans-serif";
+const FONT = "'Manrope Variable', 'Manrope', 'Noto Sans JP', sans-serif";
 const probe = document.createElement('canvas').getContext('2d');
 const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
 const font = (fs, hot) => `${hot ? 800 : 500} ${fs * 1.12}px ${FONT}`;
