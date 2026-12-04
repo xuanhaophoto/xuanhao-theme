@@ -60,6 +60,10 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (11h) — ĐÃ LÊN HOST tag host-2026-12-04-1102
+- Gồm các mục "CHƯA lên host" của 4.12 bên dưới (Miracle mượt, bảng chờ, tia pha lê, chuyển ảnh mượt).
+- Host đang trả `.wasm` sai kiểu MIME (bộ nhận diện vẫn chạy nhờ đường dự phòng, tải chậm hơn một chút) — chưa sửa.
+
 ## BÀN GIAO 4.12 (khuya) — CHUYỂN ẢNH MƯỢT HƠN + BẢNG CHỜ CHO VIỆC NẶNG (CHƯA lên host)
 - `setFaces` nhớ mặt nạ khuôn mặt (`maskMemo`, 6 ảnh): chuyển ảnh đã đọc từ ~1,4s đứng hình còn các nhịp ≤0,18s (đo Chrome ngầm, ảnh 24MP).
 - Bảng chờ hiện khi mở/chuyển ảnh (tối thiểu 0,45s), lưu 1 ảnh, tải ZIP, lưu ảnh ghép / Trước-Sau, dò mặt vùng khoanh. Thanh kéo đo không khựng.
