@@ -1745,13 +1745,13 @@ mBtn?.addEventListener('click', () => {
     }
   }
   // Gu anh Hào (4.12): luôn sống động bằng "độ sống động" chứ không đẩy bão hoà, trong và nét, không mờ đục xám, mặt không bị tối vì tạo khối.
-  v.sat = Math.min(v.sat || 0, 0.03);
+  v.sat = Math.min(v.sat || 0, 0); // không tăng bão hoà; muốn tươi thì tăng Sống động
   v.dehaze = Math.max(v.dehaze || 0, 0.05);
   if (!L._backlit) v.contrast = Math.max(v.contrast, 0.08);
   if (v.sculpt) Object.assign(v, { sculpt: +(v.sculpt * 0.55).toFixed(2), sculptDa: 0.36 });
   // Studio phông trắng sáng: theo 9 cặp ảnh mẫu anh tự chỉnh (nền sáng bật, đỏ rực, tương phản, da mịn trong) — số dò bằng cách so ảnh.
   if (A.faces && A.white > STUDIO_WHITE && !L._backlit) {
-    Object.assign(v, { exposure: +(v.exposure + 0.08).toFixed(2), contrast: 0.15, highlights: 0.18, whites: 0, blacks: 0.06, shadows: 0, mids: 0, temp: 0, tint: 0, vib: 0.04, sat: 0.16, s0: 0.2, dehaze: 0.18, clarity: -0.12, sculpt: v.sculpt ? 0.1 : 0 });
+    Object.assign(v, { exposure: +(v.exposure + 0.08).toFixed(2), contrast: 0.15, highlights: 0.18, whites: 0, blacks: 0.06, shadows: 0, mids: 0, temp: 0, tint: 0, vib: 0.26, sat: 0, dehaze: 0.18, clarity: -0.12, sculpt: v.sculpt ? 0.1 : 0 });
     did.push('Phong cách studio sáng trong Xuân Hào');
   }
   if (import.meta.env.DEV) window.__miracle = { A, L, v, faces: items[cur]?.faces };

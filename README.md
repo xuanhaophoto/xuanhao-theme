@@ -60,6 +60,10 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (chiều, 3) — PHA LÊ 3D XOAY + MIRACLE DÙNG SỐNG ĐỘNG (CHƯA lên host)
+- `gem3d`/`drawCluster` (src/core/crystalslider.js): 3 viên pha lê 3D xoay quanh trục đứng, vẽ canvas 2D vào `canvas.ce-xt3d` (thay 3 ảnh SVG ở nút Miracle và biểu tượng nhóm). Không có bụi sáng bay (anh bảo bỏ).
+- Miracle: bão hoà = 0 (anh dặn tăng SỐNG ĐỘNG, không tăng bão hoà); studio phông trắng vib 0,26. Độ lệch so ảnh mẫu 5,6 → 6,5 (đỏ kém rực hơn mẫu một chút).
+
 ## BÀN GIAO 4.12 (chiều, 2) — MIRACLE THEO GU ANH (CHƯA lên host)
 - Mẫu: `../gu-miracle/` (ngoài git), 9 cặp studio Noel. Độ lệch trung bình so ảnh anh chỉnh: 9,0 → 5,6 (thang 255, bỏ 12% điểm lệch nhất vì tuyết).
 - Luật chung: không đẩy bão hoà (≤0,03), có khử mờ + tương phản nhẹ, khối mặt giảm còn ~một nửa. Studio phông trắng (`A.white > STUDIO_WHITE`, có mặt, không ngược sáng) dùng look riêng.

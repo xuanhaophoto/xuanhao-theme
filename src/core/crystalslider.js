@@ -208,7 +208,66 @@ function castState(btn, now) { // spin = số giây "chạy thêm" cộng dồn 
   const burst = v < 0.18 ? 0.76 + 0.44 * (v / 0.18) : 1 + 0.2 * ((1 - v) / 0.82) ** 2;
   return { spin, power: (1 - v) ** 2, pull: burst };
 }
+// ---- Khối pha lê 3D xoay quanh trục đứng (tự chiếu bằng canvas 2D, không cần thư viện) ----
+// Mỗi viên: lăng trụ 6 cạnh, chóp nhọn trên, đáy vát. Mặt tô theo góc quay: tím đậm → tím nhạt → trắng, ánh hồng/xanh óng ánh.
+const GEM = (() => {
+  const V = [[0, 1.12, 0]], F = [];
+  const ring = (y, r, tw) => { const at = V.length; for (let i = 0; i < 6; i++) { const a = (i + tw) * Math.PI / 3, k = 1 + (hash(i + at) - 0.5) * 0.16; V.push([Math.cos(a) * r * k, y + (hash(i + 3 * at) - 0.5) * 0.08, Math.sin(a) * r * k]); } return at; };
+  const hi = ring(0.42, 0.56, 0), mid = ring(-0.12, 0.6, 0.5), lo = ring(-0.62, 0.46, 0), end = V.length; V.push([0, -0.98, 0]);
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    F.push([0, hi + j, hi + i], [hi + i, hi + j, mid + i], [mid + i, hi + j, mid + j], [mid + i, mid + j, lo + j], [mid + i, lo + j, lo + i], [lo + i, lo + j, end]);
+  }
+  return { V, F };
+})();
+const AURA = ['255,90,210', '60,225,255', '255,200,90', '150,80,255'];
+const blob = (g, x, y, r, a, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const SHADE = [[58, 34, 168], [118, 78, 238], [180, 146, 255], [226, 208, 255], [255, 252, 255]];
+const shade = (v) => { const t = Math.max(0, Math.min(0.999, v)) * 4, i = t | 0, f = t - i, a = SHADE[i], b = SHADE[i + 1]; return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * f); };
+function gem3d(g, cx, cy, size, spin, lean, t, pw) { // size = nửa chiều cao · spin = góc quay quanh trục đứng · lean = nghiêng trong mặt phẳng màn hình
+  const cs = Math.cos(spin), sn = Math.sin(spin), ct = Math.cos(0.22), st = Math.sin(0.22), cl = Math.cos(lean), sl = Math.sin(lean);
+  const P = GEM.V.map(([x, y, z]) => { const x1 = x * cs + z * sn, z1 = -x * sn + z * cs, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct, m = 1 + z2 * 0.09; return [x1 * m, y1 * m, z2]; });
+  const S = P.map(([x, y]) => [cx + (x * cl + y * sl) * size, cy + (x * sl - y * cl) * size]);
+  const faces = GEM.F.map((f, n) => {
+    const [a, b, c] = f.map((i) => P[i]), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const d = Math.hypot(...N) || 1; N = N.map((q) => q / d);
+    const mx = (a[0] + b[0] + c[0]) / 3, my = (a[1] + b[1] + c[1]) / 3, mz = (a[2] + b[2] + c[2]) / 3;
+    if (N[0] * mx + N[1] * my + N[2] * mz < 0) N = N.map((q) => -q); // pháp tuyến luôn hướng ra ngoài
+    return { f, n, N, z: mz };
+  }).sort((p, q) => p.z - q.z);
+  const path = (f) => { g.beginPath(); f.forEach((i, k) => (k ? g.lineTo(S[i][0], S[i][1]) : g.moveTo(S[i][0], S[i][1]))); g.closePath(); };
+  const sil = new Path2D(); g.lineJoin = 'round';
+  for (const { f, n, N } of faces) {
+    const front = N[2] > 0, diff = Math.max(0, -0.5 * N[0] + 0.55 * N[1] + 0.67 * N[2]), spec = Math.max(0, -0.3 * N[0] + 0.42 * N[1] + 0.86 * N[2]) ** 18;
+    const lum = front ? 0.03 + 0.6 * diff + 0.55 * spec + (hash(n + 7) - 0.5) * 0.46 + 0.15 * pw : 0.1 + 0.5 * hash(n + 2);
+    const col = shade(lum), hue = 0.5 + 0.5 * Math.sin(N[0] * 4 + N[1] * 3 + t * 0.8 + n), tint = hue > 0.5 ? [255, 130, 225] : [110, 200, 255], k = Math.abs(hue - 0.5) * 0.62;
+    const rgb = col.map((c, i) => Math.round(c + (tint[i] - c) * k));
+    const p0 = S[f[0]], p2 = S[f[2]], gr = g.createLinearGradient(p0[0], p0[1], p2[0], p2[1]), lift = shade(lum + 0.2).map(Math.round);
+    gr.addColorStop(0, `rgb(${rgb})`); gr.addColorStop(1, `rgb(${lift.map((c, i) => Math.round((c + rgb[i]) / 2))})`);
+    path(f); g.fillStyle = gr; g.globalAlpha = front ? 0.86 : 1; g.fill(); // mặt trước hơi trong để thấy cạnh bên trong
+    g.globalAlpha = front ? 0.5 : 0.2; g.strokeStyle = '#f4eaff'; g.lineWidth = Math.max(0.5, size * 0.012); g.stroke(); g.globalAlpha = 1;
+    if (front) { f.forEach((i, k2) => (k2 ? sil.lineTo(S[i][0], S[i][1]) : sil.moveTo(S[i][0], S[i][1]))); sil.closePath(); }
+  }
+  g.save(); g.clip(sil); // ánh sáng chảy trong lòng đá
+  g.globalCompositeOperation = 'overlay';
+  AURA.forEach((c, i) => blob(g, cx + size * 0.45 * Math.sin(t * (0.5 + 0.13 * i) + i * 1.9 + lean), cy + size * (1 - ((t * (0.1 + 0.025 * i) + i * 0.27) % 1) * 2), size * 0.75, 0.9, c));
+  g.globalCompositeOperation = 'lighter';
+  blob(g, cx, cy + size * 0.1, size * (0.5 + 0.07 * Math.sin(t * 2.2) + 0.35 * pw), 0.22 + 0.6 * pw, '235,220,255');
+  g.restore();
+  const best = faces.reduce((m, q) => { const v = -0.3 * q.N[0] + 0.42 * q.N[1] + 0.86 * q.N[2]; return v > m.v ? { v, q } : m; }, { v: 0 }); // mặt đón sáng nhất loé lên
+  if (best.v > 0.93) { const [x, y] = best.q.f.reduce((s2, i) => [s2[0] + S[i][0] / 3, s2[1] + S[i][1] / 3], [0, 0]), a = (best.v - 0.93) / 0.07; star(g, x, y, size * 0.34 * a, a); }
+}
+function drawCluster(cv, btn, t, pw) {
+  const s = cv.clientWidth, dpr = Math.min(2.5, window.devicePixelRatio || 1), px = Math.round(s * dpr); if (!px) return;
+  if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, s, s);
+  const W = s / 1.28, c = s / 2; // canvas rộng hơn nút một chút để chóp không bị cắt
+  gem3d(g, c - W * 0.3, c + W * 0.16, W * 0.27, -t * 0.9 + 1, -0.6, t, pw);
+  gem3d(g, c + W * 0.3, c + W * 0.18, W * 0.25, t * 1.05 + 2.4, 0.62, t, pw);
+  gem3d(g, c, c - W * 0.01, W * 0.52, t * 0.75, 0, t, pw);
+}
 export function crystalGem(btn, still) {
+  const body = btn.querySelector('.ce-xt3d');
   const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
   let last = 0, timer = 0;
   const ao = +btn.dataset.ao || 0; // icon nhỏ: vẽ theo cỡ ảo rồi thu lại cho cân tỉ lệ
@@ -222,6 +281,7 @@ export function crystalGem(btn, still) {
   const paint = (now) => {
     const cast = castState(btn, performance.now()), t = now + cast.spin, pw = cast.power;
     const [gb, c, mid] = prep(back), [gf] = prep(front), W = ao || btn.clientWidth;
+    if (body) drawCluster(body, btn, t, pw);
     if (btn.disabled) return;
     halo(gb, c, mid, Math.min(mid, W * (0.8 + 0.25 * pw)), Math.min(1, 0.3 + 0.12 * Math.sin(t * 2) + 0.7 * pw));
     // đúng tia điện của thanh kéo: chạy từ hai bên dồn vào khối, nằm phía sau
