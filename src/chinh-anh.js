@@ -1612,6 +1612,7 @@ const MagicFx = (() => {
 })();
 // Phân tích ảnh như thợ chỉnh (trên ảnh thu nhỏ 384px): nhiễu (độ lệch Laplace ở vùng phẳng), độ nét, độ bão hoà, sương mờ (kênh tối),
 // tương phản cục bộ, làn da từng mặt (độ sần, độ đỏ so với màu da mẫu, cỡ mặt) → ra bộ thông số riêng cho ảnh này.
+const STUDIO_WHITE = 0.3; // từ mức này coi là ảnh studio phông trắng
 function analyze() {
   const src = ed.source, V = ed.view, W = 384, H = Math.max(8, Math.round(384 * V.H / V.W));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -1655,7 +1656,8 @@ function analyze() {
   if (fc) { tex /= fc; red /= fc; }
   // độ "có khối" của mặt: lưới 8×8 trong vùng má–trán–cằm (bỏ tóc), độ lệch chuẩn của độ sáng từng ô / độ sáng trung bình. Mặt phẳng (ánh sáng dẹt) → thấp; mặt đã có sáng tối rõ → cao.
   let vol = null; { let vs = 0, vn = 0; for (const f of fl) { const P = [f[234], f[454], f[10], f[152]].map((q) => V.inv(q)), xs = P.map((q) => q[0] * W), ys = P.map((q) => q[1] * H), fx0 = Math.min(...xs), fx1 = Math.max(...xs), fy0 = Math.min(...ys), fy1 = Math.max(...ys); const ax = fx0 + (fx1 - fx0) * 0.2, bx = fx1 - (fx1 - fx0) * 0.2, ay = fy0 + (fy1 - fy0) * 0.25, by = fy1 - (fy1 - fy0) * 0.2; const N = 8, cells = []; for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { let sum = 0, m = 0; const xa = Math.round(ax + (bx - ax) * gx / N), xb = Math.round(ax + (bx - ax) * (gx + 1) / N), ya = Math.round(ay + (by - ay) * gy / N), yb = Math.round(ay + (by - ay) * (gy + 1) / N); for (let yy = Math.max(0, ya); yy < Math.min(H, yb); yy++) for (let xx = Math.max(0, xa); xx < Math.min(W, xb); xx++) { sum += Y[yy * W + xx]; m++; } if (m) cells.push(sum / m); } if (cells.length > 20) { const mu = cells.reduce((p, q) => p + q, 0) / cells.length; vs += Math.sqrt(cells.reduce((p, q) => p + (q - mu) ** 2, 0) / cells.length) / Math.max(mu, 0.05); vn++; } } if (vn) vol = vs / vn; }
-  return { noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
+  let wn = 0; for (let i = 0, k = 0; i < n; i++, k += 4) if (Y[i] > 0.62 && Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]) < 28) wn++; // phần ảnh là trắng/xám sáng (phông studio)
+  return { white: wn / n, noise, sharpQ, haze, sat, spread, faces: fl.length, big, tex, red, vol, skinCr: sk ? sk[1] : null };
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
 const railGem = $('.ce-rb .ce-gemico'); if (railGem) crystalGem(railGem, matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1741,6 +1743,16 @@ mBtn?.addEventListener('click', () => {
       Object.assign(v, { smoothFace: 6, slimFace: 4, eyeSize: 2 });
       did.push('Hoàn thiện viền mặt nhẹ');
     }
+  }
+  // Gu anh Hào (4.12): luôn sống động bằng "độ sống động" chứ không đẩy bão hoà, trong và nét, không mờ đục xám, mặt không bị tối vì tạo khối.
+  v.sat = Math.min(v.sat || 0, 0.03);
+  v.dehaze = Math.max(v.dehaze || 0, 0.05);
+  if (!L._backlit) v.contrast = Math.max(v.contrast, 0.08);
+  if (v.sculpt) Object.assign(v, { sculpt: +(v.sculpt * 0.55).toFixed(2), sculptDa: 0.36 });
+  // Studio phông trắng sáng: theo 9 cặp ảnh mẫu anh tự chỉnh (nền sáng bật, đỏ rực, tương phản, da mịn trong) — số dò bằng cách so ảnh.
+  if (A.faces && A.white > STUDIO_WHITE && !L._backlit) {
+    Object.assign(v, { exposure: +(v.exposure + 0.08).toFixed(2), contrast: 0.15, highlights: 0.18, whites: 0, blacks: 0.06, shadows: 0, mids: 0, temp: 0, tint: 0, vib: 0.04, sat: 0.16, s0: 0.2, dehaze: 0.18, clarity: -0.12, sculpt: v.sculpt ? 0.1 : 0 });
+    did.push('Phong cách studio sáng trong Xuân Hào');
   }
   if (import.meta.env.DEV) window.__miracle = { A, L, v, faces: items[cur]?.faces };
   const key = miKey();
