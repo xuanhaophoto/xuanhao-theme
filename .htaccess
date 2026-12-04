@@ -2,3 +2,8 @@
 <IfModule mod_mime.c>
   AddType application/wasm .wasm
 </IfModule>
+
+# Nén file nhận diện khi gửi đi (14,6MB còn khoảng 4MB)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/wasm
+</IfModule>
