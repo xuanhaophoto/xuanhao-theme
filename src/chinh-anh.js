@@ -2943,19 +2943,28 @@ const Collage = (() => {
     return { poly: [[lx + s, c.y - 1], [c.x + c.w + big, c.y - 1], [c.x + c.w + big, c.y + c.h + 1], [lx - s, c.y + c.h + 1]], p1: [lx + s, c.y], p2: [lx - s, c.y + c.h], mx: lx, my: c.y + c.h / 2, ang: Math.atan2(2 * s, c.h) };
   };
   const FONT = "'Manrope Variable', 'Manrope', sans-serif";
-  const ensureFont = () => (document.fonts?.load ? Promise.all([document.fonts.load("800 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("700 24px 'Manrope Variable'", 'TRƯỚC SAU')]).catch(() => {}) : Promise.resolve());
-  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn "thạch kính bóng": Trước = kính mờ chữ trắng, Sau = vàng bóng có vệt sáng; không icon, không giãn chữ, font Manrope
-    x.save(); x.font = '800 ' + fs + 'px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left';
-    const w = x.measureText(text).width + fs * 2.3, h = fs * 2.3, X = align === 'r' ? X0 - w : X0, cy = Y + h / 2;
-    x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = fs * 1.3; x.shadowOffsetY = fs * 0.4; x.beginPath(); rr(x, X, Y, w, h, h / 2);
-    const g = x.createLinearGradient(0, Y, 0, Y + h);
-    if (hot) { g.addColorStop(0, '#ffe9a8'); g.addColorStop(0.5, '#f2b84b'); g.addColorStop(1, '#d9902a'); } else { g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,.14)'); }
-    x.fillStyle = g; x.fill(); x.shadowColor = 'transparent';
-    const lw = Math.max(1, fs * 0.06); x.lineWidth = lw; x.strokeStyle = hot ? 'rgba(255,246,214,.9)' : 'rgba(255,255,255,.6)'; x.beginPath(); rr(x, X + lw / 2, Y + lw / 2, w - lw, h - lw, h / 2); x.stroke();
-    x.save(); x.beginPath(); rr(x, X + fs * 0.15, Y + fs * 0.12, w - fs * 0.3, h * 0.46, h / 2); x.clip();
-    const gl = x.createLinearGradient(0, Y, 0, Y + h * 0.5); gl.addColorStop(0, 'rgba(255,255,255,' + (hot ? 0.55 : 0.3) + ')'); gl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(X, Y, w, h); x.restore();
-    x.fillStyle = hot ? '#4a2c08' : '#fff'; x.shadowColor = hot ? 'rgba(255,240,200,.6)' : 'rgba(0,0,0,.35)'; x.shadowBlur = hot ? 0 : fs * 0.25; x.shadowOffsetY = fs * 0.04;
-    x.fillText(text, X + fs * 1.15, cy + fs * 0.04); x.restore();
+  const ensureFont = () => (document.fonts?.load ? Promise.all([document.fonts.load("800 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("300 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("700 24px 'Manrope Variable'", 'TRƯỚC SAU')]).catch(() => {}) : Promise.resolve());
+  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn cùng phong cách chữ "Miracle Glow": Trước = chữ mảnh màu kem · Sau = chữ đậm ánh vàng → hồng → tím + ngôi sao lấp lánh; nền kính tối, viền ánh sáng
+    x.save(); x.font = (hot ? '800 ' : '300 ') + fs * 1.12 + 'px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left';
+    const tw = x.measureText(text).width, star = hot ? fs * 0.55 : 0, h = fs * 2.3, w = tw + fs * 2.4 + star, X = align === 'r' ? X0 - w : X0, cy = Y + h / 2, tx = X + fs * 1.2;
+    const grad = (x0, x1, stops) => { const g = x.createLinearGradient(x0, Y, x1, Y + h * 0.35); stops.forEach((c, n) => g.addColorStop(n / (stops.length - 1), c)); return g; };
+    // thân nhãn + bóng đổ (Sau có quầng hồng ấm)
+    x.shadowColor = hot ? 'rgba(255,150,205,.55)' : 'rgba(0,0,0,.5)'; x.shadowBlur = fs * 1.2; x.shadowOffsetY = hot ? 0 : fs * 0.35;
+    x.beginPath(); rr(x, X, Y, w, h, h / 2); x.fillStyle = 'rgba(16,10,32,.74)'; x.fill(); x.shadowColor = 'transparent'; x.shadowOffsetY = 0;
+    // viền ánh sáng chuyển màu
+    const lw = Math.max(1, fs * 0.09); x.lineWidth = lw;
+    x.strokeStyle = grad(X, X + w, hot ? ['#ffe9b0', '#f6b545', '#ff9fc8', '#b693ff', '#ffe9b0'] : ['rgba(246,234,214,.85)', 'rgba(182,147,255,.45)', 'rgba(246,234,214,.65)']);
+    x.beginPath(); rr(x, X + lw / 2, Y + lw / 2, w - lw, h - lw, (h - lw) / 2); x.stroke();
+    // chữ
+    x.fillStyle = hot ? grad(tx, tx + tw, ['#ffe9b0', '#f6b545', '#ff9fc8', '#c3a6ff']) : '#f6ead6';
+    x.shadowColor = hot ? 'rgba(255,190,110,.65)' : 'rgba(246,234,214,.5)'; x.shadowBlur = fs * 0.55;
+    x.fillText(text, tx, cy + fs * 0.05);
+    if (hot) { // ngôi sao 4 cánh ở góc trên chữ
+      const sx = tx + tw + star * 0.62, sy = cy - fs * 0.46, r = fs * 0.36;
+      x.beginPath(); for (let n = 0; n < 8; n++) { const a = -Math.PI / 2 + n * Math.PI / 4, d = n % 2 ? r * 0.28 : r; x[n ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * d, sy + Math.sin(a) * d); } x.closePath();
+      x.shadowColor = '#ffd27a'; x.shadowBlur = fs * 0.6; x.fillStyle = '#fff3cf'; x.fill();
+    }
+    x.restore();
   };
   const compose = (c, long) => {
     const A0 = imgOf('a'), w = A0.width, h = A0.height, R = S.ratio === 'auto' ? 0 : +S.ratio;
