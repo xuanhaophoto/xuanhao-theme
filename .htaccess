@@ -3,7 +3,18 @@
   AddType application/wasm .wasm
 </IfModule>
 
-# Nén file nhận diện khi gửi đi (14,6MB còn khoảng 4MB)
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE application/wasm
+# Gửi bản nén sẵn .wasm.br (tạo lúc build, xem vite.config.js): 14,6MB còn khoảng 4MB.
+# Host không tự nén được file nặng cỡ này. Trình duyệt không nhận br thì vẫn nhận file gốc.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+  RewriteCond %{REQUEST_FILENAME}.br -f
+  RewriteRule ^(.+\.wasm)$ $1.br [L]
 </IfModule>
+<FilesMatch "\.wasm\.br$">
+  ForceType application/wasm
+  <IfModule mod_headers.c>
+    Header set Content-Encoding br
+    Header append Vary Accept-Encoding
+  </IfModule>
+</FilesMatch>

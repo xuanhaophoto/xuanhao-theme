@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 
@@ -59,11 +60,24 @@ ${txt}  (mã QR cũng lưu ở dev-qr.png)
   },
 });
 
+// Nén sẵn file .wasm (nhận diện khuôn mặt) lúc build: host không tự nén file nặng → .htaccess gửi bản .br này.
+const brWasm = () => ({
+  name: 'xh-br-wasm',
+  apply: 'build',
+  closeBundle() {
+    const dir = fileURLToPath(new URL('./dist/assets/', import.meta.url));
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.wasm'))) {
+      const raw = fs.readFileSync(dir + f);
+      fs.writeFileSync(`${dir + f}.br`, zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }));
+    }
+  },
+});
+
 export default defineConfig(({ command }) => ({
   // bản build nằm trong theme → đường dẫn file tính từ thư mục theme trên web
   base: command === 'build' ? '/wp-content/themes/xuanhao/dist/' : '/',
   publicDir: false, // ảnh/video trong public/ nằm ở gốc web (/img, /video) — trên máy là liên kết, trên host đã có sẵn
-  plugins: [hotFile(), phonePreview()],
+  plugins: [hotFile(), phonePreview(), brWasm()],
   server: {
     port: PORT, strictPort: true, cors: true,
     host: true, // mở cho mạng nhà để điện thoại xem được (không đặt origin: đường dẫn file đi theo địa chỉ đang mở, localhost hay 192.168.x.x)
