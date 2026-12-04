@@ -10,7 +10,7 @@
 
 > **BÀN GIAO 4.12 (chiều, 7) — TAG TRƯỚC/SAU LÀM LẠI THEO MẪU ANH CHỈ (CHƯA lên host):** anh chê nhãn viên nhộng "phèn". Mới: `src/core/glowtag.js` dùng chung cho khung so sánh (canvas chạy động) và ảnh ghép xuất ra: "Sau" = cụm pha lê 3D + tia điện nút Miracle + chữ cắt giác như chữ Glow, "Trước" chữ mảnh; không khung, chỉ quầng tối mềm. **Gu anh: làm đồ nhận diện Glow thì dùng đúng cụm pha lê + tia điện + chữ Glow (bản tím hiện tại), không chế kiểu khác.**
 
-> **4.12 (tối, 3) — CHƯA up:** tiêu đề /miracle-glow/ hết bị cắt chân chữ (BẪY: background-clip:text + inline-block phải đệm padding dưới/trên cho span, và overflow:hidden phải chừa chỗ quầng sáng); dấu ✦ trước nhãn nhỏ thay bằng viên đá 3D (.glw-eye__x).
+> **4.12 (tối, 3) — ĐÃ LÊN HOST, tag host-2026-12-04-1446:** tiêu đề /miracle-glow/ hết bị cắt chân chữ (BẪY: background-clip:text + inline-block phải đệm padding dưới/trên cho span, và overflow:hidden phải chừa chỗ quầng sáng); dấu ✦ trước nhãn nhỏ thay bằng viên đá 3D (.glw-eye__x).
 
 > **ĐÃ LÊN HOST 4.12 — tag host-2026-12-04-1441:** toàn bộ trang /miracle-glow/ + menu "Miracle Glow · Mới" + chân trang. Quay lại bản trước: tools/deploy.py --version host-2026-12-04-1239. Chưa thử trên iPhone thật.
 
