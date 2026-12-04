@@ -86,13 +86,14 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-head::before { content: ''; position: absolute; left: 50%; top: 45%; width: min(900px, 120vw); height: 460px; translate: -50% -50%; z-index: -1; background: radial-gradient(closest-side, rgba(130,80,255,.3), transparent); pointer-events: none; }
 /* tiêu đề mẫu 1 (anh chọn 4.12): nhãn nhỏ giãn chữ, dòng mảnh + dòng đậm mặt cắt pha lê */
 .glw-head .glw-eye { margin-bottom: clamp(18px, 2vw, 28px) !important; padding-left: .42em; font-size: 13px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; color: #b9a6ff; white-space: nowrap; }
-.glw-eye::before { content: '✦'; margin-right: .7em; letter-spacing: 0; color: #d9c6ff; }
+/* viên đá 3D thật trước nhãn nhỏ (JS chèn) */
+.glw-eye canvas.glw-eye__x { display: inline-block; width: 30px; height: 30px; margin: -9px .5em -9px 0; vertical-align: middle; filter: drop-shadow(0 0 6px rgba(190,150,255,.95)); }
 .glw-h { font-size: clamp(30px, 6.2vw, 96px); line-height: 1.08; letter-spacing: -.045em; }
-.glw-h__t, .glw-h__b { display: block; white-space: nowrap; overflow: hidden; padding: .08em .2em .2em; margin: -.08em -.2em -.2em; }
+.glw-h__t, .glw-h__b { display: block; white-space: nowrap; overflow: hidden; padding: .2em .3em .42em; margin: -.2em -.3em -.42em; /* chừa chỗ cho quầng sáng */ }
 .glw-h__t > span, .glw-h__b > span { display: inline-block; }
 .glw-h__t { font-weight: 200; color: #f3efff; }
 .glw-h__b { font-weight: 800; }
-.glw-h__b > span { color: transparent; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .12em rgba(160,115,255,.75));
+.glw-h__b > span { padding: .12em .06em .24em; margin: -.12em -.06em -.24em; /* nền chữ phủ hết chân g và dấu, không thì bị cắt */ color: transparent; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .12em rgba(160,115,255,.75));
   background:
     linear-gradient(105deg, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%) 130% 0 / 260% 100%,
     linear-gradient(58deg, transparent 0 18%, rgba(255,255,255,.55) 18% 27%, transparent 27% 44%, rgba(70,30,170,.45) 44% 56%, transparent 56% 71%, rgba(255,255,255,.4) 71% 79%, transparent 79%),

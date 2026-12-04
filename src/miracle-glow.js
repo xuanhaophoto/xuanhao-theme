@@ -80,6 +80,8 @@ const toCanvas = (el) => { const c = document.createElement('canvas'); c.classNa
 const seenIO = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.el === e.target); if (l) l.seen = e.isIntersecting; }));
 const addLive = (el) => { const l = { el, o: rndO(), seen: false }; live.push(l); seenIO.observe(el); };
 $$('.glw-fr__x, .glw-chips li i').forEach((el) => addLive(toCanvas(el)));
+// viên đá nhỏ trước mỗi nhãn tiêu đề
+$$('.glw-eye').forEach((eye) => { const c = document.createElement('canvas'); c.className = 'glw-eye__x'; c.setAttribute('aria-hidden', 'true'); eye.prepend(c); addLive(c); });
 { const star = document.createElement('canvas'); star.className = 'glw-star'; star.setAttribute('aria-hidden', 'true'); $('.glw-hero .mg-g').append(star); addLive(star); }
 
 // ---------- Bầu trời pha lê: 3 lớp tinh thể trôi theo cuộn (xa chậm, gần nhanh) và nghiêng theo chuột ----------
