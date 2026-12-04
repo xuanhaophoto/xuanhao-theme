@@ -1,54 +1,59 @@
-// Nhãn "Trước / Sau" cùng bộ nhận diện Miracle Glow, dùng chung cho khung so sánh trong app và ảnh ghép xuất ra:
-// "Sau" = cụm pha lê + tia điện (đúng nút Miracle) + chữ cắt giác như chữ "Glow" · "Trước" = chữ mảnh như chữ "Miracle".
-// Không khung, không viên nhộng: chỉ một quầng tối mềm phía sau để đọc được trên nền sáng.
-import { drawCluster } from './xtal3d.js';
-import { gemFx, crystalImg } from './crystalslider.js';
-
+// Nhãn "Trước / Sau", dùng chung cho khung so sánh trong app và ảnh ghép xuất ra (anh chọn mẫu 3 ngày 4.12):
+// nền tím đậm, mặt cắt pha lê chỉ hiện ở góc phải, chữ gọn đặt lên trên · "Sau" tím sáng + ngôi sao · "Trước" màu khói trầm.
 const FONT = "'Manrope Variable', 'Manrope', sans-serif";
-const gem = document.createElement('canvas'), probe = document.createElement('canvas').getContext('2d');
-// các mặt cắt cứng của chữ Glow (đúng dải màu .mg-g trong CSS)
-const FACETS = [['#f4eeff', 0, 0.12], ['#c9adff', 0.12, 0.24], ['#a77dff', 0.24, 0.35], ['#e4d6ff', 0.35, 0.47], ['#b38cff', 0.47, 0.59], ['#93abff', 0.59, 0.68], ['#f0eaff', 0.68, 0.77], ['#b795ff', 0.77, 0.89], ['#dccbff', 0.89, 1]];
+const probe = document.createElement('canvas').getContext('2d');
+const rnd = (i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+const font = (fs, hot) => `${hot ? 800 : 500} ${fs * 1.12}px ${FONT}`;
 
-/** Kích thước nhãn với cỡ chữ fs: w × h (px), tính cả cụm pha lê của "Sau". */
+/** Kích thước nhãn với cỡ fs: cao 2,3 × fs. */
 export function tagSize(text, fs, hot) {
-  probe.font = `${hot ? 800 : 300} ${fs * (hot ? 1.75 : 1.45)}px ${FONT}`;
+  probe.font = font(fs, hot);
   const tw = probe.measureText(text).width;
-  return hot ? { w: fs * 5.4 + tw + fs * 1.4, h: fs * 5.4, tw } : { w: tw + fs * 2.2, h: fs * 5.4, tw };
+  return { w: Math.max(fs * 5.9, tw + fs * 3.1), h: fs * 2.3, tw };
 }
 
-const halo = (g, cx, cy, rx, ry, a) => {
-  g.save(); g.translate(cx, cy); g.scale(rx, ry);
-  const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(22,6,62,${a})`); r.addColorStop(0.5, `rgba(32,10,86,${a * 0.74})`); r.addColorStop(1, 'rgba(48,16,120,0)');
-  g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore();
-};
-
-/** Vẽ nhãn: (x, cy) = mép trái và đường giữa. t = giây (ảnh xuất ra dùng t cố định). */
-export function drawTag(g, text, x, cy, fs, hot, t = 2.2) {
-  const { w, tw } = tagSize(text, fs, hot), size = fs * (hot ? 1.75 : 1.45);
-  g.save(); g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = `${hot ? 800 : 300} ${size}px ${FONT}`;
-  if (hot) { halo(g, x + fs * 2.7, cy, fs * 3.5, fs * 2.7, 0.92); halo(g, x + fs * 5.4 + tw * 0.5, cy, tw * 0.5 + fs * 2.6, fs * 1.9, 0.9); } else halo(g, x + w * 0.5, cy, w * 0.68, fs * 1.8, 0.86);
-  const tx = x + (hot ? fs * 5.4 : fs * 1.1), ty = cy + fs * 0.06;
-  if (!hot) {
-    g.shadowColor = 'rgba(200,180,255,.85)'; g.shadowBlur = fs * 0.7; g.fillStyle = '#f3efff'; g.fillText(text, tx, ty);
-    g.restore(); return;
+// nền mặt cắt pha lê: lưới tam giác lệch, mỗi mặt một sắc
+function facets(g, x, y, w, h, pal, alpha, line) {
+  const nx = 6, ny = 2, P = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const jx = i && i < nx ? (rnd(5 + i * 7 + j * 31) - 0.5) * 0.8 : 0, jy = j && j < ny ? (rnd(5 + i * 13 + j * 5) - 0.5) * 0.7 : 0;
+    P.push([x + ((i + jx) / nx) * w, y + ((j + jy) / ny) * h]);
   }
-  const gx = x + fs * 2.7, W = fs * 3.7; // tâm và bề ngang khối pha lê
-  gemFx(g, gx, cy, W, t, false);
-  const px = Math.round(W * 1.5 * Math.max(1, Math.min(2.5, g.getTransform().a)));
-  drawCluster(gem, t, 0.25, px);
-  g.save(); g.shadowColor = 'rgba(160,110,255,.95)'; g.shadowBlur = fs * 0.9; g.drawImage(gem, gx - W * 0.75, cy - W * 0.75, W * 1.5, W * 1.5); g.restore();
-  gemFx(g, gx, cy, W, t, true);
-  g.save(); g.globalCompositeOperation = 'lighter'; gemFx(g, gx, cy, W, t, true); g.restore(); // tia phía trước vẽ thêm một lượt cho sáng rõ
-  // chữ cắt giác: quầng tím trước, rồi tô các mặt cứng theo đường chéo
-  g.shadowColor = 'rgba(150,100,255,1)'; g.shadowBlur = fs * 0.85; g.fillStyle = '#8f63f0'; g.fillText(text, tx, ty); g.shadowBlur = fs * 0.3; g.fillText(text, tx, ty); g.shadowColor = 'transparent';
-  const gr = g.createLinearGradient(tx, ty - size * 0.5, tx + tw * 0.82, ty + size * 0.75);
-  for (const [c, a, b] of FACETS) { gr.addColorStop(a, c); gr.addColorStop(b, c); }
-  g.fillStyle = gr; g.fillText(text, tx, ty);
-  g.lineWidth = Math.max(0.5, fs * 0.035); g.strokeStyle = 'rgba(255,255,255,.65)'; g.strokeText(text, tx, ty);
-  // mảnh pha lê nhỏ nghiêng ở góc trên chữ, như sau chữ "Glow"
-  if (crystalImg.complete && crystalImg.naturalWidth) {
-    g.translate(tx + tw + fs * 0.3, ty - size * 0.52); g.rotate(0.49);
-    g.shadowColor = '#c9a8ff'; g.shadowBlur = fs * 0.4; g.drawImage(crystalImg, -fs * 0.22, -fs * 0.36, fs * 0.44, fs * 0.7);
+  let n = 0;
+  const tri = (a, b, c) => {
+    const col = pal[Math.floor(rnd(5 + n++ * 3.7) * pal.length)], gr = g.createLinearGradient(a[0], a[1], c[0], c[1]);
+    gr.addColorStop(0, col); gr.addColorStop(1, pal[(n * 2) % pal.length]);
+    g.globalAlpha = alpha; g.fillStyle = gr; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = line; g.stroke(); g.globalAlpha = 1;
+  };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = P[j * (nx + 1) + i], b = P[j * (nx + 1) + i + 1], c = P[(j + 1) * (nx + 1) + i], d = P[(j + 1) * (nx + 1) + i + 1];
+    if ((i + j) % 2) { tri(a, b, c); tri(b, d, c); } else { tri(a, b, d); tri(a, d, c); }
+  }
+}
+
+/** Vẽ nhãn: (x, cy) = mép trái và đường giữa. glint 0..1 = vệt sáng lướt qua nhãn "Sau" (-1: không có). */
+export function drawTag(g, text, x, cy, fs, hot, glint = -1) {
+  const { w, h } = tagSize(text, fs, hot), y = cy - h / 2, u = h / 74; // u = 1px của mẫu anh duyệt (nhãn cao 74)
+  const box = (inset = 0) => { g.beginPath(); g.roundRect(x + inset, y + inset, w - inset * 2, h - inset * 2, h * 0.3); };
+  g.save();
+  const k = g.getTransform().a || 1; // bóng đổ tính theo điểm ảnh thật của canvas
+  g.save(); g.shadowColor = hot ? 'rgba(130,80,255,.75)' : 'rgba(10,5,30,.45)'; g.shadowBlur = (hot ? 30 : 18) * u * k; g.shadowOffsetY = 6 * u * k; box(); g.fillStyle = hot ? '#3a1d8c' : '#221c33'; g.fill(); g.restore();
+  g.save(); box(); g.clip();
+  let gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, hot ? '#2a1466' : '#17132a'); gr.addColorStop(1, hot ? '#5b2fc4' : '#2c2740'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.save(); g.beginPath(); g.rect(x + w * 0.55, y, w * 0.45, h); g.clip();
+  facets(g, x + w * 0.4, y, w * 0.7, h, hot ? ['#c9b0ff', '#8b5cf6', '#efe6ff', '#6f8cff', '#a77dff'] : ['#6b6684', '#4a4560', '#8a85a0'], hot ? 0.75 : 0.4, u);
+  g.restore();
+  gr = g.createLinearGradient(x + w * 0.55, 0, x + w * 0.9, 0); gr.addColorStop(0, hot ? 'rgba(66,32,150,1)' : 'rgba(33,28,50,1)'); gr.addColorStop(1, 'rgba(60,30,140,0)'); g.fillStyle = gr; g.fillRect(x + w * 0.54, y, w * 0.4, h);
+  if (glint >= 0) { const gx = x - w * 0.3 + glint * w * 1.6; gr = g.createLinearGradient(gx - h * 0.35, y, gx + h * 0.35, y + h * 0.25); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); }
+  g.restore();
+  gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.5, hot ? 'rgba(190,160,255,.45)' : 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,.75)');
+  g.strokeStyle = gr; g.lineWidth = 2 * u; box(u); g.stroke();
+  g.save(); g.font = font(fs, hot); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hot ? '#fff' : '#f3efff'; g.shadowColor = 'rgba(25,5,80,.85)'; g.shadowBlur = 8 * u * k; g.shadowOffsetY = 2 * u * k; g.fillText(text, x + w / 2, cy + 2 * u); g.restore();
+  if (hot) { // ngôi sao 4 cánh ở góc trên
+    const sx = x + w - 22 * u, sy = y + 5 * u, r = 17 * u;
+    g.beginPath(); for (let n = 0; n < 8; n++) { const a = -Math.PI / 2 + n * Math.PI / 4, d = n % 2 ? r * 0.2 : r; g[n ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * d, sy + Math.sin(a) * d); } g.closePath();
+    g.shadowColor = '#c9a8ff'; g.shadowBlur = r * k; g.fillStyle = '#fff'; g.fill();
   }
   g.restore();
 }
@@ -59,11 +64,12 @@ export function liveTags(box, items) {
   let raf = 0, last = 0;
   const paint = (t) => {
     for (const { cv, text, hot } of items) {
-      const fs = innerWidth > 900 ? 14 : 11.5, { w, h } = tagSize(text, fs, hot), d = Math.min(3, devicePixelRatio || 1);
-      const P = Math.ceil(Math.max(fs * 1.4, w * 0.2)), W = Math.ceil(w) + 2 * P, H = Math.ceil(h) + 4; // chừa lề cho quầng tối khỏi bị cắt thành cạnh thẳng
-      if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.margin = `0 ${-P}px`; }
+      const fs = innerWidth > 900 ? 15 : 13, { w, h } = tagSize(text, fs, hot), d = Math.min(3, devicePixelRatio || 1);
+      const P = Math.ceil(fs * 1.2), W = Math.ceil(w) + 2 * P, H = Math.ceil(h) + 2 * P; // chừa lề cho quầng sáng và ngôi sao
+      if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.margin = `${-P}px`; }
       const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-      drawTag(g, text, P, H / 2, fs, hot, t);
+      const u = (t % 5) / 5; // vệt sáng lướt qua mỗi 5 giây
+      drawTag(g, text, P, H / 2, fs, hot, !hot || still || u < 0.2 || u > 0.5 ? -1 : (u - 0.2) / 0.3);
     }
   };
   const frame = (now) => {

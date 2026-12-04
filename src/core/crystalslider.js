@@ -196,19 +196,6 @@ function orbitRay(g, c, cy, W, o, t, front, pull = 1, glow = 0) { // cùng kiể
   for (const [w, cl] of [[7, `rgba(${col},${0.16 * near})`], [3, `rgba(${col},${0.55 * near})`], [1.1, `rgba(250,244,255,${near})`]]) { g.lineWidth = w * Math.max(0.55, k); g.strokeStyle = cl; g.stroke(); }
   comet(g, (i) => at(i * 0.045), 48, 0.8 + W * 0.022, col, near); // lõi
 }
-// Tia điện + tia bay quanh khối như nút Miracle, vẽ theo cỡ tuỳ ý (nhãn "Sau"): front=false là lớp sau khối, true là lớp trước.
-export function gemFx(g, cx, cy, W, t, front) {
-  g.save(); g.translate(cx, cy); g.scale(W / 112, W / 112); g.globalCompositeOperation = 'source-over';
-  if (!front) {
-    halo(g, 0, 0, 92, 0.5);
-    g.save(); g.translate(0, 9 - CY);
-    for (const [dir, seed] of [[-1, 0.7], [1, 3.9]]) { const x0 = dir * 104, flow = t * 40 + seed * 17; g.globalCompositeOperation = 'lighter';
-      for (let n = 0; n < 2; n++) { wisp(g, x0, 0, 17, flow, 1, seed); wisp(g, x0, 0, 13, flow * 1.55, 0.8, seed + 3.3); } }
-    g.restore();
-  }
-  for (const o of ORBITS) orbitRay(g, 0, 7, 112, o, t, front);
-  g.restore();
-}
 // Bấm nút Miracle = "tụ lực": tia xoay nhanh dần và siết vào khối, tới lúc phóng thì bung ra rồi chậm lại.
 const CAST_UP = 820, CAST_DOWN = 900; // ms; CAST_UP trùng giờ đợt phóng đầu tiên của hiệu ứng
 export function chargeGem(btn) { if (!btn) return; btn._spin = castState(btn, performance.now()).spin; btn._cast = performance.now(); }

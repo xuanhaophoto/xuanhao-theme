@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+> **BÀN GIAO 4.12 (chiều, 8) — NHÃN TRƯỚC/SAU = MẪU 3 anh chọn (CHƯA lên host):** nền tím đậm, mặt cắt pha lê ở góc, chữ gọn, "Sau" có ngôi sao (`core/glowtag.js`, dùng cho khung so sánh và ảnh ghép). **Gu anh: thiết kế nhãn/nhận diện thì vẽ 2–3 mẫu ảnh cho anh chọn TRƯỚC khi đưa vào app; chữ gọn trên nền pha lê, không chữ phát sáng trơn, không nhồi khối pha lê + tia điện.**
+
 > **BÀN GIAO 4.12 (chiều, 7) — TAG TRƯỚC/SAU LÀM LẠI THEO MẪU ANH CHỈ (CHƯA lên host):** anh chê nhãn viên nhộng "phèn". Mới: `src/core/glowtag.js` dùng chung cho khung so sánh (canvas chạy động) và ảnh ghép xuất ra: "Sau" = cụm pha lê 3D + tia điện nút Miracle + chữ cắt giác như chữ Glow, "Trước" chữ mảnh; không khung, chỉ quầng tối mềm. **Gu anh: làm đồ nhận diện Glow thì dùng đúng cụm pha lê + tia điện + chữ Glow (bản tím hiện tại), không chế kiểu khác.**
 
 > **BÀN GIAO 4.12 (chiều, 6) — TAG TRƯỚC/SAU TRONG ẢNH GHÉP XUẤT RA THEO KIỂU GLOW (CHƯA lên host):** `pill()` trong Collage (chinh-anh.js): nền kính tối, viền chuyển màu; Trước chữ mảnh màu kem, Sau chữ đậm vàng→hồng→tím + sao 4 cánh. Chữ nhãn anh/khách tự gõ vẫn dùng được. Đã chờ anh duyệt hướng cho trang giới thiệu Miracle Glow (chưa code).

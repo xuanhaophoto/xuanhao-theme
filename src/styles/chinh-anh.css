@@ -168,7 +168,7 @@
 .ce-cmp.is-vert .ce-cmp__knob i { rotate: -45deg; }
 .ce-cmp.is-vert .ce-cmp__knob i:first-child { rotate: 135deg; }
 .ce-cmp.is-drag .ce-cmp__knob, .ce-cmp__knob:hover { transform: scale(1.1); box-shadow: 0 0 0 1px rgba(12, 8, 25,.5), 0 0 26px rgba(184, 144, 253,.95); }
-/* nhãn Trước / Sau: vẽ bằng canvas (core/glowtag.js) — cụm pha lê, tia điện, chữ Glow */
+/* nhãn Trước / Sau: nền mặt cắt pha lê, vẽ bằng canvas (core/glowtag.js) */
 .ce-cmp__tag { position: absolute; display: block; line-height: 0; pointer-events: none; }
 .ce-cmp__tag canvas { display: block; max-width: none; }
 @media (max-width: 900px) { .ce-cmp.is-two .ce-cmp__tag, .ce-cmp:not(.is-vert) .ce-cmp__tag { margin-top: 30px; } } /* chừa hàng trên cho 2 nút chọn kiểu so sánh */

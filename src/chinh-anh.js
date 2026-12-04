@@ -2945,10 +2945,10 @@ const Collage = (() => {
     return { poly: [[lx + s, c.y - 1], [c.x + c.w + big, c.y - 1], [c.x + c.w + big, c.y + c.h + 1], [lx - s, c.y + c.h + 1]], p1: [lx + s, c.y], p2: [lx - s, c.y + c.h], mx: lx, my: c.y + c.h / 2, ang: Math.atan2(2 * s, c.h) };
   };
   const FONT = "'Manrope Variable', 'Manrope', sans-serif";
-  const ensureFont = () => (document.fonts?.load ? Promise.all([document.fonts.load("800 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("300 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("700 24px 'Manrope Variable'", 'TRƯỚC SAU')]).catch(() => {}) : Promise.resolve());
-  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn Miracle Glow (core/glowtag.js): "Sau" có cụm pha lê + tia điện + chữ cắt giác, "Trước" chữ mảnh
+  const ensureFont = () => (document.fonts?.load ? Promise.all([document.fonts.load("800 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("500 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("700 24px 'Manrope Variable'", 'TRƯỚC SAU')]).catch(() => {}) : Promise.resolve());
+  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn nền mặt cắt pha lê (core/glowtag.js)
     const { w } = tagSize(text, fs, hot);
-    drawTag(x, text, align === 'r' ? X0 - w : X0, Y + fs * (Y < x.canvas.height / 2 ? 1.9 : 0.4), fs, hot); // nhãn cao hơn nét chữ nên đẩy vào trong ảnh
+    drawTag(x, text, align === 'r' ? X0 - w : X0, Y + fs * 1.15, fs, hot);
   };
   const compose = (c, long) => {
     const A0 = imgOf('a'), w = A0.width, h = A0.height, R = S.ratio === 'auto' ? 0 : +S.ratio;
