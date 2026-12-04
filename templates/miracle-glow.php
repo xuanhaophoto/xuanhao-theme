@@ -64,20 +64,23 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
       </div>
     </section>
 
-    <!-- Da: kính lúp pha lê soi ảnh đã chỉnh trên nền ảnh gốc -->
+    <!-- Da: cảnh phim theo cuộn — zoom cận da, vệt sáng pha lê quét qua đổi sang ảnh đã chỉnh -->
     <section class="glw-sec glw-skin">
       <header class="glw-head"><p class="glw-eye">Làm đẹp da</p><h2 class="glw-h"><span class="glw-h__t">Da đẹp,</span><span class="glw-h__b">vẫn là bạn</span></h2><p>Da mịn mà vẫn còn chân lông,<br>không bệt, không giả.</p></header>
-      <div class="glw-skin__row">
-        <div class="glw-fr">
-          <div class="glw-loupe-box">
-            <img class="glw-loupe-box__img" data-img="p3090-truoc" alt="Cận mặt ảnh gốc" width="1400" height="2100" loading="lazy" />
-            <div class="glw-loupe" aria-hidden="true"><div class="glw-loupe__in"></div><span class="glw-loupe__tag">Sau</span></div>
+      <div class="glw-cine">
+        <div class="glw-fr glw-cine__fr">
+          <div class="glw-cine__box">
+            <div class="glw-cine__cam">
+              <img class="glw-cine__a" data-img="p3090-truoc" alt="Cận mặt ảnh gốc" width="2000" height="3000" loading="lazy" />
+              <img class="glw-cine__b" data-img="p3090-sau" alt="Cận mặt sau khi chỉnh" width="2000" height="3000" loading="lazy" />
+            </div>
+            <i class="glw-cine__line" aria-hidden="true"><i class="glw-cine__st glw-cine__st--1"></i><i class="glw-cine__st glw-cine__st--2"></i><i class="glw-cine__st glw-cine__st--3"></i></i>
           </div>
           <i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i>
         </div>
-        <div class="glw-skin__side">
-          <ul class="glw-chips"><li><i aria-hidden="true"></i>Mịn da, giữ kết cấu</li><li><i aria-hidden="true"></i>Xoá mụn và vết thâm</li><li><i aria-hidden="true"></i>Đều màu da</li><li><i aria-hidden="true"></i>Da sáng trong tự nhiên</li></ul>
-          <p class="glw-skin__hint">Rê hoặc chạm vào ảnh,<br>kính pha lê soi da sau khi chỉnh.</p>
+        <div class="glw-cine__side">
+          <ol class="glw-cine__caps"><li><span class="glw-cine__big">Nhìn thật gần,</span><span class="glw-cine__small">từng lỗ chân lông.</span></li><li><span class="glw-cine__big">Xoá mụn,</span><span class="glw-cine__small">vết thâm mờ dần.</span></li><li><span class="glw-cine__big">Mịn da,</span><span class="glw-cine__small">vẫn giữ chân lông.</span></li><li><span class="glw-cine__big">Đều màu,</span><span class="glw-cine__small">da sáng trong tự nhiên.</span></li></ol>
+          <div class="glw-cine__dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
     </section>

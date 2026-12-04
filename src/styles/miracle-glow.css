@@ -45,8 +45,14 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .ce-fxlayer { position: fixed; inset: 0; z-index: 400; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; }
 .ce-fxlayer[hidden] { display: none; }
 
-.glw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 999px; font-weight: 800; font-size: 15px; white-space: nowrap; color: #fff; text-decoration: none; background: linear-gradient(120deg, #5b2fc4, #8b5cf6 55%, #6f6cff); box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 10px 34px -8px rgba(139,92,246,.8); transition: translate .25s, box-shadow .25s; }
-.glw-btn:hover { translate: 0 -2px; box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset, 0 14px 44px -8px rgba(167,125,255,.95); }
+.glw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 999px; font-weight: 800; font-size: 15px; white-space: nowrap; color: #fff; text-decoration: none; text-shadow: 0 1px 6px rgba(20,0,60,.6);
+  /* mặt cắt pha lê (anh chọn 4.12) */
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.5) 38%, transparent 46%) 100% 0 / 250% 100% no-repeat,
+    linear-gradient(62deg, transparent 0 22%, rgba(255,255,255,.28) 22% 30%, transparent 30% 48%, rgba(40,10,120,.35) 48% 60%, transparent 60% 76%, rgba(255,255,255,.22) 76% 83%, transparent 83%),
+    linear-gradient(118deg, #3a1d8c 0 14%, #6b3ee6 14% 28%, #4a24b0 28% 40%, #8b5cf6 40% 53%, #5b2fc4 53% 64%, #9e7bff 64% 74%, #4f2bb8 74% 88%, #7d55f0 88%);
+  box-shadow: 0 0 0 1.5px rgba(230,215,255,.85) inset, 0 0 0 3px rgba(91,47,196,.5), 0 14px 40px -10px rgba(139,92,246,.95);
+  transition: translate .25s, box-shadow .25s, background-position .9s; }
+.glw-btn:hover { translate: 0 -2px; background-position: -60% 0, 0 0, 0 0; box-shadow: 0 0 0 1.5px #fff inset, 0 0 0 3px rgba(139,92,246,.7), 0 18px 48px -10px rgba(167,125,255,1); }
 .glw-btn--big { min-height: 58px; padding: 0 40px; font-size: 17px; }
 
 /* khung kéo so trước/sau */
@@ -73,12 +79,13 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-cmp--hero.is-magic { box-shadow: 0 0 0 1px rgba(224,215,251,.2), 0 0 80px -10px rgba(171,125,252,.55), 0 0 140px -20px rgba(208,136,240,.4); transition: box-shadow .6s; }
 
 /* các phần giới thiệu */
-.glw-sec { max-width: 1180px; margin: 0 auto; padding: clamp(60px, 9vw, 130px) 0 0; }
-.glw-head { margin-bottom: 34px; }
+.glw-sec { max-width: 1180px; margin: 0 auto; padding: clamp(110px, 13vw, 190px) 0 0; }
+.glw-sec:last-child { padding-bottom: clamp(90px, 10vw, 150px); }
+.glw-head { margin-bottom: clamp(48px, 5.4vw, 80px); }
 .glw-head { position: relative; }
 .glw-head::before { content: ''; position: absolute; left: 50%; top: 45%; width: min(900px, 120vw); height: 460px; translate: -50% -50%; z-index: -1; background: radial-gradient(closest-side, rgba(130,80,255,.3), transparent); pointer-events: none; }
 /* tiêu đề mẫu 1 (anh chọn 4.12): nhãn nhỏ giãn chữ, dòng mảnh + dòng đậm mặt cắt pha lê */
-.glw-head .glw-eye { margin-bottom: 20px !important; padding-left: .42em; font-size: 13px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; color: #b9a6ff; white-space: nowrap; }
+.glw-head .glw-eye { margin-bottom: clamp(18px, 2vw, 28px) !important; padding-left: .42em; font-size: 13px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; color: #b9a6ff; white-space: nowrap; }
 .glw-eye::before { content: '✦'; margin-right: .7em; letter-spacing: 0; color: #d9c6ff; }
 .glw-h { font-size: clamp(30px, 6.2vw, 96px); line-height: 1.08; letter-spacing: -.045em; }
 .glw-h__t, .glw-h__b { display: block; white-space: nowrap; overflow: hidden; padding: .08em .2em .2em; margin: -.08em -.2em -.2em; }
@@ -93,7 +100,7 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
   -webkit-background-clip: text; background-clip: text; }
 .glw-h.is-in .glw-h__b > span { animation: glw-glint 1.6s .5s ease-in-out, mg-glint 6s 2.2s ease-in-out infinite; }
 @keyframes glw-glint { from { background-position: 130% 0, 0 0, 0 0; } to { background-position: -30% 0, 0 0, 0 0; } }
-.glw-head p:not(.glw-eye) { margin-top: 22px !important; }
+.glw-head p:not(.glw-eye) { margin-top: clamp(20px, 2.2vw, 30px) !important; }
 
 /* bầu trời pha lê: 3 lớp trôi theo cuộn và chuột (JS) */
 .glw-xt { position: fixed; inset: 0 0 8px; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -109,7 +116,8 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-film .glw-fr--s { flex: 1; min-width: 0; }
 .glw-film img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; }
 .glw-end { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.glw-end .glw-head { margin-bottom: 10px; }
+.glw-end .glw-head { margin-bottom: 18px; }
+.glw-end { gap: 24px; }
 .glw-note { font-size: 13px; color: #9b91c0; }
 
 @media (max-width: 900px) {
@@ -131,12 +139,12 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 
 
 /* ---------- Đầu trang: lời mời bấm nổi bật + sóng toả quanh viên pha lê ---------- */
-.glw-call { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 0 18px !important; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 800; white-space: nowrap; color: #fff; background: rgba(58,29,140,.55); box-shadow: 0 0 0 1.5px rgba(205,180,255,.85) inset, 0 0 34px rgba(150,100,255,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: glw-callpulse 2.2s ease-in-out infinite; }
+.glw-call { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 0 18px !important; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 800; white-space: nowrap; color: #fff; background: linear-gradient(62deg, transparent 0 22%, rgba(255,255,255,.14) 22% 30%, transparent 30% 48%, rgba(255,255,255,.08) 76% 83%, transparent 83%), rgba(40,22,96,.65); box-shadow: 0 0 0 1.5px rgba(205,180,255,.7) inset, 0 0 26px rgba(150,100,255,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: glw-callpulse 2.2s ease-in-out infinite; }
 
 .glw-call::after { content: ''; position: absolute; left: 50%; top: 100%; width: 12px; height: 12px; border-right: 2px solid #e6dbff; border-bottom: 2px solid #e6dbff; rotate: 45deg; translate: -50% 2px; animation: glw-arrow 1.2s ease-in-out infinite; }
 @keyframes glw-callpulse { 50% { box-shadow: 0 0 0 1.5px rgba(255,255,255,1) inset, 0 0 54px rgba(170,120,255,.95); } }
 @keyframes glw-arrow { 50% { translate: -50% 11px; opacity: .45; } }
-.glw-hero.is-played .glw-call { animation: none; background: rgba(40,22,96,.5); box-shadow: 0 0 0 1px rgba(205,180,255,.45) inset; }
+.glw-hero.is-played .glw-call { animation: none; box-shadow: 0 0 0 1px rgba(205,180,255,.45) inset; }
 .glw-hero.is-played .glw-call::after { display: none; }
 .glw-gemwrap { position: relative; display: grid; place-items: center; margin: 10px 0 30px; }
 .glw-ripple { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(205,175,255,.75); box-shadow: 0 0 16px rgba(150,100,255,.5); pointer-events: none; animation: glw-rip 2.7s ease-out infinite; }
@@ -151,12 +159,16 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-cmp--hero:not(.is-before):not(.is-done) .glw-cmp__line, .glw-cmp--hero:not(.is-before):not(.is-done) .glw-tag { opacity: 0; transition: none; }
 
 /* ---------- Khung ảnh pha lê: viền mặt cắt xoay chậm, vệt sáng lướt, viên đá đậu ở góc ---------- */
-@property --glw-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.glw-fr { position: relative; border-radius: 22px; }
-.glw-fr::before { content: ''; position: absolute; inset: -2px; z-index: 2; border-radius: 24px; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--glw-a), #f4eeff 0 5%, #8350f5 5% 16%, #d9c6ff 16% 21%, #4a24a8 21% 34%, #b995ff 34% 40%, #6f8cff 40% 53%, #fff 53% 56%, #9a6bff 56% 70%, #e6dbff 70% 75%, #4a24a8 75% 89%, #cfb6ff 89%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glw-ring 10s linear infinite; }
+@property --glw-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+/* Viền phép thuật (anh dặn 4.12): 2 vệt sáng như sao chổi chạy chậm quanh khung + quầng sáng mờ phía sau */
+.glw-fr { position: relative; border-radius: 22px; isolation: isolate; animation: glw-ring 22s linear infinite;
+  --glw-comet: conic-gradient(from var(--glw-a), transparent 0 0%, rgba(131,80,245,.6) 8%, #c58cff 16%, #ff9de2 21%, #fff 24%, transparent 26.5% 50%, rgba(111,140,255,.6) 58%, #b995ff 67%, #fff 73%, transparent 75.5%); }
+.glw-fr:nth-child(2) { animation-delay: -7s; } .glw-fr:nth-child(3) { animation-delay: -14s; }
+.glw-fr::before { content: ''; position: absolute; inset: -2.5px; z-index: 2; border-radius: 24.5px; padding: 2.5px; pointer-events: none;
+  background: var(--glw-comet), linear-gradient(rgba(205,180,255,.4), rgba(205,180,255,.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glw-fr__glow { position: absolute; inset: -16px; z-index: -1; border-radius: 38px; pointer-events: none; background: var(--glw-comet), radial-gradient(closest-side, rgba(150,100,255,.35), rgba(150,100,255,.35) 80%, transparent); filter: blur(20px) saturate(1.3); opacity: 1; animation: glw-glowpulse 5s ease-in-out infinite; }
+@keyframes glw-glowpulse { 50% { opacity: .7; } }
 .glw-fr::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: 22px; pointer-events: none; mix-blend-mode: screen;
   background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.28) 46%, rgba(205,180,255,.14) 50%, rgba(255,255,255,.22) 53%, transparent 60%) 0 0 / 300% 100% no-repeat; background-position: 130% 0; animation: glw-sheen 8s ease-in-out infinite; }
 .glw-fr:nth-child(2)::after { animation-delay: -2.7s; }
@@ -220,7 +232,7 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-panel { gap: 10px; }
 .glw-panel__note { margin-top: 4px !important; font-size: 13px; line-height: 1.6; color: #9b91c0; }
 
-@media (prefers-reduced-motion: reduce) { .glw-sky i, .mg-g, .mg-g::after, .glw-gem, .glw-call, .glw-call::after, .glw-ripple, .glw-fr::before, .glw-fr::after, .glw-fr__x { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .glw-sky i, .mg-g, .mg-g::after, .glw-gem, .glw-call, .glw-call::after, .glw-ripple, .glw-fr, .glw-fr__glow, .glw-fr::after, .glw-fr__x { animation: none; } }
 
 @media (max-width: 900px) {
   .glw-skin__row, .glw-color__row { grid-template-columns: minmax(0, 420px); gap: 34px; }
@@ -246,3 +258,37 @@ canvas.glw-fr__x--b { width: 50px; height: 50px; bottom: -22px; left: -22px; rot
 .glw-hero .mg-g::after { display: none; }
 .glw-star { position: absolute; top: -.36em; right: -.46em; width: .62em; height: .62em; pointer-events: none; filter: drop-shadow(0 0 .08em #c9a8ff); }
 @media (max-width: 900px) { canvas.glw-fr__x--a { width: 56px; height: 56px; right: -16px; top: -28px; } canvas.glw-fr__x--b { width: 40px; height: 40px; left: -14px; } }
+
+/* ---------- Da: cảnh phim theo cuộn ---------- */
+.glw-cine { display: grid; grid-template-columns: auto minmax(0, 420px); justify-content: center; align-items: center; gap: clamp(40px, 6vw, 100px); }
+.glw-cine__fr { width: min(480px, calc((100svh - 150px) * 2 / 3)); }
+.glw-cine__box { position: relative; aspect-ratio: 2 / 3; border-radius: 22px; overflow: hidden; background: #17102e; box-shadow: 0 30px 70px -30px rgba(0,0,0,.85), 0 0 90px -25px rgba(171,125,252,.65); }
+.glw-cine__cam { position: absolute; inset: 0; will-change: transform; }
+.glw-cine__cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.glw-cine__b { clip-path: inset(0 100% 0 0); }
+.glw-cine__line { position: absolute; top: 0; bottom: 0; left: 0; width: 0; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.glw-cine__line::before { content: ''; position: absolute; top: 0; bottom: 0; left: -28px; width: 56px; background: linear-gradient(90deg, transparent, rgba(170,120,255,.45) 40%, rgba(255,255,255,.55) 50%, rgba(170,120,255,.45) 60%, transparent); filter: blur(6px); }
+.glw-cine__line::after { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 12px #fff, 0 0 30px rgba(190,150,255,.95); }
+.glw-cine__st { position: absolute; left: -22px; width: 44px; height: 44px; z-index: 1; filter: drop-shadow(0 0 10px rgba(190,150,255,.95)); }
+.glw-cine__st--1 { top: 16%; } .glw-cine__st--2 { top: 48%; left: -30px; width: 60px; height: 60px; } .glw-cine__st--3 { top: 80%; }
+.glw-cine__side { position: relative; text-align: left; }
+.glw-cine__caps { list-style: none; margin: 0; padding: 0; display: grid; }
+.glw-cine__caps li { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 10px; opacity: 0; translate: 0 26px; filter: blur(8px); transition: opacity .6s, translate .7s cubic-bezier(.2,.8,.2,1), filter .6s; }
+.glw-cine__caps li.is-on { opacity: 1; translate: 0 0; filter: none; }
+.glw-cine__big { font-size: clamp(34px, 4.4vw, 64px); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; white-space: nowrap; color: transparent; padding: .06em .1em .14em 0;
+  background: linear-gradient(122deg, #f4eeff 0 12%, #b995ff 12% 24%, #8350f5 24% 35%, #d9c6ff 35% 47%, #9a6bff 47% 59%, #6f8cff 59% 68%, #e6dbff 68% 77%, #a272ff 77% 89%, #cfb6ff 89%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .12em rgba(160,115,255,.7)); }
+.glw-cine__small { font-size: clamp(16px, 1.6vw, 22px); font-weight: 300; color: #e0d7fb; white-space: nowrap; }
+.glw-cine__dots { display: flex; gap: 8px; margin-top: 30px; }
+.glw-cine__dots i { width: 28px; height: 3px; border-radius: 3px; background: rgba(224,215,251,.2); transition: background .4s, box-shadow .4s; }
+.glw-cine__dots i.is-on { background: #cbb6ff; box-shadow: 0 0 10px rgba(190,150,255,.9); }
+@media (max-width: 900px) {
+  .glw-cine { grid-template-columns: minmax(0, 1fr); gap: 18px; justify-items: center; }
+  .glw-cine__fr { width: min(86vw, calc((100svh - 260px) * 2 / 3)); }
+  .glw-cine__side { text-align: center; }
+  .glw-cine__caps li { align-items: center; gap: 4px; }
+  .glw-cine__big { font-size: clamp(26px, 8vw, 40px); }
+  .glw-cine__small { font-size: clamp(14px, 4vw, 18px); }
+  .glw-cine__dots { justify-content: center; margin-top: 14px; }
+  .glw-cine__st { width: 34px; height: 34px; left: -17px; } .glw-cine__st--2 { width: 46px; height: 46px; left: -23px; }
+}

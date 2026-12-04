@@ -165,31 +165,37 @@ if (!reduced) {
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-// ---------- Da: kính lúp pha lê soi ảnh đã chỉnh (phóng 2×) trên nền ảnh gốc ----------
+// Quầng sáng phép thuật sau mỗi khung ảnh
+$$('.glw-fr').forEach((f) => f.insertAdjacentHTML('afterbegin', '<i class="glw-fr__glow" aria-hidden="true"></i>'));
+
+// ---------- Da: cảnh phim theo cuộn (anh chọn hướng A) ----------
+// Ghim khung lại; cuộn tới đâu: cả mặt ảnh gốc → zoom cận gò má → vệt sáng pha lê quét ngang, da đổi sang ảnh đã chỉnh → zoom ra cả mặt.
 {
-  const box = $('.glw-loupe-box'), lp = $('.glw-loupe'), lin = $('.glw-loupe__in'), Z = 1.8;
-  lin.style.backgroundImage = `url(${IMG['p3090-sau']})`;
-  let lx = 0.47, ly = 0.36, gx = lx, gy = ly, user = -1e9, on = false;
-  const place = () => {
-    const W = box.clientWidth, H = box.clientHeight, w = lp.offsetWidth, h = lp.offsetHeight, px = lx * W, py = ly * H;
-    lp.style.transform = `translate3d(${(px - w / 2).toFixed(1)}px,${(py - h / 2).toFixed(1)}px,0)`;
-    lin.style.backgroundSize = `${W * Z}px ${H * Z}px`;
-    lin.style.backgroundPosition = `${(w / 2 - 3 - px * Z).toFixed(1)}px ${(h / 2 - 3 - py * Z).toFixed(1)}px`;
+  const cine = $('.glw-cine'), cam = $('.glw-cine__cam', cine), after = $('.glw-cine__b', cine), line = $('.glw-cine__line', cine);
+  const caps = $$('.glw-cine__caps li', cine), dots = $$('.glw-cine__dots i', cine);
+  $$('.glw-cine__st', cine).forEach((el) => addLive(toCanvas(el)));
+  const OX = 0.5, OY = 0.42; // tâm zoom: giữa hai gò má
+  const st = { z: 1, r: 0 };
+  const draw = () => {
+    cam.style.transform = `scale(${st.z.toFixed(4)})`;
+    after.style.clipPath = `inset(0 ${(100 - st.r).toFixed(2)}% 0 0)`;
+    // vị trí vệt sáng trên màn (ảnh đang phóng quanh tâm OX)
+    const x = (st.r / 100 - OX) * st.z + OX;
+    line.style.left = (x * 100).toFixed(2) + '%';
+    line.style.opacity = st.r > 0.5 && st.r < 99.5 ? 1 : 0;
+    const step = st.r <= 0.5 ? 0 : st.r < 40 ? 1 : st.r < 75 ? 2 : 3;
+    caps.forEach((c, i) => c.classList.toggle('is-on', i === step));
+    dots.forEach((d, i) => d.classList.toggle('is-on', i <= step));
   };
-  const aim = (e) => { const r = box.getBoundingClientRect(); gx = Math.min(0.92, Math.max(0.08, (e.clientX - r.left) / r.width)); gy = Math.min(0.92, Math.max(0.08, (e.clientY - r.top) / r.height)); user = performance.now(); if (reduced) { lx = gx; ly = gy; place(); } };
-  box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') aim(e); });
-  box.addEventListener('pointerdown', aim);
-  // không ai rê thì kính tự lượn quanh khuôn mặt
-  const loop = (now) => {
-    if (!on) return;
-    const t = now / 1000;
-    if (now - user > 2500) { gx = 0.47 + 0.14 * Math.sin(t * 0.55); gy = 0.36 + 0.1 * Math.sin(t * 1.1); }
-    lx += (gx - lx) * 0.08; ly += (gy - ly) * 0.08; place();
-    requestAnimationFrame(loop);
-  };
-  if (reduced) addEventListener('resize', place);
-  else new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(box);
-  place();
+  cam.style.transformOrigin = `${OX * 100}% ${OY * 100}%`;
+  if (reduced) { st.r = 100; draw(); }
+  else {
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: draw, scrollTrigger: { trigger: cine, start: phone ? 'top 70px' : 'center center', end: '+=' + Math.round(innerHeight * 2.4), pin: true, scrub: 0.6, anticipatePin: 1 } });
+    tl.to(st, { z: 2.3, duration: 1, ease: 'power2.inOut' })
+      .to(st, { r: 100, duration: 2.4 })
+      .to(st, { z: 1, duration: 1, ease: 'power2.inOut' }, '+=0.2');
+    draw();
+  }
 }
 
 // ---------- Chỉnh màu: kiểu màu có sẵn kéo các thanh chạy thật, khách tự kéo cũng được ----------

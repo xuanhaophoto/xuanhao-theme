@@ -713,6 +713,7 @@
 "Chỉnh ảnh": "写真編集",
 "Mới": "新着",
 "Chỉnh ảnh (thử nghiệm)": "写真編集（ベータ版）",
+"Thử nghiệm": "ベータ版",
 "Miracle Glow · Chỉnh ảnh một chạm · Xuân Hào": "Miracle Glow · ワンタップ写真加工 · Xuan Hao",
 "Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình duyệt. Làm đẹp da, chỉnh màu, ghép ảnh trước sau, ảnh không tải lên web.": "Miracle Glow：ブラウザだけでポートレートをワンタップ加工。美肌、色調整、ビフォーアフター合成。写真はアップロードされません。",
 "Một chạm,": "ワンタップで、",
@@ -796,5 +797,13 @@
 "Độ rực": "鮮やかさ",
 "Sắc màu": "色相",
 "Trong app còn đường cong,": "アプリにはトーンカーブ、",
-"trộn màu và lưu kiểu màu riêng.": "カラーミキサー、プリセット保存も。"
+"trộn màu và lưu kiểu màu riêng.": "カラーミキサー、プリセット保存も。",
+"Nhìn thật gần,": "ぐっと近づくと、",
+"từng lỗ chân lông.": "毛穴ひとつまで。",
+"Xoá mụn,": "ニキビを消して、",
+"vết thâm mờ dần.": "跡も薄く。",
+"Mịn da,": "なめらかに、",
+"vẫn giữ chân lông.": "毛穴は残して。",
+"Đều màu,": "均一なトーンで、",
+"da sáng trong tự nhiên.": "自然な透明感。"
 }

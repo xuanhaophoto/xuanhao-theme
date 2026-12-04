@@ -442,5 +442,16 @@ html[lang="vi"] .lang-pick__menu a[hreflang="vi"], html[lang="en"] .lang-pick__m
 html[lang="vi"] .lang-pick__menu a[hreflang="vi"]::after, html[lang="en"] .lang-pick__menu a[hreflang="en"]::after, html[lang="ja"] .lang-pick__menu a[hreflang="ja"]::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 /* nhãn "Mới" cạnh mục menu (Chỉnh ảnh) */
 .nav__badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: var(--r-pill); background: var(--accent); color: #2a2118; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; line-height: 1.5; vertical-align: 2px; white-space: nowrap; }
+/* chữ Miracle Glow trong menu giống chữ trong app: Miracle mảnh, Glow đậm mặt cắt pha lê */
+.nav-mg__m { font-weight: 300; }
+.nav-mg__g { font-weight: 800; letter-spacing: -.01em; color: transparent;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.9) 50%, transparent 60%) 130% 0 / 260% 100%, linear-gradient(122deg, #c9b0ff 0 14%, #8350f5 14% 30%, #b995ff 30% 44%, #6f4ff0 44% 58%, #a77dff 58% 70%, #6f8cff 70% 82%, #9a6bff 82%);
+  -webkit-background-clip: text; background-clip: text; animation: nav-mg 6s ease-in-out infinite; }
+@keyframes nav-mg { 0%, 60% { background-position: 130% 0, 0 0; } 90%, 100% { background-position: -30% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .nav-mg__g { animation: none; } }
 .nav > a.nav__new .nav__badge { position: absolute; left: 100%; top: 0; margin-left: 2px; } /* nhãn "Mới" bên phải chữ, nằm TRONG vùng cắt của link (vùng cắt giữ nguyên để hiệu ứng chữ chạy khi rê chuột không bị lộ) */
 @media (max-width: 1100px) { .nav > a.nav__new .nav__badge { width: 7px; height: 7px; padding: 0; margin-left: 1px; top: 2px; font-size: 0; box-shadow: 0 0 8px rgba(228,156,35,.9); } } /* màn hẹp: thu thành chấm cam cho khỏi chạm chữ VI/EN/JP */
+
+/* Chân trang: Miracle Glow + dòng nhỏ "Thử nghiệm" (không rớt dòng giữa cụm) */
+.footer__mg { white-space: nowrap; }
+.footer__mg small { display: block; margin-top: 2px; font-size: .72em; font-weight: 600; letter-spacing: .08em; opacity: .6; }
