@@ -168,13 +168,10 @@
 .ce-cmp.is-vert .ce-cmp__knob i { rotate: -45deg; }
 .ce-cmp.is-vert .ce-cmp__knob i:first-child { rotate: 135deg; }
 .ce-cmp.is-drag .ce-cmp__knob, .ce-cmp__knob:hover { transform: scale(1.1); box-shadow: 0 0 0 1px rgba(12, 8, 25,.5), 0 0 26px rgba(184, 144, 253,.95); }
-/* nhãn Trước / Sau theo phong cách chữ "Miracle Glow": Trước mảnh màu kem · Sau đậm, ánh vàng → hồng → tím chạy chậm + ngôi sao lấp lánh */
-.ce-cmp__tag { position: absolute; display: inline-flex; padding: 6px 15px 7px; border: 1px solid transparent; border-radius: var(--r-pill); background: linear-gradient(rgba(16, 10, 32,.9), rgba(16, 10, 32,.9)) padding-box, linear-gradient(120deg, rgba(246,234,214,.6), rgba(182,147,255,.3) 55%, rgba(246,234,214,.45)) border-box; box-shadow: 0 6px 18px -8px rgba(0, 0, 0,.8), 0 0 16px -6px rgba(182,147,255,.6); white-space: nowrap; pointer-events: none; }
-.ce-cmp__tag b { position: relative; font: 300 15px/1.15 var(--font); letter-spacing: -.01em; color: #f6ead6; text-shadow: 0 0 10px rgba(246,234,214,.45); }
-.ce-cmp__tag--b { padding-right: 21px; background: linear-gradient(rgba(16, 10, 32,.9), rgba(16, 10, 32,.9)) padding-box, linear-gradient(100deg, #ffe9b0, #f6b545 25%, #ff9fc8 55%, #b693ff 80%, #ffe9b0) border-box; box-shadow: 0 6px 18px -8px rgba(0, 0, 0,.8), 0 0 18px -3px rgba(255,159,200,.6); }
-.ce-cmp__tag--b b { font-weight: 800; letter-spacing: -.02em; text-shadow: none; background: linear-gradient(100deg, #ffe9b0 0%, #f6b545 25%, #ff9fc8 50%, #b693ff 72%, #ffe9b0 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 5px rgba(255,190,110,.55)); animation: mg-shine 7s linear infinite; }
-.ce-cmp__tag--b b::after { content: ''; position: absolute; top: -3px; right: -10px; width: 8px; height: 8px; background: #fff3cf; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: ce-twinkle 2.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ce-cmp__tag--b b, .ce-cmp__tag--b b::after { animation: none; } }
+/* nhãn Trước / Sau: vẽ bằng canvas (core/glowtag.js) — cụm pha lê, tia điện, chữ Glow */
+.ce-cmp__tag { position: absolute; display: block; line-height: 0; pointer-events: none; }
+.ce-cmp__tag canvas { display: block; max-width: none; }
+@media (max-width: 900px) { .ce-cmp.is-two .ce-cmp__tag, .ce-cmp:not(.is-vert) .ce-cmp__tag { margin-top: 30px; } } /* chừa hàng trên cho 2 nút chọn kiểu so sánh */
 /* xem 2 khung: đường chia đứng yên, không có núm kéo */
 .ce-cmp.is-two .ce-cmp__line { pointer-events: none; background: linear-gradient(180deg, transparent, rgba(223, 214, 250,.55) 12%, rgba(223, 214, 250,.55) 88%, transparent); box-shadow: 0 0 12px rgba(184, 144, 253,.45); }
 .ce-cmp.is-two.is-vert .ce-cmp__line { background: linear-gradient(90deg, transparent, rgba(223, 214, 250,.55) 12%, rgba(223, 214, 250,.55) 88%, transparent); }

@@ -15,6 +15,7 @@ import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
 import { DEFAULT_FACE_RESHAPE } from './core/faceReshape.js';
 import { DEFAULT_BODY_RESHAPE, describePoseCoverage } from './core/bodyReshape.js';
 import { initTour } from './core/tour.js';
+import { drawTag, tagSize, liveTags } from './core/glowtag.js';
 import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
@@ -516,6 +517,7 @@ const Cmp = (() => {
     if (mode === 'slide') { vert = !vert; ui(); layout(); } else { side = (side || autoSide()) === 'x' ? 'y' : 'x'; refresh(); }
   });
   Z.hook(layout);
+  liveTags(box, [{ cv: tA.firstElementChild, text: 'Trước', hot: false }, { cv: tB.firstElementChild, text: 'Sau', hot: true }]);
   // ảnh gốc cỡ thật giữ ở `full`; `.ce-orig` vẽ lại từ đó: ảnh hiện nhỏ thì co mịn đúng cỡ màn hình (như Disp), phóng to thì cỡ thật
   const full = document.createElement('canvas'); let key = '';
   const fill = () => {
@@ -2944,27 +2946,9 @@ const Collage = (() => {
   };
   const FONT = "'Manrope Variable', 'Manrope', sans-serif";
   const ensureFont = () => (document.fonts?.load ? Promise.all([document.fonts.load("800 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("300 24px 'Manrope Variable'", 'TRƯỚC SAU Trước Sau ẤẮỀỆỚỰ'), document.fonts.load("700 24px 'Manrope Variable'", 'TRƯỚC SAU')]).catch(() => {}) : Promise.resolve());
-  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn cùng phong cách chữ "Miracle Glow": Trước = chữ mảnh màu kem · Sau = chữ đậm ánh vàng → hồng → tím + ngôi sao lấp lánh; nền kính tối, viền ánh sáng
-    x.save(); x.font = (hot ? '800 ' : '300 ') + fs * 1.12 + 'px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left';
-    const tw = x.measureText(text).width, star = hot ? fs * 0.55 : 0, h = fs * 2.3, w = tw + fs * 2.4 + star, X = align === 'r' ? X0 - w : X0, cy = Y + h / 2, tx = X + fs * 1.2;
-    const grad = (x0, x1, stops) => { const g = x.createLinearGradient(x0, Y, x1, Y + h * 0.35); stops.forEach((c, n) => g.addColorStop(n / (stops.length - 1), c)); return g; };
-    // thân nhãn + bóng đổ (Sau có quầng hồng ấm)
-    x.shadowColor = hot ? 'rgba(255,150,205,.55)' : 'rgba(0,0,0,.5)'; x.shadowBlur = fs * 1.2; x.shadowOffsetY = hot ? 0 : fs * 0.35;
-    x.beginPath(); rr(x, X, Y, w, h, h / 2); x.fillStyle = 'rgba(16,10,32,.74)'; x.fill(); x.shadowColor = 'transparent'; x.shadowOffsetY = 0;
-    // viền ánh sáng chuyển màu
-    const lw = Math.max(1, fs * 0.09); x.lineWidth = lw;
-    x.strokeStyle = grad(X, X + w, hot ? ['#ffe9b0', '#f6b545', '#ff9fc8', '#b693ff', '#ffe9b0'] : ['rgba(246,234,214,.85)', 'rgba(182,147,255,.45)', 'rgba(246,234,214,.65)']);
-    x.beginPath(); rr(x, X + lw / 2, Y + lw / 2, w - lw, h - lw, (h - lw) / 2); x.stroke();
-    // chữ
-    x.fillStyle = hot ? grad(tx, tx + tw, ['#ffe9b0', '#f6b545', '#ff9fc8', '#c3a6ff']) : '#f6ead6';
-    x.shadowColor = hot ? 'rgba(255,190,110,.65)' : 'rgba(246,234,214,.5)'; x.shadowBlur = fs * 0.55;
-    x.fillText(text, tx, cy + fs * 0.05);
-    if (hot) { // ngôi sao 4 cánh ở góc trên chữ
-      const sx = tx + tw + star * 0.62, sy = cy - fs * 0.46, r = fs * 0.36;
-      x.beginPath(); for (let n = 0; n < 8; n++) { const a = -Math.PI / 2 + n * Math.PI / 4, d = n % 2 ? r * 0.28 : r; x[n ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * d, sy + Math.sin(a) * d); } x.closePath();
-      x.shadowColor = '#ffd27a'; x.shadowBlur = fs * 0.6; x.fillStyle = '#fff3cf'; x.fill();
-    }
-    x.restore();
+  const pill = (x, text, X0, Y, fs, hot, align) => { // nhãn Miracle Glow (core/glowtag.js): "Sau" có cụm pha lê + tia điện + chữ cắt giác, "Trước" chữ mảnh
+    const { w } = tagSize(text, fs, hot);
+    drawTag(x, text, align === 'r' ? X0 - w : X0, Y + fs * (Y < x.canvas.height / 2 ? 1.9 : 0.4), fs, hot); // nhãn cao hơn nét chữ nên đẩy vào trong ảnh
   };
   const compose = (c, long) => {
     const A0 = imgOf('a'), w = A0.width, h = A0.height, R = S.ratio === 'auto' ? 0 : +S.ratio;

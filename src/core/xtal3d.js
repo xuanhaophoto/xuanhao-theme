@@ -119,8 +119,8 @@ const STONES = [
   [-0.64, -0.14, 0.11, 0.9, 1.6, -0.3, 3.7, 0.06, 4.6],   // nhỏ bên trái
   [0.67, -0.19, 0.095, 0.9, -1.8, 0.36, 7.4, 0.065, 2.2], // nhỏ bên phải
 ];
-export function drawCluster(target, t, power) {
-  const s = target.clientWidth, px = Math.min(SIZE, Math.round(s * Math.min(2.5, window.devicePixelRatio || 1)));
+export function drawCluster(target, t, power, size) { // size: cỡ điểm ảnh khi vẽ vào canvas không gắn trên trang (nhãn Trước/Sau)
+  const px = Math.min(SIZE, size || Math.round(target.clientWidth * Math.min(2.5, window.devicePixelRatio || 1)));
   if (!px) return;
   if (ctx === undefined) ctx = init();
   if (!ctx || ctx.gl.isContextLost()) return;

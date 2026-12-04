@@ -134,7 +134,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <div class="ce-cmp" hidden>
               <i class="ce-cmp__line"></i>
               <button type="button" class="ce-cmp__knob" aria-label="Kéo để so sánh trước và sau"><i></i><i></i></button>
-              <span class="ce-cmp__tag ce-cmp__tag--a"><b>Trước</b></span><span class="ce-cmp__tag ce-cmp__tag--b"><b>Sau</b></span>
+              <span class="ce-cmp__tag ce-cmp__tag--a" role="img" aria-label="Trước"><canvas></canvas></span><span class="ce-cmp__tag ce-cmp__tag--b" role="img" aria-label="Sau"><canvas></canvas></span>
             </div>
             <span class="ce-tag" hidden>Ảnh gốc</span><i class="ce-brushring" aria-hidden="true" hidden></i><i class="ce-pickbox" aria-hidden="true" hidden></i><div class="ce-bustpins" hidden></div>
             <div class="ce-crop" hidden><i class="ce-crop__g" aria-hidden="true"></i><b data-h="nw"></b><b data-h="ne"></b><b data-h="sw"></b><b data-h="se"></b><b data-h="n"></b><b data-h="s"></b><b data-h="w"></b><b data-h="e"></b></div>
