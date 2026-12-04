@@ -134,7 +134,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <div class="ce-cmp" hidden>
               <i class="ce-cmp__line"></i>
               <button type="button" class="ce-cmp__knob" aria-label="Kéo để so sánh trước và sau"><i></i><i></i></button>
-              <span class="ce-cmp__tag ce-cmp__tag--a">Trước</span><span class="ce-cmp__tag ce-cmp__tag--b">Sau</span>
+              <span class="ce-cmp__tag ce-cmp__tag--a"><b>Trước</b></span><span class="ce-cmp__tag ce-cmp__tag--b"><b>Sau</b></span>
             </div>
             <span class="ce-tag" hidden>Ảnh gốc</span><i class="ce-brushring" aria-hidden="true" hidden></i><i class="ce-pickbox" aria-hidden="true" hidden></i><div class="ce-bustpins" hidden></div>
             <div class="ce-crop" hidden><i class="ce-crop__g" aria-hidden="true"></i><b data-h="nw"></b><b data-h="ne"></b><b data-h="sw"></b><b data-h="se"></b><b data-h="n"></b><b data-h="s"></b><b data-h="w"></b><b data-h="e"></b></div>
@@ -159,8 +159,12 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <button type="button" class="ce-ib ce-fit" data-z="fit" disabled title="Đưa ảnh vừa khung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4"/><path d="M20 8V4h-4"/><path d="M4 16v4h4"/><path d="M20 16v4h-4"/></svg><span>Vừa khung</span></button>
             </div>
             <div class="ce-tb-group ce-viewbtns">
-              <button type="button" class="ce-ib ce-cmpbtn" aria-pressed="false" disabled title="Kéo thanh chia để so sánh ảnh gốc và ảnh đã chỉnh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Trước / Sau</span></button>
-              <button type="button" class="ce-ib ce-cmpdir" hidden title="Đổi hướng kéo thanh chia: ngang hoặc dọc">Kéo ngang</button>
+              <button type="button" class="ce-ib ce-cmpbtn" aria-pressed="false" disabled title="So sánh ảnh gốc và ảnh đã chỉnh (Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Trước / Sau</span></button>
+              <span class="ce-cmpmode" role="group" aria-label="Kiểu so sánh">
+                <button type="button" class="ce-ib" data-cmp="slide" aria-pressed="false" disabled title="So bằng thanh kéo (Shift+Y đổi kiểu)" aria-label="So bằng thanh kéo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/></svg></button>
+                <button type="button" class="ce-ib" data-cmp="two" aria-pressed="false" disabled title="Xem 2 khung cạnh nhau (Shift+Y đổi kiểu)" aria-label="Xem 2 khung cạnh nhau"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.5"/></svg></button>
+              </span>
+              <button type="button" class="ce-ib ce-cmpdir" hidden title="Đổi hướng chia: ngang hoặc dọc">Kéo ngang</button>
               <button type="button" class="ce-ib ce-reset" disabled title="Đặt lại ảnh này về ảnh gốc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5V9H9"/></svg><span>Đặt lại ảnh</span></button>
             </div>
           </div>

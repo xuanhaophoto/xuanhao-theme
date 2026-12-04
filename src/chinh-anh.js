@@ -216,7 +216,7 @@ const syncEnable = () => {
   quickUI.forEach((b) => { b.disabled = !imgOn; });
   myPresets.enable(imgOn);
   filmBtns.forEach((b) => { b.disabled = !imgOn || (b.dataset.film === 'paste' && !clip); });
-  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-reset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; }); syncGSoon();
+  [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-cmpmode button'), ...document.querySelectorAll('.ce-reset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; }); syncGSoon();
   if (!imgOn) { $('.ce-zval').textContent = '–'; undoB.disabled = redoB.disabled = true; }
   syncLiq();
 };
@@ -257,9 +257,13 @@ const Z = (() => {
   let z = 1, x = 0, y = 0, dw = 1, dh = 1;
   const hooks = [];
   const val = $('.ce-zval');
-  const W = () => view.clientWidth, H = () => view.clientHeight;
+  // xem 2 khung: `splitFn` trả 'x' (trái/phải) · 'y' (trên/dưới) · null. W/H = cỡ MỘT khung; ảnh "Sau" nằm ở khung thứ hai (lệch ox, oy)
+  let split = null, splitFn = null;
+  const W = () => view.clientWidth / (split === 'x' ? 2 : 1), H = () => view.clientHeight / (split === 'y' ? 2 : 1);
+  const ox = () => (split === 'x' ? W() : 0), oy = () => (split === 'y' ? H() : 0);
   const maxZ = () => Math.min(48, Math.max(8, (canvas.width / Math.max(1, dw)) * 8)); // phóng tới 800% điểm ảnh thật (soi từng sợi lông mi, sửa vùng thật chính xác)
   const size = () => { // cỡ ảnh khi "vừa khung"
+    split = splitFn ? splitFn() : null;
     const m = innerWidth > 900 ? 16 : 8; // chừa lề nhỏ khi ảnh "vừa khung"; phóng to thì ảnh bung hết khung làm việc (stage không còn padding)
     const s = Math.min(Math.max(1, W() - 2 * m) / canvas.width, Math.max(1, H() - 2 * m) / canvas.height);
     dw = canvas.width * s; dh = canvas.height * s;
@@ -281,20 +285,30 @@ const Z = (() => {
     // Đặt đúng kích thước hiển thị (sw × sh, scale 1.0): vừa giữ nét 1:1 tuyệt đối khi zoom 100–200%, vừa tránh lớp CSS 4000×6000px làm giật box-shadow/filter/compositor!
     canvas.style.width = (ns >= 0.99 ? Math.round(sw) : sw) + 'px';
     canvas.style.height = (ns >= 0.99 ? Math.round(sh) : sh) + 'px';
-    canvas.style.transform = `translate(${tx}px, ${ty}px)`;
+    canvas.style.transform = `translate(${ox() + tx}px, ${oy() + ty}px)`;
+    // chia đôi: phóng to thì ảnh không được tràn sang khung bên kia
+    canvas.style.clipPath = split ? `inset(${Math.max(0, -ty)}px ${Math.max(0, sw + tx - vw)}px ${Math.max(0, sh + ty - vh)}px ${Math.max(0, -tx)}px)` : '';
     view.classList.toggle('is-deep', ns > 2.01); // trên 200%: hiện điểm ảnh sắc nét như Photoshop
     if (!view.classList.contains('is-collage')) val.textContent = Math.round(ns * 100) + '%'; // % so với cỡ ảnh thật
     hooks.forEach((f) => f());
   };
   const at = (px, py, nz) => { nz = Math.min(maxZ(), Math.max(1, nz)); x = px - (px - x) * (nz / z); y = py - (py - y) * (nz / z); z = nz; apply(); };
-  const rel = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const api = { fit() { zt = null; size(); z = 1; x = 0; y = 0; apply(); }, at, hook: (f) => hooks.push(f), get z() { return z; }, get x() { return x; }, get y() { return y; }, get dw() { return dw; }, get dh() { return dh; }, W, H };
+  // điểm trong khung: đang chia đôi thì khung nào cũng quy về cùng một toạ độ → phóng to đúng cùng một chỗ trên ảnh
+  const inPane = (px, py) => [split === 'x' && px >= W() ? px - W() : px, split === 'y' && py >= H() ? py - H() : py];
+  const rel = (e) => { const r = view.getBoundingClientRect(); return inPane(e.clientX - r.left, e.clientY - r.top); };
+  const relayout = () => { // đổi kiểu xem: giữ nguyên độ phóng và điểm ảnh đang ở giữa khung
+    if (view.hidden || canvas.width < 2) return;
+    const u = (W() / 2 - x) / (dw * z), v = (H() / 2 - y) / (dh * z);
+    const real = z > 1.001 ? dw * z : 0; // đang phóng to thì giữ đúng cỡ ảnh đang xem, đang vừa khung thì vẫn vừa khung
+    zt = null; size(); z = real ? Math.max(1, real / dw) : 1; x = W() / 2 - u * dw * z; y = H() / 2 - v * dh * z; apply();
+  };
+  const api = { relayout, setSplit(fn) { splitFn = fn; }, get split() { return split; }, get rx() { return x; }, get ry() { return y; }, fit() { zt = null; size(); z = 1; x = 0; y = 0; apply(); }, at, hook: (f) => hooks.push(f), get z() { return z; }, get x() { return ox() + x; }, get y() { return oy() + y; }, get dw() { return dw; }, get dh() { return dh; }, W, H };
 
   const ptrs = new Map(); let last = null, tapAt = 0, tapPos = null, moved = 0, t0 = 0, painting = false, space = false;
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !view.hidden) { space = true; if (Brush.on) e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space') space = false; });
   const dist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  const mid = () => { const [a, b] = [...ptrs.values()]; const r = view.getBoundingClientRect(); return [(a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top]; };
+  const mid = () => { const [a, b] = [...ptrs.values()]; const r = view.getBoundingClientRect(); return inPane((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); };
   const toolOn = () => Brush.on || Heal.on || LiqBrush.on;
   const panning = (e) => !toolOn() || space || (e.buttons & 4) || e.button === 1; // đang bật cọ/xoá mụn thì kéo = vẽ, trừ khi giữ Space / chuột giữa
   let holdT = 0, peeking = false, tool = null;
@@ -401,7 +415,7 @@ const Disp = (() => {
     const want = ns > 0 && ns < 0.6 && !view.classList.contains('is-collage');
     if (want !== on) { on = want; d.hidden = !on; if (!on) { d.width = d.height = 1; tmp = []; } }
     if (!on) return;
-    d.style.width = canvas.style.width; d.style.height = canvas.style.height; d.style.transform = canvas.style.transform;
+    d.style.width = canvas.style.width; d.style.height = canvas.style.height; d.style.transform = canvas.style.transform; d.style.clipPath = canvas.style.clipPath;
     paint();
   };
   if (ed) ed.onDraw = paint; Z.hook(layout);
@@ -428,15 +442,35 @@ fsBtn.addEventListener('click', () => { if (document.fullscreenElement) document
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; fsBtn.setAttribute('aria-pressed', String(on)); fsBtn.querySelector('span').textContent = on ? 'Thoát toàn màn hình' : 'Toàn màn hình'; });
 if (!document.fullscreenEnabled) fsBtn.hidden = true; // iPhone: không có toàn màn hình thật
 
-// ---------- So sánh trước/sau: thanh chia kéo ngang hoặc dọc. Ảnh gốc nằm trong canvas 2D `.ce-orig` chồng lên, cắt bằng clip-path ----------
+// ---------- So sánh trước/sau, 2 kiểu: "thanh kéo" (chia ngang hoặc dọc trên cùng một ảnh) và "2 khung" đặt cạnh nhau (cùng phóng, cùng kéo).
+// Ảnh gốc nằm trong canvas 2D `.ce-orig`: thanh kéo thì chồng lên và cắt bằng clip-path; 2 khung thì nằm ở khung đầu, ảnh đã chỉnh ở khung sau.
 const Cmp = (() => {
   const orig = $('.ce-orig'), box = $('.ce-cmp'), line = $('.ce-cmp__line'), knob = $('.ce-cmp__knob'), tA = $('.ce-cmp__tag--a'), tB = $('.ce-cmp__tag--b');
-  const btn = $('.ce-cmpbtn'), dirB = $('.ce-cmpdir');
-  let on = false, vert = false, f = 0.5, drag = false;
+  const btn = $('.ce-cmpbtn'), dirB = $('.ce-cmpdir'), modeBox = $('.ce-cmpmode'), modeBtns = [...modeBox.querySelectorAll('[data-cmp]')];
+  let on = false, vert = false, f = 0.5, drag = false, mode = 'slide', side = null; // side: hướng chia 2 khung người dùng tự chọn (null = tự chọn cho ảnh to nhất)
+  try { if (localStorage.getItem('xh-ce-cmpmode') === 'two') mode = 'two'; } catch (e) {}
+  // đang cọ / xoá mụn / khoanh mặt / ghim tâm ngực / cắt ảnh / ghép ảnh thì 2 khung tạm về 1 khung cho rộng chỗ làm
+  const busy = () => ['is-brush', 'is-pick', 'is-collage'].some((c) => view.classList.contains(c)) || !$('.ce-crop').hidden || !$('.ce-bustpins').hidden;
+  const live = () => on && !(mode === 'two' && busy());
+  const autoSide = () => { const w = view.clientWidth, h = view.clientHeight, cw = canvas.width, ch = canvas.height; return Math.min(w / 2 / cw, h / ch) >= Math.min(w / cw, h / 2 / ch) ? 'x' : 'y'; };
+  Z.setSplit(() => (on && mode === 'two' && !busy() ? side || autoSide() : null));
   const layout = () => {
-    if (!on) return;
-    orig.style.width = canvas.style.width; orig.style.height = canvas.style.height; orig.style.transform = canvas.style.transform;
+    const show = live(), two = show && mode === 'two';
+    orig.hidden = box.hidden = !show; box.classList.toggle('is-two', two);
+    if (!show) return;
+    orig.style.width = canvas.style.width; orig.style.height = canvas.style.height;
     fill();
+    if (two) { // ảnh gốc ở khung đầu, cùng vị trí và độ phóng với ảnh đã chỉnh
+      const exact = parseFloat(canvas.style.width) / Math.max(1, canvas.width) >= 0.99;
+      orig.style.transform = `translate(${exact ? Math.round(Z.rx) : Z.rx}px, ${exact ? Math.round(Z.ry) : Z.ry}px)`;
+      orig.style.clipPath = canvas.style.clipPath;
+      const W = Z.W(), H = Z.H();
+      if (Z.split === 'x') { line.style.cssText = `left:${W}px;top:0;height:${H}px;width:2px`; tA.style.cssText = 'left:12px;top:12px'; tB.style.cssText = `left:${W + 12}px;top:12px`; }
+      else { line.style.cssText = `top:${H}px;left:0;width:${W}px;height:2px`; tA.style.cssText = 'left:12px;top:12px'; tB.style.cssText = `left:12px;top:${H + 12}px`; }
+      box.classList.toggle('is-vert', Z.split === 'y');
+      return;
+    }
+    orig.style.transform = canvas.style.transform;
     const W = Z.W(), H = Z.H(), x = Z.x, y = Z.y, w = Z.dw * Z.z, h = Z.dh * Z.z;
     const x0 = Math.max(0, x), x1 = Math.min(W, x + w), y0 = Math.max(0, y), y1 = Math.min(H, y + h); // phần ảnh đang nhìn thấy trong khung
     if (!vert) { // thanh chia dọc, kéo ngang: TRƯỚC bên trái, SAU bên phải
@@ -454,22 +488,33 @@ const Cmp = (() => {
     }
     box.classList.toggle('is-vert', vert);
   };
-  const setOn = (v) => {
-    on = v; btn.setAttribute('aria-pressed', String(v)); view.classList.toggle('is-cmp', v);
-    orig.hidden = box.hidden = !v; dirB.hidden = !v; f = 0.5; layout();
+  const ui = () => {
+    btn.setAttribute('aria-pressed', String(on)); view.classList.toggle('is-cmp', on);
+    modeBox.classList.toggle('is-on', on); modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(on && b.dataset.cmp === mode)));
+    dirB.hidden = !on;
+    dirB.textContent = mode === 'slide' ? (vert ? 'Kéo dọc' : 'Kéo ngang') : ((side || (on ? autoSide() : 'x')) === 'x' ? 'Trái · Phải' : 'Trên · Dưới');
   };
+  let was = null; // kiểu chia khung đang áp dụng
+  const refresh = () => { ui(); was = on && mode === 'two' && !busy(); Z.relayout(); layout(); };
+  const setOn = (v) => { on = v; f = 0.5; refresh(); };
+  const setMode = (m) => { mode = m; try { localStorage.setItem('xh-ce-cmpmode', m); } catch (e) {} on = true; f = 0.5; refresh(); };
+  new MutationObserver(() => { const now = on && mode === 'two' && !busy(); if (now !== was) { was = now; Z.relayout(); layout(); } })
+    .observe(view, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   const move = (e) => {
     const r = view.getBoundingClientRect();
     f = Math.min(1, Math.max(0, vert ? (e.clientY - r.top - Z.y) / (Z.dh * Z.z) : (e.clientX - r.left - Z.x) / (Z.dw * Z.z)));
     layout();
   };
   [knob, line].forEach((el) => {
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); el.setPointerCapture(e.pointerId); drag = true; box.classList.add('is-drag'); });
+    el.addEventListener('pointerdown', (e) => { if (mode === 'two') return; e.stopPropagation(); e.preventDefault(); el.setPointerCapture(e.pointerId); drag = true; box.classList.add('is-drag'); });
     el.addEventListener('pointermove', (e) => { if (drag) { e.stopPropagation(); move(e); } });
     ['pointerup', 'pointercancel'].forEach((ev) => el.addEventListener(ev, () => { drag = false; box.classList.remove('is-drag'); }));
   });
   btn.addEventListener('click', () => setOn(!on));
-  dirB.addEventListener('click', () => { vert = !vert; dirB.textContent = vert ? 'Kéo dọc' : 'Kéo ngang'; layout(); });
+  modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.cmp)));
+  dirB.addEventListener('click', () => {
+    if (mode === 'slide') { vert = !vert; ui(); layout(); } else { side = (side || autoSide()) === 'x' ? 'y' : 'x'; refresh(); }
+  });
   Z.hook(layout);
   // ảnh gốc cỡ thật giữ ở `full`; `.ce-orig` vẽ lại từ đó: ảnh hiện nhỏ thì co mịn đúng cỡ màn hình (như Disp), phóng to thì cỡ thật
   const full = document.createElement('canvas'); let key = '';
@@ -483,7 +528,7 @@ const Cmp = (() => {
     while (sw / 2 >= w && sh / 2 >= h) { const c = document.createElement('canvas'); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'low'; cx.drawImage(s, 0, 0, c.width, c.height); s = c; sw = c.width; sh = c.height; }
     x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, sw, sh, 0, 0, w, h);
   };
-  return { setOn, layout, load(src, v = null) { full.width = v ? v.W : src.width; full.height = v ? v.H : src.height; const fx = full.getContext('2d'); if (v) v.draw(fx, src, full.width, full.height); else fx.drawImage(src, 0, 0); key = ''; if (on) fill(); }, get on() { return on; } };
+  return { setOn, layout, swap() { setMode(on && mode === 'slide' ? 'two' : on ? 'slide' : mode === 'slide' ? 'two' : 'slide'); }, crop() { if (mode === 'slide') setOn(false); }, load(src, v = null) { full.width = v ? v.W : src.width; full.height = v ? v.H : src.height; const fx = full.getContext('2d'); if (v) v.draw(fx, src, full.width, full.height); else fx.drawImage(src, 0, 0); key = ''; if (on) fill(); }, get on() { return on; } };
 })();
 
 // ---------- Khoanh vùng khuôn mặt (khi máy tự tìm không ra: mặt nghiêng nhiều, mặt quá nhỏ, ánh sáng khó) ----------
@@ -1440,7 +1485,7 @@ const MagicFx = (() => {
     g.className = 'ce-disp ce-ghost'; g.setAttribute('aria-hidden', 'true'); $('.ce-disp').after(g);
     return g;
   };
-  const follow = () => { for (const k of ['width', 'height', 'transform']) if (ghost.style[k] !== canvas.style[k]) ghost.style[k] = canvas.style[k]; };
+  const follow = () => { for (const k of ['width', 'height', 'transform', 'clipPath']) if (ghost.style[k] !== canvas.style[k]) ghost.style[k] = canvas.style[k]; };
   // Lần đầu card đồ hoạ vẽ mỗi loại nét phải "học" (dịch chương trình vẽ) → khựng 0,05–0,12 giây giữa chừng.
   // prime() chạy nháp vài khung gần như vô hình lúc rảnh (sau khi mở ảnh) để lần bấm đầu tiên đã mượt.
   let primed = false;
@@ -1847,7 +1892,7 @@ const Crop = (() => {
     get rect() { return rect ? rect.slice() : null; },
     get geo() { return geoIsId(geo) ? null : { ...geo }; },
     get editing() { return !!edit; },
-    enter() { if (edit || !imgOn) return; edit = (rect || [0, 0, 1, 1]).slice(); Cmp.setOn(false); commitView(); layout(); },
+    enter() { if (edit || !imgOn) return; edit = (rect || [0, 0, 1, 1]).slice(); Cmp.crop(); commitView(); layout(); },
     exit() {
       if (!edit) return;
       const r = edit; edit = null; box.hidden = true;
@@ -2819,11 +2864,11 @@ $('.ce-greset').addEventListener('click', () => { // chỉ đưa các thanh củ
 const peek = (on) => { if (!imgOn) return; ed.showOriginal(on); tag.hidden = !on; };
 addEventListener('keydown', (e) => { if (e.key === '\\' && !e.repeat && document.activeElement?.type !== 'text') peek(true); });
 addEventListener('keyup', (e) => { if (e.key === '\\') peek(false); });
-// phím Y (như Lightroom): bật / tắt thanh Trước / Sau — bấm đúng nút "Trước / Sau" nên mọi ràng buộc (đang cắt ảnh…) giữ nguyên
+// phím Y (như Lightroom): bật / tắt so sánh Trước / Sau (nhớ kiểu dùng lần trước) · Shift+Y: đổi thanh kéo ↔ 2 khung — bấm đúng nút "Trước / Sau" nên mọi ràng buộc (đang cắt ảnh…) giữ nguyên
 addEventListener('keydown', (e) => {
   if ((e.key !== 'y' && e.key !== 'Y') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !imgOn || view.hidden) return;
   const t = document.activeElement; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'range' && t.type !== 'checkbox' || t.isContentEditable)) return;
-  e.preventDefault(); $('.ce-cmpbtn')?.click();
+  e.preventDefault(); if (!e.shiftKey) $('.ce-cmpbtn')?.click(); else if (!$('.ce-cmpbtn').disabled) Cmp.swap();
 });
 
 // tải ảnh về: 1 ảnh → tải thẳng (JPG chất lượng cao 98% nguyên cỡ); nhiều ảnh → bấm mở danh sách lựa chọn (ảnh đang mở / đã chọn / tất cả)

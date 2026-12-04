@@ -168,8 +168,21 @@
 .ce-cmp.is-vert .ce-cmp__knob i { rotate: -45deg; }
 .ce-cmp.is-vert .ce-cmp__knob i:first-child { rotate: 135deg; }
 .ce-cmp.is-drag .ce-cmp__knob, .ce-cmp__knob:hover { transform: scale(1.1); box-shadow: 0 0 0 1px rgba(12, 8, 25,.5), 0 0 26px rgba(184, 144, 253,.95); }
-.ce-cmp__tag { position: absolute; padding: 4px 10px; border-radius: var(--r-pill); background: rgba(12, 8, 25,.72); color: #dfd6fa; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
-.ce-cmp__tag--b { color: var(--accent); }
+/* nhãn Trước / Sau theo phong cách chữ "Miracle Glow": Trước mảnh màu kem · Sau đậm, ánh vàng → hồng → tím chạy chậm + ngôi sao lấp lánh */
+.ce-cmp__tag { position: absolute; display: inline-flex; padding: 6px 15px 7px; border: 1px solid transparent; border-radius: var(--r-pill); background: linear-gradient(rgba(16, 10, 32,.9), rgba(16, 10, 32,.9)) padding-box, linear-gradient(120deg, rgba(246,234,214,.6), rgba(182,147,255,.3) 55%, rgba(246,234,214,.45)) border-box; box-shadow: 0 6px 18px -8px rgba(0, 0, 0,.8), 0 0 16px -6px rgba(182,147,255,.6); white-space: nowrap; pointer-events: none; }
+.ce-cmp__tag b { position: relative; font: 300 15px/1.15 var(--font); letter-spacing: -.01em; color: #f6ead6; text-shadow: 0 0 10px rgba(246,234,214,.45); }
+.ce-cmp__tag--b { padding-right: 21px; background: linear-gradient(rgba(16, 10, 32,.9), rgba(16, 10, 32,.9)) padding-box, linear-gradient(100deg, #ffe9b0, #f6b545 25%, #ff9fc8 55%, #b693ff 80%, #ffe9b0) border-box; box-shadow: 0 6px 18px -8px rgba(0, 0, 0,.8), 0 0 18px -3px rgba(255,159,200,.6); }
+.ce-cmp__tag--b b { font-weight: 800; letter-spacing: -.02em; text-shadow: none; background: linear-gradient(100deg, #ffe9b0 0%, #f6b545 25%, #ff9fc8 50%, #b693ff 72%, #ffe9b0 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 5px rgba(255,190,110,.55)); animation: mg-shine 7s linear infinite; }
+.ce-cmp__tag--b b::after { content: ''; position: absolute; top: -3px; right: -10px; width: 8px; height: 8px; background: #fff3cf; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: ce-twinkle 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ce-cmp__tag--b b, .ce-cmp__tag--b b::after { animation: none; } }
+/* xem 2 khung: đường chia đứng yên, không có núm kéo */
+.ce-cmp.is-two .ce-cmp__line { pointer-events: none; background: linear-gradient(180deg, transparent, rgba(223, 214, 250,.55) 12%, rgba(223, 214, 250,.55) 88%, transparent); box-shadow: 0 0 12px rgba(184, 144, 253,.45); }
+.ce-cmp.is-two.is-vert .ce-cmp__line { background: linear-gradient(90deg, transparent, rgba(223, 214, 250,.55) 12%, rgba(223, 214, 250,.55) 88%, transparent); }
+.ce-cmp.is-two .ce-cmp__knob { display: none; }
+/* 2 nút nhỏ chọn kiểu so sánh, cạnh nút Trước / Sau */
+.ce-cmpmode { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid rgba(201, 170, 255,.16); border-radius: var(--r-pill); }
+.ce-cmpmode .ce-ib { min-width: 34px; height: 30px; padding: 0 8px; border: 0; border-radius: var(--r-pill); }
+.ce-cmpmode .ce-ib[aria-pressed="true"], .ce-cmpmode .ce-ib[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: #1a1338; }
 
 
 
@@ -357,11 +370,16 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
   .ce-ib[data-z="fit"] { display: none; }
   .ce-ib { padding: 0 8px; }
   .ce-tb-group + .ce-tb-group { padding-left: 4px; margin-left: 4px; }
+  /* nút đổi hướng chia chỉ còn biểu tượng hai mũi tên cho thanh đáy đủ chỗ */
+  .ce-viewbtns .ce-cmpdir:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 0 6px; font-size: 0; }
+  .ce-viewbtns .ce-cmpdir::after { content: ''; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h15l-4-4'/%3E%3Cpath d='M20 16H5l4 4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h15l-4-4'/%3E%3Cpath d='M20 16H5l4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
   .ce-app.is-edit .ce-ed { grid-template-columns: 76px 280px minmax(0, 1fr); }
   .ce-app.is-edit.is-closed .ce-ed { grid-template-columns: 76px 0 minmax(0, 1fr); }
 }
 @media (max-width: 1020px) {
-  .ce-zoom, .ce-viewbtns .ce-reset { display: none; }
+  .ce-zoom, .ce-viewbtns .ce-reset, .ce-viewbtns .ce-cmpdir:not([hidden]) { display: none; }
+  .ce-cmpmode .ce-ib, .ce-hist .ce-ib, .ce-viewbtns .ce-cmpbtn { min-width: 30px; padding: 0 4px; }
+  .ce-count__t { display: none; }
   .ce-film__list { max-width: 22vw; }
   .ce-save { padding: 0 16px; }
   .ce-save span { font-size: 0; } .ce-save span::after { content: 'Tải về'; font-size: 14px; }
@@ -378,6 +396,8 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
   .ce-toolbar { position: fixed; z-index: 2; top: 7px; right: 106px; flex: none; gap: 0; } /* nút Tải về rộng ~91px + lề 8px */
   .ce-tb-group + .ce-tb-group { padding-left: 0; margin-left: 0; border-left: 0; }
   .ce-zoom, .ce-viewbtns .ce-reset, .ce-cmpdir { display: none !important; }
+  .ce-cmpmode { display: none; position: fixed; z-index: 3; top: 60px; right: 12px; background: rgba(16, 10, 32,.82); }
+  .ce-cmpmode.is-on { display: inline-flex; }
   .ce-ib { min-width: 38px; padding: 0 8px; color: #dfd6fa; }
   .ce-save { position: fixed; z-index: 2; top: 8px; right: 8px; height: 36px; padding: 0 14px; font-size: 13px; }
   .ce-save span::after { font-size: 13px; }
@@ -1205,9 +1225,8 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-bcat { padding: 0 3px; }
 .ce-bcat:nth-child(4) { grid-column: 1 / -1; }
 /* ---------- Nhãn Trước / Sau khi so sánh: Manrope, dạng viên kính (Trước) và viên vàng (Sau) ---------- */
-.ce-cmp__tag, .ce-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 15px; border-radius: 999px; font: 800 13px var(--font); letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0,.65); }
-.ce-cmp__tag--a, .ce-tag { color: #ffffff; background: linear-gradient(180deg, rgba(255, 255, 255,.3), rgba(255, 255, 255,.12)); border: 1px solid rgba(255, 255, 255,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0, 0, 0,.4); }
-.ce-cmp__tag--b { color: #201744; background: linear-gradient(180deg, #c8a8ff, #9f69fc 55%, #8d4dfb); border: 1px solid rgba(227, 218, 251,.9); }
+.ce-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 15px; border-radius: 999px; font: 800 13px var(--font); letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0,.65); }
+.ce-tag { color: #ffffff; background: linear-gradient(180deg, rgba(255, 255, 255,.3), rgba(255, 255, 255,.12)); border: 1px solid rgba(255, 255, 255,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0, 0, 0,.4); }
 /* ---------- Nút chân bảng công cụ: chỉ chữ, canh giữa ---------- */
 .ce-pfoot .ce-greset, .ce-pfoot .ce-done { padding: 0 14px; }
 .ce-pfoot .ce-greset:hover:not(:disabled) { color: inherit; border-color: rgba(223, 214, 250,.16); background: rgba(223, 214, 250,.06); }
