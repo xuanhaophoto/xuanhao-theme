@@ -174,18 +174,22 @@ const ORBITS = [ // bán trục (theo bề nút), độ nghiêng, tốc độ, p
   [0.62, 0.17, -1.12, -2.1, 1.1, '214,180,255'],
   [0.74, 0.12, 0.03, 1.7, 3.2, '255,255,255'],
 ];
-function orbitRay(g, c, cy, W, o, t) { // cùng kiểu tia bắn: đuôi mờ + nét điện đi kèm + lõi sáng; ra trước to rõ, vòng ra sau nhỏ mờ (không cắt khúc)
+function orbitRay(g, c, cy, W, o, t, front) { // cùng kiểu tia bắn: đuôi mờ + nét điện đi kèm + lõi sáng; ra trước to rõ, vòng ra sau nhỏ mờ (không cắt khúc)
   const [rx, ry, tilt, sp, ph, col] = o, head = t * sp + ph, cs = Math.cos(tilt), sn = Math.sin(tilt), dir = Math.sign(sp), k = W / 112;
   const at = (back, wob = 0) => { // điểm lùi sau đầu tia "back" radian
-    const an = head - dir * back, m = 1 + wob, x = Math.cos(an) * rx * W * m, y = Math.sin(an) * ry * W * m;
+    const an = head - dir * back, z = Math.sin(an);
+    if (front ? z < -0.05 : z > 0.05) return null; // nửa trước vẽ ở canvas trên, nửa sau vẽ ở canvas dưới để khối tinh thể che đi (chỗ chuyển nằm ngoài khối)
+    const m = 1 + wob, x = Math.cos(an) * rx * W * m, y = Math.sin(an) * ry * W * m;
     return [c + x * cs - y * sn, cy + x * sn + y * cs, 0.35 + 0.65 * ((Math.sin(an) + 1) / 2)];
   };
   const near = 0.55 + 0.45 * ((Math.sin(head) + 1) / 2);
   comet(g, (i) => at(i * 0.085), 46, 1.2 + W * 0.045, col, 0.17 * near); // đuôi mờ dài
   g.beginPath(); // nét điện chạy dọc theo thân tia
+  let pen = false;
   for (let i = 0; i <= 34; i++) {
     const u = i / 34, p = at(u * 2.5, (Math.sin(i * 0.62 - t * 15 + ph) + 0.5 * Math.sin(i * 1.55 + t * 23)) * 0.07 * Math.sin(Math.PI * u));
-    i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]);
+    if (p) pen ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]);
+    pen = !!p;
   }
   g.lineCap = g.lineJoin = 'round';
   for (const [w, cl] of [[7, `rgba(${col},${0.16 * near})`], [3, `rgba(${col},${0.55 * near})`], [1.1, `rgba(250,244,255,${near})`]]) { g.lineWidth = w * Math.max(0.55, k); g.strokeStyle = cl; g.stroke(); }
@@ -216,8 +220,12 @@ export function crystalGem(btn, still) {
       dust(gb, x0, c, t, 0, flow, amp, seed);
     }
     gb.restore();
+    const rays = ORBITS.slice(0, W < 80 ? 3 : 5); // khối nhỏ (điện thoại, icon) chỉ 3 tia cho khỏi rối
+    gb.globalCompositeOperation = 'lighter';
+    for (const o of rays) orbitRay(gb, c, mid + W * 0.06, W, o, t, false);
+    gb.globalCompositeOperation = 'source-over';
     gf.globalCompositeOperation = 'lighter';
-    for (const o of ORBITS.slice(0, W < 80 ? 3 : 5)) orbitRay(gf, c, mid + W * 0.06, W, o, t); // khối nhỏ (điện thoại, icon) chỉ 3 tia cho khỏi rối
+    for (const o of rays) orbitRay(gf, c, mid + W * 0.06, W, o, t, true);
     for (const [dx, dy, ph] of [[0.02, -0.5, 0], [-0.17, -0.12, 0.37], [0.2, 0.08, 0.68]]) { // loé ở đỉnh và góc cắt, theo nhịp vệt sáng lướt
       const u = ((t / 3.2 + ph) % 1) / 0.3; if (u < 1) star(gf, c + dx * W, mid + dy * W, W * 0.16 * Math.sin(Math.PI * u), Math.sin(Math.PI * u));
     }

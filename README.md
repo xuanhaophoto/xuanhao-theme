@@ -60,6 +60,9 @@
 >
 > **ĐÃ LÊN HOST 1.12 sáng:** tag `host-2026-12-01-0814` (commit 8ffd5ee) gồm TẤT CẢ mục ghi "chưa commit/host" của đêm 30.11→1.12 bên dưới (màu Đỏ/Cam khớp CR, độ mượt chuyển màu, Miracle cân trắng + khối thích ứng, xuất giữ cỡ gốc trần 8192, shader biên dịch theo tính năng). Ngày mai: tối ưu tiếp (nặng sau Miracle: biến dạng jaw/eyeBig, khối, nét, mịn da ~14 ms ở 24 MP); so các dải màu còn lại với CR; thử iPhone thật (điện thoại vẫn trần 3072).
 
+## BÀN GIAO 4.12 (tối, 2) — TIA QUANH PHA LÊ KHUẤT RA SAU (CHƯA lên host)
+- `orbitRay` (src/core/crystalslider.js) vẽ nửa trước ở `.ce-gemfx--truoc`, nửa sau ở `.ce-gemfx--sau`; canvas sau phải đứng trước các mũi tinh thể trong DOM (templates/chinh-anh.php).
+
 ## BÀN GIAO 4.12 (tối) — THÔNG BÁO CHỜ DÙNG BẢNG NỔI (CHƯA lên host)
 - Chuyển qua lại ảnh đã nạp: không còn thông báo. Dò mặt vùng khoanh và tải ZIP dùng bảng nổi `.ce-load` (`Loading.lock/unlock` giữ tiến độ k/n).
 
