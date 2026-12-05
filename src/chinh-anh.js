@@ -763,6 +763,12 @@ const Blem = (() => {
     sync,
     // nút "Tự động làm đẹp da": xoá khuyết điểm chạy TRƯỚC (không ghi Hoàn tác riêng), rồi mới tới các bước làm đẹp da
     async turnOn() { if (imgOn && !ed.autoKey && !busy) await apply(keyNow(), false); },
+    // áp bộ màu có lưu xoá khuyết điểm: đặt 4 thanh theo bộ màu rồi bật / trộn lại
+    async use(key) {
+      if (!imgOn || busy) return;
+      key.split(',').forEach((v, i) => { if (ins[i]) { ins[i].value = Math.round(+v * 100); show(ins[i]); } });
+      await apply(keyNow(), false);
+    },
     // ảnh vừa mở lại / Hoàn tác về trạng thái có xoá tự động mà kết quả chưa có trong bộ nhớ → tính lại
     ensure() { const key = ed?.autoKey; if (key && !ed.hasAuto(key)) apply(key, false); else sync(); },
     forget(it) { memo.delete(it); }, // ảnh bị xoá khỏi danh sách
@@ -1807,7 +1813,7 @@ const Crop = (() => {
     box.style.cssText = `left:${Z.x + edit[0] * W}px;top:${Z.y + edit[1] * H}px;width:${edit[2] * W}px;height:${edit[3] * H}px`;
   };
   Z.hook(layout);
-  const commitView = (live = false) => { ed.setCrop(edit ? null : rect, geo); Z.fit(); if (!live) { Cmp.load(ed.source, ed.view); Blend.invalidate(); } showAngle(); };
+  const commitView = (live = false) => { ed.setCrop(edit ? null : rect, geo); Z.fit(); if (!live) { Cmp.load(ed.originalSource, ed.view); Blend.invalidate(); } showAngle(); };
   const ang = $('#ce-angle'), angOut = ang.parentElement.querySelector('output'), flipB = panel.querySelector('[data-crop="mirror"]');
   function showAngle() {
     ang.value = geo.a; angOut.textContent = (geo.a > 0 ? '+' : '') + geo.a.toFixed(1) + '°'; paint(ang);
@@ -2180,10 +2186,12 @@ const mySliders = sliders.filter((s) => ['light', 'color', 'skin'].includes(s.cl
 const myPresets = initMyPresets({
   root: $('.ce-my'),
   ranges: new Map(mySliders.map((s) => [keyOf(s), [+s.min, +s.max]])),
-  grab: () => ({ v: Object.fromEntries(mySliders.map((s) => [keyOf(s), +s.value])), curve: Curve.state }),
-  apply: (p) => {
+  grab: () => ({ v: Object.fromEntries(mySliders.map((s) => [keyOf(s), +s.value])), curve: Curve.state, bl: ed.autoKey }),
+  apply: async (p) => {
     mySliders.forEach((el) => { const k = keyOf(el); el.value = k in p.v ? p.v[k] : zeroOf(el); showVal(el); });
-    clearPreset(); Blend.set(null); Curve.set(p.curve); syncSoft(); applyAll(); syncSkinUI(); markSecs(); Hist.commit();
+    clearPreset(); Blend.set(null); Curve.set(p.curve); syncSoft(); applyAll(); syncSkinUI(); markSecs();
+    if (p.bl) await Blem.use(p.bl); // chờ xoá xong rồi mới ghi 1 bước Hoàn tác
+    Hist.commit();
   },
   say: (t, bad) => say(t, bad),
   download: (blob, name) => download(blob, name),
@@ -2946,8 +2954,8 @@ addEventListener('keydown', (e) => { if (e.key === '\\' && !e.repeat && document
 addEventListener('keyup', (e) => { if (e.key === '\\') peek(false); });
 // phím Y (như Lightroom): bật / tắt so sánh Trước / Sau (nhớ kiểu dùng lần trước) · Shift+Y: đổi thanh kéo ↔ 2 khung — bấm đúng nút "Trước / Sau" nên mọi ràng buộc (đang cắt ảnh…) giữ nguyên
 addEventListener('keydown', (e) => {
-  if ((e.key !== 'y' && e.key !== 'Y') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !imgOn || view.hidden) return;
-  const t = document.activeElement; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'range' && t.type !== 'checkbox' || t.isContentEditable)) return;
+  if ((e.code !== 'KeyY' && e.key !== 'y' && e.key !== 'Y') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !imgOn || view.hidden) return;
+  const t = document.activeElement; if (t && (/^(TEXTAREA|SELECT)$/.test(t.tagName) || t.tagName === 'INPUT' && /^(text|search|number|email|tel|url|password)$/.test(t.type) || t.isContentEditable)) return;
   e.preventDefault(); if (!e.shiftKey) $('.ce-cmpbtn')?.click(); else if (!$('.ce-cmpbtn').disabled) Cmp.swap();
 });
 

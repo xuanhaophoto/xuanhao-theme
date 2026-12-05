@@ -984,8 +984,8 @@ export function createEditor(canvas) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     return t;
   };
-  const texUp = ([x0, y0, x1, y1]) => { // chép vùng của `work` lên texture ảnh (lật dọc), không qua canvas 2D
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, d = work.data, n = w * h * 4;
+  const texUp = ([x0, y0, x1, y1], from) => { // chép vùng của `work` lên texture ảnh (lật dọc), không qua canvas 2D
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, d = from || work.data, n = w * h * 4;
     if (!upBuf || upBuf.length < n) upBuf = new Uint8Array(n);
     for (let r = 0; r < h; r++) { const s = ((y0 + h - 1 - r) * sw + x0) * 4; upBuf.set(d.subarray(s, s + w * 4), r * w * 4); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -1329,7 +1329,21 @@ export function createEditor(canvas) {
       if (params.sculptHandSoft !== ts0 && mkStrokes.some(isCt)) { clearTimeout(ctT); ctT = setTimeout(() => this._mkRebuild(), 30); }
     },
     reset() { params = { ...DEFAULTS }; skinV11.setMaskCfg({ auto: true }); schedule(); },
-    showOriginal(on) { cancelAnimationFrame(raf); draw(on); },
+    showOriginal(on) {
+      cancelAnimationFrame(raf);
+      // đã xoá khuyết điểm: texture đang chứa ảnh đã xoá → tạm đưa vùng gốc lên để vẽ "Trước", vẽ xong trả lại
+      const b = on && loaded ? unionBox(healBox, gpuLive ? gpuBox : null) : null;
+      if (b) texUp(b, pristine);
+      draw(on);
+      if (b) texUp(b);
+    },
+    // ảnh gốc dạng canvas (khung "Trước"): chưa xoá khuyết điểm thì là `source`, có rồi thì dựng từ `pristine`
+    get originalSource() {
+      if (!heals.length) return this.source;
+      const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      c.getContext('2d').putImageData(new ImageData(pristine, sw, sh), 0, 0);
+      return c;
+    },
     showMask(mode) { dbgMask = mode === true ? 1 : (mode ? Number(mode) : 0); draw(); },
     get maskMode() { return dbgMask; },
     pickSkin(nx, ny, expandLat = false) { const r = skinV11.pickSample(nx, ny, { expandLatitude: expandLat }); schedule(); return r; },

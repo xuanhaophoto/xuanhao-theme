@@ -1,4 +1,4 @@
-// Bộ màu của tôi: lưu công thức (Ánh sáng + Đường cong + Màu sắc + Làn da) ngay trong trình duyệt, xuất / nhập tệp .json để chuyển máy.
+// Bộ màu của tôi: lưu công thức (Ánh sáng + Đường cong + Màu sắc + Làn da + Xoá khuyết điểm) ngay trong trình duyệt, xuất / nhập tệp .json để chuyển máy.
 const KEY = 'xh-ce-mypresets';
 const MAX = 200;
 
@@ -15,7 +15,9 @@ export function cleanPreset(p, ranges) {
   const c = p.curve;
   const curve = c && typeof c === 'object' ? { m: pts(c.m), r: pts(c.r), g: pts(c.g), b: pts(c.b), luma: !!c.luma } : null;
   const name = p.name.trim().slice(0, 40);
-  return name && Object.keys(v).length ? { name, v, curve } : null;
+  // xoá khuyết điểm đang bật: 4 mức 'mụn,nâu,ruồi,đều' (0..1); bộ màu cũ không có thì giữ nguyên ảnh
+  const bl = typeof p.bl === 'string' && /^(0\.\d\d|1\.00)(,(0\.\d\d|1\.00)){3}$/.test(p.bl) ? p.bl : null;
+  return name && Object.keys(v).length ? { name, v, curve, ...(bl && { bl }) } : null;
 }
 
 // root: khối .ce-my · ranges: Map khoá → [min, max] · grab(): công thức đang chỉnh · apply(preset) · say(chữ, lỗi?) · download(blob, tên)

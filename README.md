@@ -1,5 +1,9 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 5.12 (đêm) — SỬA Ô "TRƯỚC" + BỘ MÀU LƯU XOÁ KHUYẾT ĐIỂM (CHƯA lên host, chưa commit)
+> Ô "Trước" (sau khi vào/ra Cắt ảnh) và giữ phím \ từng hiện ảnh ĐÃ xoá khuyết điểm → dùng `ed.originalSource` / vẽ từ `pristine`. Phím Y chỉ bị chặn khi đang gõ chữ (lỗi "Shift+Y không bấm được" chưa tái hiện được). Bộ màu lưu thêm `bl` (4 mức khuyết điểm) khi đang bật. Đã kiểm Chrome headless.
+> **Chờ anh chọn:** thanh kéo A/B/C (`docs/mockups/thanh-keo-5-12/3-phuong-an.jpg`) + thang cỡ chữ mới 11/12/13/14/18 (tiêu đề mục đang 11px nhỏ hơn tên thanh 13.5px). Chưa sửa giao diện.
+
 > ## BÀN GIAO 6.12 — NHỚ XOÁ KHUYẾT ĐIỂM THEO ẢNH, NHẬN DIỆN NGẦM, ĐIỆN THOẠI ĐỠ NÓNG, LƯU VÀO APP ẢNH, THANH GLOW, MÀN CHỜ GLOW
 > **ĐÃ lên host** (tag `host-2026-12-05-1158`; `/img/og-glow-2.jpg` + `/img/glow-stone.png` đã up riêng). Đã curl: các trang chính 200, nội dung mới có trên host (VI + EN).
 > **Xoá khuyết điểm:** nhớ kết quả theo từng ảnh (LRU 8, `Blem.memo` trong chinh-anh.js), bản xoá nốt ruồi tính ngầm sau 300ms → kéo thanh Nốt ruồi không hiện "Đang xoá" lại; chuyển ảnh qua lại không mất. **Nhận diện mặt/dáng:** mỗi ảnh 1 lần, chạy ngầm cả lô (pill `.ce-scan`), ảnh chân dung bỏ quét ô nhỏ (facedetect.js).
