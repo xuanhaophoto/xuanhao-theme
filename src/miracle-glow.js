@@ -240,3 +240,6 @@ $$('.glw-fr').forEach((f) => f.insertAdjacentHTML('afterbegin', '<i class="glw-f
       onToggle: (st) => { if (auto === -1) return; clearInterval(auto); auto = 0; if (st.isActive) { look(order[n++ % order.length], 1.1); auto = setInterval(() => look(order[n++ % order.length], 1.1), 2800); } } });
   }
 }
+
+// thanh Glow trên cùng: ở đầu trang trong suốt, kéo xuống thì hiện viền + nền (6.12)
+{ const bar = document.querySelector('.glw-bar'); if (bar) { const f = () => bar.classList.toggle('is-scrolled', scrollY > 24); addEventListener('scroll', f, { passive: true }); f(); } }

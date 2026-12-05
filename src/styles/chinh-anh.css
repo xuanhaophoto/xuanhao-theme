@@ -2079,3 +2079,24 @@ html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { an
   background: rgba(18, 11, 34, .94); border: 1px solid rgba(201, 170, 255, .38); box-shadow: 0 14px 34px -12px rgba(150, 100, 255, .6); color: #f5f2fe; font: 500 14px/1 'Manrope Variable', 'Manrope', sans-serif; white-space: nowrap; animation: ce-load-in .2s ease both; }
 .ce-share__go { padding: 10px 16px; border: 0; border-radius: 999px; background: linear-gradient(110deg, #ffd59a, #f3a6d8 50%, #b98cff); color: #1a1030; font: 700 14px/1 'Manrope Variable', 'Manrope', sans-serif; white-space: nowrap; cursor: pointer; }
 .ce-share__x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #f5f2fe; font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* Tour hướng dẫn đồng bộ phong cách PHA LÊ TÍM mới (6.12, cùng nút pha lê trang Miracle Glow): nền thẻ chàm tím thay nâu hồng, viền + chấm tím,
+   nút "Tiếp" mặt cắt pha lê chữ trắng, chùm sao phẳng 4 cánh → mảnh pha lê (ce-xtal.svg) */
+.ce-tour { --g1: #6b3ee6; --g2: #c9a8ff; --g3: #8b5cf6; }
+.ce-tour__card { background: radial-gradient(120% 90% at 0% 0%, rgba(139, 92, 246, .2), transparent 55%), radial-gradient(100% 80% at 100% 100%, rgba(110, 80, 230, .18), transparent 55%), linear-gradient(165deg, rgba(28, 17, 62, .97), rgba(11, 7, 26, .98));
+  box-shadow: 0 30px 70px -18px rgba(0, 0, 0, .9), 0 0 46px -8px rgba(139, 92, 246, .45), 0 0 70px -14px rgba(107, 62, 230, .5); }
+.ce-tour__spot { box-shadow: 0 0 0 9999px rgba(7, 4, 18, var(--dim, .66)), 0 0 30px 2px rgba(139, 92, 246, .55); }
+.ce-tour.is-center .ce-tour__shade { background: radial-gradient(60% 55% at 50% 50%, rgba(46, 24, 104, .55), rgba(7, 4, 18, .86)); }
+.ce-tour__dots i.is-on { background: linear-gradient(90deg, #6b3ee6, #c9a8ff, #8b5cf6); box-shadow: 0 0 10px rgba(139, 92, 246, .8); }
+.ce-tour__btns .ce-tour__next { color: #fff; text-shadow: 0 1px 6px rgba(20, 0, 60, .6);
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.5) 38%, transparent 46%) 100% 0 / 250% 100% no-repeat,
+    linear-gradient(62deg, transparent 0 22%, rgba(255,255,255,.28) 22% 30%, transparent 30% 48%, rgba(40,10,120,.35) 48% 60%, transparent 60% 76%, rgba(255,255,255,.22) 76% 83%, transparent 83%),
+    linear-gradient(118deg, #3a1d8c 0 14%, #6b3ee6 14% 28%, #4a24b0 28% 40%, #8b5cf6 40% 53%, #5b2fc4 53% 64%, #9e7bff 64% 74%, #4f2bb8 74% 88%, #7d55f0 88%);
+  box-shadow: 0 0 0 1.5px rgba(230, 215, 255, .85) inset, 0 10px 26px -10px rgba(139, 92, 246, .95); transition: background-position .9s, box-shadow .25s, filter .2s; }
+@media (hover: hover) { .ce-tour__btns .ce-tour__next:hover { background-position: -60% 0, 0 0, 0 0; box-shadow: 0 0 0 1.5px #fff inset, 0 12px 32px -8px rgba(167, 125, 255, 1); } .ce-tour__btns button:hover { border-color: rgba(201, 170, 255, .6); } }
+.ce-tour.is-first .ce-tour__card::after { background: radial-gradient(closest-side, rgba(139, 92, 246, .32), rgba(107, 62, 230, .16) 60%, transparent); }
+.ce-tour.is-first::before { background: radial-gradient(closest-side, rgba(255, 255, 255, 0) 62%, rgba(158, 123, 255, .55) 70%, rgba(139, 92, 246, .4) 80%, rgba(107, 62, 230, .25) 90%, transparent); }
+.ce-tour.is-fin .ce-tour__n { color: #9e7bff; }
+.ce-tour__fx i { width: var(--s); height: calc(var(--s) * 1.57); margin: calc(var(--s) * -.785) 0 0 calc(var(--s) / -2); clip-path: none;
+  background: url('../assets/ce-xtal.svg') center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(150, 100, 255, .9)); }
+@keyframes ce-tour-pulse { 0% { opacity: 1; inset: -2px; border-color: rgba(158, 123, 255, .9); } 100% { opacity: 0; inset: -22px; border-color: rgba(139, 92, 246, 0); } }
