@@ -74,20 +74,30 @@ function mergeBoxes(list) { // gộp khung trùng (cùng một mặt thấy ở 
   for (const f of list) if (!out.some((g) => Math.hypot(g.cx - f.cx, g.cy - f.cy) < Math.max(g.s, f.s) * 0.5)) out.push(f);
   return out;
 }
-function findBoxes(src) {
+// nhường máy giữa các lượt dò (mỗi lượt vài ms) → đang nhận diện ngầm thì kéo thanh, chuyển ảnh vẫn mượt
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+async function findBoxes(src) {
   const W = src.width, H = src.height, list = [];
   for (const a of [0, -30, 30]) detectBoxes(src, 0, 0, W, H, a, 640, list); // cả ảnh (mặt to), thêm 2 góc nghiêng
-  const tiles = (frac, angles) => { // chia ô vuông chồng nhau 35% để mặt nào cũng nằm trọn trong ít nhất một ô
-    const s = Math.min(W, H) * frac, step = s * 0.65;
+  // NHANH (6.12): ảnh chân dung — cả ảnh đã thấy mặt to rõ (≥22% cạnh ngắn, điểm cao) thì khỏi quét ô tìm mặt nhỏ (~60 lượt dò)
+  const minSide = Math.min(W, H);
+  if (mergeBoxes(list.slice()).some((b) => b.s >= minSide * 0.22 && b.score >= 0.75)) return mergeBoxes(list);
+  let n = 0;
+  const tiles = async (frac, angles) => { // chia ô vuông chồng nhau 35% để mặt nào cũng nằm trọn trong ít nhất một ô
+    const s = minSide * frac, step = s * 0.65;
     for (let y = 0; ; y += step) {
       const yy = Math.min(y, H - s);
-      for (let x = 0; ; x += step) { const xx = Math.min(x, W - s); for (const a of angles) detectBoxes(src, xx, yy, s, s, a, 256, list); if (x + s >= W) break; }
+      for (let x = 0; ; x += step) {
+        const xx = Math.min(x, W - s);
+        for (const a of angles) { detectBoxes(src, xx, yy, s, s, a, 256, list); if (++n % 6 === 0) await breathe(); }
+        if (x + s >= W) break;
+      }
       if (y + s >= H) break;
     }
   };
-  tiles(0.55, [0, -30, 30]); // mặt vừa (chân dung nửa người, đầu nghiêng)
-  tiles(0.32, [0]);          // mặt nhỏ (toàn thân, nhóm vài người)
-  tiles(0.19, [0]);          // mặt rất nhỏ (ảnh nhóm đông, sự kiện)
+  await tiles(0.55, [0, -30, 30]); // mặt vừa (chân dung nửa người, đầu nghiêng)
+  await tiles(0.32, [0]);          // mặt nhỏ (toàn thân, nhóm vài người)
+  await tiles(0.19, [0]);          // mặt rất nhỏ (ảnh nhóm đông, sự kiện)
   return mergeBoxes(list);
 }
 
@@ -174,9 +184,10 @@ function workCanvas(src, long = 2048) {
 async function findFaces(canvas) {
   await models();
   const src = workCanvas(canvas);
-  const boxes = findBoxes(src).slice(0, 16); // tối đa 16 mặt (ảnh nhóm), ưu tiên khung chắc chắn nhất
+  const boxes = (await findBoxes(src)).slice(0, 16); // tối đa 16 mặt (ảnh nhóm), ưu tiên khung chắc chắn nhất
   const faces = [];
   for (const b of boxes) {
+    await breathe();
     const r = rollOf(b);
     const pts = landmarksIn(src, b, [r, r - 20, r + 20], 0.45);
     if (pts) faces.push(pts);

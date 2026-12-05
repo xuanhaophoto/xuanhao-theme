@@ -1359,6 +1359,7 @@ export function createEditor(canvas) {
       if (up) this._upload(up);
     },
     get heals() { return heals.slice(); },
+    get pristineData() { return pristine; }, // ảnh gốc (chỉ đọc) — phóng kết quả xoá khuyết điểm đã nhớ về cỡ gốc
     get autoKey() { return heals[0] && !Array.isArray(heals[0]) ? heals[0].auto : null; },
     hasAuto(key) { return !!refOf(key); },
     // r = { rgba, layers: { a, b, p } } của lõi (tính ở mụn 1, nâu 1, nốt ruồi 0 hoặc 1) → nhớ kèm danh sách điểm ảnh có đổi + khung bao

@@ -2062,3 +2062,9 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 
 /* Xoá khuyết điểm chưa bật: các thanh Mụn / Tàn nhang / Nốt ruồi / Làm đều màu da tối xuống, không kéo được (5.12) */
 .ce-row.is-off { opacity: .32; filter: grayscale(.7); pointer-events: none; transition: opacity .25s, filter .25s; }
+
+/* Nhận diện ngầm cả lô ảnh (6.12): khung nhỏ trên cùng khung ảnh, không chặn thao tác */
+.ce-scan { position: absolute; z-index: 6; top: 10px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: var(--r-pill); background: rgba(12, 8, 25, .84); border: 1px solid rgba(201, 170, 255, .26); color: #dfd6fa; font: 600 11.5px/1.2 var(--font); white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .7); }
+.ce-scan[hidden] { display: none; }
+.ce-scan i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(201, 170, 255, .28); border-top-color: #c9aaff; animation: ce-load-spin 1s linear infinite; }
+@media (max-width: 520px) { .ce-scan { top: 8px; font-size: 10.5px; padding: 5px 10px 5px 8px; } }

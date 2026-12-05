@@ -641,17 +641,54 @@ const Blem = (() => {
     const tr = [input.rgba.buffer, input.skin.buffer]; if (input.face) tr.push(input.face.fm.buffer, input.face.prot.buffer);
     worker.postMessage({ id, input: { ...input, direct: true } }, tr);
   });
-  // tăng tốc 5.12 (ảnh 24MP: ~3 phút → vài giây): cắt vùng mặt + thu nhỏ vừa đủ → chia dải chạy song song nhiều nhân → ghép → phóng phần chênh về ảnh gốc
-  const run = async (input, onProg) => {
-    const F = await import('./core/blemishFast.js');
-    const prep = F.prepareFast(input); onProg?.(0.04);
-    const bands = F.splitBands(prep.low, Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)));
+  // tăng tốc 5.12 (ảnh 24MP: ~3 phút → vài giây): cắt vùng mặt + thu nhỏ vừa đủ (prepareFast) → chia dải chạy song song nhiều nhân → ghép.
+  // Kết quả CỠ NHỎ được nhớ theo từng ảnh (bản giữ nốt ruồi r0 + bản xoá nốt ruồi r1, giữ 8 ảnh gần nhất ~vài chục MB/ảnh):
+  // chuyển qua lại giữa các ảnh / Hoàn tác chỉ cần phóng lại về cỡ gốc (finishFast, <0.5s) — không tính lõi lại (anh báo 6.12).
+  const lazyF = () => import('./core/blemishFast.js');
+  const lowRun = async (low, ruoi, onProg) => {
+    const F = await lazyF();
+    const bands = F.splitBands({ ...low, ruoi }, Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)));
     const fr = bands.map(() => 0);
-    const res = await Promise.all(bands.map((bd, j) => runBand(j, bd.input, (f) => { fr[j] = f; onProg?.(0.04 + (0.88 * fr.reduce((a, b) => a + b, 0)) / bands.length); })));
-    onProg?.(0.93); await new Promise((r) => setTimeout(r, 0));
-    const r = bands.length > 1 ? F.mergeBands(prep.low, bands, res) : res[0];
-    return F.finishFast(input.rgba, prep, r);
+    const res = await Promise.all(bands.map((bd, j) => runBand(j, bd.input, (f) => { fr[j] = f; onProg?.((fr.reduce((a, b) => a + b, 0)) / bands.length); })));
+    await new Promise((r) => setTimeout(r, 0));
+    return bands.length > 1 ? F.mergeBands(low, bands, res) : res[0];
   };
+  const memo = new Map(); // ảnh → { prep (cỡ nhỏ, đã bỏ phần không cần), low, r0, r1: kết quả hoặc { job } đang tính }
+  const memoOf = (it) => { let m = memo.get(it); if (m) memo.delete(it); else m = {}; memo.set(it, m); if (memo.size > 8) memo.delete(memo.keys().next().value); return m; };
+  const tagOf = (key) => (+key.split(',')[2] > 0 ? 'r1' : 'r0');
+  // bắt đầu (hoặc dùng lại) việc tính bản `tag` cho ảnh `it`; onProg nhận 0..1
+  const compute = async (it, tag, onProg) => {
+    const m = memoOf(it);
+    if (m[tag] && !m[tag].job) return m[tag];
+    if (m[tag]?.job) { const j = m[tag]; if (onProg) j.ls.add(onProg); return j.job; }
+    const j = { ls: new Set(onProg ? [onProg] : []), job: null };
+    const tell = (f) => j.ls.forEach((fn) => fn(f));
+    m[tag] = j;
+    j.job = (async () => {
+      try {
+        if (!m.low) {
+          const F = await lazyF(), inp = ed.blemishInputs(); if (!inp) throw new Error('chưa có ảnh');
+          const prep = F.prepareFast(inp); m.low = prep.low; m.prep = { W: prep.W, H: prep.H, crop: prep.crop, low: { W: prep.low.W, H: prep.low.H, rgba: prep.low.rgba } };
+        }
+        tell(0.05);
+        const r = await lowRun(m.low, tag === 'r1' ? 1 : 0, (f) => tell(0.05 + 0.9 * f));
+        m[tag] = r;
+        if (m.r0 && !m.r0.job && m.r1 && !m.r1.job) { m.low = null; } // đủ 2 bản → bỏ đầu vào cỡ nhỏ cho nhẹ máy
+        return r;
+      } catch (e) { m[tag] = null; throw e; }
+    })();
+    return j.job;
+  };
+  // gắn bản đã tính (cỡ nhỏ) của ảnh đang mở vào bộ chỉnh: phóng phần chênh về ảnh gốc
+  const attach = async (it, key) => {
+    const m = memo.get(it), r = m?.[tagOf(key)];
+    if (!r || r.job || !m.prep || items[cur] !== it) return false;
+    const F = await lazyF(); if (items[cur] !== it) return false;
+    ed.setAutoResult(key, F.finishFast(ed.pristineData, m.prep, r));
+    return true;
+  };
+  // vừa bật xong (bản r0) → tính NGẦM luôn bản xoá nốt ruồi (r1) để kéo thanh Nốt ruồi không phải chờ (anh báo 6.12)
+  const warmR1 = (it) => { setTimeout(() => { if (memo.has(it)) compute(it, 'r1').catch(() => {}); }, 300); };
   const sync = () => {
     const key = ed?.autoKey || null;
     btn.setAttribute('aria-pressed', String(!!key));
@@ -663,24 +700,24 @@ const Blem = (() => {
   };
   const apply = async (key, commit = true) => {
     if (!imgOn || busy) return;
-    const my = loadId;
-    if (!ed.hasAuto(key)) {
+    const my = loadId, it = items[cur], tag = tagOf(key);
+    if (!ed.hasAuto(key) && !(await attach(it, key))) {
+      if (my !== loadId) return;
       busy = true; sync();
-      // bảng chờ ở lại tới khi ảnh kết quả ĐÃ VẼ xong (không tự tắt sau 30s), có % tiến độ của lõi
+      // bảng chờ ở lại tới khi ảnh kết quả ĐÃ VẼ xong (không tự tắt sau 30s), % chạy từng +1
       Loading.show('Đang xoá khuyết điểm…', true); Loading.pct(0); await Loading.painted();
       try {
         // lõi chỉ tính bản gốc ở mức tối đa (nốt ruồi: giữ hoặc xoá hẳn); mức thanh thật do bộ chỉnh trộn lại ngay (photoeditor composeAuto)
-        const ruoi = +key.split(',')[2] > 0 ? 1 : 0;
-        const inp = ed.blemishInputs(); if (!inp) return;
-        const r = await run({ ...inp, mun: 1, nau: 1, ruoi }, (f) => Loading.pct(Math.min(97, f * 100)));
-        if (my !== loadId) return; // đã chuyển sang ảnh khác
-        Loading.pct(98);
-        ed.setAutoResult(key, r);
+        await compute(it, tag, (f) => Loading.pct(Math.min(96, f * 100)));
+        if (my !== loadId) return; // đã chuyển sang ảnh khác (kết quả vẫn được nhớ cho ảnh kia)
+        Loading.pct(97); await attach(it, key);
         ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
         ed.renderNow(); await Loading.painted(); await Loading.pctDone(); // vẽ xong ảnh kết quả dưới bảng chờ, số chạy tới 100% rồi mới tắt bảng
       } catch (err) { console.error(err); say('Chưa xoá được khuyết điểm trên ảnh này. Bạn thử lại giúp mình nhé.', true); return; }
       finally { busy = false; Loading.hide(); sync(); }
     }
+    if (my !== loadId) return;
+    if (tag === 'r0') warmR1(it);
     ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
     sync(); markSecs(); if (commit) Hist.commit();
   };
@@ -699,7 +736,12 @@ const Blem = (() => {
   };
   ins.forEach((s) => {
     paint(s);
-    s.addEventListener('input', () => { show(s); if (ed.autoKey) ed.setInteracting?.(true); live ||= requestAnimationFrame(preview); });
+    s.addEventListener('input', async () => {
+      show(s);
+      // kéo Nốt ruồi khỏi 0 lần đầu: bản xoá nốt ruồi đã tính ngầm xong → gắn vào luôn rồi trộn theo tay
+      const key = keyNow(); if (ed.autoKey && !busy && !ed.hasAuto(key) && !(await attach(items[cur], key))) return;
+      if (ed.autoKey) ed.setInteracting?.(true); live ||= requestAnimationFrame(preview);
+    });
     s.addEventListener('change', () => { if (live) { cancelAnimationFrame(live); preview(); } ed.setInteracting?.(false); apply(keyNow()); });
     s.addEventListener('dblclick', () => { s.value = s.defaultValue; show(s); apply(keyNow()); });
   });
@@ -709,6 +751,7 @@ const Blem = (() => {
     async turnOn() { if (imgOn && !ed.autoKey && !busy) await apply(keyNow(), false); },
     // ảnh vừa mở lại / Hoàn tác về trạng thái có xoá tự động mà kết quả chưa có trong bộ nhớ → tính lại
     ensure() { const key = ed?.autoKey; if (key && !ed.hasAuto(key)) apply(key, false); else sync(); },
+    forget(it) { memo.delete(it); }, // ảnh bị xoá khỏi danh sách
   };
 })();
 syncBlem = Blem.sync; ensureBlem = Blem.ensure;
@@ -2343,6 +2386,59 @@ const Loading = (() => {
     painted: () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 120); }),
   };
 })();
+// ---------- Nhận diện khuôn mặt + dáng người: MỖI ẢNH MỘT LẦN, chạy ngầm cho cả lô ảnh vừa thêm (anh dặn 6.12) ----------
+// Kết quả (toạ độ chuẩn hoá 0..1) nhớ ở it.faces / it.poses → chuyển qua lại giữa các ảnh không nhận diện lại.
+// Ảnh chưa mở: giải mã nhỏ (cạnh dài 2048, đủ cho bộ dò) rồi dò; ảnh đang mở: dò trên ảnh của bộ chỉnh. Khung nhỏ góc ảnh báo tiến độ.
+const Scan = (() => {
+  let running = false, pill = null;
+  const tip = (t) => {
+    if (!pill) { pill = document.createElement('div'); pill.className = 'ce-scan'; pill.setAttribute('role', 'status'); ($('.ce-ed') || view).append(pill); }
+    pill.hidden = !t; if (t) pill.innerHTML = `<i aria-hidden="true"></i><span>${t}</span>`;
+  };
+  const decode = async (file) => {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+    return c;
+  };
+  // mặt của ảnh `it` (dùng chung một lời hứa: ảnh đang dò ngầm mà người dùng mở tới thì chờ tiếp, không dò lại)
+  const faces = (it, src = null) => {
+    if (it.faces) return Promise.resolve(it.faces);
+    it.faceP ||= (async () => {
+      const { detectFaces } = await import('./core/facedetect.js');
+      const c = src || await decode(it.file); it._dc = c;
+      const f = await detectFaces(c); it.faces = f; return f;
+    })().catch((e) => { it.faceP = null; throw e; });
+    return it.faceP;
+  };
+  const poses = (it, src = null) => {
+    if (it.poses) return Promise.resolve(it.poses);
+    it.poseP ||= (async () => {
+      const f = await faces(it, src);
+      const { detectPoses } = await import('./core/facedetect.js');
+      let p = []; try { p = await detectPoses(src || it._dc || await decode(it.file), f); } catch (e) { console.warn('Nhận diện dáng người lỗi:', e); }
+      it.poses = p; it._dc = null; return p;
+    })();
+    return it.poseP;
+  };
+  // dò lần lượt mọi ảnh chưa có kết quả (ảnh đang mở do showItem lo)
+  const all = async () => {
+    if (running) return; running = true;
+    try {
+      for (;;) {
+        const todo = items.filter((it) => !it.faces || !it.poses);
+        const it = todo.find((x) => x !== items[cur] && !x.faceP && !x.poseP) || null;
+        if (!it) break;
+        const done = items.length - todo.length;
+        tip(`Đang nhận diện khuôn mặt & dáng người · ${done + 1}/${items.length}`);
+        try { await poses(it); } catch (e) { console.warn('Nhận diện ngầm lỗi:', e); it.faces ||= []; it.poses ||= []; }
+        renderFilm();
+      }
+    } finally { running = false; tip(''); }
+  };
+  return { faces, poses, all };
+})();
 // mở ảnh `it` vào bộ chỉnh: nạp ảnh → khôi phục trạng thái của riêng ảnh đó → nhận diện khuôn mặt (nhớ kết quả)
 async function showItem(it) {
   const my = ++loadId;
@@ -2372,16 +2468,13 @@ async function showItem(it) {
     poseNote('Đang nhận diện dáng người…');
     Loading.show('Đang tìm khuôn mặt…'); await Loading.painted(); if (my !== loadId) return;
     try {
-      const [{ detectFaces, detectPoses }, fxm] = await Promise.all([import('./core/facedetect.js'), import('./core/facefx.js')]);
-      const faces = await detectFaces(ed.source);
-      it.faces = faces;
+      const [faces, fxm] = await Promise.all([Scan.faces(it, ed.source), import('./core/facefx.js')]);
       if (my !== loadId) return;
       ed.setFaces(faces, fxm); hasFaces = faces.length > 0; applyAll(); People.render(); syncEnable(); warmMiracle();
       // Nhận diện 33 khớp dáng người cục bộ (chạy nối tiếp trong hàng đợi MediaPipe)
       Loading.show('Đang nhận diện dáng người…'); await Loading.painted(); if (my !== loadId) return;
       try {
-        const poses = await detectPoses(ed.source, faces);
-        it.poses = poses;
+        const poses = await Scan.poses(it, ed.source);
         if (my !== loadId) return;
         ed.setPoses(poses); hasPoses = poses.length > 0; applyAll(); People.render(); syncEnable();
       } catch (pe) {
@@ -2396,9 +2489,8 @@ async function showItem(it) {
     }
   } else if (!it.poses) {
     try {
-      const { detectPoses } = await import('./core/facedetect.js');
-      const poses = await detectPoses(ed.source, it.faces);
-      it.poses = poses;
+      Loading.show('Đang nhận diện dáng người…'); await Loading.painted(); if (my !== loadId) return;
+      const poses = await Scan.poses(it, ed.source);
       if (my !== loadId) return;
       ed.setPoses(poses); hasPoses = poses.length > 0; applyAll(); People.render(); syncEnable();
     } catch { it.poses = []; }
@@ -2411,6 +2503,7 @@ async function showItem(it) {
   pickBtns.forEach((b) => { b.hidden = hasFaces; });
   if (!seen) say(`${width} × ${height} px · ${hasFaces ? it.faces.length + ' khuôn mặt' : 'không thấy khuôn mặt'}${pInfo.detected ? ' · ' + pInfo.label : ''}${items.length > 1 ? ` · ảnh ${cur + 1}/${items.length}` : ''}`);
   thumbSoon();
+  Scan.all(); // các ảnh còn lại trong lô: nhận diện ngầm, chuyển sang là có sẵn
 }
 async function activate(i) {
   if (i < 0 || i >= items.length) return;
