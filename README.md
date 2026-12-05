@@ -1,6 +1,33 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (đêm 8) — mục Bộ đá ở /miracle-glow/ có chuyển động khi cuộn tới (CHƯA lên host)
+## GHI CHÚ BÀN GIAO — ĐỌC MỤC NÀY TRƯỚC (cập nhật 6.12, cuối ngày)
+
+**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-1802` (commit 8103ad9). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
+
+**Chạy máy:** mở app Local → Start site "xuanhao" → preview `xuanhao-wp-dev` (hoặc `npm run dev`) → http://localhost:5174. App chỉnh ảnh `/chinh-anh/`, trang giới thiệu `/miracle-glow/`.
+
+**Up host (chỉ khi anh bảo):** commit trước (hook chặn nếu git bẩn, đừng gộp commit và deploy trong 1 lệnh) → `python -X utf8 tools/deploy.py --dry` → bỏ `--dry` → `git push --tags` → ghi README.
+
+**Giao diện app đang chốt (anh đã duyệt):**
+- Thanh kéo: đá hình thoi + cực quang (`SLIDER_STYLE='crystal'`, `core/crystalslider.js`, cỡ `KNOB = 22`). Mọi thanh một kiểu; tia chỉ hiện khi thanh khác 0.
+- Màu: 11 màu theo tab (`core/gemcolors.js`). Cột tab (`core/railgems.js`, `styles/gems.css`): tab đang mở = 1 viên lớn đúng màu; tab đã chỉnh = viên nhỏ **tím** (không dùng nhiều màu cùng lúc, anh thấy phèn).
+- Ô màu gợi ý (son, má, mày, trộn màu, màu nền ghép ảnh) = đá cắt tròn, giữ đốm lấp lánh; riêng vòng Phối màu KHÔNG có đốm.
+- Số gợi ý không phải mặc định: thanh ở 0 tới khi dùng (`BL_SUGGEST`, `parkSkinCfg`/`valOf` trong `chinh-anh.js`; đọc giá trị thanh da phải qua `valOf`).
+- Làn da: **Xoá khuyết điểm** (trái, mở sẵn) rồi **Làm đẹp da**, mỗi bên một nút; "Tự động làm đẹp da" không tự xoá khuyết điểm (Miracle vẫn làm cả hai).
+- Mặt & Dáng: nút gợi ý ở cả Ngũ quan và Vóc dáng (`SHAPE_SUGGEST`).
+- `/miracle-glow/`: mục "Bộ đá" 11 viên (có EN/JA), đá vẽ trực tiếp `drawThoi` (`core/xtal3d.js`), hiện lần lượt khi cuộn.
+
+**Việc mở (chưa làm, hỏi anh trước):**
+- Mức số của `SHAPE_SUGGEST` em tự chọn, anh chưa duyệt từng con số.
+- Ảnh mẫu 1 người mà phần Vóc dáng báo "2 người" (chưa soi nguyên nhân).
+- Đá trang trí bay lơ lửng ở `/miracle-glow/` vẫn dáng giọt cũ (`drawStone`), anh chưa bảo đổi.
+- Xoá khuyết điểm: nháp thuật toán mụn ở `gu-miracle/thu-mun` chưa đưa vào web (xem ghi chú cũ bên dưới).
+
+**Luật làm việc nhắc nhanh:** chỉ sửa đúng chỗ anh nói; anh hỏi thì trả lời, chưa sửa; chỉ font Manrope + Geist Mono; không up host khi chưa được bảo; không mở phiên phụ.
+
+---
+
+## BÀN GIAO 6.12 (đêm 8) — mục Bộ đá ở /miracle-glow/ có chuyển động khi cuộn tới (đã lên host host-2026-12-05-1802)
 
 ## BÀN GIAO 6.12 (đêm 7) — cột tab: đá "đã chỉnh" đều màu tím, tab đang mở chỉ còn 1 viên lớn màu tab (ĐÃ LÊN HOST host-2026-12-05-1759, commit 1d99a8c; anh duyệt: đỡ phèn)
 
