@@ -1,11 +1,12 @@
 # Theme WordPress "Xuân Hào"
 
-> ## BÀN GIAO 6.12 — NHỚ XOÁ KHUYẾT ĐIỂM THEO ẢNH, NHẬN DIỆN NGẦM, ĐIỆN THOẠI ĐỠ NÓNG, LƯU VÀO APP ẢNH, THANH GLOW (CHƯA lên host)
+> ## BÀN GIAO 6.12 — NHỚ XOÁ KHUYẾT ĐIỂM THEO ẢNH, NHẬN DIỆN NGẦM, ĐIỆN THOẠI ĐỠ NÓNG, LƯU VÀO APP ẢNH, THANH GLOW, MÀN CHỜ GLOW
 > **Xoá khuyết điểm:** nhớ kết quả theo từng ảnh (LRU 8, `Blem.memo` trong chinh-anh.js), bản xoá nốt ruồi tính ngầm sau 300ms → kéo thanh Nốt ruồi không hiện "Đang xoá" lại; chuyển ảnh qua lại không mất. **Nhận diện mặt/dáng:** mỗi ảnh 1 lần, chạy ngầm cả lô (pill `.ce-scan`), ảnh chân dung bỏ quét ô nhỏ (facedetect.js).
 > **Điện thoại nóng máy:** `src/core/idle.js` (đứng yên 6s → đá pha lê, sao, nền loang, nhịp gsap ngủ; `html.ce-nap` dừng CSS lặp trong app; máy cảm ứng hiệu ứng tĩnh); ảnh làm việc 2048 trên điện thoại (xuất ảnh cũng 2048); mất bộ nhớ đồ hoạ → báo nhẹ. iPhone giả lập: rAF 1659→265/s, CPU đứng yên 92.6%→22.7%. Chưa thử iPhone thật.
 > **Lưu vào app Ảnh (iPhone):** `download()` dùng `navigator.share({files})`; hết lượt chạm thì hiện nút `.ce-share` "Lưu vào Ảnh"; lưu nhiều ảnh trên iPhone = chia sẻ cả lô thay ZIP. Máy khác tải như cũ.
 > **Thanh Glow** (`src/styles/glowbar.css`, body `.has-glwbar`): trang Miracle Glow + trang chỉnh ảnh ẩn menu/chân trang web, thay thanh: ← Về Xuân Hào · logo (đá 3D thật) · Mở app / Chọn ảnh; đầu trang trong suốt, kéo xuống dải nền ngang + viền dưới (anh không thích bo tròn). Chân trang gọn có VI/EN/JP (font Manrope).
 > **Tour:** đổi sang pha lê tím (cuối chinh-anh.css). **Vòng toả** quanh viên đá: trang Miracle Glow bấm xong toả lại; nút Miracle trong app toả liên tục.
+> **Màn chờ theo TRANG ĐÍCH (6.12, anh dặn):** bấm từ trang Xuân Hào sang `/miracle-glow/` hoặc `/chinh-anh/` (kể cả /en/, /ja/) → màn Glow khép (curtain.js tự tạo `.loader__glow`, class `html.xh-glow`); từ trang Glow ra trang Xuân Hào → màn giấy logo XH (`html.xh-paper`). CSS màn Glow nằm cuối `src/styles/base.css` (mọi trang), đá trên chữ Glow = ảnh đá 3D thật `public/img/glow-stone.png`. Phần kết trang Miracle Glow đã gộp Riêng tư + Miễn phí thành `.glw-free` (4 thẻ `.glw-perks`).
 > **Anh đã chọn (6.12):** hero bản A (`.glw-hero__intro`), màn chờ mẫu 2 (`.loader__glow` trong 2 template, % chạy trong curtain.js; mở màn KHÔNG xé giấy mà chớp sáng pha lê → vòng tím nở khoét lỗ tròn, rời trang thì vòng khép), ảnh OG mẫu 3 = `public/img/og-glow-2.jpg` (xuất từ `docs/mockups/glow-6-12/index.html`). Thêm section kết **Miễn phí** (`.glw-free`), nút cuối "Dùng miễn phí ngay". Sau khi up host nhớ cho Facebook quét lại link (Sharing Debugger) để ảnh mới hiện.
 
 > ## BÀN GIAO 5.12 (tối) — XOÁ KHUYẾT ĐIỂM NHANH (24MP: 168s → ~6s) + DỌN THANH DA (CHƯA lên host)

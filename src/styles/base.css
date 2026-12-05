@@ -455,3 +455,33 @@ html[lang="vi"] .lang-pick__menu a[hreflang="vi"]::after, html[lang="en"] .lang-
 /* Chân trang: Miracle Glow + dòng nhỏ "Thử nghiệm" (không rớt dòng giữa cụm) */
 .footer__mg { white-space: nowrap; }
 .footer__mg small { display: block; margin-top: 2px; font-size: .72em; font-weight: 600; letter-spacing: .08em; opacity: .6; }
+
+/* ===== Màn chờ kiểu Glow (anh duyệt 6.12) — theo TRANG ĐÍCH: vào trang Miracle Glow / chỉnh ảnh thì màn Glow, ra trang Xuân Hào thì màn logo XH =====
+   Trang Glow (body.has-glwbar) mặc định dùng màn Glow; html.xh-paper = đang rời trang Glow sang trang Xuân Hào (dùng màn giấy XH).
+   Trang Xuân Hào: html.xh-glow = đang rời sang trang Glow (curtain.js tự tạo .loader__glow). Mở màn: chớp sáng pha lê → vòng tím nở khoét lỗ tròn. */
+html:not(.xh-paper) .has-glwbar :is(.loader__mark, .loader__state, .loader__seam), html.xh-glow :is(.loader__mark, .loader__state, .loader__seam) { visibility: hidden; }
+html:not(.xh-paper) .has-glwbar .loader__split, html.xh-glow .loader__split { display: none; }
+html.xh-paper .loader__glow { display: none !important; }
+.loader__glow { --r: 0; --m: radial-gradient(circle at 50% 48%, transparent calc(var(--r) * 1px - 70px), #000 calc(var(--r) * 1px)); position: fixed; inset: 0; z-index: 401; display: none; place-content: center; justify-items: center; gap: 20px; overflow: hidden; pointer-events: none;
+  color: #f3efff; font-family: var(--font); background: radial-gradient(50% 40% at 50% 48%, rgba(110, 60, 240, .3), transparent 70%), #0b0720; -webkit-mask: var(--m); mask: var(--m); }
+html:is(.xh-intro, .xh-in, .xh-out) .loader__glow { display: grid; }
+.lg-word, .loader__gbar, .loader__pct { position: relative; z-index: 1; }
+.lg-word { display: inline-flex; align-items: baseline; gap: .2em; font-size: clamp(40px, 8vw, 64px); line-height: 1.12; letter-spacing: -.035em; white-space: nowrap; }
+.lg-m { font-weight: 300; color: #f3efff; }
+.lg-g { position: relative; font-weight: 800; letter-spacing: -.04em; color: transparent; padding-bottom: .1em; margin-bottom: -.1em; animation: lg-glint 3.2s ease-in-out infinite;
+  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%) 0 0 / 260% 100%,
+    linear-gradient(58deg, transparent 0 18%, rgba(255,255,255,.55) 18% 27%, transparent 27% 44%, rgba(70,30,170,.45) 44% 56%, transparent 56% 71%, rgba(255,255,255,.4) 71% 79%, transparent 79%),
+    linear-gradient(122deg, #f4eeff 0 12%, #b995ff 12% 24%, #8350f5 24% 35%, #d9c6ff 35% 47%, #9a6bff 47% 59%, #6f8cff 59% 68%, #e6dbff 68% 77%, #a272ff 77% 89%, #cfb6ff 89%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 0 .14em rgba(160,115,255,.8)); }
+@keyframes lg-glint { 0%, 20% { background-position: 130% 0, 0 0, 0 0; } 75%, 100% { background-position: -30% 0, 0 0, 0 0; } }
+.lg-star { position: absolute; top: -.42em; right: -.56em; width: .66em; height: .66em; max-width: none; filter: drop-shadow(0 0 .12em rgba(190, 150, 255, .95)); animation: lg-bob 2.4s ease-in-out infinite; }
+@keyframes lg-bob { 50% { translate: 0 -.08em; rotate: 8deg; } }
+.loader__gbar { width: 180px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.loader__gbar b { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #6b3ee6, #c9a8ff, #8b5cf6); box-shadow: 0 0 10px rgba(160, 115, 255, .9); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.loader__pct { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: #cdb8ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.loader__pct em { font-style: normal; }
+.loader__flash { position: absolute; left: 50%; top: 48%; width: min(70vmin, 620px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #fff, rgba(225, 205, 255, .9) 22%, rgba(160, 110, 255, .45) 52%, rgba(110, 60, 240, .12) 75%, transparent); }
+.loader__iris { --r: 0; position: absolute; left: 50%; top: 48%; width: calc(var(--r) * 2px); height: calc(var(--r) * 2px); translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(235, 222, 255, .95); box-shadow: 0 0 0 6px rgba(160, 110, 255, .25), 0 0 60px 18px rgba(150, 100, 255, .7); }
+@media (prefers-reduced-motion: reduce) { .lg-g, .lg-star { animation: none; } }

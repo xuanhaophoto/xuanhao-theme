@@ -23,7 +23,17 @@ export function initCurtain(gsap) {
   const bar = state.querySelector('b');
   const [halfA, halfB] = loader.querySelectorAll('.loader__half');
   const seam = loader.querySelector('.loader__seam');
-  const glow = document.querySelector('.loader__glow'), pct = glow?.querySelector('.loader__pct em'); // màn chờ kiểu Glow (trang Miracle Glow, chỉnh ảnh)
+  // màn chờ kiểu Glow: có sẵn trong trang Miracle Glow / chỉnh ảnh; trang Xuân Hào thì tạo khi bấm sang trang Glow
+  const GLOW_HTML = '<div class="loader__glow" aria-hidden="true"><i class="loader__flash"></i><i class="loader__iris"></i><span class="lg-word"><span class="lg-m">Miracle</span><span class="lg-g">Glow<img class="lg-star" src="/img/glow-stone.png" alt="" width="160" height="160"></span></span><i class="loader__gbar"><b></b></i><span class="loader__pct"><span>ĐANG TẢI</span> · <em>0</em>%</span></div>';
+  const isGlowPath = (p) => /^\/(?:en\/|ja\/)?(?:miracle-glow|chinh-anh)\//.test(p);
+  const glowPage = document.body.classList.contains('has-glwbar');
+  let glow = document.querySelector('.loader__glow'), pct = glow?.querySelector('.loader__pct em');
+  const makeGlow = () => {
+    if (glow) return glow;
+    const w = document.createElement('div'); w.innerHTML = GLOW_HTML; glow = w.firstElementChild; document.body.append(glow);
+    const lang = document.documentElement.lang; glow.querySelector('.loader__pct span').textContent = lang === 'en' ? 'LOADING' : lang === 'ja' ? '読み込み中' : 'ĐANG TẢI';
+    pct = glow.querySelector('.loader__pct em'); return glow;
+  };
   const $ = (c) => logo.querySelector(c);
   const sideA = [$('.lg-tl'), $('.lg-dl')];
   const sideB = [$('.lg-br'), $('.lg-dr')];
@@ -34,12 +44,12 @@ export function initCurtain(gsap) {
 
   // ---- đoạn tách khung (mở). Chạy ngược đoạn này = khép lại khi chuyển trang ----
   let onSplit = null;
-  let tl = gsap.timeline({ paused: true });
-  tl.to([af, state, $('.lg-text'), glow].filter(Boolean), { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0)
+  const paper = gsap.timeline({ paused: true }); let tl = paper;
+  paper.to([af, state, $('.lg-text')], { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0)
     .fromTo(seam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power3.inOut' }, 0)
     .to($('.lg-main'), { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.15)
     .addLabel('split', 0.45)
-    .call(() => { if (!tl.reversed() && onSplit) { onSplit(); onSplit = null; } }, null, 'split-=0.05')
+    .call(() => { if (!paper.reversed() && onSplit) { onSplit(); onSplit = null; } }, null, 'split-=0.05')
     .to(loader, { '--sh': 1, duration: 0.2 }, 'split')
     .to(seam, { opacity: 0, duration: 0.4 }, 'split')
     .to(halfA, { yPercent: -100, duration: 1.15, ease: 'power3.inOut' }, 'split')
@@ -50,23 +60,28 @@ export function initCurtain(gsap) {
     .to([...sideA, ...sideB], { opacity: 0, duration: 0.3, ease: 'power1.in' }, 'split+=0.08');
 
   // ---- trang Glow (Miracle Glow, chỉnh ảnh — anh duyệt 6.12): không xé giấy; logo sáng rực → chớp sáng pha lê → vòng sáng tím nở, khoét lỗ tròn lộ trang ----
-  if (glow) {
+  let glowTl = null;
+  const makeGlowTl = () => {
+    if (glowTl) return glowTl;
+    makeGlow();
     const word = glow.querySelector('.lg-word'), info = glow.querySelectorAll('.loader__gbar, .loader__pct');
     const flash = glow.querySelector('.loader__flash'), iris = glow.querySelector('.loader__iris');
     const far = () => Math.hypot(innerWidth, innerHeight) * 0.62 + 140; // bán kính đủ phủ hết góc màn hình
-    tl = gsap.timeline({ paused: true });
-    tl.to(info, { opacity: 0, y: 10, duration: 0.3, ease: 'power2.out' }, 0)
+    const gt = (glowTl = gsap.timeline({ paused: true }));
+    gt.to(info, { opacity: 0, y: 10, duration: 0.3, ease: 'power2.out' }, 0)
       .to(word, { scale: 1.08, filter: 'brightness(1.5) drop-shadow(0 0 28px rgba(190,150,255,.95))', duration: 0.45, ease: 'power2.out' }, 0)
       .fromTo(flash, { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }, 0.25)
       .addLabel('split', 0.55)
-      .call(() => { if (!tl.reversed() && onSplit) { onSplit(); onSplit = null; } }, null, 'split-=0.05')
+      .call(() => { if (!gt.reversed() && onSplit) { onSplit(); onSplit = null; } }, null, 'split-=0.05')
       .fromTo(glow, { '--r': 0 }, { '--r': far, duration: 1.15, ease: 'power3.inOut' }, 'split')
       .fromTo(iris, { '--r': 0, opacity: 1 }, { '--r': far, opacity: 0.2, duration: 1.15, ease: 'power3.inOut' }, 'split')
       .to(flash, { opacity: 0, scale: 2.6, duration: 0.8, ease: 'power2.out' }, 'split')
       .to(word, { scale: 1.6, opacity: 0, filter: 'blur(12px) brightness(2)', duration: 0.6, ease: 'power2.in' }, 'split');
-  }
+    return gt;
+  };
+  if (glowPage && glow) tl = makeGlowTl(); // trang Glow mở bằng màn Glow
 
-  const hide = () => { root.classList.remove('xh-in', 'xh-intro', 'xh-out'); loader.classList.remove('is-locked'); };
+  const hide = () => { root.classList.remove('xh-in', 'xh-intro', 'xh-out', 'xh-glow', 'xh-paper'); loader.classList.remove('is-locked'); };
   const openNow = () => new Promise((resolve) => {
     onSplit = resolve;
     tl.eventCallback('onComplete', hide).timeScale(1).play(0);
@@ -140,10 +155,13 @@ export function initCurtain(gsap) {
     e.preventDefault();
     leaving = true;
     onSplit = null;
+    // màn khép theo TRANG ĐÍCH: sang trang Glow → màn Glow; sang trang Xuân Hào → màn giấy logo XH
+    if (isGlowPath(url.pathname)) { tl = makeGlowTl(); root.classList.add('xh-glow'); root.classList.remove('xh-paper'); }
+    else { tl = paper; root.classList.add('xh-paper'); root.classList.remove('xh-glow'); }
+    if (glow) { glow.style.setProperty('--p', 1); pct.textContent = 100; }
     gsap.set(logo, { clearProps: 'filter,transform,scale', opacity: 1 });
     logo.style.filter = 'none';
     gsap.set(state.querySelector('b'), { '--p': 1 });
-    if (glow) { glow.style.setProperty('--p', 1); pct.textContent = 100; }
     loader.classList.add('is-locked');
     root.classList.add('xh-out');
     tl.eventCallback('onComplete', null).eventCallback('onReverseComplete', () => {

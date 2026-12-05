@@ -22,27 +22,3 @@
 .glw-foot__copy { margin: 0; }
 @media (max-width: 520px) { .glw-bar__mark { display: none; } }
 .glw-bar button.glw-bar__open { border: 0; cursor: pointer; font-family: var(--font); }
-
-/* Màn chờ kiểu Glow (mẫu 2 · logo sáng dần, anh chọn 6.12): trên trang có thanh Glow, ẩn logo XH + khung AF + đường cắt cam, nền giấy thành chàm tím */
-.has-glwbar .loader__mark, .has-glwbar .loader__state, .has-glwbar .loader__seam { visibility: hidden; }
-.has-glwbar .loader__half { background: #0b0720; }
-.loader__glow { position: fixed; inset: 0; z-index: 401; display: none; place-content: center; justify-items: center; gap: 20px; pointer-events: none; color: #f3efff;
-  background: radial-gradient(50% 40% at 50% 48%, rgba(110, 60, 240, .3), transparent 70%), #0b0720; font-family: var(--font); } /* nền đặc: che mép nối 2 nửa màn */
-html:is(.xh-intro, .xh-in, .xh-out) .loader__glow { display: grid; }
-.lg-word { position: relative; display: inline-flex; align-items: baseline; gap: .2em; font-size: clamp(40px, 8vw, 64px); line-height: 1.12; letter-spacing: -.035em; white-space: nowrap; }
-.lg-word .mg-m { font-weight: 300; }
-.lg-word .mg-g { animation: mg-glint 3.2s ease-in-out infinite; }
-.loader__gbar { position: relative; width: 180px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.loader__gbar b { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #6b3ee6, #c9a8ff, #8b5cf6); box-shadow: 0 0 10px rgba(160, 115, 255, .9); transform: scaleX(var(--p, 0)); transform-origin: left; }
-.loader__pct { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: #cdb8ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.loader__pct em { font-style: normal; }
-.lg-word .mg-g::after { display: none !important; } /* dùng đá 3D thật (canvas) */
-
-/* Màn mở kiểu Glow (6.12): bỏ 2 nửa giấy xé chéo; lỗ tròn (mask theo --r) nở từ giữa, viền vòng sáng tím + chớp sáng pha lê */
-.has-glwbar .loader__split { display: none; }
-.loader__glow { --r: 0; --m: radial-gradient(circle at 50% 48%, transparent calc(var(--r) * 1px - 70px), #000 calc(var(--r) * 1px)); -webkit-mask: var(--m); mask: var(--m); overflow: hidden; }
-.loader__flash { position: absolute; left: 50%; top: 48%; width: min(70vmin, 620px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: radial-gradient(closest-side, #fff, rgba(225, 205, 255, .9) 22%, rgba(160, 110, 255, .45) 52%, rgba(110, 60, 240, .12) 75%, transparent); }
-.loader__iris { --r: 0; position: absolute; left: 50%; top: 48%; width: calc(var(--r) * 2px); height: calc(var(--r) * 2px); translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  border: 2px solid rgba(235, 222, 255, .95); box-shadow: 0 0 0 6px rgba(160, 110, 255, .25), 0 0 60px 18px rgba(150, 100, 255, .7); }
-.lg-word, .loader__gbar, .loader__pct { position: relative; z-index: 1; }
