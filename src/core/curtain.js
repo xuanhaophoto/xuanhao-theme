@@ -34,7 +34,7 @@ export function initCurtain(gsap) {
 
   // ---- đoạn tách khung (mở). Chạy ngược đoạn này = khép lại khi chuyển trang ----
   let onSplit = null;
-  const tl = gsap.timeline({ paused: true });
+  let tl = gsap.timeline({ paused: true });
   tl.to([af, state, $('.lg-text'), glow].filter(Boolean), { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0)
     .fromTo(seam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power3.inOut' }, 0)
     .to($('.lg-main'), { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.15)
@@ -48,6 +48,23 @@ export function initCurtain(gsap) {
     .to(sideA, { x: nx, y: ny, rotate: -6, duration: 0.55, ease: 'power2.in' }, 'split')
     .to(sideB, { x: -nx, y: -ny, rotate: 6, duration: 0.55, ease: 'power2.in' }, 'split')
     .to([...sideA, ...sideB], { opacity: 0, duration: 0.3, ease: 'power1.in' }, 'split+=0.08');
+
+  // ---- trang Glow (Miracle Glow, chỉnh ảnh — anh duyệt 6.12): không xé giấy; logo sáng rực → chớp sáng pha lê → vòng sáng tím nở, khoét lỗ tròn lộ trang ----
+  if (glow) {
+    const word = glow.querySelector('.lg-word'), info = glow.querySelectorAll('.loader__gbar, .loader__pct');
+    const flash = glow.querySelector('.loader__flash'), iris = glow.querySelector('.loader__iris');
+    const far = () => Math.hypot(innerWidth, innerHeight) * 0.62 + 140; // bán kính đủ phủ hết góc màn hình
+    tl = gsap.timeline({ paused: true });
+    tl.to(info, { opacity: 0, y: 10, duration: 0.3, ease: 'power2.out' }, 0)
+      .to(word, { scale: 1.08, filter: 'brightness(1.5) drop-shadow(0 0 28px rgba(190,150,255,.95))', duration: 0.45, ease: 'power2.out' }, 0)
+      .fromTo(flash, { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }, 0.25)
+      .addLabel('split', 0.55)
+      .call(() => { if (!tl.reversed() && onSplit) { onSplit(); onSplit = null; } }, null, 'split-=0.05')
+      .fromTo(glow, { '--r': 0 }, { '--r': far, duration: 1.15, ease: 'power3.inOut' }, 'split')
+      .fromTo(iris, { '--r': 0, opacity: 1 }, { '--r': far, opacity: 0.2, duration: 1.15, ease: 'power3.inOut' }, 'split')
+      .to(flash, { opacity: 0, scale: 2.6, duration: 0.8, ease: 'power2.out' }, 'split')
+      .to(word, { scale: 1.6, opacity: 0, filter: 'blur(12px) brightness(2)', duration: 0.6, ease: 'power2.in' }, 'split');
+  }
 
   const hide = () => { root.classList.remove('xh-in', 'xh-intro', 'xh-out'); loader.classList.remove('is-locked'); };
   const openNow = () => new Promise((resolve) => {

@@ -37,3 +37,12 @@ html:is(.xh-intro, .xh-in, .xh-out) .loader__glow { display: grid; }
 .loader__pct { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: #cdb8ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .loader__pct em { font-style: normal; }
 .lg-word .mg-g::after { display: none !important; } /* dùng đá 3D thật (canvas) */
+
+/* Màn mở kiểu Glow (6.12): bỏ 2 nửa giấy xé chéo; lỗ tròn (mask theo --r) nở từ giữa, viền vòng sáng tím + chớp sáng pha lê */
+.has-glwbar .loader__split { display: none; }
+.loader__glow { --r: 0; --m: radial-gradient(circle at 50% 48%, transparent calc(var(--r) * 1px - 70px), #000 calc(var(--r) * 1px)); -webkit-mask: var(--m); mask: var(--m); overflow: hidden; }
+.loader__flash { position: absolute; left: 50%; top: 48%; width: min(70vmin, 620px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #fff, rgba(225, 205, 255, .9) 22%, rgba(160, 110, 255, .45) 52%, rgba(110, 60, 240, .12) 75%, transparent); }
+.loader__iris { --r: 0; position: absolute; left: 50%; top: 48%; width: calc(var(--r) * 2px); height: calc(var(--r) * 2px); translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(235, 222, 255, .95); box-shadow: 0 0 0 6px rgba(160, 110, 255, .25), 0 0 60px 18px rgba(150, 100, 255, .7); }
+.lg-word, .loader__gbar, .loader__pct { position: relative; z-index: 1; }

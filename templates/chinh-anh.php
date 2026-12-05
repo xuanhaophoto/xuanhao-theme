@@ -80,7 +80,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
 <body class="pf-page ce-page has-glwbar">
 <?php xh_part_header('', false); /* menu web Xuân Hào ẩn (body.has-glwbar), thay bằng thanh Glow như trang Miracle Glow — 6.12 */ ?>
   <!-- màn chờ kiểu Glow (mẫu 2 anh chọn 6.12): thay logo XH khi mở trang; curtain.js chạy % và mờ đi lúc tách màn -->
-  <div class="loader__glow" aria-hidden="true"><span class="lg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span><i class="loader__gbar"><b></b></i><span class="loader__pct"><span>ĐANG TẢI</span> · <em>0</em>%</span></div>
+  <div class="loader__glow" aria-hidden="true"><i class="loader__flash"></i><i class="loader__iris"></i><span class="lg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span><i class="loader__gbar"><b></b></i><span class="loader__pct"><span>ĐANG TẢI</span> · <em>0</em>%</span></div>
   <nav class="glw-bar" aria-label="Miracle Glow">
     <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
     <a class="glw-bar__mark" data-l href="/miracle-glow/" aria-label="Giới thiệu Miracle Glow"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></a>
