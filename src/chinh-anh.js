@@ -9,6 +9,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung các trang "phòng chiếu"
 import './styles/chinh-anh.css';
+import './styles/glowbar.css';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
 import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
@@ -3421,3 +3422,9 @@ const Collage = (() => {
   if (calm) draw(0); else requestAnimationFrame(loop);
 })();
 initTour(app, shell.curtainOpened); // lời chào + tour hướng dẫn (lần đầu) · nút "Hướng dẫn" xem lại
+
+// thanh Glow trên cùng (giống trang Miracle Glow, 6.12): đầu trang trong suốt, kéo xuống hiện dải nền; nút "Chọn ảnh" mở hộp chọn ảnh
+{ const bar = document.querySelector('.glw-bar'); if (bar) {
+  const f = () => bar.classList.toggle('is-scrolled', scrollY > 24); addEventListener('scroll', f, { passive: true }); f();
+  bar.querySelector('[data-pick]')?.addEventListener('click', () => document.getElementById('ce-file')?.click());
+} }

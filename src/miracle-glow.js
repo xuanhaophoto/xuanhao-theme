@@ -4,6 +4,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung các trang "phòng chiếu"
 import './styles/miracle-glow.css';
+import './styles/glowbar.css';
 import { initPfShell } from './core/pfshell.js';
 import { crystalGem, crystalSliders } from './core/crystalslider.js';
 import { createMagic } from './core/magicfx.js';

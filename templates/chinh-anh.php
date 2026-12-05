@@ -77,8 +77,13 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
   <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation:none}html{scrollbar-gutter:stable;overflow-x:clip}body{overflow-x:clip;margin:0}</style>
   <?php xh_vite_css('src/chinh-anh.js'); wp_head(); ?>
 </head>
-<body class="pf-page ce-page">
-<?php xh_part_header('', false); ?>
+<body class="pf-page ce-page has-glwbar">
+<?php xh_part_header('', false); /* menu web Xuân Hào ẩn (body.has-glwbar), thay bằng thanh Glow như trang Miracle Glow — 6.12 */ ?>
+  <nav class="glw-bar" aria-label="Miracle Glow">
+    <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
+    <a class="glw-bar__mark" data-l href="/miracle-glow/" aria-label="Giới thiệu Miracle Glow"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></a>
+    <button class="glw-bar__open" type="button" data-pick>Chọn ảnh</button>
+  </nav>
   <div class="cursor" aria-hidden="true"><div class="cursor__box"><i></i><i></i><i></i><i></i></div><div class="cursor__dot"></div></div>
   <div class="backdrop" aria-hidden="true"><svg class="backdrop__rings" viewBox="-500 -500 1000 1000"></svg></div>
   <!-- nền "phép thuật": 3 quầng sáng màu trôi chậm + bầu trời sao lấp lánh (vẽ bằng canvas trong chinh-anh.js) -->
@@ -743,6 +748,11 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
   </main>
 
 <?php xh_part_footer(); ?>
+  <footer class="glw-foot">
+    <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
+    <nav class="glw-foot__lang" aria-label="Ngôn ngữ"><a href="/chinh-anh/" hreflang="vi" lang="vi">VI</a><a href="/en/chinh-anh/" hreflang="en" lang="en">EN</a><a href="/ja/chinh-anh/" hreflang="ja" lang="ja">JP</a></nav>
+    <p class="glw-foot__copy">© 2026 Xuân Hào · Miracle Glow</p>
+  </footer>
   <?php xh_vite_js('src/chinh-anh.js'); wp_footer(); ?>
 </body>
 </html>

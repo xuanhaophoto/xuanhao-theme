@@ -26,7 +26,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
   <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation:none}html{scrollbar-gutter:stable;overflow-x:clip}body{overflow-x:clip;margin:0}</style>
   <?php xh_vite_css('src/miracle-glow.js'); wp_head(); ?>
 </head>
-<body class="pf-page glw-page">
+<body class="pf-page glw-page has-glwbar">
 <?php xh_part_header('miracle-glow/', false); /* menu web Xuân Hào được ẩn trên trang này (CSS .glw-page), thay bằng thanh Glow nhỏ bên dưới — 6.12 */ ?>
   <nav class="glw-bar" aria-label="Miracle Glow">
     <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
