@@ -80,7 +80,7 @@ const live = []; // { el, o, seen }
 const toCanvas = (el) => { const c = document.createElement('canvas'); c.className = el.className; c.setAttribute('aria-hidden', 'true'); el.replaceWith(c); return c; };
 const seenIO = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.el === e.target); if (l) l.seen = e.isIntersecting; }));
 const addLive = (el) => { const l = { el, o: rndO(), seen: false }; live.push(l); seenIO.observe(el); };
-$$('.glw-fr__x, .glw-chips li i').forEach((el) => addLive(toCanvas(el)));
+$$('.glw-fr__x, .glw-chips li i, .glw-perks i').forEach((el) => addLive(toCanvas(el)));
 // viên đá nhỏ trước mỗi nhãn tiêu đề
 $$('.glw-eye').forEach((eye) => { const c = document.createElement('canvas'); c.className = 'glw-eye__x'; c.setAttribute('aria-hidden', 'true'); eye.prepend(c); addLive(c); });
 $$('.glw-hero .mg-g, .glw-bar__mark .mg-g, .loader__glow .mg-g').forEach((g) => { const star = document.createElement('canvas'); star.className = 'glw-star'; star.setAttribute('aria-hidden', 'true'); g.append(star); addLive(star); }); // viên đá 3D thật trên chữ Glow (hero + logo thanh trên)
@@ -152,7 +152,7 @@ if (!reduced) {
       .from($$('.glw-ln', head), { opacity: 0, y: 22, filter: 'blur(6px)', duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 0.5);
   });
   // ảnh bay vào, nghiêng như được nâng lên
-  $$('.glw-sec .glw-fr:not(.glw-fr--s), .glw-panel, .glw-chips li, .glw-end .glw-btn').forEach((el) => gsap.from(el, { opacity: 0, y: 90, rotateX: 16, scale: 0.9, transformPerspective: 1100, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out', ...(el.closest('.glw-trio') ? {} : { clearProps: 'transform' }), scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+  $$('.glw-sec .glw-fr:not(.glw-fr--s), .glw-panel, .glw-chips li, .glw-perks li, .glw-end .glw-btn').forEach((el) => gsap.from(el, { opacity: 0, y: 90, rotateX: 16, scale: 0.9, transformPerspective: 1100, transformOrigin: '50% 100%', duration: 1.4, ease: 'expo.out', ...(el.closest('.glw-trio') ? {} : { clearProps: 'transform' }), scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   // bộ ba: mỗi khung trôi một tốc độ
   if (!phone) $$('.glw-trio > .glw-fr').forEach((el, i) => gsap.fromTo(el, { yPercent: [6, 16, 2][i] }, { yPercent: [-6, -10, -12][i], ease: 'none', scrollTrigger: { trigger: '.glw-trio', start: 'top bottom', end: 'bottom top', scrub: true } }));
   // dải ảnh trượt ngang theo cuộn, từng ảnh hiện lần lượt

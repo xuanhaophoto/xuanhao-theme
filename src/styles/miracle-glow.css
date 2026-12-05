@@ -299,5 +299,14 @@ canvas.glw-fr__x--b { width: 50px; height: 50px; bottom: -22px; left: -22px; rot
 .glw-hero__intro { margin: 18px auto 0 !important; max-width: 520px; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.75; color: #b9afe0; }
 .glw-hero__intro b { font-weight: 700; color: #ece6ff; }
 /* Kết trang: miễn phí (6.12) */
-.glw-free .glw-chips { grid-auto-flow: column; justify-content: center; margin: 6px 0 14px; }
-@media (max-width: 900px) { .glw-free .glw-chips { grid-auto-flow: row; } }
+.glw-perks { list-style: none; margin: 0 0 18px; padding: 0; width: 100%; max-width: 1120px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: left; }
+.glw-perks li { position: relative; display: grid; align-content: start; gap: 10px; padding: 26px 24px 28px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(131, 80, 245, .2), rgba(255, 255, 255, .025) 60%); border: 1px solid rgba(201, 170, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.glw-perks li::before { content: ''; position: absolute; left: -30%; top: -60%; width: 90%; height: 90%; border-radius: 50%; background: radial-gradient(closest-side, rgba(160, 110, 255, .28), transparent); pointer-events: none; }
+.glw-perks li > * { position: relative; }
+.glw-perks i, .glw-perks canvas { width: 44px; height: 44px; margin: -6px 0 4px -8px; filter: drop-shadow(0 0 10px rgba(170, 120, 255, .85)); }
+.glw-perks i { background: url('../assets/ce-xtal.svg') center / 60% no-repeat; }
+.glw-perks b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: #f3efff; white-space: nowrap; }
+.glw-perks span { font-size: 14.5px; line-height: 1.6; color: #b9afe0; }
+@media (max-width: 1180px) { .glw-perks { grid-template-columns: repeat(2, 1fr); max-width: 720px; } }
+@media (max-width: 520px) { .glw-perks { grid-template-columns: 1fr; gap: 12px; } .glw-perks li { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px; padding: 18px 18px 20px; } .glw-perks i, .glw-perks canvas { grid-row: span 2; margin: -4px 0 0 -6px; } }

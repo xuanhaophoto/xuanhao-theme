@@ -161,14 +161,15 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
       <div class="glw-fr glw-fr--ghep"><figure class="glw-shot glw-shot--ghep"><img data-img="ghep" alt="Ảnh ghép trước và sau kiểu Miracle Glow" width="1400" height="1049" loading="lazy" /></figure><i class="glw-fr__x glw-fr__x--a" aria-hidden="true"></i><i class="glw-fr__x glw-fr__x--b" aria-hidden="true"></i></div>
     </section>
 
-    <section class="glw-sec glw-end">
-      <header class="glw-head"><p class="glw-eye">Riêng tư</p><h2 class="glw-h"><span class="glw-h__t">Ảnh của bạn,</span><span class="glw-h__b">ở lại trên máy</span></h2><p>Ảnh xử lý ngay trong trình duyệt,<br>không tải lên web.</p></header>
-    </section>
-
-    <!-- Kết trang (6.12): đang miễn phí, giọng marketing; nút mở app chuyển xuống đây -->
+    <!-- Kết trang (6.12, gộp Riêng tư + Miễn phí): một tiêu đề, 4 thẻ pha lê, một nút -->
     <section class="glw-sec glw-end glw-free">
-      <header class="glw-head"><p class="glw-eye">Miễn phí</p><h2 class="glw-h"><span class="glw-h__t">Hoàn toàn miễn phí,</span><span class="glw-h__b">ngay hôm nay</span></h2><p>Đang thử nghiệm, mọi tính năng đều miễn phí.<br>Không cần đăng ký, mở trình duyệt là dùng được.</p></header>
-      <ul class="glw-chips"><li><i aria-hidden="true"></i>Không cần đăng ký</li><li><i aria-hidden="true"></i>Xuất ảnh chất lượng cao</li><li><i aria-hidden="true"></i>Dùng trên điện thoại và máy tính</li></ul>
+      <header class="glw-head"><p class="glw-eye">Dùng ngay</p><h2 class="glw-h"><span class="glw-h__t">Miễn phí và riêng tư,</span><span class="glw-h__b">ngay trên máy bạn</span></h2></header>
+      <ul class="glw-perks">
+        <li><i aria-hidden="true"></i><b>Miễn phí</b><span>Đang thử nghiệm,<br>mọi tính năng đều miễn phí.</span></li>
+        <li><i aria-hidden="true"></i><b>Riêng tư</b><span>Ảnh xử lý ngay trong trình duyệt,<br>không tải lên web.</span></li>
+        <li><i aria-hidden="true"></i><b>Không cần đăng ký</b><span>Mở trình duyệt là dùng được.</span></li>
+        <li><i aria-hidden="true"></i><b>Mọi thiết bị</b><span>Dùng trên điện thoại và máy tính.</span></li>
+      </ul>
       <a class="glw-btn glw-btn--big" data-l href="/chinh-anh/">Dùng miễn phí ngay</a>
       <p class="glw-note">Bản thử nghiệm, kết quả ở mức cơ bản.</p>
     </section>
