@@ -1,6 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
 > ## BÀN GIAO 6.12 — NHỚ XOÁ KHUYẾT ĐIỂM THEO ẢNH, NHẬN DIỆN NGẦM, ĐIỆN THOẠI ĐỠ NÓNG, LƯU VÀO APP ẢNH, THANH GLOW, MÀN CHỜ GLOW
+> **ĐÃ lên host** (tag `host-2026-12-05-1158`; `/img/og-glow-2.jpg` + `/img/glow-stone.png` đã up riêng). Đã curl: các trang chính 200, nội dung mới có trên host (VI + EN).
 > **Xoá khuyết điểm:** nhớ kết quả theo từng ảnh (LRU 8, `Blem.memo` trong chinh-anh.js), bản xoá nốt ruồi tính ngầm sau 300ms → kéo thanh Nốt ruồi không hiện "Đang xoá" lại; chuyển ảnh qua lại không mất. **Nhận diện mặt/dáng:** mỗi ảnh 1 lần, chạy ngầm cả lô (pill `.ce-scan`), ảnh chân dung bỏ quét ô nhỏ (facedetect.js).
 > **Điện thoại nóng máy:** `src/core/idle.js` (đứng yên 6s → đá pha lê, sao, nền loang, nhịp gsap ngủ; `html.ce-nap` dừng CSS lặp trong app; máy cảm ứng hiệu ứng tĩnh); ảnh làm việc 2048 trên điện thoại (xuất ảnh cũng 2048); mất bộ nhớ đồ hoạ → báo nhẹ. iPhone giả lập: rAF 1659→265/s, CPU đứng yên 92.6%→22.7%. Chưa thử iPhone thật.
 > **Lưu vào app Ảnh (iPhone):** `download()` dùng `navigator.share({files})`; hết lượt chạm thì hiện nút `.ce-share` "Lưu vào Ảnh"; lưu nhiều ảnh trên iPhone = chia sẻ cả lô thay ZIP. Máy khác tải như cũ.
