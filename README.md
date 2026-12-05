@@ -1,6 +1,6 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (khuya): game "Vũ Điệu Pha Lê" ở /game/ + mục menu Game
+## BÀN GIAO 6.12 (khuya): game "Vũ Điệu Pha Lê" ở /game/ + mục menu Game (đã lên host host-2026-12-05-2320)
 
 - Trang: `templates/game.php`, `src/game.js`, `src/styles/game.css`; game ở `src/game/chem-*.js`, `gemgl.js`, `gemcut.js`; âm CC0 `src/assets/game-sfx`. Menu: `parts/header.html` (2 chỗ).
 - Chữ trong game chỉ có tiếng Việt (/en/, /ja/ chỉ dịch tiêu đề trang). Trang chọn âm thanh (`docs/mockups/chem-da/nghe-thu.html`) chỉ có trên bản thử, web ẩn link.
@@ -10,7 +10,7 @@
 
 ## GHI CHÚ BÀN GIAO — ĐỌC MỤC NÀY TRƯỚC (cập nhật 6.12, cuối ngày)
 
-**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-1802` (commit 8103ad9). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
+**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-2320` (commit e5e6760, thêm game /game/ — xem mục ngay dưới). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
 
 **Chạy máy:** mở app Local → Start site "xuanhao" → preview `xuanhao-wp-dev` (hoặc `npm run dev`) → http://localhost:5174. App chỉnh ảnh `/chinh-anh/`, trang giới thiệu `/miracle-glow/`.
 
