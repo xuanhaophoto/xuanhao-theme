@@ -1,28 +1,30 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (CHƯA lên host)
+## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (đã lên host)
 - App: 8 chấm Trộn màu, chấm vùng, vòng Phối màu và núm vòng theo kiểu đá cắt tròn (`src/styles/gems.css`). Vòng màu KHÔNG có đốm lấp lánh (anh bảo xoá).
 - `/miracle-glow/`: mục "Bộ đá" (nội dung anh đã duyệt) sau mục màu; đá 3D vẽ trực tiếp bằng `drawThoi` (`src/core/xtal3d.js`), chỉ vẽ khi nhìn thấy; có EN/JA.
+- Anh chọn **GIỮ** đốm lấp lánh trên 8 chấm màu và các ô màu gợi ý.
+- **ĐÃ LÊN HOST** tag `host-2026-12-05-1732` (commit f0b8b46), gồm mọi mục 6.12 bên dưới. Đã kiểm trên xuanhaophoto.com: các trang chính 200, đủ file, mục 11 viên đá hiện ở VI/EN/JA.
 - Chưa thử trên iPhone thật.
 
-> ## BÀN GIAO 6.12 (đêm 2) — ĐƯỜNG CONG CÓ 4 THANH VÙNG, GHÉP ẢNH CÓ CỰC QUANG, Ô MÀU THÀNH ĐÁ TRÒN (CHƯA lên host)
+> ## BÀN GIAO 6.12 (đêm 2) — ĐƯỜNG CONG CÓ 4 THANH VÙNG, GHÉP ẢNH CÓ CỰC QUANG, Ô MÀU THÀNH ĐÁ TRÒN (đã lên host)
 > - Đường cong: 4 thanh `data-cvr` (Vùng sáng/Trung sáng/Trung tối/Vùng tối) + 3 mốc chia `.ce-cvsplit`; toán ở `regCurve` (`chinh-anh.js`), lưu trong `Curve.state.reg`.
 > - Ghép ảnh: thanh có bộ xử lý riêng không được gắn `is-lit` → `lit()` so với `defaultValue`.
 > - Ô màu gợi ý son/má/mày/glow = đá cắt tròn (SVG mặt cắt phủ lên `--c`, `gems.css`). 8 chấm Trộn màu chưa đổi.
-> - Chờ anh duyệt: nội dung "11 viên đá" cho `/miracle-glow/`.
+> - Nội dung "11 viên đá": anh đã duyệt, đã dựng (xem đêm 3).
 
-> ## BÀN GIAO 6.12 (đêm) — ĐÁ THOI + CỰC QUANG, MỖI TAB MỘT MÀU, CỘT TAB HƯỚNG A (CHƯA lên host)
+> ## BÀN GIAO 6.12 (đêm) — ĐÁ THOI + CỰC QUANG, MỖI TAB MỘT MÀU, CỘT TAB HƯỚNG A (đã lên host)
 > - `SLIDER_STYLE = 'crystal'`: núm đá hình thoi đối xứng (`thoiSheet` trong `core/xtal3d.js`), tia cực quang (`core/crystalslider.js`), **mọi thanh cùng một kiểu, không giữ rãnh màu** (anh dặn). Tia chỉ hiện khi thanh đã chỉnh (`is-lit`).
 > - 11 màu theo `data-g`: `core/gemcolors.js`. Cột tab: `core/railgems.js` + `styles/gems.css` (tab đang mở = viên đá xoay; đã chỉnh = đá nhỏ ở góc thay chấm tròn; tab thường icon nét màu trầm).
 > - Trang `/miracle-glow/` dùng chung `crystalslider.js` nên cũng đổi sang đá thoi + cực quang (màu tím).
 > - Đá phải vẽ sẵn lớn gấp đôi cỡ hiển thị rồi thu lại, vẽ đúng cỡ sẽ bị mờ. Chưa thử trên iPhone thật.
 > - Mẫu: `docs/mockups/tia-da-mau`, `docs/mockups/cot-tab-da`.
 
-> ## BÀN GIAO 6.12 (khuya) — THANH LĂNG KÍNH + 3 THANH DA MẶC ĐỊNH 0 (CHƯA lên host)
+> ## BÀN GIAO 6.12 (khuya) — THANH LĂNG KÍNH + 3 THANH DA MẶC ĐỊNH 0 (đã lên host)
 > - Thanh kéo kiểu **Lăng kính**: `SLIDER_STYLE = 'prism'` (`src/chinh-anh.js`), CSS `src/styles/prism.css`. Núm đá lục giác + 2 vòng sóng toả (chỉ khi thanh đã chỉnh/rê/kéo), phần đã kéo là năng lượng trắng chảy VỀ núm (`is-neg` chảy sang trái). Đổi lại: `'band'` / `'studio'` / `'crystal'`.
 > - Mịn chi tiết nhỏ / Mịn vùng vừa / Đều mảng lớn mặc định **0** (giữa thanh) trong `SKIN_V11_DEFAULTS` + template. 14/12/2 chỉ là khuyến nghị (`SKIN_V11_SWEET_SPOT`): Miracle, nút tự động, preset áp; kéo Tổng độ mịn từ 0 khi 3 thanh còn 0 cũng tự áp 14/12/2.
 
-> ## BÀN GIAO 6.12 (tối) — CHẤM ĐÃ CHỈNH Ở THANH BÊN, MIRACLE HẠ MÀU ĐEN, PC KHÔNG NGỦ HIỆU ỨNG, CỌ MỀM KIỂU PHOTOSHOP, 4 MẪU THANH PHA LÊ (CHƯA lên host)
+> ## BÀN GIAO 6.12 (tối) — CHẤM ĐÃ CHỈNH Ở THANH BÊN, MIRACLE HẠ MÀU ĐEN, PC KHÔNG NGỦ HIỆU ỨNG, CỌ MỀM KIỂU PHOTOSHOP, 4 MẪU THANH PHA LÊ (đã lên host)
 > - Chữ dưới Miracle Glow: "Đẹp chỉ bằng 1 chạm" (`templates/chinh-anh.php`).
 > - **Chấm "đã chỉnh"**:
 >   - Nút nhóm ở thanh bên có chấm khi nhóm đó có sửa: `markRail()` + `.ce-rb__ed` trong chinh-anh.js/css.
@@ -36,7 +38,7 @@
 >   - Cỡ cọ tối đa 300.
 > - **Thanh kéo**: 4 mẫu mặt đá pha lê trong `docs/mockups/thanh-keo-pha-le/` (Thạch anh mặt cắt, Băng pha lê, Thạch anh tím vân đá, Lăng kính), **chờ anh chọn**.
 
-> ## BÀN GIAO 6.12 (chiều) — DẢI SÁNG, MIRACLE LỘ ẢNH THEO TIA, BỚT GIẬT, SON GIỮ MÀU, ĐIỆN THOẠI CÓ CHUYỂN ĐỘNG, BÓP MẶT NGHIÊNG (CHƯA lên host)
+> ## BÀN GIAO 6.12 (chiều) — DẢI SÁNG, MIRACLE LỘ ẢNH THEO TIA, BỚT GIẬT, SON GIỮ MÀU, ĐIỆN THOẠI CÓ CHUYỂN ĐỘNG, BÓP MẶT NGHIÊNG (đã lên host)
 > - **Thanh kéo Dải sáng**:
 >   - Code: `src/styles/band.css`, `SLIDER_STYLE = 'band'` trong `chinh-anh.js`.
 >   - Muốn về Studio: đổi thành `'studio'`. Muốn về pha lê: đổi thành `'crystal'`.
