@@ -98,6 +98,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
         <div class="ce-load__card">
           <span class="ce-load__gem" aria-hidden="true"><i></i><b></b></span>
           <p class="ce-load__t">Đang nạp ảnh…</p>
+          <p class="ce-load__p" aria-hidden="true" hidden>0%</p>
           <p class="ce-load__s">Chờ một chút,<br>máy đang làm việc cho bạn.</p>
         </div>
       </div>
@@ -335,22 +336,10 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <output for="ce-skSize">Tự động</output>
               <input id="ce-skSize" type="range" min="0" max="100" step="1" value="0" data-k="skSize" disabled />
             </div>
-            </div>
-            <div class="ce-sec" data-sec="skmask"><p class="ce-sec__t">Vùng chọn da</p>
             <div class="ce-row">
               <label for="ce-skOpac">Độ phủ vùng da</label>
               <output for="ce-skOpac">58%</output>
               <input id="ce-skOpac" type="range" min="0" max="100" step="1" value="58" data-k="skOpac" disabled />
-            </div>
-            <div class="ce-row">
-              <label for="ce-skFeath">Làm mềm biên</label>
-              <output for="ce-skFeath">100</output>
-              <input id="ce-skFeath" type="range" min="0" max="100" step="1" value="100" data-k="skFeath" disabled />
-            </div>
-            <div class="ce-row">
-              <label for="ce-skFuzz">Độ chuyển màu</label>
-              <output for="ce-skFuzz">100%</output>
-              <input id="ce-skFuzz" type="range" min="0" max="100" step="1" value="100" data-k="skFuzz" disabled />
             </div>
             <div class="ce-mkb ce-sktools">
               <div class="ce-mkb__btns">
@@ -368,12 +357,12 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <div class="ce-row">
               <label for="ce-skSharp">Độ sắc nét</label>
               <output for="ce-skSharp">0</output>
-              <input id="ce-skSharp" type="range" min="0" max="40" step="1" value="0" data-k="skSharp" disabled />
+              <input id="ce-skSharp" type="range" min="0" max="100" step="1" value="0" data-k="skSharp" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-skSoft">Độ mềm căng bóng</label>
               <output for="ce-skSoft">0</output>
-              <input id="ce-skSoft" type="range" min="0" max="40" step="1" value="0" data-k="skSoft" disabled />
+              <input id="ce-skSoft" type="range" min="0" max="100" step="1" value="0" data-k="skSoft" disabled />
             </div>
             <div class="ce-row ce-row--trk" style="--trk: linear-gradient(90deg, #e9c6a8, #fff6ee)">
               <label for="ce-skWhite">Làm trắng da</label>

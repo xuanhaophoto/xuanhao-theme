@@ -604,7 +604,7 @@ void main() {
       vec3 s3Matched = applyToneGrade(texture2D(uS3Quarter, vUv).rgb);
       float curL = dot(enhRgb, LUMA);
       float hiWeight = smoothstep(0.25, 0.80, curL);
-      float softBlend = uSoftness * 0.42 * mix(0.28, 1.0, hiWeight);
+      float softBlend = min(1.0, uSoftness * 0.42 * mix(0.28, 1.0, hiWeight)); // thanh tới 100 (uSoftness 2.5)
       enhRgb = mix(enhRgb, s3Matched, softBlend);
     }
 
@@ -994,8 +994,11 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
     const f = pool.fbos, pw = pool.w, ph = pool.h;
     const minDim = Math.min(pw, ph);
     const resScale = Math.min(3.2, Math.max(0.75, minDim / 1200));
-    const portraitMul = p.skSize <= 0 ? 1.0 : 0.45 + (p.skSize / 100) * 1.45;
+    // "Cỡ khuôn mặt" = cỡ vùng được làm mịn: 1 → chỉ mịn lỗ chân lông li ti (giữ vân da), 50 ≈ Tự động, 100 → mịn cả mảng lớn (mượt kiểu airbrush).
+    // 0.3×…3× (lũy thừa: mỗi 10 nấc ≈ ×1.26). Bán kính shader có trần → phần vượt trần đổi thành bước nhảy lấy mẫu (stride), nên ảnh lớn vẫn thấy rõ.
+    const portraitMul = p.skSize <= 0 ? 1.0 : 0.3 * Math.pow(10, p.skSize / 100);
     const s = resScale * portraitMul;
+    const fit = (want, cap, lo) => { const r = Math.min(cap, Math.max(lo, Math.round(want))); return [r, Math.max(1, want / r)]; };
 
     const t = Math.min(1, Math.max(0, p.skThr / 40));
     const baseSig = 0.115 + t * 0.105;
@@ -1006,14 +1009,14 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
     const s2Box = roiBox && !boxIsFull(roiBox) ? padBox(roiBox, 0.010) : null;
 
     // 1. S1 (Full Res, 0° & 90°)
-    const r1 = Math.min(9, Math.max(2, Math.round(2.8 * s)));
-    runBilateralAxes(srcTex, f.temp, f.s1, r1, [tx, 0], [0, ty], baseSig * 0.84, baseSig * 0.72, 0.30, s1Box);
+    const [r1, st1] = fit(2.8 * s, 9, 2);
+    runBilateralAxes(srcTex, f.temp, f.s1, r1, [tx * st1, 0], [0, ty * st1],baseSig * 0.84, baseSig * 0.72, 0.30, s1Box);
 
     // 2. S2Half (Half Res, +45° & -45° chéo)
     const tx2 = 1.0 / f.s2Half.w;
     const ty2 = 1.0 / f.s2Half.h;
-    const stride2 = minDim > 2200 ? 1.35 : 1.0;
-    const r2 = Math.min(11, Math.max(4, Math.round((4.6 * s) / stride2)));
+    const [r2, e2] = fit((4.6 * s) / (minDim > 2200 ? 1.35 : 1.0), 11, 4);
+    const stride2 = (minDim > 2200 ? 1.35 : 1.0) * e2;
     const dx2 = tx2 * stride2 * 0.7071;
     const dy2 = ty2 * stride2 * 0.7071;
     runBilateralAxes(f.s1.tex, f.tempHalf, f.s2Half, r2, [dx2, dy2], [dx2, -dy2], baseSig * 0.96, baseSig * 0.82, 0.85, s2Box);
@@ -1021,8 +1024,8 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
     // 3. S3Quarter (Quarter Res, 0° & 90°)
     const tx4 = 1.0 / f.s3Quarter.w;
     const ty4 = 1.0 / f.s3Quarter.h;
-    const stride3 = minDim > 2200 ? 1.6 : 1.1;
-    const r3 = Math.min(12, Math.max(5, Math.round((5.2 * s) / stride3)));
+    const [r3, e3] = fit((5.2 * s) / (minDim > 2200 ? 1.6 : 1.1), 12, 5);
+    const stride3 = (minDim > 2200 ? 1.6 : 1.1) * e3;
     runBilateralAxes(f.s2Half.tex, f.tempQuarter, f.s3Quarter, r3, [tx4 * stride3, 0], [0, ty4 * stride3], baseSig * 1.12, baseSig * 0.90, 0.88, roiBox);
   };
 

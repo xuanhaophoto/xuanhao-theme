@@ -76,12 +76,41 @@ function boxH(src, dst, w, h, r) {
 }
 // blur(a, s) = 3 lượt (hộp dọc rồi hộp ngang), bán kính r theo s — y như retouch.py
 function blurWH(a, w, h, s, out, tmp, acc, acc2) {
+  if (s >= 8 && w * h > 65536) return blurLow(a, w, h, s, out);
   const r = blurRadius(s);
   out = out || new Float32Array(w * h);
   tmp = tmp || new Float32Array(w * h);
   acc = acc || new Float64Array(w); acc2 = acc2 || new Float64Array(w);
   let src = a;
   for (let i = 0; i < 3; i++) { boxV(src, tmp, w, h, r, acc, acc2); boxH(tmp, out, w, h, r); src = out; }
+  return out;
+}
+
+// làm mờ bán kính lớn (s ≥ 8, tăng tốc 5.12): kết quả vốn rất mượt → thu nhỏ f lần (trung bình khối), làm mờ s/f, phóng lại song tuyến.
+// Sai khác < 1/255 so với làm mờ đủ cỡ, nhưng nhẹ hơn ~f² lần. `out` được phép trùng `a`.
+function blurLow(a, w, h, s, out) {
+  const f = Math.min(8, Math.floor(s / 4)), wl = Math.ceil(w / f), hl = Math.ceil(h / f), lo = new Float32Array(wl * hl);
+  for (let y = 0; y < h; y++) {
+    const r = y * w, rl = ((y / f) | 0) * wl;
+    for (let x = 0; x < w; x++) lo[rl + ((x / f) | 0)] += a[r + x];
+  }
+  for (let yl = 0; yl < hl; yl++) {
+    const nh = Math.min(f, h - yl * f);
+    for (let xl = 0; xl < wl; xl++) lo[yl * wl + xl] /= nh * Math.min(f, w - xl * f);
+  }
+  const b = blurWH(lo, wl, hl, s / f, null, null, null, null);
+  out = out || new Float32Array(w * h);
+  const xi = new Int32Array(w), xf = new Float32Array(w), wm = wl - 1, hm = hl - 1;
+  for (let x = 0; x < w; x++) { const u = Math.min(wm, Math.max(0, (x + 0.5) / f - 0.5)); xi[x] = Math.min(wm - 1, u | 0); xf[x] = u - xi[x]; if (wm === 0) { xi[x] = 0; xf[x] = 0; } }
+  for (let y = 0; y < h; y++) {
+    const v = Math.min(hm, Math.max(0, (y + 0.5) / f - 0.5)), j = hm === 0 ? 0 : Math.min(hm - 1, v | 0), fy = hm === 0 ? 0 : v - j;
+    const r0 = j * wl, r1 = hm === 0 ? r0 : r0 + wl, o = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = xi[x], fx = xf[x], i1 = wm === 0 ? i : i + 1;
+      const top = b[r0 + i] + (b[r0 + i1] - b[r0 + i]) * fx, bot = b[r1 + i] + (b[r1 + i1] - b[r1 + i]) * fx;
+      out[o + x] = top + (bot - top) * fy;
+    }
+  }
   return out;
 }
 
@@ -209,10 +238,42 @@ function hull(pts) {
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
 
+function trustFace(P, med, lum, W, H) {
+  let bad = false;
+  for (const [o, ii, pts] of [[33, 133, [468, 159, 158, 160, 145, 144, 153]], [263, 362, [473, 386, 385, 387, 374, 373, 380]]]) {
+    const ew = Math.hypot(P[o][0] - P[ii][0], P[o][1] - P[ii][1]);
+    const r = Math.max(1, Math.trunc(.06 * ew));
+    const vals = [];
+    for (const j of pts) {
+      const x = roundHE(P[j][0]), y = roundHE(P[j][1]);
+      if (r <= x && x < W - r && r <= y && y < H - r) {
+        const a = new Float32Array((2 * r + 1) ** 2); let q = 0;
+        for (let yy = y - r; yy <= y + r; yy++) for (let xx = x - r; xx <= x + r; xx++) a[q++] = lum[yy * W + xx];
+        vals.push(percentile(a, 10));
+      }
+    }
+    if (vals.length < 4 || f32(Math.min(...vals) / med) > f32(.55)) bad = true;
+  }
+  return !bad;
+}
+
+// số liệu chung của CẢ khuôn mặt (để chạy lõi theo dải song song mà các dải vẫn cùng một chuẩn): phân vị 90 mặt nạ da, mặt nào tin được mốc
+export function blemishGlobals({ rgba, W, H, skin, face = null, landmarks = null }) {
+  const N = W * H, skinP90 = percentile(Float32Array.from(skin), 90);
+  if (!landmarks || !landmarks.length) return { skinP90, trustFaces: null };
+  const lum = new Float32Array(N), cL0 = f32(.2126), cL1 = f32(.7152), cL2 = f32(.0722);
+  for (let i = 0; i < N; i++) lum[i] = f32(f32(f32(cL0 * f32(rgba[4 * i] / 255)) + f32(cL1 * f32(rgba[4 * i + 1] / 255))) + f32(cL2 * f32(rgba[4 * i + 2] / 255)));
+  const d = f32(Math.max(skinP90, 1e-3)), sel = [];
+  for (let i = 0; i < N; i++) { const m = Math.min(1, f32(skin[i] / d)); if (face?.fm ? (face.fm[i] > .55 && m > .6) : m > .6) sel.push(lum[i]); }
+  const med = median(sel.length ? Float32Array.from(sel) : Float32Array.from(lum));
+  return { skinP90, trustFaces: landmarks.map((P) => !!(P && P.length >= 478 && trustFace(P, med, lum, W, H))) };
+}
+
 // ---------- LÕI ----------
 export function removeBlemishes({
   rgba, W, H, skin: skinIn, face = null, landmarks = null, skinOk = null, seg = null, k,
   mun = 1, nau = 1, ruoi = 0, onProgress = null, _dbg = null,
+  skinP90 = null, trustFaces = null,   // chạy theo dải song song (blemishFast): số liệu chung của cả mặt tính sẵn 1 lần
 }) {
   const dbg = (key, a) => { if (_dbg) _dbg[key] = Array.isArray(a) ? a.map((p) => Float32Array.from(p)) : Float32Array.from(a); };
   const T0 = (typeof performance !== 'undefined' ? performance : Date).now();
@@ -253,7 +314,7 @@ export function removeBlemishes({
   // ---------- 1) VÙNG DA ----------
   const m11 = Float32Array.from(skinIn);
   {
-    const p90 = percentile(Float32Array.from(skinIn), 90), d = f32(Math.max(p90, 1e-3));
+    const p90 = skinP90 ?? percentile(Float32Array.from(skinIn), 90), d = f32(Math.max(p90, 1e-3));
     for (let i = 0; i < N; i++) m11[i] = Math.min(1, Math.max(0, f32(m11[i] / d)));   // ảnh "xem vùng da" tô xám → chuẩn hoá về 1
   }
   const hasFace = !!(face && face.fm);
@@ -323,25 +384,8 @@ export function removeBlemishes({
       for (const ala of [ALA_R, ALA_L]) grow(fillPoly(hull(pick(P, ala)), H, W), .10 * nw); // cánh mũi + lỗ mũi
     };
     // mốc lệch cả khuôn (ảnh cận / mặt bị cắt): quanh mắt phải có điểm thật tối so với da, không thì bỏ mặt đó
-    const trust = (P, med) => {
-      let bad = false;
-      for (const [o, ii, pts] of [[33, 133, [468, 159, 158, 160, 145, 144, 153]], [263, 362, [473, 386, 385, 387, 374, 373, 380]]]) {
-        const ew = Math.hypot(P[o][0] - P[ii][0], P[o][1] - P[ii][1]);
-        const r = Math.max(1, Math.trunc(.06 * ew));
-        const vals = [];
-        for (const j of pts) {
-          const x = roundHE(P[j][0]), y = roundHE(P[j][1]);
-          if (r <= x && x < W - r && r <= y && y < H - r) {
-            const a = new Float32Array((2 * r + 1) ** 2); let q = 0;
-            for (let yy = y - r; yy <= y + r; yy++) for (let xx = x - r; xx <= x + r; xx++) a[q++] = lum[yy * W + xx];
-            vals.push(percentile(a, 10));
-          }
-        }
-        if (vals.length < 4 || f32(Math.min(...vals) / med) > f32(.55)) bad = true;
-      }
-      return !bad;
-    };
-    if (landmarks && landmarks.length) {
+    if (landmarks && landmarks.length && trustFaces) landmarks.forEach((P, fi) => { if (P && P.length >= 478 && trustFaces[fi]) faceZones(P); });
+    else if (landmarks && landmarks.length) {
       // trung vị độ sáng da: theo kênh da của model (như vung.py); không có model thì theo mặt nạ da bước 1
       const sel = [];
       if (seg) { const t = f32(.6); for (let i = 0; i < N; i++) if (seg.skinA[i] > t) sel.push(i); }
@@ -350,7 +394,7 @@ export function removeBlemishes({
       if (sel.length) { arr = new Float32Array(sel.length); for (let j = 0; j < sel.length; j++) arr[j] = lum[sel[j]]; }
       else arr = Float32Array.from(lum);
       const med = median(arr);
-      for (const P of landmarks) if (P && P.length >= 478 && trust(P, med)) faceZones(P);
+      for (const P of landmarks) if (P && P.length >= 478 && trustFace(P, med, lum, W, H)) faceZones(P);
     }
     // lưới an toàn không cần mốc: mảng tối chi tiết lớn (mi, mày, lỗ mũi, khe môi, tóc con)
     {
@@ -453,6 +497,13 @@ export function removeBlemishes({
       const a = syy / (n - 1), d = sxx / (n - 1), b = sxy / (n - 1);
       const m = (a + d) / 2, rr = Math.sqrt(((a - d) / 2) ** 2 + b * b);
       if ((m + rr) / Math.max(m - rr, 1e-3) > 14) return null;
+    }
+    // vệt dài theo nếp (rãnh cánh mũi, nếp mắt — anh báo 5.12: thanh Mụn 100 đắp phẳng rãnh mũi): mụn gần tròn, nếp thì dài
+    if (n >= 8) {
+      let syy = 0, sxx = 0, sxy = 0;
+      for (let j = 0; j < n; j++) { const y = (c[j] / W) | 0, x = c[j] - y * W, dy = y - cy, dx = x - cx; syy += dy * dy; sxx += dx * dx; sxy += dy * dx; }
+      const a = syy / n, d = sxx / n, b = sxy / n, m = (a + d) / 2, rr = Math.sqrt(((a - d) / 2) ** 2 + b * b);
+      if ((m + rr) / Math.max(m - rr, .25) > 6.5 && 4 * Math.sqrt(m + rr) > 9 * k) return null;   // dài gấp >2.5 lần bề ngang và dài hơn ~9k
     }
     const sc = new Float32Array(n); for (let j = 0; j < n; j++) sc[j] = score[c[j]];
     const p60 = percentile(Float32Array.from(sc), 60);
@@ -756,6 +807,21 @@ export function removeBlemishes({
       const kmv = km ? f32(1 - Math.min(1, Math.max(0, f32(km[i] * 3)))) : 1;
       pig[i] = f32(f32(f32(f32(nf * bw[i]) * fe) * kmv) * f32(1 - shade[i]));
     }
+    // 5.12 (2): rãnh cánh mũi / nếp nhăn = VỆT DÀI MẢNH; tàn nhang, thâm = đốm tròn. Mảng sắc tố nào dài ≥ 22k và dài gấp ≥ 3.2 lần
+    // bề ngang (theo mô-men bậc hai) thì bỏ — không làm phẳng đường rãnh thành mảng "đắp".
+    {
+      const line = F(); let anyLine = false;
+      for (const c of components(gt(pig, .08 * nf), W, H)) {
+        if (c.length < 20 * kk) continue;
+        let sx = 0, sy = 0; for (let j = 0; j < c.length; j++) { sx += c[j] % W; sy += (c[j] / W) | 0; }
+        const mx = sx / c.length, my = sy / c.length; let xx = 0, yy = 0, xy = 0;
+        for (let j = 0; j < c.length; j++) { const dx = c[j] % W - mx, dy = ((c[j] / W) | 0) - my; xx += dx * dx; yy += dy * dy; xy += dx * dy; }
+        xx /= c.length; yy /= c.length; xy /= c.length;
+        const tr = (xx + yy) / 2, dd = Math.sqrt(Math.max(0, tr * tr - (xx * yy - xy * xy))), l1 = tr + dd, l2 = Math.max(tr - dd, .25);
+        if (4 * Math.sqrt(l1) >= 15 * k && Math.sqrt(l1 / l2) >= 2.6) { for (let j = 0; j < c.length; j++) line[c[j]] = 1; anyLine = true; }
+      }
+      if (anyLine) { blur(line, 3 * k, line); for (let i = 0; i < N; i++) pig[i] = f32(pig[i] * f32(1 - Math.min(1, f32(line[i] * 4)))); }
+    }
     blur(pig, 1.0 * k, pig);                                                               // mép mềm
     for (let i = 0; i < N; i++) {
       const p = f32(pig[i] * f32(1 - Math.min(1, Math.max(0, f32(alpha[i] * c15)))));   // chỗ đã đắp mụn thì thôi
@@ -826,6 +892,7 @@ export function removeBlemishes({
   // ---------- 5) LÀM ĐỀU MÀU DA (thanh riêng, 5.12): vết đỏ còn lại sau mụn → kéo SẮC (Cb, Cr) về màu da sạch kế cận ----------
   // Không đổi độ sáng (giữ hạt da, khối). Không gộp vào ảnh kết quả: trả lớp lệch sắc riêng (lE, ×1000, +128) để app nhân theo thanh.
   // Vết đỏ thường tối hơn da quanh → chỉ bớt đỏ thì thành vệt xám: nâng cả độ sáng, nhưng đo trên ảnh đã làm mờ 2k (bỏ lỗ chân lông) nên hạt da giữ nguyên.
+  let MB = null, MR = null;                                                                   // sắc da sạch kế cận (Cb, Cr) — dùng cả cho chỗ đắp mụn
   const lE = new Uint8Array(N * 3).fill(128);                                                 // Cb, Cr, Y (×1000, +128)
   {
     const ew = F(), t5 = f32(.5);
@@ -840,6 +907,7 @@ export function removeBlemishes({
       const den = blur(wb, S); nblur(cb, wb, S, den, mb); nblur(cr, wb, S, den, mr); if (it) nblur(ys, wb, S, den, my);
       for (let i = 0; i < N; i++) wb[i] = ew[i] * (1 - Math.min(1, Math.max(0, (cr[i] - mr[i] - R1) / R2)));
     }
+    MB = mb; MR = mr;
     const dcb = F(), dcr = F(), dy = F(), LIM = .15;
     for (let i = 0; i < N; i++) {
       const ex = cr[i] - mr[i], r = Math.min(1, Math.max(0, (ex - R1) / R2)) * ew[i];
@@ -864,7 +932,10 @@ export function removeBlemishes({
     const on = f32(f32(soft[i] + alpha[i]) + (pig ? pig[i] : 0)) > t001;              // ngoài vùng xử lý: giữ nguyên từng điểm ảnh
     const g = Math.min(1, Math.max(0, f32(guard[i] * 2)));
     if (!on || g >= 1) { out[p] = rgba[p]; out[p + 1] = rgba[p + 1]; out[p + 2] = rgba[p + 2]; continue; }
-    const y0 = f32(ycc[0][i] - d[0][i]), y1 = f32(ycc[1][i] - d[1][i]), y2 = f32(ycc[2][i] - d[2][i]);
+    let y0 = f32(ycc[0][i] - d[0][i]), y1 = f32(ycc[1][i] - d[1][i]), y2 = f32(ycc[2][i] - d[2][i]);
+    // chỗ đắp mụn không được TỐI hơn ảnh gốc (mụn đỏ vốn tối hơn da; đắp ở vùng đổ bóng sống mũi từng ra mảng xám — anh báo 5.12)
+    if (alpha[i] > 0) { const yo = Mx[0][0] * img[0][i] + Mx[0][1] * img[1][i] + Mx[0][2] * img[2][i]; if (y0 < yo - .012) y0 = f32(yo - .012);
+      if (MB) { const t = Math.min(1, alpha[i]); y1 = f32(y1 + (MB[i] - y1) * t); y2 = f32(y2 + (MR[i] - y2) * t); } }   // sắc theo da sạch quanh đó, không xám
     for (let c = 0; c < 3; c++) {
       let v = Math.min(1, Math.max(0, f32(Mi[c][0] * y0 + Mi[c][1] * y1 + Mi[c][2] * y2)));
       v = f32(f32(v * f32(1 - g)) + f32(img[c][i] * g));

@@ -625,21 +625,37 @@ const Heal = (() => {
 const Blem = (() => {
   const btn = $('.ce-blemauto'), ins = [...panel.querySelectorAll('input[data-bl]')], hbtn = $('.ce-healbtn'), hs = $('#ce-hsize');
   if (!btn) return { sync() {}, ensure() {} };
-  let worker = null, seq = 0, busy = false;
+  const pool = []; let seq = 0, busy = false;
   const keyNow = () => ins.map((s) => (+s.value / 100).toFixed(2)).join(',');
   const show = (s) => { const o = s.closest('.ce-row')?.querySelector('output'); if (o) o.textContent = s.value; paint(s); s.closest('.ce-row')?.classList.toggle('is-lit', +s.value !== +s.defaultValue); };
-  const run = (input) => new Promise((res, rej) => {
-    worker ||= new Worker(new URL('./core/blemish.worker.js', import.meta.url), { type: 'module' });
+  // một dải chạy ở worker thứ j (giữ worker lại cho lần sau, khỏi tải lại)
+  const runBand = (j, input, onProg) => new Promise((res, rej) => {
+    const worker = pool[j] ||= new Worker(new URL('./core/blemish.worker.js', import.meta.url), { type: 'module' });
     const id = ++seq;
-    const on = (e) => { if (e.data.id !== id || e.data.progress != null) return; worker.removeEventListener('message', on); if (e.data.error) rej(new Error(e.data.error)); else res(e.data); };
+    const on = (e) => {
+      if (e.data.id !== id) return;
+      if (e.data.progress != null) { onProg?.(e.data.progress); return; }
+      worker.removeEventListener('message', on); if (e.data.error) rej(new Error(e.data.error)); else res(e.data);
+    };
     worker.addEventListener('message', on);
     const tr = [input.rgba.buffer, input.skin.buffer]; if (input.face) tr.push(input.face.fm.buffer, input.face.prot.buffer);
-    worker.postMessage({ id, input }, tr);
+    worker.postMessage({ id, input: { ...input, direct: true } }, tr);
   });
+  // tăng tốc 5.12 (ảnh 24MP: ~3 phút → vài giây): cắt vùng mặt + thu nhỏ vừa đủ → chia dải chạy song song nhiều nhân → ghép → phóng phần chênh về ảnh gốc
+  const run = async (input, onProg) => {
+    const F = await import('./core/blemishFast.js');
+    const prep = F.prepareFast(input); onProg?.(0.04);
+    const bands = F.splitBands(prep.low, Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)));
+    const fr = bands.map(() => 0);
+    const res = await Promise.all(bands.map((bd, j) => runBand(j, bd.input, (f) => { fr[j] = f; onProg?.(0.04 + (0.88 * fr.reduce((a, b) => a + b, 0)) / bands.length); })));
+    onProg?.(0.93); await new Promise((r) => setTimeout(r, 0));
+    const r = bands.length > 1 ? F.mergeBands(prep.low, bands, res) : res[0];
+    return F.finishFast(input.rgba, prep, r);
+  };
   const sync = () => {
     const key = ed?.autoKey || null;
     btn.setAttribute('aria-pressed', String(!!key));
-    btn.textContent = key ? 'Đã bật xoá khuyết điểm · bấm để tắt' : 'Bật xoá khuyết điểm';
+    btn.textContent = key ? 'Tắt xoá khuyết điểm' : 'Bật xoá khuyết điểm';
     if (key) key.split(',').forEach((v, i) => { if (ins[i]) ins[i].value = Math.round(+v * 100); });
     // chưa bật thì các thanh tối xuống, không kéo được (anh dặn 5.12)
     ins.forEach((s) => { s.disabled = !imgOn || busy || !key; s.closest('.ce-row')?.classList.toggle('is-off', !key); show(s); });
@@ -650,14 +666,18 @@ const Blem = (() => {
     const my = loadId;
     if (!ed.hasAuto(key)) {
       busy = true; sync();
-      Loading.show('Đang xoá khuyết điểm… chờ em vài giây nhé'); await Loading.painted();
+      // bảng chờ ở lại tới khi ảnh kết quả ĐÃ VẼ xong (không tự tắt sau 30s), có % tiến độ của lõi
+      Loading.show('Đang xoá khuyết điểm…', true); Loading.pct(0); await Loading.painted();
       try {
         // lõi chỉ tính bản gốc ở mức tối đa (nốt ruồi: giữ hoặc xoá hẳn); mức thanh thật do bộ chỉnh trộn lại ngay (photoeditor composeAuto)
         const ruoi = +key.split(',')[2] > 0 ? 1 : 0;
         const inp = ed.blemishInputs(); if (!inp) return;
-        const r = await run({ ...inp, mun: 1, nau: 1, ruoi });
+        const r = await run({ ...inp, mun: 1, nau: 1, ruoi }, (f) => Loading.pct(Math.min(97, f * 100)));
         if (my !== loadId) return; // đã chuyển sang ảnh khác
+        Loading.pct(98);
         ed.setAutoResult(key, r);
+        ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
+        ed.renderNow(); await Loading.painted(); await Loading.pctDone(); // vẽ xong ảnh kết quả dưới bảng chờ, số chạy tới 100% rồi mới tắt bảng
       } catch (err) { console.error(err); say('Chưa xoá được khuyết điểm trên ảnh này. Bạn thử lại giúp mình nhé.', true); return; }
       finally { busy = false; Loading.hide(); sync(); }
     }
@@ -1130,7 +1150,7 @@ function markOneSec(sec, strokes = ed?.mkStrokes || [], skAuto = ed?.getSkinMask
     ? !!sec.querySelector('.ce-blend.is-on')
     : ([...sec.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((x) => Math.abs(+x.value - zeroOf(x)) > 1e-6)
       || strokes.some((st) => (MKSEC[k] || []).includes(st[0]))
-      || (k === 'skmask' && !skAuto)
+      || (k === 'sksmooth' && !skAuto)
       || (k === 'bliq' && !!ed?.hasWarp)
       || (k === 'bbust' && Object.keys(bustOverrides).length > 0));
   sec.classList.toggle('is-edited', ed1);
@@ -2296,11 +2316,28 @@ const Loading = (() => {
     sheet.setAttribute('aria-hidden', 'true'); box.append(sheet); box.classList.add('is-3d'); solid = true;
   };
   setTimeout(gem3d, 900);
-  const close = () => { clearTimeout(guard); if (el) el.hidden = true; };
-  const open = (title) => { if (!el) return; gem3d(); t.textContent = title; el.hidden = false; clearTimeout(guard); guard = setTimeout(() => { locked = false; close(); }, 30000); }; // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng
+  // số % ở dòng riêng, chạy từng +1 (anh dặn 5.12: không nhảy cóc 0 → 10 → 28 → 70). Đuổi theo tiến độ thật; bước nào lâu thì vẫn nhích chậm (tối đa +9, không quá 99)
+  const pe = el?.querySelector('.ce-load__p'); let pv = 0, pt = 0, pTimer = 0, pLast = 0;
+  const pTick = () => {
+    const now = performance.now();
+    if (pv < pt) { pv++; pLast = now; } else if (pt < 100 && pv < Math.min(pt + 9, 99) && now - pLast > 700) { pv++; pLast = now; }
+    pe.textContent = pv + '%';
+  };
+  const pStop = () => { clearInterval(pTimer); pTimer = 0; if (pe) pe.hidden = true; };
+  const close = () => { clearTimeout(guard); pStop(); if (el) el.hidden = true; };
+  // quá 30 giây (mạng treo) thì tự ẩn, không khoá người dùng. keep = việc tính trên máy có báo tiến độ (xoá khuyết điểm ảnh 24MP ~50s):
+  // KHÔNG tự ẩn — ẩn sớm thì người dùng tưởng xong mà ảnh chưa đổi (anh Hào báo lỗi 5.12)
+  const open = (title, keep = false) => { if (!el) return; gem3d(); t.textContent = title; el.hidden = false; clearTimeout(guard); if (!keep) guard = setTimeout(() => { locked = false; close(); }, 30000); };
   return {
     hide() { if (!locked) close(); },
-    show(title) { if (!locked) open(title); },
+    show(title, keep = false) { if (!locked) open(title, keep); },
+    text(title) { if (t && !el.hidden) t.textContent = title; },
+    pct(v) {
+      if (!pe || el.hidden) return;
+      if (!pTimer) { pv = 0; pt = 0; pe.textContent = '0%'; pe.hidden = false; pLast = performance.now(); pTimer = setInterval(pTick, 28); }
+      pt = Math.max(pt, Math.min(100, Math.round(v)));
+    },
+    async pctDone() { if (!pTimer) return; pt = 100; for (let i = 0; i < 200 && pTimer && pv < 100; i++) await new Promise((r) => setTimeout(r, 28)); },
     lock(title) { locked = true; open(title); }, // việc nhiều bước (tải ZIP): giữ một dòng tiến độ, bỏ qua thông báo của từng ảnh bên trong
     unlock() { locked = false; close(); },
     painted: () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 120); }),
