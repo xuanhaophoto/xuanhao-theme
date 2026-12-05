@@ -1971,6 +1971,18 @@ function regCurve(reg) { // hàm x → y, luôn tăng dần (không đảo sắc
   for (let i = 0; i <= N; i++) { const x = i / N; let v = x; for (const k of REG_KEYS) v += (reg.v[k] / 100) * regAt(k, reg.s, x); y[i] = Math.max(i ? y[i - 1] : 0, Math.min(1, v)); }
   return (x) => { const p = Math.min(1, Math.max(0, x)) * N, i = Math.min(N - 1, Math.floor(p)); return y[i] + (y[i + 1] - y[i]) * (p - i); };
 }
+// Đổi hình một đường cong có sẵn thành 4 số của thanh vùng (khớp bình phương nhỏ nhất); y0/y1 = điểm đen / trắng giữ ở đường điểm.
+function regFit(points) {
+  const f = monoCurve(points), y0 = points[0][1], y1 = points[points.length - 1][1], r = REG_ID(), n = REG_KEYS.length;
+  const A = REG_KEYS.map(() => new Array(n + 1).fill(0));
+  for (let i = 0; i <= 100; i++) {
+    const x = i / 100, b = REG_KEYS.map((k) => regAt(k, r.s, x)), d = (f(x) - y0) / (y1 - y0) - x;
+    b.forEach((bi, a) => { b.forEach((bj, c) => { A[a][c] += bi * bj; }); A[a][n] += bi * d; });
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (j !== i) { const k = A[j][i] / A[i][i]; for (let c = i; c <= n; c++) A[j][c] -= k * A[i][c]; }
+  REG_KEYS.forEach((k, i) => { r.v[k] = Math.max(-100, Math.min(100, Math.round((A[i][n] / A[i][i]) * 100))); });
+  return { reg: r, m: [[0, y0], [1, y1]] };
+}
 function curveLut(pts, lumaMode = false) { // 1024 mức float (hết vỡ dải màu banding): lumaMode lưu Master ở kênh A và R/G/B riêng biệt
   const f = Object.fromEntries(['m', 'r', 'g', 'b'].map((k) => [k, monoCurve(pts[k] || CV_ID())]));
   const N = 1024, a = new Float32Array(N * 4), cl = (v) => Math.min(1, Math.max(0, v)), rg = regCurve(pts.reg);
@@ -2087,15 +2099,17 @@ const Curve = (() => {
   };
   cvCards.forEach((b) => b.addEventListener('click', () => {
     const def = PRE[b.dataset.cv]; if (!def) return;
+    const fit = regFit(def.m || CV_ID()); // thẻ có sẵn kéo luôn 4 thanh vùng để thấy và chỉnh tiếp
     pts = {
-      m: def.m ? def.m.map((q) => q.slice()) : CV_ID(),
+      m: fit.m,
       r: def.r ? def.r.map((q) => q.slice()) : CV_ID(),
       g: def.g ? def.g.map((q) => q.slice()) : CV_ID(),
       b: def.b ? def.b.map((q) => q.slice()) : CV_ID(),
-      reg: pts.reg,
+      reg: fit.reg,
     };
     lumaMode = !!def.luma;
     markPre(b.dataset.cv);
+    syncReg(); beams?.kick();
     if (ch !== 'm') chB[0].click();
     push(); Hist.commit();
   }));
