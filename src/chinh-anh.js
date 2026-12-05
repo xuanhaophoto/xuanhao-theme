@@ -2687,9 +2687,31 @@ function makeZip(files) {
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
-const download = (blob, name) => {
+const saveLink = (blob, name) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+// iPhone/iPad (6.12): tải kiểu thường thì ảnh rơi vào app Tệp → dùng bảng Chia sẻ của máy để chọn "Lưu hình ảnh" vào app Ảnh.
+// Bảng Chia sẻ chỉ mở được ngay sau cú chạm; ảnh lớn xử lý lâu thì hết lượt → hiện nút nhỏ "Lưu vào Ảnh" để chạm thêm một lần.
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const shareable = (files) => iOS && !!navigator.canShare?.({ files });
+let shareBar = null;
+const offerShare = (files) => {
+  shareBar?.remove();
+  const n = files.length, bar = (shareBar = document.createElement('div'));
+  bar.className = 'ce-share'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Lưu vào app Ảnh');
+  bar.innerHTML = `<span class="ce-share__t">${n > 1 ? n + ' ảnh đã' : 'Ảnh đã'} sẵn sàng</span><button type="button" class="ce-share__go">Lưu vào Ảnh</button><button type="button" class="ce-share__x" aria-label="Đóng">×</button>`;
+  bar.querySelector('.ce-share__go').addEventListener('click', () => { navigator.share({ files }).then(() => say(n > 1 ? `Đã mở bảng lưu ${n} ảnh. Chọn "Lưu ${n} hình ảnh" để vào app Ảnh.` : 'Đã mở bảng lưu. Chọn "Lưu hình ảnh" để vào app Ảnh.')).catch(() => {}); bar.remove(); });
+  bar.querySelector('.ce-share__x').addEventListener('click', () => bar.remove());
+  document.body.append(bar);
+};
+const shareFiles = (files) => navigator.share({ files }).catch((e) => {
+  if (e?.name === 'AbortError') { say(''); return; } // người dùng tự đóng bảng
+  offerShare(files); say('Ảnh đã sẵn sàng. Bấm "Lưu vào Ảnh" bên dưới để lưu vào app Ảnh.');
+});
+const download = (blob, name) => {
+  const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+  if (!/\.zip$/i.test(name) && shareable([file])) shareFiles([file]); else saveLink(blob, name);
 };
 let zipping = false;
 async function zipItems(idxs) { // xử lý lần lượt các ảnh trong idxs rồi gói vào một tệp ZIP
@@ -2703,8 +2725,9 @@ async function zipItems(idxs) { // xử lý lần lượt các ảnh trong idxs 
       let nm = `${items[i].name}-xuanhao.jpg`, n = 2; while (used.has(nm)) nm = `${items[i].name}-xuanhao-${n++}.jpg`; used.add(nm);
       files.push({ name: nm, data: new Uint8Array(await blob.arrayBuffer()) });
     }
-    download(makeZip(files), 'anh-xuanhao.zip');
-    say(`Đã tải ${files.length} ảnh trong tệp ZIP.`);
+    const imgs = files.map((f) => new File([f.data], f.name, { type: 'image/jpeg' }));
+    if (shareable(imgs)) { offerShare(imgs); say(`${files.length} ảnh đã xử lý xong. Bấm "Lưu vào Ảnh" để đưa thẳng vào app Ảnh.`); } // iPhone: lưu cả lô vào app Ảnh (xử lý lâu → cần chạm thêm 1 lần)
+    else { download(makeZip(files), 'anh-xuanhao.zip'); say(`Đã tải ${files.length} ảnh trong tệp ZIP${iOS ? ' (trên iPhone: nằm trong app Tệp › Tải về)' : ''}.`); }
   } catch (e) { say('Chưa tạo được tệp ZIP. Bạn thử lại nhé.', true); }
   cur = keep; renderFilm(); const done = msg.textContent, bad = msg.classList.contains('is-bad'); await showItem(items[keep]); Loading.unlock(); if (done) say(done, bad); zipping = false;
 }

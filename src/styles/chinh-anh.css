@@ -2073,3 +2073,9 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *),
 html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::before,
 html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { animation-play-state: paused !important; }
+
+/* iPhone: nút nhỏ "Lưu vào Ảnh" khi bảng Chia sẻ cần chạm thêm 1 lần (6.12) */
+.ce-share { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 700; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 999px;
+  background: rgba(18, 11, 34, .94); border: 1px solid rgba(201, 170, 255, .38); box-shadow: 0 14px 34px -12px rgba(150, 100, 255, .6); color: #f5f2fe; font: 500 14px/1 'Manrope Variable', 'Manrope', sans-serif; white-space: nowrap; animation: ce-load-in .2s ease both; }
+.ce-share__go { padding: 10px 16px; border: 0; border-radius: 999px; background: linear-gradient(110deg, #ffd59a, #f3a6d8 50%, #b98cff); color: #1a1030; font: 700 14px/1 'Manrope Variable', 'Manrope', sans-serif; white-space: nowrap; cursor: pointer; }
+.ce-share__x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #f5f2fe; font-size: 18px; line-height: 1; cursor: pointer; }
