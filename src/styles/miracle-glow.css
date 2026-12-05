@@ -152,7 +152,7 @@ html:root:has(body.pf-page.glw-page), body.pf-page.glw-page { background-color: 
 .glw-ripple:nth-child(2) { animation-delay: .9s; }
 .glw-ripple:nth-child(3) { animation-delay: 1.8s; }
 @keyframes glw-rip { from { scale: .55; opacity: .9; } to { scale: 1.9; opacity: 0; } }
-.glw-hero.is-played .glw-ripple { display: none; }
+.glw-hero.is-played:not(:has(.glw-cmp--hero.is-done)) .glw-ripple { display: none; } /* đang chạy phép thì tắt, xong là vòng toả hiện lại (anh dặn 6.12) */
 /* trước khi bấm: chỉ ảnh gốc; xong hiệu ứng: đường kéo và nhãn hiện dần */
 .glw-cmp--hero .glw-cmp__line, .glw-cmp--hero .glw-tag { transition: opacity .8s ease; }
 .glw-cmp--hero.is-before .glw-cmp__after, .glw-cmp--hero.is-before .glw-cmp__range, .glw-cmp--hero:not(.is-done) .glw-cmp__range { visibility: hidden; }

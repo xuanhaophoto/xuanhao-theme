@@ -2100,3 +2100,11 @@ html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { an
 .ce-tour__fx i { width: var(--s); height: calc(var(--s) * 1.57); margin: calc(var(--s) * -.785) 0 0 calc(var(--s) / -2); clip-path: none;
   background: url('../assets/ce-xtal.svg') center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(150, 100, 255, .9)); }
 @keyframes ce-tour-pulse { 0% { opacity: 1; inset: -2px; border-color: rgba(158, 123, 255, .9); } 100% { opacity: 0; inset: -22px; border-color: rgba(139, 92, 246, 0); } }
+
+/* Vòng sáng TOẢ quanh viên pha lê (giống nút đá trang Miracle Glow, anh thích 6.12): nút Miracle trong app cũng toả liên tục, bấm xong vẫn toả lại */
+.ce-mstage .ce-mbtn__ring { display: block; inset: -12%; z-index: 0; rotate: 0deg; border-radius: 50%; border: 1.5px solid rgba(205, 175, 255, .75); box-shadow: 0 0 16px rgba(150, 100, 255, .5); animation: ce-rip 2.7s ease-out infinite; }
+.ce-mstage .ce-mbtn__ring--2 { animation-delay: 1.35s; }
+.ce-mstage .ce-mbtn.is-cast .ce-mbtn__ring { animation: ce-rip 2.7s ease-out infinite; }
+.ce-mstage .ce-mbtn:disabled .ce-mbtn__ring { animation: none; opacity: 0; }
+@keyframes ce-rip { from { scale: .55; opacity: .9; } to { scale: 1.9; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ce-mstage .ce-mbtn__ring { animation: none; opacity: .4; scale: 1.1; } }
