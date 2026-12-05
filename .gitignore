@@ -4,3 +4,6 @@ hot
 hot.off
 public/video/podcast
 dev-qr.png
+
+# file âm thanh nghe thử (nặng, không đưa vào git)
+docs/mockups/chem-da/am-thanh-thu/*.mp3

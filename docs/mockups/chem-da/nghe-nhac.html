@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nghe thử nhạc và tiếng chém</title>
+<!-- Trang chọn âm thanh (chỉ bản thử trên máy). File ở am-thanh-thu/ + danh-sach.json. Lựa chọn lưu localStorage 'chemDaPick'. -->
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 170px;background:#0b0716;color:#f4efff;font:500 14px/1.6 'Manrope Variable',sans-serif;text-align:center}
+h1{margin:0;font-size:26px;font-weight:600}
+h2{margin:30px 0 2px;font-size:18px;font-weight:800}
+p{margin:4px 0;opacity:.72}
+.g{display:flex;flex-direction:column;gap:8px;width:min(620px,100%);margin:10px auto 0;text-align:left}
+.r{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05)}
+.r.on{border-color:#f4f0ff;background:rgba(195,166,255,.16)}
+.r .n{flex:1;min-width:0}
+.r b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r small{display:block;opacity:.6;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:700 13px 'Manrope Variable',sans-serif;white-space:nowrap;cursor:pointer;border-radius:99px;border:1px solid rgba(255,255,255,.34);background:none;color:#f4efff;padding:8px 16px}
+button.play{flex:none;width:76px;padding:8px 0}
+button.play.on,button.pick[aria-pressed=true],.main{background:#f4f0ff;border-color:#f4f0ff;color:#1d1240}
+button.pick{flex:none;width:92px;padding:8px 0}
+.bar{position:fixed;left:8px;right:8px;bottom:8px;padding:8px;border-radius:20px;background:rgba(24,15,48,.96);border:1px solid rgba(255,255,255,.14)}
+.bar textarea{display:block;width:min(620px,100%);height:38px;margin:0 auto 8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b0716;color:#f4efff;font:500 12px/1.5 'Manrope Variable',sans-serif;resize:none}
+a{color:inherit}
+</style>
+</head>
+<body>
+<h1>Nghe thử nhạc và tiếng chém</h1>
+<p>Bấm <b>Nghe</b> để thử, bấm <b>Chọn</b> để lấy.<br>Có thể bật một bài nhạc rồi bấm nghe tiếng chém đè lên.</p>
+<main></main>
+<p style="margin-top:28px"><a href="./">Về menu game</a></p>
+<div class="bar"><textarea readonly aria-label="Lựa chọn của anh"></textarea><button class="main" id="copy">Chép lựa chọn</button></div>
+<script type="module">
+const GROUPS = [
+  ['nhac-menu', 'Nhạc menu', 'Chọn 1 bài', 1], ['nhac-choi', 'Nhạc lúc chơi', 'Chọn 1 bài', 1], ['nhac-trum', 'Nhạc đấu trùm', 'Chọn 1 bài', 1],
+  ['mau', '8 màu đá thường', 'Chọn tối đa 8 tiếng, mỗi màu một tiếng', 8], ['to', 'Viên to và trùm', 'Chọn 1', 1], ['bang', 'Đá băng', 'Chọn 1', 1],
+  ['nguyet', 'Đá nguyệt (quay chậm)', 'Chọn 1', 1], ['sao', 'Đá sao (mưa đá)', 'Chọn 1', 1], ['chop', 'Đá chớp', 'Chọn 1', 1],
+  ['cauvong', 'Đá cầu vồng', 'Chọn 1', 1], ['den', 'Đá đen', 'Chọn 1', 1], ['khoi', 'Đá khói', 'Chọn 1', 1],
+];
+const list = await (await fetch('am-thanh-thu/danh-sach.json', { cache: 'no-store' })).json();
+let picked = {}; try { picked = JSON.parse(localStorage.getItem('chemDaPick')) || {}; } catch {}
+const main = document.querySelector('main'), out = document.querySelector('textarea');
+const music = new Audio(), sfx = new Audio(); music.loop = true; music.volume = 0.5;
+let mBtn = null, sBtn = null;
+const stop = (b) => { if (b) { b.textContent = 'Nghe'; b.classList.remove('on'); } };
+sfx.onended = () => stop(sBtn);
+const report = () => { out.value = GROUPS.filter(([g]) => picked[g]?.length).map(([g, name]) => `${name}: ${picked[g].join(', ')}`).join('\n') || 'Chưa chọn gì'; };
+for (const [g, name, hint, max] of GROUPS) {
+  const box = document.createElement('section');
+  box.innerHTML = `<h2>${name}</h2><p>${hint}</p><div class="g"></div>`;
+  for (const it of list.filter((x) => x.g === g)) {
+    const id = it.file.replace('.mp3', ''), row = document.createElement('div');
+    row.className = 'r';
+    row.innerHTML = '<button class="play">Nghe</button><span class="n"><b></b><small></small></span><button class="pick">Chọn</button>';
+    row.querySelector('b').textContent = it.title;
+    row.querySelector('small').textContent = `${it.by}, ${it.lic}, ${Math.round(it.dur * 10) / 10} giây`;
+    const play = row.querySelector('.play'), pick = row.querySelector('.pick'), isMusic = g.startsWith('nhac');
+    play.onclick = () => {
+      const a = isMusic ? music : sfx, cur = isMusic ? mBtn : sBtn;
+      if (isMusic && cur === play && !a.paused) { a.pause(); stop(play); return; }
+      stop(cur); a.src = `am-thanh-thu/${it.file}`; a.play(); play.textContent = isMusic ? 'Dừng' : 'Đang phát'; play.classList.add('on');
+      if (isMusic) mBtn = play; else sBtn = play;
+    };
+    const paint = () => { const on = !!picked[g]?.includes(id); row.classList.toggle('on', on); pick.setAttribute('aria-pressed', on); pick.textContent = on ? 'Đã chọn' : 'Chọn'; };
+    pick.onclick = () => {
+      let a = picked[g] || [];
+      if (a.includes(id)) a = a.filter((x) => x !== id); else if (max === 1) a = [id]; else if (a.length < max) a = [...a, id];
+      picked[g] = a; localStorage.setItem('chemDaPick', JSON.stringify(picked)); box.querySelectorAll('.r').forEach((r) => r.paint()); report();
+    };
+    row.paint = paint; paint(); box.querySelector('.g').append(row);
+  }
+  main.append(box);
+}
+report();
+document.getElementById('copy').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(out.value); e.target.textContent = 'Đã chép'; } catch { out.select(); e.target.textContent = 'Bấm Ctrl+C để chép'; }
+  setTimeout(() => (e.target.textContent = 'Chép lựa chọn'), 2000);
+};
+</script>
+</body>
+</html>
