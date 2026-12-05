@@ -938,7 +938,22 @@ export function createEditor(canvas) {
   let faces = [], poses = [], roster = [];
   let reshapeGlobal = {}, reshapePerPerson = null, bustOverrides = null;
   let work = null, pristine = null, heals = [];
-  const autoCache = new Map(); // kết quả xoá khuyết điểm tự động theo 'mụn,nâu,ruồi' của ảnh đang mở
+  // Xoá khuyết điểm tự động: lõi chỉ tính 2 bản GỐC mỗi ảnh — 'r0' (mụn 1, nâu 1, nốt ruồi 0 = giữ) và 'r1' (nốt ruồi 1) — kèm lớp vùng
+  // (a = mụn, b = nốt ruồi, p = sắc tố). Mức thanh bất kỳ = trộn từng điểm ảnh giữa ảnh gốc và bản gốc theo lớp vùng → kéo thanh thấy ngay.
+  // Đo trên 2 ảnh mẫu (anh2, anh8): lệch so với tính thật trung bình ~1/255, tối đa 4–14/255 (riêng mụn 0 + nâu cao: tối đa ~50/255 ở ~0.5% điểm).
+  const autoRefs = new Map();
+  let healBox = null; // khung bao mọi điểm ảnh đang khác ảnh gốc (xoá tự động + chấm cọ) → chỉ tải lên GPU phần này
+  const refOf = (key) => autoRefs.get(+key.split(',')[2] > 0 ? 'r1' : 'r0');
+  const unionBox = (p, q) => !p ? q : !q ? p : [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])];
+  const composeAuto = (ref, key, dst) => {
+    const [mu, nau, ru] = key.split(',').map(Number), { R, a, b, p, idx } = ref, E = 6;
+    for (let j = 0; j < idx.length; j++) {
+      const i = idx[j], ai = a[i], bi = b[i], pi = p[i], w = (mu * ai + nau * pi + ru * bi + E) / (ai + bi + pi + E), q = 4 * i;
+      dst[q] = pristine[q] + (R[q] - pristine[q]) * w;
+      dst[q + 1] = pristine[q + 1] + (R[q + 1] - pristine[q + 1]) * w;
+      dst[q + 2] = pristine[q + 2] + (R[q + 2] - pristine[q + 2]) * w;
+    }
+  };
   let lipL = 0.45, browColor = [0.357, 0.239, 0.18], blushColor = [0.95, 0.62, 0.62], lipR = [0.002, 0.002], srcCanvas = null, lipColor = [0.78, 0.06, 0.18], hasMasks = false, skinRef = [0, 0, 0];
 
   const recompileReshape = () => {
@@ -1259,7 +1274,7 @@ export function createEditor(canvas) {
       skinV11.setSource(tex, src, w, h);
       liquify.resize(w, h);
       bmp.close?.();
-      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoCache.clear();
+      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoRefs.clear(); healBox = null;
       srcCanvas = src; faces = []; poses = []; roster = []; reshapeGlobal = {}; reshapePerPerson = null; bustOverrides = null;
       hasMasks = false; skinRef = [0, 0, 0];
       for (const [u, t] of [[gl.TEXTURE4, mBTex], [gl.TEXTURE6, mCTex], ...(canNose ? [[gl.TEXTURE0 + mnUnit, mNTex]] : [])]) { gl.activeTexture(u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
@@ -1284,22 +1299,40 @@ export function createEditor(canvas) {
     get loaded() { return loaded; },
 
     // ----- Xoá khuyết điểm -----
-    // heals = danh sách thao tác, phát lại từ ảnh gốc: phần tử đầu có thể là { auto: 'mụn,nâu,ruồi' } (kết quả lõi tự động, core/blemish.js,
-    // tính trong worker rồi nhớ ở autoCache), còn lại là chấm cọ [nx, ny, nr]. Hoàn tác/Làm lại chỉ cần đổi danh sách.
-    heal(nx, ny, nr) { heals.push([nx, ny, nr]); this._healOne(nx, ny, nr, true); },
+    // heals = danh sách thao tác, phát lại từ ảnh gốc: phần tử đầu có thể là { auto: 'mụn,nâu,ruồi' } (trộn từ bản gốc của lõi tự động,
+    // core/blemish.js, tính trong worker rồi nhớ ở autoRefs), còn lại là chấm cọ [nx, ny, nr]. Hoàn tác/Làm lại chỉ cần đổi danh sách.
+    heal(nx, ny, nr) { heals.push([nx, ny, nr]); const b = this._healOne(nx, ny, nr, true); healBox = unionBox(healBox, b); },
     setHeals(list) {
       const same = list.length === heals.length && list.every((h, i) => h === heals[i] || JSON.stringify(h) === JSON.stringify(heals[i]));
       if (same || !work) return;
       heals = list.slice();
-      const a = heals[0] && !Array.isArray(heals[0]) ? autoCache.get(heals[0].auto) : null;
-      work.data.set(a || pristine);
-      for (const h of heals) if (Array.isArray(h)) this._healOne(h[0], h[1], h[2], false);
-      this._upload([0, 0, sw - 1, sh - 1]);
+      const key = this.autoKey, ref = key ? refOf(key) : null, old = healBox;
+      let box = null;
+      if (old) { // chỉ đặt lại phần đang khác ảnh gốc (ảnh 12MP: chép cả ảnh ~48MB mỗi lần kéo là phí)
+        const [x0, y0, x1, y1] = old, d = work.data;
+        for (let y = y0; y <= y1; y++) { const o = (y * sw + x0) * 4; d.set(pristine.subarray(o, o + (x1 - x0 + 1) * 4), o); }
+      }
+      if (ref) { composeAuto(ref, key, work.data); box = ref.box; }
+      for (const h of heals) if (Array.isArray(h)) box = unionBox(box, this._healOne(h[0], h[1], h[2], false));
+      healBox = box;
+      const up = unionBox(old, box);
+      if (up) this._upload(up);
     },
     get heals() { return heals.slice(); },
     get autoKey() { return heals[0] && !Array.isArray(heals[0]) ? heals[0].auto : null; },
-    hasAuto(key) { return autoCache.has(key); },
-    setAutoResult(key, data) { autoCache.delete(key); autoCache.set(key, data); if (autoCache.size > 3) autoCache.delete(autoCache.keys().next().value); },
+    hasAuto(key) { return !!refOf(key); },
+    // r = { rgba, layers: { a, b, p } } của lõi (tính ở mụn 1, nâu 1, nốt ruồi 0 hoặc 1) → nhớ kèm danh sách điểm ảnh có đổi + khung bao
+    setAutoResult(key, r) {
+      const R = r.rgba, n = sw * sh, idx = new Int32Array(n);
+      let m = 0, x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+      for (let i = 0; i < n; i++) {
+        const q = 4 * i;
+        if (R[q] === pristine[q] && R[q + 1] === pristine[q + 1] && R[q + 2] === pristine[q + 2]) continue;
+        idx[m++] = i; const x = i % sw, y = (i - x) / sw;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      autoRefs.set(+key.split(',')[2] > 0 ? 'r1' : 'r0', { R, ...r.layers, idx: idx.slice(0, m), box: m ? [x0, y0, x1, y1] : null });
+    },
     // dữ liệu cho lõi tự động: ảnh gốc, mặt nạ da V11 (tab Làn da), bản đồ mặt + 478 mốc (điểm ảnh), tỉ lệ k (mặt rộng 1900px = 1)
     blemishInputs() {
       if (!work) return null;
@@ -1315,7 +1348,7 @@ export function createEditor(canvas) {
       const k = faceWpx > 0 ? faceWpx / 1900 : Math.min(1.5, Math.max(0.3, Math.min(sw, sh) / 1700));
       return { rgba: new Uint8ClampedArray(pristine), W: sw, H: sh, skin, face, landmarks, k };
     },
-    _healOne(nx, ny, nr, push) { const box = healDot(work, nx * sw, ny * sh, nr * sw); if (push && box) this._upload(box); },
+    _healOne(nx, ny, nr, push) { const box = healDot(work, nx * sw, ny * sh, nr * sw); if (push && box) this._upload(box); return box; },
     _upload([x0, y0, x1, y1]) {
       const w = x1 - x0 + 1, h = y1 - y0 + 1, ctx = srcCanvas.getContext('2d');
       ctx.putImageData(work, 0, 0, x0, y0, w, h);

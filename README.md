@@ -1,6 +1,12 @@
 # Theme WordPress "Xuân Hào"
 
-> ## ANH ĐÃ TỰ TEST XOÁ KHUYẾT ĐIỂM (5.12 khuya, trên dev) — LÀM TRƯỚC TIÊN Ở PHIÊN SAU
+> ## BÀN GIAO 5.12 (ngày) — XOÁ KHUYẾT ĐIỂM KÉO THANH THẤY NGAY (CHƯA lên host, chờ anh thử trên dev)
+> **Cách làm:** lõi chỉ tính 2 bản GỐC mỗi ảnh: `r0` (mụn 1, nâu 1, nốt ruồi 0) lúc bấm nút, `r1` (nốt ruồi 1) lần đầu kéo Nốt ruồi > 0 (có bảng chờ). Lõi trả thêm 3 lớp vùng Uint8 (`layers.a` mụn, `.b` nốt ruồi, `.p` sắc tố). Mức thanh bất kỳ = `composeAuto` trong `photoeditor.js`: ảnh = gốc + (bản gốc − gốc) × w, w = (mụn·a + nâu·p + ruồi·b + 6)/(a+b+p+6); chỉ chạy trên điểm ảnh có đổi và chỉ tải lên GPU khung bao (`healBox`). Kéo thanh (`input`) trộn mỗi khung hình, thả tay mới ghi Hoàn tác.
+> **Đo:** Chrome headless trên dev, mỗi nấc kéo (gồm 2 khung hình) anh8 43–62 ms, anh2 59–85 ms (trước: chờ 9–16 s mỗi lần thả). Bản trộn so với tính thật (Node, anh2+anh8): lệch TB ~1/255, tối đa 4–14/255; riêng mụn 0 + nâu cao: tối đa ~50/255 ở ~0,5% điểm (chỗ mụn không được làm mờ sắc tố). Hoàn tác/Làm lại khớp từng điểm ảnh.
+> **Lõi nhanh hơn ~10%, kết quả y hệt từng bit** (`boxH` chạy 4 hàng xen kẽ, giữa hàng bỏ kẹp mép): Node anh8 8.5 → 7.7 s; trên web anh8 9.3 s, anh2 14.8 s (trước 9.2 / 16.3). Profile: blur ~45%, còn lại rải đều các vòng lặp → muốn nhanh hẳn phải WASM SIMD / GPU / tính ở ảnh nhỏ hơn (chưa làm, hỏi anh).
+> **CHƯA:** anh tự kéo trên dev; điện thoại thật (bộ nhớ thêm ~7 byte/điểm ảnh mỗi bản gốc: 12MP ~84MB, tối đa 2 bản).
+>
+> ## ANH ĐÃ TỰ TEST XOÁ KHUYẾT ĐIỂM (5.12 khuya, trên dev) — đã xử lý mục 1, 3 bằng bàn giao trên; mục 2 làm được ~10%
 > **Chất lượng: anh khen "rất ok"** — kết hợp Xoá khuyết điểm + Làm mịn da (tab Làn da) ra ảnh đẹp, tự nhiên (ảnh anh gửi: trán/má hết mụn, vẫn còn hạt da, không bệt). Đừng động vào lõi `blemish.js` nếu không cần — giữ nguyên chất lượng này.
 > **Vấn đề duy nhất anh nêu: CHỜ QUÁ LÂU, không phản hồi tức thời.** Anh kéo thanh (Mụn/Tàn nhang/Nốt ruồi) hoặc đang xem thanh so sánh Trước/Sau kéo qua kéo lại — ảnh KHÔNG đổi theo tay ngay, phải đợi vài chục giây (worker tính xong) mới thấy. Anh mong **con trỏ kéo mượt theo chuột**, thấy kết quả ngay như mọi thanh khác trong app.
 > **Việc ưu tiên số 1 của phiên sau — làm cho nhanh/mượt, theo thứ tự gợi ý:**

@@ -650,11 +650,12 @@ const Blem = (() => {
       busy = true; sync();
       Loading.show('Đang xoá khuyết điểm… chờ em vài giây nhé'); await Loading.painted();
       try {
-        const [mun, nau, ruoi] = key.split(',').map(Number);
+        // lõi chỉ tính bản gốc ở mức tối đa (nốt ruồi: giữ hoặc xoá hẳn); mức thanh thật do bộ chỉnh trộn lại ngay (photoeditor composeAuto)
+        const ruoi = +key.split(',')[2] > 0 ? 1 : 0;
         const inp = ed.blemishInputs(); if (!inp) return;
-        const r = await run({ ...inp, mun, nau, ruoi });
+        const r = await run({ ...inp, mun: 1, nau: 1, ruoi });
         if (my !== loadId) return; // đã chuyển sang ảnh khác
-        ed.setAutoResult(key, r.rgba);
+        ed.setAutoResult(key, r);
       } catch (err) { console.error(err); say('Chưa xoá được khuyết điểm trên ảnh này. Bạn thử lại giúp mình nhé.', true); return; }
       finally { busy = false; Loading.hide(); sync(); }
     }
@@ -666,9 +667,17 @@ const Blem = (() => {
     if (ed.autoKey) { ed.setHeals(ed.heals.filter(Array.isArray)); sync(); markSecs(); Hist.commit(); say('Đã tắt xoá khuyết điểm tự động.'); return; }
     apply(keyNow()).then(() => { if (ed.autoKey) say('Xong rồi! Kéo 3 thanh để chỉnh riêng mụn, tàn nhang, nốt ruồi; chỗ còn sót thì dùng cọ xoá tay.'); });
   });
+  // kéo thanh khi đã có bản gốc → trộn lại ngay theo tay (mỗi khung hình 1 lần), thả tay mới ghi vào Hoàn tác
+  let live = 0;
+  const preview = () => {
+    live = 0;
+    const key = keyNow();
+    if (!imgOn || busy || !ed.autoKey || !ed.hasAuto(key)) return;
+    ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
+  };
   ins.forEach((s) => {
     paint(s);
-    s.addEventListener('input', () => show(s));
+    s.addEventListener('input', () => { show(s); live ||= requestAnimationFrame(preview); });
     s.addEventListener('change', () => apply(keyNow()));
     s.addEventListener('dblclick', () => { s.value = s.defaultValue; show(s); apply(keyNow()); });
   });

@@ -35,11 +35,43 @@ function boxV(src, dst, w, h, r, lead, lag) {
 // hộp trượt theo trục ngang (axis 1), cùng cách
 function boxH(src, dst, w, h, r) {
   const d = 2 * r + 1, wm = w - 1;
-  for (let y = 0; y < h; y++) {
+  // giữa hàng (r+1 ≤ x < w−r) không cần kẹp mép → vòng riêng không Math.min/max; cùng thứ tự cộng nên kết quả y hệt từng bit
+  const xa = Math.min(w, r + 1), xb = Math.max(xa, w - r);
+  let y = 0;
+  // 4 hàng chạy xen kẽ: 4 chuỗi cộng dồn độc lập → CPU không phải chờ từng phép cộng (mỗi hàng vẫn cộng đúng thứ tự cũ)
+  for (; y + 4 <= h && xb > xa; y += 4) {
+    const o0 = y * w, o1 = o0 + w, o2 = o1 + w, o3 = o2 + w;
+    let l0 = 0, l1 = 0, l2 = 0, l3 = 0, g0 = 0, g1 = 0, g2 = 0, g3 = 0, x = 0;
+    for (let p = 0; p <= 2 * r; p++) { const c = Math.min(wm, Math.max(0, p - r - 1)); l0 += src[o0 + c]; l1 += src[o1 + c]; l2 += src[o2 + c]; l3 += src[o3 + c]; }
+    for (; x < xa; x++) {
+      const a = Math.min(wm, x + r), b = Math.max(0, x - r - 1);
+      l0 += src[o0 + a]; g0 += src[o0 + b]; dst[o0 + x] = (l0 - g0) / d;
+      l1 += src[o1 + a]; g1 += src[o1 + b]; dst[o1 + x] = (l1 - g1) / d;
+      l2 += src[o2 + a]; g2 += src[o2 + b]; dst[o2 + x] = (l2 - g2) / d;
+      l3 += src[o3 + a]; g3 += src[o3 + b]; dst[o3 + x] = (l3 - g3) / d;
+    }
+    for (; x < xb; x++) {
+      const a = x + r, b = x - r - 1;
+      l0 += src[o0 + a]; g0 += src[o0 + b]; dst[o0 + x] = (l0 - g0) / d;
+      l1 += src[o1 + a]; g1 += src[o1 + b]; dst[o1 + x] = (l1 - g1) / d;
+      l2 += src[o2 + a]; g2 += src[o2 + b]; dst[o2 + x] = (l2 - g2) / d;
+      l3 += src[o3 + a]; g3 += src[o3 + b]; dst[o3 + x] = (l3 - g3) / d;
+    }
+    for (; x < w; x++) {
+      const a = Math.min(wm, x + r), b = Math.min(wm, Math.max(0, x - r - 1));
+      l0 += src[o0 + a]; g0 += src[o0 + b]; dst[o0 + x] = (l0 - g0) / d;
+      l1 += src[o1 + a]; g1 += src[o1 + b]; dst[o1 + x] = (l1 - g1) / d;
+      l2 += src[o2 + a]; g2 += src[o2 + b]; dst[o2 + x] = (l2 - g2) / d;
+      l3 += src[o3 + a]; g3 += src[o3 + b]; dst[o3 + x] = (l3 - g3) / d;
+    }
+  }
+  for (; y < h; y++) {
     const o = y * w;
-    let lead = 0, lag = 0;
+    let lead = 0, lag = 0, x = 0;
     for (let p = 0; p <= 2 * r; p++) lead += src[o + Math.min(wm, Math.max(0, p - r - 1))];
-    for (let x = 0; x < w; x++) { lead += src[o + Math.min(wm, x + r)]; lag += src[o + Math.min(wm, Math.max(0, x - r - 1))]; dst[o + x] = (lead - lag) / d; }
+    for (; x < xa; x++) { lead += src[o + Math.min(wm, x + r)]; lag += src[o + Math.max(0, x - r - 1)]; dst[o + x] = (lead - lag) / d; }
+    for (let i = o + x; x < xb; x++, i++) { lead += src[i + r]; lag += src[i - r - 1]; dst[i] = (lead - lag) / d; }
+    for (; x < w; x++) { lead += src[o + Math.min(wm, x + r)]; lag += src[o + Math.min(wm, Math.max(0, x - r - 1))]; dst[o + x] = (lead - lag) / d; }
   }
 }
 // blur(a, s) = 3 lượt (hộp dọc rồi hộp ngang), bán kính r theo s — y như retouch.py
@@ -625,17 +657,22 @@ export function removeBlemishes({
 
   // độ đắp (alpha) theo các thanh
   const alpha = F();
+  // lớp vùng (0..255) cho app trộn lại khi kéo thanh mà không tính lại lõi: lA = độ đắp phần mụn, lB = phần nốt ruồi (chưa nhân thanh)
+  const lA = new Uint8Array(N), lB = new Uint8Array(N);
   {
     const bh = blur(hole, 2.0 * k), bhr = XOA_RUOI > 0 ? blur(hole_r, 2.0 * k) : null;
     const bc = blur(clean, 18 * k), bw = blur(w, 3 * k), bco = blur(coreF, 5 * k);
     const c13 = f32(1.3), c60 = f32(60), c15 = f32(1.5), c25 = f32(.25), mu = f32(XOA_MUN), ru = f32(XOA_RUOI);
     for (let i = 0; i < N; i++) {
-      let a = f32(mu * Math.min(1, Math.max(0, f32(bh[i] * c13))));
-      if (bhr) a = Math.max(a, f32(ru * Math.min(1, Math.max(0, f32(bhr[i] * c13)))));
+      const pa = Math.min(1, Math.max(0, f32(bh[i] * c13))), pr = bhr ? Math.min(1, Math.max(0, f32(bhr[i] * c13))) : 0;
+      let a = f32(mu * pa);
+      if (bhr) a = Math.max(a, f32(ru * pr));
+      const g = Math.min(1, Math.max(0, f32(bc[i] * c60))) * Math.min(1, Math.max(0, f32(bw[i] * 2))) * Math.min(1, Math.max(0, f32(f32(bco[i] * c15) - c25)));
       a = f32(a * Math.min(1, Math.max(0, f32(bc[i] * c60))));
       a = f32(a * Math.min(1, Math.max(0, f32(bw[i] * 2))));
       a = f32(a * Math.min(1, Math.max(0, f32(f32(bco[i] * c15) - c25))));
       alpha[i] = keepMole[i] ? 0 : a;
+      if (!keepMole[i]) { lA[i] = Math.round(pa * g * 255); lB[i] = Math.round(pr * g * 255); }
     }
     // giữ blur(core,5k) cho bước 4
     coreF.set(bco);
@@ -719,6 +756,8 @@ export function removeBlemishes({
     }
   }
   if (pig) dbg('pig', pig); dbg('healed', healed);
+  const lP = new Uint8Array(N);                                                              // lớp sắc tố (chưa nhân thanh tàn nhang)
+  if (pig) { const inv = XOA_NAU > 0 ? 255 / XOA_NAU : 0; for (let i = 0; i < N; i++) lP[i] = Math.min(255, Math.round(pig[i] * inv)); }
   prog(0.82, 'đều màu');
 
   // ---------- 4) ĐỀU MÀU quanh chỗ có khuyết điểm (YCbCr), không đổi hạt da / khối / độ sáng chung ----------
@@ -791,7 +830,7 @@ export function removeBlemishes({
   }
   prog(1, 'xong');
   const T1 = (typeof performance !== 'undefined' ? performance : Date).now();
-  return { rgba: out, stats: { spots: spots.length, brown: spotsNau.length, moles: moles.length, ms: Math.round(T1 - T0) } };
+  return { rgba: out, layers: { a: lA, b: lB, p: lP }, stats: { spots: spots.length, brown: spotsNau.length, moles: moles.length, ms: Math.round(T1 - T0) } };
 }
 
 // np.gradient 2D (sai phân giữa, mép một phía) → gy (trục 0), gx (trục 1)
