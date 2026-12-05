@@ -641,13 +641,16 @@ const Heal = (() => {
 
 // ---------- Xoá khuyết điểm tự động: lõi core/blemish.js chạy trong worker, dùng mặt nạ da của tab Làn da + 478 mốc mặt ----------
 // Nút "Bật xoá khuyết điểm" (chưa bật thì các thanh khoá + tối). 4 thanh: Mụn (đắp từng nốt đỏ) · Tàn nhang & thâm (làm mờ lớp sắc tố) ·
-// Nốt ruồi (mặc định 0 = giữ) · Làm đều màu da (kéo vết đỏ sau mụn về màu da kế cận, mặc định 50).
+// Nốt ruồi (0 = giữ) · Làm đều màu da (kéo vết đỏ sau mụn về màu da kế cận).
+// Cả 4 thanh mặc định 0; BL_SUGGEST chỉ là KHUYẾN NGHỊ, đặt vào lúc bật (anh dặn: gợi ý không phải mặc định, thanh sáng cực quang).
 // Kết quả nằm trong danh sách heals của bộ chỉnh ({ auto: 'mụn,nâu,ruồi,đều' } đứng đầu) → Hoàn tác/Làm lại, chuyển ảnh đều theo.
 const Blem = (() => {
   const btn = $('.ce-blemauto'), ins = [...panel.querySelectorAll('input[data-bl]')], hbtn = $('.ce-healbtn'), hs = $('#ce-hsize');
   if (!btn) return { sync() {}, ensure() {} };
   const pool = []; let seq = 0, busy = false;
   const keyNow = () => ins.map((s) => (+s.value / 100).toFixed(2)).join(',');
+  const BL_SUGGEST = [100, 100, 0, 50]; // Mụn · Tàn nhang & thâm · Nốt ruồi · Làm đều màu da
+  const suggest = () => { if (ins.every((s) => +s.value === 0)) ins.forEach((s, i) => { s.value = BL_SUGGEST[i]; show(s); }); return keyNow(); };
   const show = (s) => { const o = s.closest('.ce-row')?.querySelector('output'); if (o) o.textContent = s.value; paint(s); s.closest('.ce-row')?.classList.toggle('is-lit', +s.value !== +s.defaultValue); };
   // một dải chạy ở worker thứ j (giữ worker lại cho lần sau, khỏi tải lại)
   const runBand = (j, input, onProg) => new Promise((res, rej) => {
@@ -715,6 +718,7 @@ const Blem = (() => {
     btn.setAttribute('aria-pressed', String(!!key));
     btn.textContent = key ? 'Tắt xoá khuyết điểm' : 'Bật xoá khuyết điểm';
     if (key) key.split(',').forEach((v, i) => { if (ins[i]) ins[i].value = Math.round(+v * 100); });
+    else if (!busy) ins.forEach((s) => { s.value = 0; }); // chưa bật / ảnh khác chưa bật thì về 0
     // chưa bật thì các thanh tối xuống, không kéo được (anh dặn 5.12)
     ins.forEach((s) => { s.disabled = !imgOn || busy || !key; s.closest('.ce-row')?.classList.toggle('is-off', !key); show(s); });
     if (hbtn) hbtn.disabled = !imgOn; if (hs) { hs.disabled = !imgOn; paint(hs); }
@@ -745,7 +749,7 @@ const Blem = (() => {
   btn.addEventListener('click', () => {
     if (!imgOn) return;
     if (ed.autoKey) { ed.setHeals(ed.heals.filter(Array.isArray)); sync(); markSecs(); Hist.commit(); say('Đã tắt xoá khuyết điểm tự động.'); return; }
-    apply(keyNow()).then(() => { if (ed.autoKey) say('Xong rồi! Kéo các thanh để chỉnh riêng mụn, tàn nhang, nốt ruồi, đều màu da; chỗ còn sót thì dùng cọ xoá tay.'); });
+    apply(suggest()).then(() => { if (ed.autoKey) say('Xong rồi! Kéo các thanh để chỉnh riêng mụn, tàn nhang, nốt ruồi, đều màu da; chỗ còn sót thì dùng cọ xoá tay.'); });
   });
   // kéo thanh khi đã có bản gốc → trộn lại ngay theo tay (mỗi khung hình 1 lần), thả tay mới ghi vào Hoàn tác
   let live = 0;
@@ -769,7 +773,7 @@ const Blem = (() => {
   return {
     sync,
     // nút "Tự động làm đẹp da": xoá khuyết điểm chạy TRƯỚC (không ghi Hoàn tác riêng), rồi mới tới các bước làm đẹp da
-    async turnOn() { if (imgOn && !ed.autoKey && !busy) await apply(keyNow(), false); },
+    async turnOn() { if (imgOn && !ed.autoKey && !busy) await apply(suggest(), false); },
     // áp bộ màu có lưu xoá khuyết điểm: đặt 4 thanh theo bộ màu rồi bật / trộn lại
     async use(key) {
       if (!imgOn || busy) return;

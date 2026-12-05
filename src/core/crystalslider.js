@@ -6,7 +6,7 @@ import { isIdle, onWake, touchDevice } from './idle.js';
 // Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
 import shardUrl from '../assets/ce-xtal.svg';
 
-const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 20;
+const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 22;
 const im = new Image(); im.src = shardUrl;
 
 // núm = đá hình thoi 3D (core/xtal3d.js): mỗi màu vẽ sẵn 120 góc quay một lần khi cần tới, mỗi lượt vẽ chỉ chép đúng khung (nhẹ máy). Không có WebGL thì dùng hình cũ.

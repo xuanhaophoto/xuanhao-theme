@@ -1,6 +1,6 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (đêm 4) — đá trên thanh kéo nhỏ lại ~3/4 (KNOB 27→20, core/crystalslider.js; CHƯA lên host)
+## BÀN GIAO 6.12 (đêm 4) — cỡ đá thanh kéo KNOB 22 (core/crystalslider.js); 4 thanh xoá khuyết điểm mặc định 0, 100/100/0/50 là khuyến nghị đặt lúc bật (BL_SUGGEST) nên sáng cực quang (CHƯA lên host)
 
 ## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (đã lên host)
 - App: 8 chấm Trộn màu, chấm vùng, vòng Phối màu và núm vòng theo kiểu đá cắt tròn (`src/styles/gems.css`). Vòng màu KHÔNG có đốm lấp lánh (anh bảo xoá).

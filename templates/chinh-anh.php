@@ -285,13 +285,13 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             <div class="ce-row">
               <label for="ce-blMun">Mụn</label>
-              <output for="ce-blMun">100</output>
-              <input id="ce-blMun" type="range" min="0" max="100" step="1" value="100" data-bl="mun" disabled />
+              <output for="ce-blMun">0</output>
+              <input id="ce-blMun" type="range" min="0" max="100" step="1" value="0" data-bl="mun" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-blNau">Tàn nhang &amp; thâm</label>
-              <output for="ce-blNau">100</output>
-              <input id="ce-blNau" type="range" min="0" max="100" step="1" value="100" data-bl="nau" disabled />
+              <output for="ce-blNau">0</output>
+              <input id="ce-blNau" type="range" min="0" max="100" step="1" value="0" data-bl="nau" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-blRuoi">Nốt ruồi</label>
@@ -300,8 +300,8 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             <div class="ce-row">
               <label for="ce-blDeu">Làm đều màu da</label>
-              <output for="ce-blDeu">50</output>
-              <input id="ce-blDeu" type="range" min="0" max="100" step="1" value="50" data-bl="deu" disabled />
+              <output for="ce-blDeu">0</output>
+              <input id="ce-blDeu" type="range" min="0" max="100" step="1" value="0" data-bl="deu" disabled />
             </div>
             <div class="ce-heal">
               <button type="button" class="ce-healbtn" aria-pressed="false" disabled>Cọ xoá tay: bấm vào chỗ còn sót</button>
