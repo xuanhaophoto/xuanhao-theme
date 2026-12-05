@@ -18,7 +18,7 @@ import { GEMS } from './core/gemcolors.js';
 import { railGems } from './core/railgems.js';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
-import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
+import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG, isSkinV11Active } from './core/skinV11.js';
 import { DEFAULT_FACE_RESHAPE } from './core/faceReshape.js';
 import { DEFAULT_BODY_RESHAPE, describePoseCoverage } from './core/bodyReshape.js';
 import { initTour } from './core/tour.js';
@@ -95,8 +95,27 @@ const paint = (s) => { // tô từ 0 (hoặc từ trái nếu thanh không âm) 
 };
 const keyOf = (s) => s.dataset.k || s.dataset.f || s.dataset.b;
 const zeroOf = (s) => (s.dataset.k ? DEFAULTS[s.dataset.k] : 0);
+// 3 thanh nền của làm mịn (Ngưỡng giữ nét · Độ phủ vùng da · Theo vùng da): số 40 / 58 / 90 chỉ là KHUYẾN NGHỊ (anh dặn 6.12).
+// Chưa dùng hiệu ứng da nào thì thanh nằm ở 0 ("đang đỗ", data-parked) nhưng giá trị thật vẫn là mức khuyến nghị;
+// dùng tới là thanh nhảy về mức đó và sáng cực quang. Chỉ đổi phần HIỂN THỊ: đọc giá trị phải qua valOf().
+const SKIN_SUG = ['skThr', 'skOpac', 'skUseMask'];
+const SKIN_FX = ['skSmooth', 'skSharp', 'skSoft', 'skWarm', 'skTint', 'skBright', 'skWhite', 'skCont'];
+const valOf = (s) => (s.dataset.parked ? zeroOf(s) : +s.value);
+const parkSkinCfg = () => {
+  const el = (k) => panel.querySelector(`input[data-k="${k}"]`);
+  const on = isSkinV11Active(Object.fromEntries(SKIN_FX.map((k) => [k, +(el(k)?.value || 0)])));
+  SKIN_SUG.forEach((k) => {
+    const s = el(k); if (!s) return;
+    if (!on && !s.dataset.parked && +s.value === DEFAULTS[k] && s !== document.activeElement) { s.dataset.parked = '1'; s.value = 0; }
+    else if (on && s.dataset.parked) { delete s.dataset.parked; s.value = DEFAULTS[k]; }
+    const row = s.closest('.ce-row'), o = row?.querySelector('output');
+    if (o) o.textContent = fmt(k, +s.value, s);
+    paint(s); row?.classList.toggle('is-lit', !s.dataset.parked && +s.value > 0);
+  });
+};
 let prevSkSmooth = 0;
 const showVal = (s, batch = false) => {
+  if (s.dataset.parked && +s.value !== 0) delete s.dataset.parked; // vừa được ghi giá trị mới
   const row = s.closest('.ce-row');
   const o = row?.querySelector('output'); if (o) o.textContent = fmt(keyOf(s), +s.value, s); // thanh ẩn của vòng màu không có ô số
   paint(s);
@@ -108,6 +127,7 @@ const showVal = (s, batch = false) => {
   if (s.classList.contains('ce-wheel__x') || s.classList.contains('ce-wheel__y')) placePuck(s.closest('.ce-wheel'));
   if (!batch && mkReady && wasLit !== nowLit) { const sec = s.closest('.ce-sec[data-sec]'); if (sec) markOneSec(sec); }
   syncGSoon();
+  if (/^sk/.test(s.dataset.k || '')) parkSkinCfg();
 };
 sliders.forEach((s) => { s.value = zeroOf(s); showVal(s); });
 panel.querySelectorAll('input[type="range"]').forEach(paint);
@@ -252,7 +272,7 @@ const loadReshapeSliders = (obj) => {
 const applyAll = () => {
   const k = {}, r = { ...RESHAPE_DEFAULTS };
   sliders.forEach((s) => {
-    if (s.dataset.k) k[s.dataset.k] = +s.value;
+    if (s.dataset.k) k[s.dataset.k] = valOf(s);
     else r[keyOf(s)] = +s.value;
   });
   if (targetPerson === 'all') globalReshape = r;
@@ -1237,7 +1257,7 @@ function markOneSec(sec, strokes = ed?.mkStrokes || [], skAuto = ed?.getSkinMask
   const k = sec.dataset.sec;
   const ed1 = k.startsWith('bl-')
     ? !!sec.querySelector('.ce-blend.is-on')
-    : ([...sec.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((x) => Math.abs(+x.value - zeroOf(x)) > 1e-6)
+    : ([...sec.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((x) => Math.abs(valOf(x) - zeroOf(x)) > 1e-6)
       || strokes.some((st) => (MKSEC[k] || []).includes(st[0]))
       || (k === 'sksmooth' && !skAuto)
       || (k === 'bliq' && !!ed?.hasWarp)
@@ -1253,7 +1273,7 @@ function markSecs() {
 // 6.12: chấm "đã chỉnh" trên các nút nhóm ở thanh bên (Miracle, Kiểu màu, Cắt ảnh, Làn da…) — nhìn từ ngoài biết nhóm nào có sửa
 function markRail() {
   try {
-    const off = (x) => Math.abs(+x.value - zeroOf(x)) > 1e-6, nz = (o) => !!o && Object.values(o).some((v) => (v && typeof v === 'object' ? nz(v) : Math.abs(+v || 0) > 1e-6));
+    const off = (x) => Math.abs(valOf(x) - zeroOf(x)) > 1e-6, nz = (o) => !!o && Object.values(o).some((v) => (v && typeof v === 'object' ? nz(v) : Math.abs(+v || 0) > 1e-6));
     const special = {
       quick: () => preset?.name === 'miracle', blend: () => !!Blend.cur, crop: () => !!Crop.rect || !!Crop.geo, curve: () => !!Curve.state || !!Levels.state,
       skin: () => !!ed.heals?.length, face: () => nz(globalReshape) || nz(perPersonReshape) || nz(bustOverrides) || !!ed.hasWarp, makeup: () => !!ed.mkStrokes?.length,
@@ -2297,7 +2317,7 @@ const mySliders = sliders.filter((s) => ['light', 'color', 'skin'].includes(s.cl
 const myPresets = initMyPresets({
   root: $('.ce-my'),
   ranges: new Map(mySliders.map((s) => [keyOf(s), [+s.min, +s.max]])),
-  grab: () => ({ v: Object.fromEntries(mySliders.map((s) => [keyOf(s), +s.value])), curve: Curve.state, bl: ed.autoKey }),
+  grab: () => ({ v: Object.fromEntries(mySliders.map((s) => [keyOf(s), valOf(s)])), curve: Curve.state, bl: ed.autoKey }),
   apply: async (p) => {
     mySliders.forEach((el) => { const k = keyOf(el); el.value = k in p.v ? p.v[k] : zeroOf(el); showVal(el); });
     clearPreset(); Blend.set(null); Curve.set(p.curve); syncSoft(); applyAll(); syncSkinUI(); markSecs();
@@ -2311,7 +2331,7 @@ const myPresets = initMyPresets({
 // ---------- Trạng thái của một ảnh = giá trị mọi thanh + màu son + nét cọ + kiểu có sẵn; dùng cho Hoàn tác, đổi ảnh, sao chép/dán ----------
 const cloneObj = (o) => (o ? JSON.parse(JSON.stringify(o)) : {});
 const snapState = () => ({
-  v: sliders.map((s) => s.value),
+  v: sliders.map((s) => String(valOf(s))),
   gR: { ...globalReshape },
   pR: cloneObj(perPersonReshape),
   bOv: cloneObj(bustOverrides),
@@ -2917,7 +2937,7 @@ const applyOne = (s) => {
     }
     if (ed.faceCount || ed.poseCount) ed.setReshape(globalReshape, perPersonReshape, bustOverrides);
   } else if (s.dataset.k) {
-    ed.set({ [s.dataset.k]: +s.value });
+    ed.set({ [s.dataset.k]: valOf(s) });
   }
 };
 const SKIN_SMOOTH_DEPS = new Set(['skFine', 'skMed', 'skLarge', 'skThr', 'skSize']);
@@ -2930,6 +2950,7 @@ const syncV11MicroSharp = () => {
 };
 sliders.forEach((s) => {
   s.addEventListener('input', () => {
+    delete s.dataset.parked;
     ed.setInteracting?.(true);
     const k = s.dataset.k;
     if (k === 'skSmooth' && prevSkSmooth === 0 && +s.value > 0) {
@@ -2960,6 +2981,7 @@ sliders.forEach((s) => {
   s.addEventListener('change', () => { ed.setInteracting?.(false); Hist.commit(); });
   s.addEventListener('dblclick', () => { ed.setInteracting?.(false); s.value = zeroOf(s); showVal(s); applyOne(s); if (s.dataset.k && /^sk/.test(s.dataset.k)) syncSkinUI(); Hist.commit(); });
 });
+parkSkinCfg();
 
 // ---------- thanh kéo tinh thể (core/crystalslider.js): mỗi thanh một canvas vẽ rãnh, núm và phép thuật ----------
 const calmFx = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3038,7 +3060,7 @@ $('.ce-pfoot').addEventListener('click', (e) => { e.target.closest('button')?.bl
 // ---------- nút Đặt lại nhóm: chỉ SÁNG khi nhóm đang mở có chỉnh sửa, không có gì thì tối (tắt) ----------
 function gDirty(g) {
   if (!imgOn || !g) return false;
-  if ([...g.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((s) => Math.abs(+s.value - zeroOf(s)) > 1e-6)) return true;
+  if ([...g.querySelectorAll('input[data-k], input[data-f], input[data-b]')].some((s) => Math.abs(valOf(s) - zeroOf(s)) > 1e-6)) return true;
   const id = g.dataset.g;
   if (id === 'quick') return !!preset;
   if (id === 'skin') return ed.heals.length > 0 || JSON.stringify(ed.getSkinMaskCfg()) !== JSON.stringify(DEFAULT_MASK_CFG);
