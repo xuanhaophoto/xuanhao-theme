@@ -23,6 +23,7 @@ export function initCurtain(gsap) {
   const bar = state.querySelector('b');
   const [halfA, halfB] = loader.querySelectorAll('.loader__half');
   const seam = loader.querySelector('.loader__seam');
+  const glow = document.querySelector('.loader__glow'), pct = glow?.querySelector('.loader__pct em'); // màn chờ kiểu Glow (trang Miracle Glow, chỉnh ảnh)
   const $ = (c) => logo.querySelector(c);
   const sideA = [$('.lg-tl'), $('.lg-dl')];
   const sideB = [$('.lg-br'), $('.lg-dr')];
@@ -34,7 +35,7 @@ export function initCurtain(gsap) {
   // ---- đoạn tách khung (mở). Chạy ngược đoạn này = khép lại khi chuyển trang ----
   let onSplit = null;
   const tl = gsap.timeline({ paused: true });
-  tl.to([af, state, $('.lg-text')], { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0)
+  tl.to([af, state, $('.lg-text'), glow].filter(Boolean), { opacity: 0, duration: 0.3, ease: 'power2.out' }, 0)
     .fromTo(seam, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power3.inOut' }, 0)
     .to($('.lg-main'), { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.15)
     .addLabel('split', 0.45)
@@ -57,6 +58,7 @@ export function initCurtain(gsap) {
   let ready;
   if (mode === 'in' && !reduce) {
     loader.classList.add('is-locked');
+    if (glow) { glow.style.setProperty('--p', 1); pct.textContent = 100; }
     // đợi font + 2 khung hình cho trang mới dựng xong rồi mới tách → không giật
     ready = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 600))])
       .then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
@@ -89,6 +91,7 @@ export function initCurtain(gsap) {
         const e = 1 - st.p;
         gsap.set(logo, { filter: `blur(${(14 * e * e).toFixed(2)}px)`, opacity: 0.35 + 0.65 * st.p, scale: 1 + 0.06 * e });
         bar.style.setProperty('--p', st.p.toFixed(3));
+        if (glow) { glow.style.setProperty('--p', st.p.toFixed(3)); pct.textContent = Math.round(st.p * 100); }
         if (st.p < 1) return;
         gsap.ticker.remove(tick);
         hunt.kill();
@@ -123,6 +126,7 @@ export function initCurtain(gsap) {
     gsap.set(logo, { clearProps: 'filter,transform,scale', opacity: 1 });
     logo.style.filter = 'none';
     gsap.set(state.querySelector('b'), { '--p': 1 });
+    if (glow) { glow.style.setProperty('--p', 1); pct.textContent = 100; }
     loader.classList.add('is-locked');
     root.classList.add('xh-out');
     tl.eventCallback('onComplete', null).eventCallback('onReverseComplete', () => {

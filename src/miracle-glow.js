@@ -83,7 +83,7 @@ const addLive = (el) => { const l = { el, o: rndO(), seen: false }; live.push(l)
 $$('.glw-fr__x, .glw-chips li i').forEach((el) => addLive(toCanvas(el)));
 // viên đá nhỏ trước mỗi nhãn tiêu đề
 $$('.glw-eye').forEach((eye) => { const c = document.createElement('canvas'); c.className = 'glw-eye__x'; c.setAttribute('aria-hidden', 'true'); eye.prepend(c); addLive(c); });
-$$('.glw-hero .mg-g, .glw-bar__mark .mg-g').forEach((g) => { const star = document.createElement('canvas'); star.className = 'glw-star'; star.setAttribute('aria-hidden', 'true'); g.append(star); addLive(star); }); // viên đá 3D thật trên chữ Glow (hero + logo thanh trên)
+$$('.glw-hero .mg-g, .glw-bar__mark .mg-g, .loader__glow .mg-g').forEach((g) => { const star = document.createElement('canvas'); star.className = 'glw-star'; star.setAttribute('aria-hidden', 'true'); g.append(star); addLive(star); }); // viên đá 3D thật trên chữ Glow (hero + logo thanh trên)
 
 // ---------- Bầu trời pha lê: 3 lớp tinh thể trôi theo cuộn (xa chậm, gần nhanh) và nghiêng theo chuột ----------
 const { gsap, ScrollTrigger, reduced } = shell;
