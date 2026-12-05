@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh chia sẻ game</title>
+<!-- Nguồn ảnh public/img/og-game.jpg (1200x630): mở qua cổng 5196 rồi chụp bằng Chrome ẩn -->
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{position:relative;background:radial-gradient(120% 120% at 50% 35%,#251752 0%,#140c30 45%,#0b0716 100%);font-family:'Manrope Variable',sans-serif;color:#fbf8ff;text-align:center}
+canvas{position:absolute;inset:0}
+.t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.a{font-size:76px;font-weight:200;letter-spacing:-.02em;line-height:1.1}
+.b{position:relative;font-size:152px;font-weight:700;letter-spacing:-.035em;line-height:1.12;white-space:nowrap}
+.b i{display:block;font-style:normal;background:linear-gradient(180deg,#fff 40%,#d8ccff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.b i:first-child{clip-path:polygon(-5% -10%,105% -10%,105% 38%,-5% 66%);translate:8px -3px}
+.b i+i{position:absolute;inset:0;clip-path:polygon(-5% 66%,105% 38%,105% 110%,-5% 110%);translate:-5px 2px}
+.b b{position:absolute;left:-12%;right:-12%;top:52%;height:3px;rotate:-6.6deg;background:linear-gradient(90deg,transparent,#fff 35%,#fff 65%,transparent);box-shadow:0 0 18px 3px rgba(195,166,255,.8)}
+.s{margin-top:22px;font-size:27px;font-weight:600;color:rgba(236,228,255,.9);white-space:nowrap}
+.u{margin-top:22px;padding:11px 26px;border-radius:99px;background:#f4f0ff;color:#1d1240;font-size:20px;font-weight:800;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas width="1200" height="630"></canvas>
+<div class="t">
+  <div class="a">Vũ Điệu</div>
+  <div class="b"><i>Pha Lê</i><i aria-hidden="true">Pha Lê</i><b></b></div>
+  <div class="s">Game chém đá quý, chơi ngay trên web</div>
+  <div class="u">xuanhaophoto.com/game</div>
+</div>
+<script type="module">
+import { createGems } from '/src/game/gemgl.js';
+import { createFx } from '/src/game/chem-fx.js';
+import { GEMS } from '/src/core/gemcolors.js';
+const g = document.querySelector('canvas').getContext('2d'), gems = createGems();
+const glow = (col, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r), al = Math.max(0, Math.min(1, a)); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(0.35, `rgba(${col},${al * 0.45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const FX = createFx(g, { glow, star: (x, y, r, col, a) => glow(col, x, y, r, a) });
+// [hiệu ứng, màu, dáng, x, y, bán kính]
+const list = [
+  ['ice', 'curve', 'lang', 205, 105, 48], ['slow', 'quick', 'kimcuong', 108, 258, 40], ['star', 'color', 'ngoisao', 128, 420, 44], ['gold', 'light', 'batdien', 235, 515, 40],
+  ['flash', 'detail', 'thoi', 995, 105, 46], ['hole', 'quick', 'batdien', 1092, 258, 40], ['bow', 'color', 'lang', 1072, 420, 46], ['smoke', 'crop', 'nhon', 965, 515, 40],
+].map(([fx, pal, shape, x, y, r], i) => ({ fx, pal, shape, x, y, r, i }));
+const draw = () => {
+  const t = 5.3;
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 46; i++) { const h = (n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }; glow('190,170,255', h(1) * 1200, h(2) * 630, 2 + h(3) * 5, 0.2 + h(4) * 0.35); }
+  for (const o of list) FX.behind(o.fx, o.x, o.y, o.r, t, o.i);
+  g.globalCompositeOperation = 'source-over';
+  gems.resize(1200, 630);
+  gems.render(list.map((o) => ({ x: o.x, y: o.y, d: (2.3 * o.r) / 0.91, pal: GEMS[o.pal], shape: o.shape, spin: o.shape === 'ngoisao' ? 0.25 : 0.6 + o.i, lean: 0.28 * Math.sin(o.i * 2.1), tip: 0.2, t: 7, seed: o.i, power: 0 })));
+  g.drawImage(gems.canvas, 0, 0);
+  for (const o of list) FX.front(o.fx, o.x, o.y, o.r, t, o.i);
+};
+draw();
+</script>
+</body>
+</html>

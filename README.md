@@ -1,5 +1,13 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12: ảnh chia sẻ + SEO trang /game/ (CHƯA lên host)
+
+- Ảnh `public/img/og-game.jpg` (nguồn `docs/mockups/chem-da/og.html`) — deploy.py KHÔNG chép, khi up phải đẩy riêng qua FTP vào /img.
+- `templates/game.php`: tiêu đề, mô tả, JSON-LD VideoGame, chữ có sẵn trong #game; sitemap thêm ảnh; i18n EN/JA.
+- Nhạc nền + tiếng riêng từng đá: đã gửi danh sách 32 tiếng + 6 bài, CHỜ anh cho phép tải.
+
+---
+
 ## BÀN GIAO 6.12 (khuya 2): game — có tiếng khi iPhone im lặng + nút toàn màn hình (đã lên host host-2026-12-05-2324)
 
 - `chem-sfx.js`: navigator.audioSession=playback (trừ khi tắt tiếng), resume cả trạng thái interrupted; đánh thức ở pointerup.
