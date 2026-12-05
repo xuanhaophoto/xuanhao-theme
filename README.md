@@ -1,5 +1,11 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 6.12 (đêm 2) — ĐƯỜNG CONG CÓ 4 THANH VÙNG, GHÉP ẢNH CÓ CỰC QUANG, Ô MÀU THÀNH ĐÁ TRÒN (CHƯA lên host)
+> - Đường cong: 4 thanh `data-cvr` (Vùng sáng/Trung sáng/Trung tối/Vùng tối) + 3 mốc chia `.ce-cvsplit`; toán ở `regCurve` (`chinh-anh.js`), lưu trong `Curve.state.reg`.
+> - Ghép ảnh: thanh có bộ xử lý riêng không được gắn `is-lit` → `lit()` so với `defaultValue`.
+> - Ô màu gợi ý son/má/mày/glow = đá cắt tròn (SVG mặt cắt phủ lên `--c`, `gems.css`). 8 chấm Trộn màu chưa đổi.
+> - Chờ anh duyệt: nội dung "11 viên đá" cho `/miracle-glow/`.
+
 > ## BÀN GIAO 6.12 (đêm) — ĐÁ THOI + CỰC QUANG, MỖI TAB MỘT MÀU, CỘT TAB HƯỚNG A (CHƯA lên host)
 > - `SLIDER_STYLE = 'crystal'`: núm đá hình thoi đối xứng (`thoiSheet` trong `core/xtal3d.js`), tia cực quang (`core/crystalslider.js`), **mọi thanh cùng một kiểu, không giữ rãnh màu** (anh dặn). Tia chỉ hiện khi thanh đã chỉnh (`is-lit`).
 > - 11 màu theo `data-g`: `core/gemcolors.js`. Cột tab: `core/railgems.js` + `styles/gems.css` (tab đang mở = viên đá xoay; đã chỉnh = đá nhỏ ở góc thay chấm tròn; tab thường icon nét màu trầm).

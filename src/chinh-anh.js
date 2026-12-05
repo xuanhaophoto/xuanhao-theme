@@ -222,7 +222,7 @@ const syncEnable = () => {
   browBtns.forEach((b) => { b.disabled = !imgOn || !hasFaces; });
   customBrow.disabled = !imgOn || !hasFaces; customBrow.closest('.ce-custom').classList.toggle('is-disabled', customBrow.disabled);
   document.querySelectorAll('.ce-wheel__clr').forEach((b) => { b.disabled = !imgOn; });
-  panel.querySelectorAll('.ce-ratio, [data-crop], #ce-angle, .ce-lv__b, .ce-cvch__b, [data-cv], .ce-bcat').forEach((b) => { b.disabled = !imgOn; });
+  panel.querySelectorAll('.ce-ratio, [data-crop], #ce-angle, .ce-lv__b, .ce-cvch__b, [data-cv], [data-cvr], .ce-cvsplit button, .ce-bcat').forEach((b) => { b.disabled = !imgOn; });
   panel.querySelectorAll('.ce-mkb button, .ce-mkb input').forEach((b) => {
     if (b.closest('.ce-group[data-g="skin"]') || b.closest('.ce-liqbox')) { b.disabled = !imgOn; return; }
     if (b.hasAttribute('data-pose-btn')) { b.disabled = !imgOn || !hasPoses; return; }
@@ -1951,12 +1951,32 @@ function monoCurve(P) {
 }
 const CV_ID = () => [[0, 0], [1, 1]];
 const cvIsId = (a) => !a || (a.length === 2 && a[0][0] === 0 && a[0][1] === 0 && a[1][0] === 1 && a[1][1] === 1);
+// 4 thanh vùng giống Lightroom (Vùng sáng · Trung sáng · Trung tối · Vùng tối) + 3 mốc chia dải. Mỗi vùng là một "quả đồi" mềm, hai đầu đen/trắng giữ nguyên.
+const REG_KEYS = ['hi', 'li', 'da', 'sh'];
+const REG_ID = () => ({ v: { hi: 0, li: 0, da: 0, sh: 0 }, s: [0.25, 0.5, 0.75] });
+const regIsId = (r) => !r || REG_KEYS.every((k) => !r.v[k]);
+function regBump(key, s) { // [chân trái, đỉnh, chân phải] của vùng
+  const [a, b, c] = s;
+  return key === 'sh' ? [0, a * 0.7, b] : key === 'da' ? [0, (a + b) / 2, c] : key === 'li' ? [a, (b + c) / 2, 1] : [b, 1 - (1 - c) * 0.7, 1];
+}
+function regAt(key, s, x) { // độ đẩy tối đa của vùng tại mức sáng x
+  const [l, m, r] = regBump(key, s);
+  if (x <= l || x >= r) return 0;
+  const u = x < m ? (x - l) / (m - l) : (r - x) / (r - m);
+  return Math.min(0.2, 0.6 * Math.min(m - l, r - m)) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+}
+function regCurve(reg) { // hàm x → y, luôn tăng dần (không đảo sắc)
+  if (regIsId(reg)) return (x) => x;
+  const N = 256, y = new Float32Array(N + 1);
+  for (let i = 0; i <= N; i++) { const x = i / N; let v = x; for (const k of REG_KEYS) v += (reg.v[k] / 100) * regAt(k, reg.s, x); y[i] = Math.max(i ? y[i - 1] : 0, Math.min(1, v)); }
+  return (x) => { const p = Math.min(1, Math.max(0, x)) * N, i = Math.min(N - 1, Math.floor(p)); return y[i] + (y[i + 1] - y[i]) * (p - i); };
+}
 function curveLut(pts, lumaMode = false) { // 1024 mức float (hết vỡ dải màu banding): lumaMode lưu Master ở kênh A và R/G/B riêng biệt
   const f = Object.fromEntries(['m', 'r', 'g', 'b'].map((k) => [k, monoCurve(pts[k] || CV_ID())]));
-  const N = 1024, a = new Float32Array(N * 4), cl = (v) => Math.min(1, Math.max(0, v));
+  const N = 1024, a = new Float32Array(N * 4), cl = (v) => Math.min(1, Math.max(0, v)), rg = regCurve(pts.reg);
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1);
-    const m = cl(f.m(t));
+    const m = cl(f.m(rg(t)));
     if (lumaMode) {
       a[i * 4] = cl(f.r(t));
       a[i * 4 + 1] = cl(f.g(t));
@@ -1979,7 +1999,9 @@ const Curve = (() => {
   let pts = { m: CV_ID(), r: CV_ID(), g: CV_ID(), b: CV_ID() }, ch = 'm', lumaMode = false, drag = -1, gone = null, histo = null;
   const S = cv.width, PAD = 12, I = S - PAD * 2;
   const toC = (q) => [PAD + q[0] * I, PAD + (1 - q[1]) * I];
-  const ident = () => ['m', 'r', 'g', 'b'].every((k) => cvIsId(pts[k]));
+  let hot = null; // thanh vùng đang kéo → tô dải ảnh hưởng trên biểu đồ
+  pts.reg = REG_ID();
+  const ident = () => ['m', 'r', 'g', 'b'].every((k) => cvIsId(pts[k])) && regIsId(pts.reg);
   const fillHist = (arr, color) => {
     x.fillStyle = color; x.beginPath(); x.moveTo(PAD, PAD + I);
     arr.forEach((v, i) => x.lineTo(PAD + (i / 63) * I, PAD + I - v * I * 0.9));
@@ -2006,9 +2028,18 @@ const Curve = (() => {
     x.strokeStyle = 'rgba(232,226,255,.1)'; x.lineWidth = 2;
     for (let k = 1; k < 4; k++) { const v = PAD + (k / 4) * I; x.beginPath(); x.moveTo(v, PAD); x.lineTo(v, PAD + I); x.moveTo(PAD, v); x.lineTo(PAD + I, v); x.stroke(); }
     x.setLineDash([6, 8]); x.beginPath(); x.moveTo(PAD, PAD + I); x.lineTo(PAD + I, PAD); x.stroke(); x.setLineDash([]);
+    if (hot) { // dải đường cong có thể đi tới khi kéo thanh vùng này (như Lightroom)
+      x.beginPath();
+      for (let i = 0; i <= 120; i++) { const u = i / 120, [cx, cy] = toC([u, Math.min(1, u + regAt(hot, pts.reg.s, u))]); i ? x.lineTo(cx, cy) : x.moveTo(cx, cy); }
+      for (let i = 120; i >= 0; i--) { const u = i / 120, [cx, cy] = toC([u, Math.max(0, u - regAt(hot, pts.reg.s, u))]); x.lineTo(cx, cy); }
+      x.fillStyle = 'rgba(90,226,250,.2)'; x.fill();
+    }
     for (const k of ['m', 'r', 'g', 'b']) {
-      if (k !== ch && cvIsId(pts[k])) continue;
-      const f = monoCurve(pts[k]); x.strokeStyle = k === ch ? COL[k] : COL[k] + '55'; x.lineWidth = k === ch ? 4 : 2.5;
+      const regOn = k === 'm' && !regIsId(pts.reg);
+      if (k !== ch && cvIsId(pts[k]) && !regOn) continue;
+      const pf = monoCurve(pts[k]), rg = regOn ? regCurve(pts.reg) : null, f = rg ? (v) => pf(rg(v)) : pf;
+      if (rg && k === ch) { x.strokeStyle = 'rgba(241,236,255,.28)'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 120; i++) { const [cx, cy] = toC([i / 120, Math.min(1, Math.max(0, pf(i / 120)))]); i ? x.lineTo(cx, cy) : x.moveTo(cx, cy); } x.stroke(); } // đường điểm gốc (mờ)
+      x.strokeStyle = k === ch ? COL[k] : COL[k] + '55'; x.lineWidth = k === ch ? 4 : 2.5;
       x.beginPath(); for (let i = 0; i <= 120; i++) { const [cx, cy] = toC([i / 120, Math.min(1, Math.max(0, f(i / 120)))]); i ? x.lineTo(cx, cy) : x.moveTo(cx, cy); } x.stroke();
     }
     pts[ch].forEach((q, i) => { const [cx, cy] = toC(q); x.beginPath(); x.arc(cx, cy, i === drag ? 13 : 10, 0, 7); x.fillStyle = i === drag ? COL[ch] : '#1a1420'; x.fill(); x.lineWidth = 4; x.strokeStyle = COL[ch]; x.stroke(); });
@@ -2061,19 +2092,52 @@ const Curve = (() => {
       r: def.r ? def.r.map((q) => q.slice()) : CV_ID(),
       g: def.g ? def.g.map((q) => q.slice()) : CV_ID(),
       b: def.b ? def.b.map((q) => q.slice()) : CV_ID(),
+      reg: pts.reg,
     };
     lumaMode = !!def.luma;
     markPre(b.dataset.cv);
     if (ch !== 'm') chB[0].click();
     push(); Hist.commit();
   }));
+  // 4 thanh vùng + 3 mốc chia dải
+  const regIn = [...panel.querySelectorAll('input[data-cvr]')], splitB = [...panel.querySelectorAll('.ce-cvsplit button')];
+  const syncReg = () => {
+    regIn.forEach((s) => { s.value = pts.reg.v[s.dataset.cvr]; const o = s.closest('.ce-row').querySelector('output'); o.textContent = (+s.value > 0 ? '+' : '') + s.value; paint(s); s.closest('.ce-row').classList.toggle('is-lit', +s.value !== 0); });
+    splitB.forEach((b, i) => { b.style.left = pts.reg.s[i] * 100 + '%'; });
+  };
+  const regSet = (s) => { markPre(''); pts.reg.v[s.dataset.cvr] = +s.value; syncReg(); push(); };
+  regIn.forEach((s) => {
+    const row = s.closest('.ce-row');
+    s.addEventListener('input', () => { if (!imgOn) return; ed.setInteracting?.(true); hot = s.dataset.cvr; if (ch !== 'm') chB[0].click(); regSet(s); });
+    s.addEventListener('change', () => { ed.setInteracting?.(false); Hist.commit(); });
+    s.addEventListener('dblclick', () => { s.value = 0; regSet(s); Hist.commit(); });
+    row.addEventListener('pointerenter', () => { hot = s.dataset.cvr; draw(); });
+    row.addEventListener('pointerleave', () => { if (row.classList.contains('is-drag')) return; hot = null; draw(); });
+    ['pointerup', 'pointercancel', 'blur'].forEach((ev) => s.addEventListener(ev, () => { if (ev !== 'blur' && matchMedia('(hover: hover)').matches) return; hot = null; draw(); }));
+  });
+  const moveSplit = (i, v) => {
+    const s = pts.reg.s, lo = (i ? s[i - 1] : 0) + 0.1, hi = (i < 2 ? s[i + 1] : 1) - 0.1;
+    s[i] = Math.min(hi, Math.max(lo, v)); syncReg(); push();
+  };
+  splitB.forEach((b, i) => {
+    let on = false;
+    b.addEventListener('pointerdown', (e) => { if (!imgOn) return; e.preventDefault(); on = true; b.setPointerCapture(e.pointerId); });
+    b.addEventListener('pointermove', (e) => { if (!on) return; const r = b.parentElement.getBoundingClientRect(); moveSplit(i, (e.clientX - r.left) / r.width); });
+    const up = () => { if (!on) return; on = false; Hist.commit(); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+    b.addEventListener('dblclick', () => { moveSplit(i, REG_ID().s[i]); Hist.commit(); });
+    b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowLeft' ? -0.01 : e.key === 'ArrowRight' ? 0.01 : 0; if (!d) return; e.preventDefault(); moveSplit(i, pts.reg.s[i] + d); Hist.commit(); });
+  });
+  syncReg();
   draw();
   return {
     get state() { return ident() && !lumaMode ? null : { ...JSON.parse(JSON.stringify(pts)), luma: lumaMode }; },
     set(st) {
       pts = st ? { m: st.m ? st.m.map((q) => q.slice()) : CV_ID(), r: st.r ? st.r.map((q) => q.slice()) : CV_ID(), g: st.g ? st.g.map((q) => q.slice()) : CV_ID(), b: st.b ? st.b.map((q) => q.slice()) : CV_ID() } : { m: CV_ID(), r: CV_ID(), g: CV_ID(), b: CV_ID() };
+      pts.reg = st?.reg ? JSON.parse(JSON.stringify(st.reg)) : REG_ID();
       lumaMode = !!(st && st.luma);
       markPre('');
+      syncReg();
       push();
     },
     setMaster(p, luma = false) { pts.m = p ? p.map((q) => q.slice()) : CV_ID(); pts.r = CV_ID(); pts.g = CV_ID(); pts.b = CV_ID(); lumaMode = !!luma; markPre(''); push(); },
@@ -2907,7 +2971,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => { row.classList.remove('is-drag'); beams?.kick(); }));
   inp.addEventListener('input', () => beams?.kick());
   knobGrab(inp);
-  beamRows.push({ row, canvas: en, inp, isShown, pal: GEMS[grp?.dataset.g] || (pop ? GEMS.makeup : GEMS.quick), lit: () => row.classList.contains('is-lit'), zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
+  beamRows.push({ row, canvas: en, inp, isShown, pal: GEMS[grp?.dataset.g] || (pop ? GEMS.makeup : GEMS.quick), lit: () => row.classList.contains('is-lit') || (!inp.dataset.k && !inp.dataset.f && !inp.dataset.b && inp.value !== inp.defaultValue), zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
 if (SLIDER_STYLE === 'crystal') { beams = crystalSliders(beamRows, calmFx); appEl?.classList.add('ce-st-studio', 'ce-st-xtal'); } else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : SLIDER_STYLE === 'prism' ? ['ce-st-prism'] : []));
 // Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.

@@ -661,6 +661,17 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
 <?php endforeach; ?>
             </div>
             <div class="ce-curve"><canvas class="ce-curve__cv" width="480" height="480" aria-label="Đường cong: bấm để thêm điểm, kéo để uốn, kéo điểm ra ngoài khung để xoá"></canvas></div>
+            <div class="ce-cvsplit" role="group" aria-label="Mốc chia dải sáng tối"><div>
+<?php foreach (['Mốc vùng tối', 'Mốc giữa', 'Mốc vùng sáng'] as $i => $n): ?>
+              <button type="button" aria-label="<?php echo $n; ?>" title="Kéo để dời mốc · bấm đúp để về mặc định" style="left: <?php echo ($i + 1) * 25; ?>%" disabled></button>
+<?php endforeach; ?>
+            </div></div>
+            <div class="ce-cvreg">
+              <div class="ce-row"><label for="ce-cv-hi">Vùng sáng</label><output for="ce-cv-hi">0</output><input id="ce-cv-hi" type="range" min="-100" max="100" step="1" value="0" data-cvr="hi" disabled /></div>
+              <div class="ce-row"><label for="ce-cv-li">Trung sáng</label><output for="ce-cv-li">0</output><input id="ce-cv-li" type="range" min="-100" max="100" step="1" value="0" data-cvr="li" disabled /></div>
+              <div class="ce-row"><label for="ce-cv-da">Trung tối</label><output for="ce-cv-da">0</output><input id="ce-cv-da" type="range" min="-100" max="100" step="1" value="0" data-cvr="da" disabled /></div>
+              <div class="ce-row"><label for="ce-cv-sh">Vùng tối</label><output for="ce-cv-sh">0</output><input id="ce-cv-sh" type="range" min="-100" max="100" step="1" value="0" data-cvr="sh" disabled /></div>
+            </div>
             <p class="ce-curve__info">Bấm để thêm điểm · kéo điểm ra ngoài để xoá</p>
             <div class="ce-cvpre" role="group" aria-label="Đường cong có sẵn">
               <button type="button" class="ce-cvcard" data-cv="studio" disabled><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cv-ref" d="M3 25L25 3"/><path class="cv-ln" d="M3 25C9 20 15 11 25 3"/></svg><span>Trong trẻo</span></button>
