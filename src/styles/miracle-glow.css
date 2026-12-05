@@ -314,7 +314,7 @@ canvas.glw-fr__x--b { width: 50px; height: 50px; bottom: -22px; left: -22px; rot
 /* Bộ đá: không khung, viên đá lơ lửng trên quầng sáng cùng màu; viên chủ ở giữa trên, 10 viên so le hai hàng */
 .glw .glw-gemset { list-style: none; margin: clamp(44px, 6vw, 80px) 0 0; padding: 0 16px 34px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 56px 18px; text-align: center; }
 .glw .glw-gemset li { position: relative; isolation: isolate; min-width: 0; }
-.glw .glw-gemset li:nth-child(n+2):nth-child(odd) { translate: 0 34px; }
+.glw .glw-gemset li:nth-child(n+2):nth-child(odd) { top: 34px; }
 .glw .glw-gemset li:first-child { grid-column: 1 / -1; margin-bottom: 8px; }
 .glw-gemset li::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -16px; width: 150px; height: 150px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--c) / .3), rgb(var(--c) / 0)); }
 .glw-gemset canvas { display: block; width: 118px; height: 118px; margin: 0 auto 10px; animation: glw-gemfloat 5s ease-in-out infinite alternate; }
@@ -327,7 +327,7 @@ canvas.glw-fr__x--b { width: 50px; height: 50px; bottom: -22px; left: -22px; rot
 @keyframes glw-gemfloat { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
 @media (max-width: 900px) {
   .glw .glw-gemset { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 12px; padding-inline: 12px; }
-  .glw .glw-gemset li:nth-child(n+2):nth-child(odd) { translate: 0 28px; }
+  .glw .glw-gemset li:nth-child(n+2):nth-child(odd) { top: 28px; }
   .glw-gemset canvas { width: 96px; height: 96px; }
   .glw-gemset li::before { width: 124px; height: 124px; }
   .glw-gemset li:first-child canvas { width: 150px; height: 150px; }

@@ -167,6 +167,15 @@ if (!reduced) {
     f.addEventListener('pointermove', (e) => { const r = f.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 6); });
     f.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
+  // bộ đá: viên chủ bừng ra ở giữa, 10 viên còn lại bay lên lần lượt từ trái sang phải khi cuộn tới
+  $$('.glw-gemset li').forEach((li, i) => {
+    const col = i ? (i - 1) % (phone ? 2 : 5) : 0;
+    gsap.from(li, {
+      opacity: 0, filter: 'blur(10px)', clearProps: 'transform,translate,rotate,scale,filter,opacity',
+      ...(i ? { y: 110, scale: 0.55, rotate: col % 2 ? 7 : -7, duration: 1.3, ease: 'back.out(1.5)' } : { y: 40, scale: 0.2, duration: 1.8, ease: 'elastic.out(1, .65)' }),
+      delay: col * 0.13, scrollTrigger: { trigger: li, start: 'top 90%', once: true },
+    });
+  });
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
