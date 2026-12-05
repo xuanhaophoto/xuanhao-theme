@@ -50,14 +50,14 @@
 .ce-actions .ce-another { touch-action: manipulation; cursor: pointer; }
 
 /* ---------- ô công cụ ---------- */
-.ce-drop__btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin-top: 6px; padding: 0 26px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 800 14px var(--font); white-space: nowrap; transition: background .2s, transform .15s; }
+.ce-drop__btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin-top: 6px; padding: 0 26px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 700 14px var(--font); white-space: nowrap; transition: background .2s, transform .15s; }
 .ce-drop:hover .ce-drop__btn { background: #a06bfc; transform: translateY(-1px); }
 
 
 /* nhóm đóng/mở */
 .ce-group { margin-right: 12px; border-top: 1px solid var(--line); }
 .ce-ghead { box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
-.ce-ghead .label { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: .12em; color: #9f68fc; white-space: nowrap; transition: color .2s; } /* tiêu đề nhóm: Manrope đậm, to và sáng hơn chữ nội dung */
+.ce-ghead .label { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .12em; color: #9f68fc; white-space: nowrap; transition: color .2s; } /* tiêu đề nhóm: Manrope đậm, to và sáng hơn chữ nội dung */
 .ce-ghead:hover .label, .ce-ghead:focus-visible .label { color: #dfd6fa; }
 .ce-ghead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
 .ce-chev { width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); rotate: 45deg; translate: 0 -2px; transition: rotate .3s var(--ease), translate .3s var(--ease); }
@@ -109,10 +109,10 @@
 
 /* khung chọn màu son */
 .ce-colorbox { margin: 8px 0 6px; padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(223, 214, 250,.04); }
-.ce-cb-title { margin: 0 0 6px; font: 800 13px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
-.ce-cb-sub { margin: 12px 0 8px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+.ce-cb-title { margin: 0 0 6px; font: 700 13px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
+.ce-cb-sub { margin: 12px 0 8px; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
 .ce-chanel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ce-chip { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px 10px; border-radius: var(--r-sm); border: 1px solid rgba(223, 214, 250,.2); background: transparent; color: #dfd6fa; font: 700 11.5px var(--font); white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+.ce-chip { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px 10px; border-radius: var(--r-sm); border: 1px solid rgba(223, 214, 250,.2); background: transparent; color: #dfd6fa; font: 700 12px var(--font); white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
 .ce-chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
 .ce-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ce-chip.is-on { border-color: var(--accent); background: rgba(142, 79, 251,.14); }
@@ -207,7 +207,7 @@
 .ce-th:hover .ce-th__x, .ce-th__x:focus-visible { opacity: 1; }
 .ce-th__x:hover { background: #b3261e; }
 .ce-th__sel:focus-visible, .ce-th__x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ce-th__n { display: block; margin-top: 4px; font-size: 10.5px; color: var(--ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ce-th__n { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: none) { .ce-th__x { opacity: .9; } }
 
 /* nút dưới khung khi chưa có ảnh: vẫn hiện nhưng mờ, không đổi màu khi rê chuột */
@@ -218,7 +218,7 @@
 
 
 /* dấu "Đã sửa" trên ảnh nhỏ của dải phim */
-.ce-th__ed { display: none; position: absolute; right: 5px; top: 52px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 800 9px/1.3 var(--font); letter-spacing: .04em; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0,.45); }
+.ce-th__ed { display: none; position: absolute; right: 5px; top: 52px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 700 11px/1.3 var(--font); letter-spacing: .04em; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0,.45); }
 .ce-th.is-edited .ce-th__ed { display: block; }
 
 /* chỉ giúp vị trí khuôn mặt */
@@ -242,8 +242,8 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
 
 
 /* dòng báo bản thử nghiệm dưới tiêu đề */
-.ce-beta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: 680px; margin: 14px auto 0; padding: 8px 14px; border-radius: var(--r-md); border: 1px dashed rgba(142, 79, 251,.5); background: rgba(142, 79, 251,.08); color: var(--ink-2); font-size: 12.5px; line-height: 1.5; text-align: center; }
-.ce-beta b { padding: 2px 9px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.ce-beta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: 680px; margin: 14px auto 0; padding: 8px 14px; border-radius: var(--r-md); border: 1px dashed rgba(142, 79, 251,.5); background: rgba(142, 79, 251,.08); color: var(--ink-2); font-size: 13px; line-height: 1.5; text-align: center; }
+.ce-beta b { padding: 2px 9px; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 
 /* ---------- Đầu trang (hero) thoáng hơn ---------- */
 .ce { padding-top: calc(var(--header-h) + clamp(44px, 6vw, 84px)); }
@@ -264,7 +264,7 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
    ===================================================================================================== */
 .ce-start { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .ce-start .ce-drop { height: clamp(320px, 46svh, 520px); }
-.ce-resume { height: var(--btn-h-sm); padding: 0 24px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: rgba(142, 79, 251,.14); color: #dfd6fa; font: 800 14px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s; }
+.ce-resume { height: var(--btn-h-sm); padding: 0 24px; border-radius: var(--r-pill); border: 1px solid var(--accent); background: rgba(142, 79, 251,.14); color: #dfd6fa; font: 700 14px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s; }
 .ce-resume[hidden] { display: none; }
 .ce-resume:hover, .ce-resume:focus-visible { background: rgba(142, 79, 251,.3); outline: none; }
 .ce-app.is-over .ce-drop { border-color: var(--accent); background: rgba(142, 79, 251,.08); }
@@ -279,11 +279,11 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
 
 /* thanh trên */
 .ce-top { grid-area: top; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 16px 0 10px; background: var(--bar); border-bottom: 1px solid var(--line); }
-.ce-exit { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 8px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); font: 700 13.5px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.ce-exit { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 8px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); font: 700 14px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
 .ce-exit svg { width: 20px; height: 20px; stroke-width: 2; }
 .ce-exit:hover, .ce-exit:focus-visible { color: #dfd6fa; background: rgba(223, 214, 250,.07); outline: none; }
 .ce-top__name { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-.ce-top__beta { padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid rgba(142, 79, 251,.45); color: var(--accent); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: help; }
+.ce-top__beta { padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid rgba(142, 79, 251,.45); color: var(--accent); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: help; }
 .ce-top__sp { flex: 1; }
 .ce-top .ce-zbtn { display: inline-flex; align-items: center; cursor: pointer; }
 .ce-top .ce-fsbtn[hidden] { display: none; }
@@ -338,7 +338,7 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
 .ce-addbtn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; box-sizing: border-box; border: 1.5px dashed rgba(223, 214, 250,.35); border-radius: 8px; color: var(--ink-2); font: 400 22px var(--font); cursor: pointer; transition: border-color .2s, color .2s; }
 .ce-addbtn:hover { border-color: var(--accent); color: var(--accent); }
 .ce-more { position: relative; flex: none; }
-.ce-more summary { list-style: none; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--r-pill); color: var(--ink-2); font: 700 12.5px var(--font); white-space: nowrap; cursor: pointer; }
+.ce-more summary { list-style: none; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--r-pill); color: var(--ink-2); font: 700 13px var(--font); white-space: nowrap; cursor: pointer; }
 .ce-more summary::-webkit-details-marker { display: none; }
 .ce-more summary::after { content: ''; width: 6px; height: 6px; margin-left: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: -135deg; translate: 0 2px; }
 .ce-more summary:hover, .ce-more[open] summary { color: #dfd6fa; background: rgba(223, 214, 250,.07); }
@@ -355,7 +355,7 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
 .ce-ib[hidden] { display: none; }
 .ce-ib[data-z="out"], .ce-ib[data-z="in"] { font-size: 18px; font-weight: 500; }
 .ce-zval { min-width: 3.6em; }
-.ce-save { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border: 0; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 800 14px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s; }
+.ce-save { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border: 0; border-radius: var(--r-pill); background: var(--accent); color: #1a1338; font: 700 14px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s; }
 .ce-save svg { width: 18px; height: 18px; stroke-width: 2.2; }
 .ce-save:hover:not(:disabled), .ce-save:focus-visible { background: #a06bfc; outline: none; }
 .ce-save:disabled { opacity: .4; cursor: default; }
@@ -418,7 +418,7 @@ html.has-cursor .ce-view.is-pick { cursor: crosshair; }
   .ce-pfoot .ce-zbtn { height: 36px; }
   /* hàng biểu tượng cuộn ngang dưới cùng */
   .ce-rail { flex-direction: row; gap: 2px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); }
-  .ce-rb { flex: 0 0 68px; padding: 8px 2px; font-size: 10.5px; }
+  .ce-rb { flex: 0 0 68px; padding: 8px 2px; font-size: 11px; }
 }
 @media (max-width: 420px) {
   .ce-hist .ce-ib, .ce-cmpbtn { min-width: 34px; padding: 0 6px; }
@@ -455,7 +455,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 /* ---------- màn đầu: nhãn nhỏ · tiêu đề · 1 dòng mô tả · ô thả ảnh ngay bên dưới ---------- */
 .ce { padding-top: calc(var(--header-h) + clamp(24px, 3.4vw, 52px)); }
 .ce-head { margin-bottom: clamp(22px, 2.6vw, 34px); }
-.ce-pill { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px 6px 12px; border-radius: var(--r-pill); border: 1px solid rgba(159, 104, 252,.38); background: linear-gradient(90deg, rgba(142, 79, 251,.14), rgba(132, 86, 255,.12)); color: #ab7dfc; font: 700 11.5px var(--font); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 24px -6px rgba(142, 79, 251,.45); }
+.ce-pill { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px 6px 12px; border-radius: var(--r-pill); border: 1px solid rgba(159, 104, 252,.38); background: linear-gradient(90deg, rgba(142, 79, 251,.14), rgba(132, 86, 255,.12)); color: #ab7dfc; font: 700 12px var(--font); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 24px -6px rgba(142, 79, 251,.45); }
 .ce-pill i { width: 10px; height: 10px; background: currentColor; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: ce-twinkle 2.4s ease-in-out infinite; }
 @keyframes ce-twinkle { 50% { transform: scale(.55) rotate(45deg); opacity: .55; } }
 .ce-head__title { max-width: 18ch; margin: clamp(14px, 1.6vw, 22px) auto clamp(10px, 1.2vw, 16px); font-size: clamp(34px, 4vw, 58px); line-height: 1.08; letter-spacing: -.03em;
@@ -473,7 +473,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 
 /* ---------- cột công cụ (font Manrope của web): ô biểu tượng kính mờ, nút đang chọn ánh vàng + sao nhỏ, vạch sáng chạy theo ---------- */
 .ce-rail { position: relative; gap: 4px; padding: 14px 8px; background: linear-gradient(180deg, #120d27, #0c091a); box-shadow: inset -1px 0 0 rgba(224, 215, 251,.04); }
-.ce-rb { position: relative; z-index: 1; gap: 6px; padding: 7px 0 9px; border-radius: 14px; background: transparent; color: rgba(223, 214, 250,.56); font: 600 10.5px/1.15 var(--font); letter-spacing: .01em; }
+.ce-rb { position: relative; z-index: 1; gap: 6px; padding: 7px 0 9px; border-radius: 14px; background: transparent; color: rgba(223, 214, 250,.56); font: 600 11px/1.15 var(--font); letter-spacing: .01em; }
 .ce-ed .ce-rb svg { box-sizing: border-box; width: 42px; height: 42px; padding: 10px; border-radius: 13px; border: 1px solid rgba(223, 214, 250,.08); background: rgba(223, 214, 250,.035); stroke-width: 1.7;
   transition: background .25s, border-color .25s, color .25s, transform .25s var(--ease), box-shadow .25s; }
 .ce-rb:hover, .ce-rb:focus-visible { background: transparent; color: #dfd6fa; }
@@ -489,7 +489,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-app.is-closed .ce-rail__ind { opacity: .35; }
 @media (max-width: 900px) {
   .ce-rail { padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: #0e0a1d; box-shadow: none; }
-  .ce-rb { flex: 0 0 64px; padding: 4px 0 2px; font-size: 10px; }
+  .ce-rb { flex: 0 0 64px; padding: 4px 0 2px; font-size: 11px; }
   .ce-ed .ce-rb svg { width: 38px; height: 38px; padding: 9px; border-radius: 12px; }
   .ce-rb[aria-pressed="true"]::after { top: 0; left: calc(50% + 12px); }
   .ce-rail__ind { display: none; }
@@ -522,7 +522,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-brand img { flex: none; width: auto; height: 28px; filter: drop-shadow(0 0 10px rgba(168, 119, 252,.35)); }
 .ce-brand__t { display: flex; flex-direction: column; gap: 2px; line-height: 1.05; white-space: nowrap; }
 .ce-brand__t b { font: 800 15.5px/1.05 var(--font); letter-spacing: -.01em; background: linear-gradient(90deg, #ece7fc, #ab7dfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ce-brand__t small { font: 600 9.5px/1.1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(223, 214, 250,.55); }
+.ce-brand__t small { font: 600 11px/1.1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(223, 214, 250,.55); }
 .ce-top__beta { background: rgba(142, 79, 251,.08); }
 .ce-top .ce-zbtn { height: 36px; border-color: rgba(223, 214, 250,.16); background: rgba(223, 214, 250,.03); }
 .ce-top .ce-zbtn:hover, .ce-top .ce-zbtn:focus-visible { border-color: rgba(159, 104, 252,.6); background: rgba(142, 79, 251,.1); }
@@ -532,12 +532,12 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-ed .ce-picon svg { box-sizing: border-box; width: 38px; height: 38px; padding: 9px; border-radius: 12px; color: #140e2b; stroke-width: 1.8;
   background: linear-gradient(150deg, #c3a0ff 0%, #9f68fc 45%, #9f44fb 100%); box-shadow: 0 8px 20px -8px rgba(142, 79, 251,.8), inset 0 0 0 1px rgba(195, 160, 255,.5); }
 .ce-picon { display: flex; }
-.ce-ptitle { font: 800 19px/1.15 var(--font); letter-spacing: -.01em; background: linear-gradient(90deg, #ece7fc, #b891fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ce-ptitle { font: 800 18px/1.15 var(--font); letter-spacing: -.01em; background: linear-gradient(90deg, #ece7fc, #b891fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ce-pbody { padding-top: 8px; }
 
 /* hàng thanh kéo: tên rõ hơn, số nằm trong viên thuốc, đã chỉnh thì viên sáng vàng */
 .ce-row { padding: 7px 0 5px; }
-.ce-row label { font: 600 13.5px var(--font); color: #dbcffa; }
+.ce-row label { font: 600 13px var(--font); color: #dbcffa; }
 .ce-row output { min-width: 0; padding: 2px 8px; border-radius: var(--r-pill); background: rgba(223, 214, 250,.06); color: rgba(223, 214, 250,.6); font: 500 11px var(--font-mono); transition: background .25s, color .25s, box-shadow .25s; }
 .ce-row.is-lit output { color: #140e2b; background: linear-gradient(90deg, #c3a0ff, #9f68fc); box-shadow: 0 0 12px -2px rgba(168, 119, 252,.7); }
 
@@ -546,7 +546,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-preset { align-items: center; gap: 9px; padding: 12px 4px 11px; border-radius: 14px; border: 1px solid rgba(223, 214, 250,.1); background: rgba(223, 214, 250,.035); text-align: center;
   transition: border-color .25s, background .25s, transform .25s var(--ease), box-shadow .25s; }
 .ce-preset:last-child:nth-child(odd) { grid-column: auto; }
-.ce-preset b { font: 700 12.5px var(--font); }
+.ce-preset b { font: 700 13px var(--font); }
 .ce-preset:hover:not(:disabled) { transform: translateY(-3px); border-color: rgba(159, 104, 252,.55); background: rgba(142, 79, 251,.08); box-shadow: 0 12px 26px -14px rgba(168, 119, 252,.7); }
 .ce-preset.is-on { border-color: rgba(184, 144, 253,.9); background: linear-gradient(160deg, rgba(142, 79, 251,.22), rgba(132, 86, 255,.12)); box-shadow: 0 0 0 1px rgba(184, 144, 253,.35) inset, 0 12px 28px -12px rgba(168, 119, 252,.8); }
 .ce-preset__sw { position: relative; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 -6px 10px rgba(0, 0, 0,.25), inset 0 4px 8px rgba(255, 255, 255,.45), 0 4px 12px rgba(0, 0, 0,.35); transition: box-shadow .25s, transform .25s var(--ease); }
@@ -559,7 +559,7 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 
 /* nút Tự động chỉnh sáng: viền chuyển màu + đũa phép */
 .ce-auto { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; margin-top: 12px; border: 1px solid transparent; border-radius: var(--r-pill);
-  background: linear-gradient(#130e2a, #130e2a) padding-box, linear-gradient(90deg, #9f68fc, #a77bff 55%, #e29eff) border-box; font: 700 13.5px var(--font); transition: box-shadow .25s, transform .25s var(--ease); }
+  background: linear-gradient(#130e2a, #130e2a) padding-box, linear-gradient(90deg, #9f68fc, #a77bff 55%, #e29eff) border-box; font: 700 14px var(--font); transition: box-shadow .25s, transform .25s var(--ease); }
 .ce-ed .ce-auto svg { width: 18px; height: 18px; color: #ab7dfc; stroke-width: 1.8; }
 .ce-auto:hover:not(:disabled), .ce-auto:focus-visible { transform: translateY(-1px); background: linear-gradient(#181134, #181134) padding-box, linear-gradient(90deg, #b287fd, #b996ff 55%, #e9b5ff) border-box; box-shadow: 0 0 26px -6px rgba(190, 140, 255,.55), 0 0 22px -8px rgba(168, 119, 252,.7); }
 .ce-skinview, .ce-facepick { height: 42px; border-color: rgba(223, 214, 250,.16); background: rgba(223, 214, 250,.03); }
@@ -587,11 +587,11 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
   .ce-bar { background: rgba(10, 7, 21,.7); }
   .ce-brand { gap: 7px; padding-left: 8px; }
   .ce-brand img { height: 24px; }
-  .ce-brand__t b { font-size: 13.5px; }
-  .ce-brand__t small { font-size: 8px; letter-spacing: .1em; }
+  .ce-brand__t b { font-size: 13px; }
+  .ce-brand__t small { font-size: 11px; letter-spacing: .1em; }
   .ce-phead { padding: 6px 16px 10px; margin-bottom: 2px; }
   .ce-ed .ce-picon svg { width: 32px; height: 32px; padding: 7px; border-radius: 10px; }
-  .ce-ptitle { font-size: 17px; }
+  .ce-ptitle { font-size: 18px; }
   .ce-preset__sw { width: 38px; height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { .ce-preset[data-preset="glow"] .ce-preset__sw::after { animation: none; } }
@@ -627,9 +627,9 @@ html.ce-locked .ce-head, html.ce-locked .ce-start, html.ce-locked body > :not(ma
 
 /* ---------- Màu son: 4 ô tròn bóng như thỏi son (3 gợi ý + tự chọn) ---------- */
 .ce-colorbox { margin: 10px 0 8px; padding: 14px 12px 14px; border-radius: 16px; border: 1px solid rgba(201, 170, 255,.1); background: linear-gradient(160deg, rgba(216, 125, 255,.07), rgba(223, 214, 250,.02) 60%); }
-.ce-cb-title { margin: 0 0 12px 2px; font: 800 11px var(--font); letter-spacing: .16em; color: #ab7dfc; }
+.ce-cb-title { margin: 0 0 12px 2px; font: 700 11px var(--font); letter-spacing: .16em; color: #ab7dfc; }
 .ce-chanel { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.ce-chip, .ce-custom { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 4px 0 2px; border: 0; border-radius: 12px; background: transparent; color: rgba(223, 214, 250,.68); font: 600 10.5px/1.2 var(--font); white-space: nowrap; cursor: pointer; transform: none; transition: color .2s; }
+.ce-chip, .ce-custom { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 4px 0 2px; border: 0; border-radius: 12px; background: transparent; color: rgba(223, 214, 250,.68); font: 600 11px/1.2 var(--font); white-space: nowrap; cursor: pointer; transform: none; transition: color .2s; }
 .ce-chip:hover:not(:disabled), .ce-custom:hover:not(.is-disabled) { transform: none; border-color: transparent; color: #dfd6fa; }
 .ce-chip.is-on, .ce-custom.is-on { background: transparent; border-color: transparent; color: #ab7dfc; }
 .ce-chip__dot, .ce-custom__dot { flex: none; width: 42px; height: 42px; border-radius: 50%; transition: transform .25s var(--ease), box-shadow .25s; }
@@ -650,7 +650,7 @@ html.ce-locked .ce-head, html.ce-locked .ce-start, html.ce-locked body > :not(ma
 .ce-mixdot:hover, .ce-mixdot:focus-visible { transform: scale(1.14); outline: none; }
 .ce-mixdot.is-on { transform: scale(1.1); box-shadow: 0 0 0 2px #140e2a, 0 0 0 4px #dfd6fa, 0 0 18px 2px var(--c); }
 .ce-mixdot.is-edited::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #b287fd; box-shadow: 0 0 0 2px #140e2a, 0 0 6px #b287fd; } /* dải đã chỉnh */
-.ce-mixname { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(223, 214, 250,.1); font: 700 13.5px var(--font); color: #dbcffa; }
+.ce-mixname { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(223, 214, 250,.1); font: 700 14px var(--font); color: #dbcffa; }
 .ce-mixname i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .ce-mixset { display: none; }
 .ce-mixset.is-on { display: block; }
@@ -746,7 +746,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
    ===================================================================================================== */
 /* mỗi phần trang điểm (Môi, Răng, Mắt, Chân mày, Má hồng) là một thẻ nhỏ có tiêu đề */
 .ce-sec { margin: 0 0 10px; padding: 10px 12px 4px; border-radius: 14px; border: 1px solid rgba(201, 170, 255,.08); background: linear-gradient(160deg, rgba(231, 224, 252,.04), rgba(231, 224, 252,.012)); }
-.ce-sec__t { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font: 800 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: #ab7dfc; }
+.ce-sec__t { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: #ab7dfc; }
 .ce-sec__t::before { content: ''; width: 8px; height: 8px; background: currentColor; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .ce-sec .ce-colorbox { margin: 4px 0 8px; padding: 10px 6px 10px; background: rgba(0, 0, 0,.12); }
 .ce-sec .ce-cb-title { margin-left: 6px; color: rgba(223, 214, 250,.55); }
@@ -791,7 +791,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-sec--grade .ce-wheel__disc { width: min(188px, 100%); }
 .ce-wheel__info { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 26px; margin: 14px 0 2px; font: 600 12px var(--font); color: rgba(223, 214, 250,.6); white-space: nowrap; }
 .ce-wheel.is-lit .ce-wheel__info span { color: #dbcffa; }
-.ce-wheel__clr { height: 26px; padding: 0 12px; border: 1px solid rgba(223, 214, 250,.16); border-radius: 999px; background: transparent; color: rgba(223, 214, 250,.75); font: 700 11.5px var(--font); white-space: nowrap; cursor: pointer; transition: border-color .2s, color .2s; }
+.ce-wheel__clr { height: 26px; padding: 0 12px; border: 1px solid rgba(223, 214, 250,.16); border-radius: 999px; background: transparent; color: rgba(223, 214, 250,.75); font: 700 12px var(--font); white-space: nowrap; cursor: pointer; transition: border-color .2s, color .2s; }
 .ce-wheel__clr:hover { border-color: var(--accent); color: #ab7dfc; }
 .ce-wheel:not(.is-lit) .ce-wheel__clr { visibility: hidden; }
 @media (max-width: 900px) { .ce-sec--grade .ce-wheel__disc { width: 150px; } }
@@ -833,9 +833,9 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 
 /* ---------- cọ sửa vùng ---------- */
 .ce-mkb { margin: 6px 0 8px; padding: 10px 10px 4px; border-radius: 12px; background: rgba(0, 0, 0,.2); box-shadow: inset 0 0 0 1px rgba(201, 170, 255,.07); }
-.ce-mkb__t { margin: 0 0 8px; font: 700 11.5px var(--font); color: rgba(223, 214, 250,.6); white-space: nowrap; }
+.ce-mkb__t { margin: 0 0 8px; font: 700 12px var(--font); color: rgba(223, 214, 250,.6); white-space: nowrap; }
 .ce-mkb__tg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 8px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0,.25); }
-.ce-mkb__tg button { height: 28px; border: 0; border-radius: 999px; background: transparent; color: rgba(223, 214, 250,.62); font: 700 11.5px var(--font); white-space: nowrap; cursor: pointer; }
+.ce-mkb__tg button { height: 28px; border: 0; border-radius: 999px; background: transparent; color: rgba(223, 214, 250,.62); font: 700 12px var(--font); white-space: nowrap; cursor: pointer; }
 .ce-mkb__tg button.is-on { background: rgba(223, 214, 250,.1); color: #ab7dfc; }
 .ce-mkb__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
 .ce-mkb__b { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border: 1px solid rgba(223, 214, 250,.16); border-radius: 999px; background: transparent; color: #dbcffa; font: 700 12px var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
@@ -849,8 +849,8 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-note2 { margin: 2px 0 12px; font: 500 12px/1.55 var(--font); color: rgba(223, 214, 250,.62); }
 .ce-ratios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .ce-ratio { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; height: 74px; padding: 6px 2px 7px; border: 1px solid rgba(223, 214, 250,.1); border-radius: 12px; background: rgba(0, 0, 0,.16); color: #dbcffa; cursor: pointer; transition: border-color .2s, background .2s; }
-.ce-ratio b { font: 800 12.5px var(--font); white-space: nowrap; }
-.ce-ratio small { font: 600 10px var(--font); color: rgba(223, 214, 250,.55); white-space: nowrap; }
+.ce-ratio b { font: 700 13px var(--font); white-space: nowrap; }
+.ce-ratio small { font: 600 11px var(--font); color: rgba(223, 214, 250,.55); white-space: nowrap; }
 .ce-ratio__box { flex: none; margin-top: auto; margin-bottom: auto; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px; opacity: .75; }
 .ce-ratio__box.is-free { border-style: dashed; }
 .ce-ratio__box.is-orig { border-radius: 2px; box-shadow: inset 0 0 0 3px rgba(223, 214, 250,.15); }
@@ -885,7 +885,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-cvch__b:disabled { opacity: .45; cursor: default; }
 .ce-curve { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: rgba(0, 0, 0,.2); box-shadow: inset 0 0 0 1px rgba(201, 170, 255,.08); }
 .ce-curve__cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; } /* tuyệt đối: cỡ gốc 480px của canvas không đẩy bảng tràn ngang */
-.ce-curve__info { margin: 8px 0; font: 600 11.5px var(--font); color: rgba(223, 214, 250,.55); text-align: center; white-space: nowrap; }
+.ce-curve__info { margin: 8px 0; font: 600 12px var(--font); color: rgba(223, 214, 250,.55); text-align: center; white-space: nowrap; }
 .ce-cvpre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 .ce-cvcard { display: flex; align-items: center; gap: 8px; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid rgba(223, 214, 250,.12); border-radius: 11px; background: rgba(0, 0, 0,.22); color: #dbcffa; font: 700 12px var(--font); white-space: nowrap; cursor: pointer; transition: border-color .18s, background .18s, color .18s, transform .15s; }
 .ce-cvcard svg { flex: none; width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255,.04); box-shadow: inset 0 0 0 1px rgba(223, 214, 250,.1); }
@@ -903,7 +903,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-bcat.is-on { border-color: transparent; background: linear-gradient(135deg, #ab7dfc, #8e4ffb); color: #1a1338; }
 .ce-bcat:disabled { opacity: .45; cursor: default; }
 .ce-blends { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; padding: 2px 0 8px; }
-.ce-blend { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: transparent; color: rgba(223, 214, 250,.78); font: 700 11.5px/1.25 var(--font); cursor: pointer; text-align: center; }
+.ce-blend { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: transparent; color: rgba(223, 214, 250,.78); font: 700 12px/1.25 var(--font); cursor: pointer; text-align: center; }
 .ce-blend__img { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(110deg, rgba(255, 255, 255,.04) 30%, rgba(255, 255, 255,.1) 50%, rgba(255, 255, 255,.04) 70%) 0 0 / 200% 100%, rgba(0, 0, 0,.25); animation: ce-shim 1.4s linear infinite; box-shadow: inset 0 0 0 1px rgba(201, 170, 255,.08); transition: box-shadow .2s, transform .2s; }
 .ce-blend__img:has(img) { animation: none; }
 .ce-blend__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -978,8 +978,8 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-mbtn__aura { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; mix-blend-mode: soft-light; }
 .ce-mbtn__aura::before { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent 0 70%, rgba(255, 255, 255,.55) 80%, transparent 90%); animation: ce-mspin 3.2s linear infinite; }
 .ce-ed .ce-mbtn__ic { grid-row: 1 / 3; width: 34px; height: 34px; stroke-width: 1.8; filter: drop-shadow(0 0 6px rgba(255, 255, 255,.7)); }
-.ce-mbtn__t { font: 800 17px/1.2 var(--font); white-space: nowrap; letter-spacing: .01em; }
-.ce-mbtn__s { font: 600 11.5px/1.3 var(--font); white-space: nowrap; opacity: .78; }
+.ce-mbtn__t { font: 800 18px/1.2 var(--font); white-space: nowrap; letter-spacing: .01em; }
+.ce-mbtn__s { font: 600 12px/1.3 var(--font); white-space: nowrap; opacity: .78; }
 .ce-mbtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 24px 50px -16px rgba(208, 136, 240,.9), 0 0 0 1px rgba(224, 215, 251,.5) inset; }
 .ce-mbtn:focus-visible { outline: 2px solid #dacefa; outline-offset: 3px; }
 .ce-mbtn:disabled { opacity: .45; cursor: default; animation: none; }
@@ -1004,7 +1004,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-ed .ce-msg { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 20px 10px 44px; border: 1px solid transparent; border-radius: 18px;
   background: linear-gradient(180deg, rgba(34, 24, 40,.94), rgba(22, 15, 26,.94)) padding-box, linear-gradient(120deg, #ab7dfc, #d088f0 55%, #a77bf0) border-box;
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0,.85), 0 0 30px -8px rgba(171, 125, 252,.45);
-  font: 600 13.5px/1.5 var(--font); letter-spacing: 0; color: #eee8fd; text-align: center; text-wrap: initial; }
+  font: 600 13px/1.5 var(--font); letter-spacing: 0; color: #eee8fd; text-align: center; text-wrap: initial; }
 .ce-ed .ce-msg span { display: block; white-space: nowrap; }
 .ce-ed .ce-msg::before { content: ""; position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: linear-gradient(135deg, #c3a1ff, #ab7dfc 50%, #d088f0);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 6px rgba(171, 125, 252,.9)); }
@@ -1036,12 +1036,12 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   50% { box-shadow: 0 0 0 10px rgba(217, 205, 250,.1), 0 18px 46px -10px rgba(208, 136, 240,.95), 0 0 80px 0 rgba(171, 125, 252,.75), inset 0 -10px 22px rgba(90, 40, 120,.35), inset 0 6px 14px rgba(255, 255, 255,.55); } }
 @keyframes ce-mring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
 .ce-mtitle { margin: 0; font: 800 24px/1.3 var(--font); white-space: nowrap; }
-.ce-msub { margin: 0; font: 600 12.5px var(--font); color: rgba(231, 224, 252,.75); white-space: nowrap; }
+.ce-msub { margin: 0; font: 600 13px var(--font); color: rgba(231, 224, 252,.75); white-space: nowrap; }
 .ce-mnote { max-width: 100%; white-space: normal; text-wrap: balance; }
 .ce-mdid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; max-width: 100%; box-sizing: border-box; margin: 0; padding: 0; list-style: none; }
 .ce-mdid[hidden] { display: none; }
 .ce-mdid li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 5px 11px 5px 9px; border-radius: 14px; background: rgba(171, 125, 252,.1); box-shadow: inset 0 0 0 1px rgba(171, 125, 252,.3);
-  font: 700 11.5px/1.35 var(--font); color: #c29fff; white-space: normal; text-align: left; overflow-wrap: anywhere; animation: ce-chip-in .5s var(--d, 0s) both cubic-bezier(.2,.8,.2,1); }
+  font: 700 12px/1.35 var(--font); color: #c29fff; white-space: normal; text-align: left; overflow-wrap: anywhere; animation: ce-chip-in .5s var(--d, 0s) both cubic-bezier(.2,.8,.2,1); }
 .ce-mdid li::before { content: ""; flex: none; width: 8px; height: 8px; background: #ab7dfc; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .ce-mint { width: 100%; max-width: 100%; box-sizing: border-box; }
 @keyframes ce-chip-in { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
@@ -1096,7 +1096,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-mkb__b--wide { grid-column: 1 / -1; }
 .ce-mkb--view { margin-top: 10px; }
 .ce-mkb--view .ce-mkb__b { width: 100%; }
-.ce-mkb__legend { display: flex; align-items: center; justify-content: center; gap: 6px 14px; margin: 8px 0 6px; font: 600 11.5px var(--font); color: rgba(223, 214, 250,.6); white-space: nowrap; }
+.ce-mkb__legend { display: flex; align-items: center; justify-content: center; gap: 6px 14px; margin: 8px 0 6px; font: 600 12px var(--font); color: rgba(223, 214, 250,.6); white-space: nowrap; }
 .ce-mkb__legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 .ce-mkb--auto { padding: 0; border: 0; background: none; }
 .ce-mkb--auto .ce-auto { width: 100%; margin: 4px 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1110,7 +1110,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-co__cv.is-pan:active { cursor: grabbing; }
 .ce-co__cv.is-split { cursor: ew-resize; }
 .ce-co__cv.is-splitv { cursor: ns-resize; }
-.ce-co__t { margin: 14px 0 6px; font: 800 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: #ab7dfc; }
+.ce-co__t { margin: 14px 0 6px; font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: #ab7dfc; }
 .ce-co__grid { display: grid; gap: 6px; margin-bottom: 4px; }
 .ce-co__grid--3, .ce-co__grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ce-co__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
@@ -1132,12 +1132,12 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-co__s.is-on { box-shadow: 0 0 0 2px #120d27, 0 0 0 4px #9f68fc; }
 .ce-co__s:disabled { opacity: .4; cursor: default; }
 .ce-co__dl { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6px; margin: 16px 0 4px; }
-.ce-co__dlb { padding: 0 8px; font-size: 12.5px; }
+.ce-co__dlb { padding: 0 8px; font-size: 13px; }
 .ce-co__dlb:first-child:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #1a1338; }
 
 .ce-co__ims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 4px; }
 .ce-co__im { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ce-co__il { margin: 0; font: 700 12.5px/1.2 var(--font, inherit); color: rgba(223, 214, 250,.85); }
+.ce-co__il { margin: 0; font: 700 13px/1.2 var(--font, inherit); color: rgba(223, 214, 250,.85); }
 .ce-co__bt { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid rgba(223, 214, 250,.2); background: rgba(0, 0, 0,.25); touch-action: none; }
 .ce-co__bt.is-drag { cursor: grab; border-color: rgba(171, 125, 252,.5); }
 .ce-co__im .ce-co__dlb { width: 100%; }
@@ -1189,12 +1189,12 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-more summary { gap: 8px; }
 .ce-more summary svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ce-more .ce-film__bar { width: 256px; padding: 8px; gap: 2px; border-radius: 16px; border-color: rgba(171, 125, 252,.18); background: linear-gradient(180deg, #1a1338, #130e29); }
-.ce-mn__t { margin: 10px 10px 4px; font: 800 10.5px var(--font); letter-spacing: .14em; text-transform: uppercase; color: #ab7dfc; opacity: .9; }
+.ce-mn__t { margin: 10px 10px 4px; font: 700 11px var(--font); letter-spacing: .14em; text-transform: uppercase; color: #ab7dfc; opacity: .9; }
 .ce-mn__t:first-child { margin-top: 4px; }
 .ce-mn { box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #dfd6fa; font: 600 13px var(--font); text-align: left; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
 .ce-mn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
 .ce-mn span { flex: 1; min-width: 0; }
-.ce-mn kbd { flex: none; padding: 3px 7px; border-radius: 7px; border: 1px solid rgba(223, 214, 250,.22); background: rgba(0, 0, 0,.25); color: rgba(223, 214, 250,.7); font: 700 10.5px var(--font); }
+.ce-mn kbd { flex: none; padding: 3px 7px; border-radius: 7px; border: 1px solid rgba(223, 214, 250,.22); background: rgba(0, 0, 0,.25); color: rgba(223, 214, 250,.7); font: 700 11px var(--font); }
 .ce-mn:hover:not(:disabled), .ce-mn:focus-visible { background: rgba(171, 125, 252,.13); color: #ab7dfc; outline: none; }
 .ce-mn:disabled { opacity: .38; cursor: default; }
 .ce-mn__hr { display: block; height: 1px; margin: 8px 6px 6px; background: rgba(223, 214, 250,.1); }
@@ -1202,7 +1202,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-mn--danger:hover:not(:disabled), .ce-mn--danger:focus-visible { background: rgba(238, 90, 90,.14); color: #ffb4b4; }
 /* nút chân bảng công cụ: Đặt lại nhóm (nền nhạt, đỏ nhẹ khi rê) + Xong (kem, nổi hơn) */
 .ce-pfoot { gap: 10px; padding: 14px 20px; }
-.ce-pfoot .ce-zbtn { height: 42px; gap: 8px; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ce-pfoot .ce-zbtn { height: 42px; gap: 8px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .ce-pfoot .ce-zbtn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ce-pfoot .ce-greset { flex: 1 1 0; background: rgba(223, 214, 250,.06); }
 .ce-pfoot .ce-greset:hover:not(:disabled) { color: #ffb4b4; border-color: rgba(238, 120, 120,.6); background: rgba(238, 90, 90,.13); }
@@ -1212,9 +1212,9 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-zbtn, .ce-bcat, .ce-mkb__b, .ce-skinview, .ce-sub__b { font-size: 13px; }
 .ce-wheel__clr { height: 30px; font-size: 12px; }
 .ce-chip, .ce-custom { font-size: 11px; }
-.ce-note2, .ce-facestat { font: 500 12.5px/1.55 var(--font); margin: 2px 0 12px; }
+.ce-note2, .ce-facestat { font: 500 13px/1.55 var(--font); margin: 2px 0 12px; }
 @media (max-width: 900px) { .ce-pfoot { padding: 8px 16px; } .ce-pfoot .ce-zbtn { height: 38px; } }
-.ce-bcat { padding: 0 6px; font-size: 12.5px; }
+.ce-bcat { padding: 0 6px; font-size: 13px; }
 .ce-bstr .ce-row { margin-bottom: 0; }
 .ce-bstr .ce-blend__off { margin: 10px auto 0; }
 .ce-sub__b { min-height: 38px; }
@@ -1222,7 +1222,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-bcat { padding: 0 3px; }
 .ce-bcat:nth-child(4) { grid-column: 1 / -1; }
 /* ---------- Nhãn Trước / Sau khi so sánh: Manrope, dạng viên kính (Trước) và viên vàng (Sau) ---------- */
-.ce-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 15px; border-radius: 999px; font: 800 13px var(--font); letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0,.65); }
+.ce-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 15px; border-radius: 999px; font: 700 13px var(--font); letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0,.65); }
 .ce-tag { color: #ffffff; background: linear-gradient(180deg, rgba(255, 255, 255,.3), rgba(255, 255, 255,.12)); border: 1px solid rgba(255, 255, 255,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0, 0, 0,.4); }
 /* ---------- Nút chân bảng công cụ: chỉ chữ, canh giữa ---------- */
 .ce-pfoot .ce-greset, .ce-pfoot .ce-done { padding: 0 14px; }
@@ -1282,12 +1282,12 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-tour__n { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 0 0 8px; font: 700 12px var(--font); color: rgba(223, 214, 250,.55); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .ce-tour__n b { font: 800 30px/1 var(--font); letter-spacing: -.03em; background: linear-gradient(100deg, var(--g1), var(--g2) 55%, var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ce-tour__t { margin: 0 0 8px; font: 800 20px/1.25 var(--font); letter-spacing: -.02em; color: #efeafd; }
-.ce-tour__p { margin: 0 0 16px; font: 500 13.5px/1.65 var(--font); color: rgba(223, 214, 250,.8); }
+.ce-tour__p { margin: 0 0 16px; font: 500 13px/1.65 var(--font); color: rgba(223, 214, 250,.8); }
 .ce-tour__dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 16px; }
 .ce-tour__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(223, 214, 250,.2); transition: width .25s, background .25s; }
 .ce-tour__dots i.is-on { width: 22px; border-radius: 3px; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); box-shadow: 0 0 10px rgba(231, 174, 255,.7); }
 .ce-tour__btns { display: flex; justify-content: center; gap: 8px; }
-.ce-tour__btns button { height: 40px; padding: 0 20px; border-radius: 999px; font: 800 13px var(--font); white-space: nowrap; border: 1px solid rgba(223, 214, 250,.2); background: rgba(223, 214, 250,.06); color: #dfd6fa; transition: border-color .2s, background .2s, filter .2s; }
+.ce-tour__btns button { height: 40px; padding: 0 20px; border-radius: 999px; font: 700 13px var(--font); white-space: nowrap; border: 1px solid rgba(223, 214, 250,.2); background: rgba(223, 214, 250,.06); color: #dfd6fa; transition: border-color .2s, background .2s, filter .2s; }
 .ce-tour__btns button[hidden], .ce-tour__n[hidden], .ce-tour__dots[hidden] { display: none; }
 .ce-tour__btns .ce-tour__skip { border-color: transparent; background: transparent; color: rgba(223, 214, 250,.6); padding: 0 12px; }
 .ce-tour__btns .ce-tour__next { border: 0; color: #140e2b; background: linear-gradient(100deg, #b78ffd, #e7aeff 60%, #c9a8ff); box-shadow: 0 10px 24px -10px rgba(231, 174, 255,.9), inset 0 1px 0 rgba(255, 255, 255,.5); }
@@ -1299,7 +1299,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-tour.is-first .ce-tour__n { display: block; margin: 0 0 6px; font: 700 12px var(--font); letter-spacing: .24em; text-transform: uppercase; color: rgba(223, 214, 250,.6); }
 .ce-tour.is-first .ce-tour__t { margin: 0 0 14px; font-size: clamp(40px, 12vw, 56px); line-height: 1.05; }
 .ce-tour.is-first .ce-tour__t .mg-word { padding-right: .32em; margin-right: -.32em; }
-.ce-tour.is-first .ce-tour__p { margin-bottom: 24px; font-size: 14.5px; }
+.ce-tour.is-first .ce-tour__p { margin-bottom: 24px; font-size: 14px; }
 .ce-tour.is-first .ce-tour__btns button { height: 44px; padding: 0 24px; }
 @media (prefers-reduced-motion: reduce) { .ce-tour *, .ce-tour { transition: none !important; } .ce-tour__card::before, .ce-tour__spot::before { animation: none !important; } }
 .ce-tour__p, .ce-tour__t { text-wrap: balance; }
@@ -1338,11 +1338,11 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* ---------- Lịch sử (.ce-hp): nút bám mép phải + bảng trượt ra. Cùng phong cách Miracle Glow: viền glow vàng–hồng–tím chạy nhẹ, nền tối ánh hồng/tím, sao lấp lánh ---------- */
 .ce-histtab, .ce-hp { --g1: #9f68fc; --g2: #e7aeff; --g3: #b693ff; }
 .ce-histtab { position: absolute; z-index: 80; right: 0; top: 84px; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px 0 13px; border: 0; border-radius: 16px 0 0 16px; isolation: isolate;
-  background: radial-gradient(120% 100% at 0% 0%, rgba(231, 174, 255,.16), transparent 60%), linear-gradient(165deg, rgba(41, 30, 45,.95), rgba(18, 12, 20,.95)); color: #efeafd; font: 800 13px var(--font); white-space: nowrap;
+  background: radial-gradient(120% 100% at 0% 0%, rgba(231, 174, 255,.16), transparent 60%), linear-gradient(165deg, rgba(41, 30, 45,.95), rgba(18, 12, 20,.95)); color: #efeafd; font: 700 13px var(--font); white-space: nowrap;
   box-shadow: -8px 8px 26px -10px rgba(0, 0, 0,.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transform: translateX(calc(100% - 50px)); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s; cursor: pointer; }
 .ce-histtab[hidden], .ce-hp[hidden] { display: none; }
 .ce-histtab svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #b287fd; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(159, 104, 252,.65)); }
-.ce-histtab b { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: linear-gradient(100deg, #b78ffd, #e7aeff 60%, #c9a8ff); color: #140e2b; font: 800 11px/22px var(--font); text-align: center; box-shadow: 0 0 12px rgba(231, 174, 255,.6); }
+.ce-histtab b { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: linear-gradient(100deg, #b78ffd, #e7aeff 60%, #c9a8ff); color: #140e2b; font: 700 11px/22px var(--font); text-align: center; box-shadow: 0 0 12px rgba(231, 174, 255,.6); }
 .ce-histtab b[hidden] { display: none; }
 @media (hover: hover) { .ce-histtab:hover { transform: none; } }
 .ce-histtab:focus-visible { transform: none; outline: 2px solid #ded4fa; outline-offset: -3px; }
@@ -1352,7 +1352,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   box-shadow: -18px 0 50px -20px rgba(0, 0, 0,.9); animation: ce-hp-in .35s cubic-bezier(.2,.9,.25,1.05); }
 @keyframes ce-hp-in { from { opacity: 0; transform: translateX(28px); } }
 .ce-hp__h { display: flex; align-items: center; justify-content: space-between; padding: 16px 14px 6px 20px; }
-.ce-hp__h small { display: block; margin: 0 0 2px; font: 800 10px var(--font); letter-spacing: .22em; text-transform: uppercase; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ce-hp__h small { display: block; margin: 0 0 2px; font: 700 11px var(--font); letter-spacing: .22em; text-transform: uppercase; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ce-hp__h h3 { position: relative; display: inline-block; margin: 0; padding-right: .6em; font: 800 22px/1.15 var(--font); letter-spacing: -.02em; color: #efeafd; }
 .ce-hp__h h3::after { content: ''; position: absolute; top: -.05em; right: 0; width: .42em; height: .42em; background: #ded4fa; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 .12em #b287fd); animation: ce-twinkle 2.2s ease-in-out infinite; }
 .ce-hp__x { position: relative; width: 34px; height: 34px; border: 1px solid rgba(223, 214, 250,.14); border-radius: 50%; background: rgba(223, 214, 250,.06); cursor: pointer; }
@@ -1362,8 +1362,8 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-hp__n { margin: 0; padding: 0 20px 12px; font: 500 12px/1.6 var(--font); color: rgba(223, 214, 250,.62); }
 .ce-hp__l { flex: 1; margin: 0; padding: 4px 10px 14px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
 .ce-hp__i { position: relative; display: grid; grid-template-columns: 28px 1fr; column-gap: 11px; align-items: center; width: 100%; margin: 0 0 5px; padding: 10px 12px; text-align: left; border: 1px solid transparent; border-radius: 14px; background: transparent; color: inherit; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
-.ce-hp__i i { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(223, 214, 250,.08); font: 800 11px/28px var(--font); text-align: center; font-style: normal; color: rgba(223, 214, 250,.7); }
-.ce-hp__t { font: 700 13.5px/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-hp__i i { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(223, 214, 250,.08); font: 700 11px/28px var(--font); text-align: center; font-style: normal; color: rgba(223, 214, 250,.7); }
+.ce-hp__t { font: 700 14px/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ce-hp__i small { font: 500 11px var(--font); color: rgba(223, 214, 250,.5); }
 .ce-hp__i.is-cur { background: linear-gradient(100deg, rgba(159, 104, 252,.2), rgba(231, 174, 255,.2) 55%, rgba(182, 147, 255,.2)); border-color: rgba(231, 174, 255,.55); box-shadow: 0 0 22px -6px rgba(231, 174, 255,.6), inset 0 1px 0 rgba(255, 255, 255,.1); }
 .ce-hp__i.is-cur i { background: linear-gradient(100deg, #b78ffd, #e7aeff 60%, #c9a8ff); color: #140e2b; box-shadow: 0 0 12px rgba(231, 174, 255,.7); }
@@ -1398,7 +1398,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* bảng Cỡ cọ + Độ mềm cọ (chuột phải): cùng phong cách bảng công cụ (nhung tím, đường kẻ phẳng, thanh trượt có năng lượng + sao) */
 .ce-brushpop { width: 244px; padding: 8px 14px 10px; border-radius: 16px; background: linear-gradient(180deg, rgba(34, 25, 44,.97), rgba(20, 14, 28,.97)); border: 1px solid rgba(201, 170, 255,.14); box-shadow: 0 16px 44px -10px rgba(0, 0, 0,.75), 0 0 28px -12px rgba(182, 147, 255,.4); }
 .ce-brushpop .ce-row { padding: 6px 0 4px; }
-.ce-brushpop .ce-row label { font: 600 13.5px var(--font); color: #dbcffa; }
+.ce-brushpop .ce-row label { font: 600 13px var(--font); color: #dbcffa; }
 .ce-brushpop p { margin-top: 4px; color: rgba(223, 214, 250,.45); }
 .ce-brushpop .ce-row[hidden] { display: none; }
 .ce-mkb__t2 { margin-top: 12px; }
@@ -1438,7 +1438,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-bar .ce-toolbar { align-self: center; height: 64px; }
   .ce-top { padding-right: 214px; }
   .ce-dl { position: fixed; z-index: 30; top: 9px; right: 16px; }
-  .ce-dl .ce-save { height: 38px; padding: 0 20px; font-size: 13.5px; }
+  .ce-dl .ce-save { height: 38px; padding: 0 20px; font-size: 13px; }
   .ce-hp { bottom: var(--barh, 72px); }
 }
 @media (min-width: 901px) and (max-width: 1020px) { .ce-top { padding-right: 190px; } }
@@ -1509,20 +1509,20 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-bar .ce-addbtn:hover { background: rgba(171, 125, 252,.08); }
   .ce-bar .ce-film__act { margin: 0; gap: 2px; padding: 4px; border: 1px solid rgba(223, 214, 250,.09); border-radius: 14px; background: rgba(223, 214, 250,.04); }
   .ce-bar .ce-fa { width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; }
-  .ce-bar .ce-film__cnt { margin: 0 8px 0 6px; font-size: 11.5px; letter-spacing: .02em; }
+  .ce-bar .ce-film__cnt { margin: 0 8px 0 6px; font-size: 12px; letter-spacing: .02em; }
   .ce-bar .ce-toolbar { gap: 8px; }
   .ce-bar .ce-tb-group, .ce-bar .ce-tb-group + .ce-tb-group { padding: 3px; border-radius: 12px; }
   .ce-bar .ce-ib { height: 30px; min-width: 32px; padding: 0 10px; border-radius: 9px; font-size: 12px; gap: 6px; }
   .ce-bar .ce-ib svg { width: 16px; height: 16px; }
   .ce-bar .ce-ib[data-z="out"], .ce-bar .ce-ib[data-z="in"] { min-width: 30px; padding: 0 7px; }
   .ce-bar .ce-viewbtns .ce-reset { height: 30px; padding: 0 10px; }
-  .ce-bar .ce-zval { min-width: 3.4em; font-size: 11.5px; }
+  .ce-bar .ce-zval { min-width: 3.4em; font-size: 12px; }
 }
 
 /* ---------- Điện thoại: nút gọn lại cho rộng chỗ chỉnh ---------- */
 @media (max-width: 900px) {
   .ce-panel .ce-pfoot { padding: 5px 12px; gap: 8px; }
-  .ce-panel .ce-pfoot .ce-zbtn { height: 32px; font-size: 12.5px; padding: 0 12px; }
+  .ce-panel .ce-pfoot .ce-zbtn { height: 32px; font-size: 13px; padding: 0 12px; }
   .ce-panel .ce-pfoot .ce-zbtn svg { width: 15px; height: 15px; }
   .ce-mstage { flex-direction: row; justify-content: center; text-align: left; gap: 4px 14px; padding: 10px 14px; border-radius: 18px; flex-wrap: wrap; }
   .ce-mstage .ce-mbtn { width: 60px; height: 60px; margin: 0; flex: none; }
@@ -1530,7 +1530,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-mstage .ce-mbtn__ring { inset: -3px; }
   .ce-mstage .ce-mtitle, .ce-mstage .ce-msub { margin: 0; text-align: left; }
   .ce-mstage .ce-mtitle { flex: 0 0 auto; font-size: 20px; }
-  .ce-mstage .ce-msub { flex: 1 1 100px; font-size: 11.5px; }
+  .ce-mstage .ce-msub { flex: 1 1 100px; font-size: 12px; }
   .ce-miracle .ce-mnote { display: none; }
 }
 @media (max-width: 900px) { /* nút Miracle gọn: quả cầu bên trái, tên + câu mô tả xếp dọc bên phải */
@@ -1589,7 +1589,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-bar .ce-th__img img { transition: transform .35s cubic-bezier(.2,.7,.2,1), filter .2s; }
   .ce-bar .ce-th:hover .ce-th__img { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(255, 255, 255,.16), 0 16px 24px -12px #000000, inset 0 1px 0 rgba(255, 255, 255,.2); }
   .ce-bar .ce-th:hover .ce-th__img img { transform: scale(1.06); }
-  .ce-bar .ce-th__img::before { content: counter(th); position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 16px 8px 5px; text-align: left; font: 600 9.5px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .05em; color: rgba(255, 255, 255,.88); background: linear-gradient(0deg, rgba(6, 4, 12,.74), transparent); pointer-events: none; }
+  .ce-bar .ce-th__img::before { content: counter(th); position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 16px 8px 5px; text-align: left; font: 600 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .05em; color: rgba(255, 255, 255,.88); background: linear-gradient(0deg, rgba(6, 4, 12,.74), transparent); pointer-events: none; }
   .ce-bar .ce-th.is-cur .ce-th__img { opacity: 1; transform: none; box-shadow: 0 14px 24px -12px #000000, inset 0 1px 0 rgba(255, 255, 255,.18); }
   .ce-bar .ce-th.is-cur::after { content: ''; position: absolute; inset: -4px; border-radius: 18px; padding: 2px; pointer-events: none; background: linear-gradient(135deg, #b287fd 0%, #d088f0 52%, #a77bf0 100%); -webkit-mask: linear-gradient(#000000 0 0) content-box, linear-gradient(#000000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000000 0 0) content-box exclude, linear-gradient(#000000 0 0); mask-composite: exclude; filter: drop-shadow(0 0 9px rgba(208, 136, 240,.5)); }
   .ce-bar .ce-th.is-sel .ce-th__img { outline: 0; box-shadow: 0 0 0 2px rgba(143, 208, 255,.95), 0 12px 20px -12px #000000, inset 0 1px 0 rgba(255, 255, 255,.16); opacity: 1; }
@@ -1625,7 +1625,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-film__sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(223, 214, 250,.12); }
 @media (min-width: 901px) {
   .ce-ed .ce-bar .ce-film__tools { flex-direction: column; align-items: flex-end; justify-content: center; gap: 7px; margin-left: 6px; }
-  .ce-ed .ce-bar .ce-film__cnt { margin: 0; min-height: 12px; font: 600 10.5px/12px 'Geist Mono', ui-monospace, monospace; letter-spacing: .04em; color: rgba(223, 214, 250,.5); white-space: nowrap; }
+  .ce-ed .ce-bar .ce-film__cnt { margin: 0; min-height: 12px; font: 600 11px/12px 'Geist Mono', ui-monospace, monospace; letter-spacing: .04em; color: rgba(223, 214, 250,.5); white-space: nowrap; }
   .ce-ed .ce-bar .ce-addbtn { width: 34px; height: 34px; border-radius: 11px; font-size: 21px; line-height: 1; }
   .ce-ed .ce-bar .ce-film__act { margin: 0; gap: 2px; }
   .ce-ed .ce-bar .ce-fa { width: 32px; height: 32px; border-radius: 10px; }
@@ -1647,7 +1647,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-film[hidden] ~ .ce-multi { display: none; }
 .ce-multi { display: flex; align-items: center; gap: 2px; flex: none; }
 .ce-count { display: inline-flex; align-items: baseline; gap: 5px; margin-right: 6px; padding-right: 10px; border-right: 1px solid rgba(223, 214, 250,.1); white-space: nowrap; }
-.ce-count__n { font: 800 17px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: .01em; background: linear-gradient(135deg, #b287fd 0%, #d088f0 55%, #a77bf0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(208, 136, 240,.38)); }
+.ce-count__n { font: 800 18px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: .01em; background: linear-gradient(135deg, #b287fd 0%, #d088f0 55%, #a77bf0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(208, 136, 240,.38)); }
 .ce-count__t { font: 600 11px/1 var(--font); color: rgba(223, 214, 250,.6); }
 .ce-ib--del:hover:not(:disabled) { color: #ffb4b4; background: rgba(238, 90, 90,.14); }
 .ce-addbtn svg { width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
@@ -1679,7 +1679,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
    ===================================================================== */
 .ce-panel .ce-pfoot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; border-top: 0; background: linear-gradient(180deg, rgba(0, 0, 0,.0), rgba(0, 0, 0,.22)); }
 .ce-panel .ce-pfoot::before { content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(171, 125, 252,.4) 22%, rgba(208, 136, 240,.4) 50%, rgba(167, 123, 240,.4) 78%, transparent); }
-.ce-panel .ce-pfoot .ce-zbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px 0 12px; border-radius: 11px; font: 700 12.5px/1 var(--font); letter-spacing: .01em; box-shadow: none; transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .15s; }
+.ce-panel .ce-pfoot .ce-zbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px 0 12px; border-radius: 11px; font: 700 13px/1 var(--font); letter-spacing: .01em; box-shadow: none; transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .15s; }
 .ce-panel .ce-pfoot .ce-zbtn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Đặt lại nhóm: nút "ma", chỉ icon + chữ dịu */
 .ce-panel .ce-pfoot .ce-greset { background: transparent; border: 0; color: rgba(223, 214, 250,.66); }
@@ -1720,7 +1720,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-ed .ce-bar .ce-th__img { border-radius: 8px; box-shadow: none; opacity: .7; transform: none; transition: opacity .2s; }
   .ce-ed .ce-bar .ce-th:hover .ce-th__img { opacity: 1; transform: none; box-shadow: none; }
   .ce-ed .ce-bar .ce-th:hover .ce-th__img img { transform: none; }
-  .ce-ed .ce-bar .ce-th__img::before { padding: 12px 6px 4px; font-size: 9px; background: linear-gradient(0deg, rgba(6, 4, 12,.5), transparent); }
+  .ce-ed .ce-bar .ce-th__img::before { padding: 12px 6px 4px; font-size: 11px; background: linear-gradient(0deg, rgba(6, 4, 12,.5), transparent); }
   /* vạch mảnh ngăn giữa các ảnh (cùng kiểu vạch ngăn trên thanh công cụ) */
   .ce-ed .ce-bar .ce-th + .ce-th::before, .ce-ed .ce-bar .ce-addbtn::before { content: ''; position: absolute; left: -10.5px; top: 50%; width: 1px; height: 38px; translate: 0 -50%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(223, 214, 250,.17) 28%, rgba(223, 214, 250,.17) 72%, transparent); }
   /* ảnh đang mở: sáng rõ + vạch gradient vàng→hồng→tím phát sáng dưới chân */
@@ -1789,7 +1789,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-ed .ce-bar .ce-th, .ce-ed .ce-bar .ce-th__img, .ce-ed .ce-bar .ce-addbtn { width: 84px; height: 84px; }
   .ce-ed .ce-bar .ce-addbtn svg { width: 30px; height: 30px; }
   .ce-ed .ce-bar .ce-th + .ce-th::before, .ce-ed .ce-bar .ce-addbtn::before { height: 46px; }
-  .ce-ed .ce-bar .ce-th__img::before { font-size: 10px; }
+  .ce-ed .ce-bar .ce-th__img::before { font-size: 11px; }
   .ce-ed .ce-bar .ce-th.is-cur::after { inset: -10px 0 auto 0; } /* dính sát đáy thanh công cụ */
 
   /* (b) thanh trên cao 70px = thanh toggle 14px ở mép trên + 56px nội dung */
@@ -1832,7 +1832,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 }
 
 /* Nút "Xong" gọn, sang hơn (1.12 lần 14d): nền gradient vàng ấm đặc, không viền, không icon, bóng nhẹ */
-.ce-panel .ce-pfoot .ce-done { min-width: 84px; height: 32px; padding: 0 20px; border: 0; border-radius: 10px; color: #140e2b; font-weight: 800; letter-spacing: .02em; background: linear-gradient(135deg, #ba93fd 0%, #a16cfc 55%, #d79cf0 150%); box-shadow: 0 6px 16px -9px rgba(181, 110, 252,.75), inset 0 1px 0 rgba(255, 255, 255,.5); }
+.ce-panel .ce-pfoot .ce-done { min-width: 84px; height: 32px; padding: 0 20px; border: 0; border-radius: 10px; color: #140e2b; font-weight: 700; letter-spacing: .02em; background: linear-gradient(135deg, #ba93fd 0%, #a16cfc 55%, #d79cf0 150%); box-shadow: 0 6px 16px -9px rgba(181, 110, 252,.75), inset 0 1px 0 rgba(255, 255, 255,.5); }
 .ce-panel .ce-pfoot .ce-done svg { display: none; }
 @media (hover: hover) { .ce-panel .ce-pfoot .ce-done:hover { color: #140e2b; border: 0; background: linear-gradient(135deg, #cbadff 0%, #a878fc 55%, #dea8f5 150%); box-shadow: 0 10px 22px -9px rgba(181, 110, 252,.9), inset 0 1px 0 rgba(255, 255, 255,.6); transform: translateY(-1px); } }
 .ce-panel .ce-pfoot .ce-done:active { transform: none; filter: brightness(.96); }
@@ -1856,7 +1856,7 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
   .ce-th__img { border-radius: 10px; opacity: .72; box-shadow: none; }
   .ce-th.is-cur .ce-th__img { opacity: 1; box-shadow: 0 0 0 2px #ab7dfc; }
   .ce-th.is-cur::after, .ce-th + .ce-th::before, .ce-addbtn::before { display: none; }
-  .ce-th__img::before { content: counter(th); position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 10px 5px 3px; font: 600 8.5px/1 'Geist Mono', ui-monospace, monospace; color: rgba(255, 255, 255,.88); background: linear-gradient(0deg, rgba(6, 4, 12,.55), transparent); pointer-events: none; }
+  .ce-th__img::before { content: counter(th); position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 10px 5px 3px; font: 600 11px/1 'Geist Mono', ui-monospace, monospace; color: rgba(255, 255, 255,.88); background: linear-gradient(0deg, rgba(6, 4, 12,.55), transparent); pointer-events: none; }
   /* tick chỉ hiện khi đang ở chế độ chọn (có ảnh được chọn) */
   .ce-bar .ce-th__sel { opacity: 0; transform: scale(.8); pointer-events: none; width: 18px; height: 18px; top: 4px; left: 4px; }
   .ce-film.is-selecting .ce-th__sel { opacity: 1; transform: none; pointer-events: auto; }
@@ -1877,17 +1877,17 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* ---------- Mặt & Vóc dáng Pro (Chọn người ảnh nhóm · Kéo tâm ngực · Cọ nắn thủ công Pro — 100% Manrope + Geist Mono) ---------- */
 .ce-people { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 8px; border-radius: 12px; background: rgba(223, 214, 250,.035); border: 1px solid rgba(223, 214, 250,.09); }
 .ce-people[hidden] { display: none; }
-.ce-person { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 2px 10px 2px 4px; border-radius: 999px; border: 1px solid rgba(223, 214, 250,.16); background: rgba(255, 255, 255,.03); color: var(--ink-2); font: 600 11.5px/1 var(--font); cursor: pointer; transition: border-color .18s, background .18s, color .18s; }
+.ce-person { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 2px 10px 2px 4px; border-radius: 999px; border: 1px solid rgba(223, 214, 250,.16); background: rgba(255, 255, 255,.03); color: var(--ink-2); font: 600 12px/1 var(--font); cursor: pointer; transition: border-color .18s, background .18s, color .18s; }
 .ce-person[data-pi="all"] { padding: 0 11px; }
 .ce-person img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(223, 214, 250,.25); }
 .ce-person:hover { border-color: rgba(157, 103, 252,.5); color: var(--ink); }
 .ce-person.is-on { border-color: rgba(157, 103, 252,.78); background: rgba(157, 103, 252,.16); color: #b78ffd; }
 
 .ce-busttools { margin: 2px 0 8px; padding: 8px; }
-.ce-busttools .ce-mkb__b { height: 32px; margin-top: 0; padding: 0 8px; font-size: 11.5px; }
+.ce-busttools .ce-mkb__b { height: 32px; margin-top: 0; padding: 0 8px; font-size: 12px; }
 .ce-bustpins { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ce-bustpins[hidden] { display: none; }
-.ce-bustpin-dot { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 2px solid #a06bfc; background: rgba(14, 10, 29,.68); color: #c3a0ff; font: 800 11px/1 var(--font-mono); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0, 0, 0,.55), 0 4px 12px rgba(0, 0, 0,.45); pointer-events: auto; cursor: grab; touch-action: none; }
+.ce-bustpin-dot { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 2px solid #a06bfc; background: rgba(14, 10, 29,.68); color: #c3a0ff; font: 700 11px/1 var(--font-mono); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0, 0, 0,.55), 0 4px 12px rgba(0, 0, 0,.45); pointer-events: auto; cursor: grab; touch-action: none; }
 .ce-bustpin-dot:active { cursor: grabbing; background: rgba(160, 107, 252,.32); transform: scale(1.08); }
 
 .ce-liqbox { margin: 2px 0 6px; padding: 10px 10px 8px; }
@@ -1909,14 +1909,14 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-app:has(.ce-view.is-pick) .ce-msg, .ce-app:has(.ce-view.is-pick) .ce-msg * { pointer-events: none; } /* thanh nhắc không che chỗ cần chấm */
 /* ---------- Bộ màu của tôi (đầu tab Kiểu màu) ---------- */
 .ce-my { margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(171, 125, 252,.28); background: linear-gradient(160deg, rgba(142, 79, 251,.10), rgba(208, 136, 240,.06) 60%, rgba(170, 110, 255,.08)); text-align: center; }
-.ce-my__t { margin: 0; font: 800 13px var(--font); color: #c3a0ff; }
+.ce-my__t { margin: 0; font: 700 13px var(--font); color: #c3a0ff; }
 .ce-my__h, .ce-my__empty { margin: 4px 0 10px; font: 500 12px/1.55 var(--font); color: rgba(223, 214, 250,.62); }
 .ce-my__empty { margin: 0 0 10px; }
 .ce-my__empty[hidden] { display: none; }
 .ce-my__new { display: flex; gap: 6px; margin-bottom: 8px; }
 .ce-my__name { flex: 1; min-width: 0; height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid rgba(223, 214, 250,.22); background: rgba(8, 6, 10,.35); color: #dfd6fa; font: 500 13px var(--font); }
 .ce-my__name:focus { outline: none; border-color: #ab7dfc; }
-.ce-my__save { height: 36px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: linear-gradient(135deg, #ba93fd, #a16cfc 60%, #ddadf2); color: #160f2e; font: 800 13px var(--font); white-space: nowrap; }
+.ce-my__save { height: 36px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: linear-gradient(135deg, #ba93fd, #a16cfc 60%, #ddadf2); color: #160f2e; font: 700 13px var(--font); white-space: nowrap; }
 .ce-my__save:disabled, .ce-my__name:disabled { opacity: .4; }
 .ce-my__list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ce-my__list:empty { display: none; }
@@ -2051,7 +2051,7 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 .ce-load__t { margin: 0; font-size: 15px; font-weight: 800; white-space: nowrap; }
 .ce-load__p { margin: -2px 0 2px; font: 700 26px/1.1 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #d9c6ff; text-shadow: 0 0 18px rgba(166, 124, 255, .6); }
 .ce-load__p[hidden] { display: none; }
-.ce-load__s { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.55; color: #bfb2e6; }
+.ce-load__s { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; color: #bfb2e6; }
 .ce-load__gem b.is-3d { inset: 8px; overflow: hidden; background: none; filter: drop-shadow(0 0 10px rgba(170, 120, 255, .85)); }
 .ce-load__gem b canvas { display: block; width: 6000%; max-width: none; height: 100%; will-change: transform; animation: ce-load-turn 3s steps(60) infinite; }
 @keyframes ce-load-turn { to { transform: translateX(-100%); } }
@@ -2064,10 +2064,10 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 .ce-row.is-off { opacity: .32; filter: grayscale(.7); pointer-events: none; transition: opacity .25s, filter .25s; }
 
 /* Nhận diện ngầm cả lô ảnh (6.12): khung nhỏ trên cùng khung ảnh, không chặn thao tác */
-.ce-scan { position: absolute; z-index: 6; top: 10px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: var(--r-pill); background: rgba(12, 8, 25, .84); border: 1px solid rgba(201, 170, 255, .26); color: #dfd6fa; font: 600 11.5px/1.2 var(--font); white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .7); }
+.ce-scan { position: absolute; z-index: 6; top: 10px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 10px; border-radius: var(--r-pill); background: rgba(12, 8, 25, .84); border: 1px solid rgba(201, 170, 255, .26); color: #dfd6fa; font: 600 12px/1.2 var(--font); white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .7); }
 .ce-scan[hidden] { display: none; }
 .ce-scan i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(201, 170, 255, .28); border-top-color: #c9aaff; animation: ce-load-spin 1s linear infinite; }
-@media (max-width: 520px) { .ce-scan { top: 8px; font-size: 10.5px; padding: 5px 10px 5px 8px; } }
+@media (max-width: 520px) { .ce-scan { top: 8px; font-size: 11px; padding: 5px 10px 5px 8px; } }
 
 /* Máy đứng yên khi đang chỉnh (6.12, điện thoại nóng máy): mọi hiệu ứng CSS lặp vô hạn trong app tạm dừng; bảng chờ & pill nhận diện vẫn quay */
 html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *),
