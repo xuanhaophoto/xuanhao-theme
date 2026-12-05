@@ -294,3 +294,10 @@ canvas.glw-fr__x--b { width: 50px; height: 50px; bottom: -22px; left: -22px; rot
   .glw-cine__st { width: 34px; height: 34px; left: -17px; } .glw-cine__st--2 { width: 46px; height: 46px; left: -23px; }
 }
 
+
+/* Lời giới thiệu dưới "Một chạm, ảnh đẹp lên ngay." (anh chọn bản A, 6.12) */
+.glw-hero__intro { margin: 18px auto 0 !important; max-width: 520px; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.75; color: #b9afe0; }
+.glw-hero__intro b { font-weight: 700; color: #ece6ff; }
+/* Kết trang: miễn phí (6.12) */
+.glw-free .glw-chips { grid-auto-flow: column; justify-content: center; margin: 6px 0 14px; }
+@media (max-width: 900px) { .glw-free .glw-chips { grid-auto-flow: row; } }

@@ -43,6 +43,7 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
       <div class="glw-hero__text">
         <h1 aria-label="Miracle Glow"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span></h1>
         <p class="glw-hero__sub">Một chạm,<br>ảnh đẹp lên ngay.</p>
+        <p class="glw-hero__intro">Phần mềm chỉnh ảnh nhanh, ở mức cơ bản.<br><b>Do Xuân Hào tự nghiên cứu và phát triển.</b><br>Ảnh xử lý ngay trên máy, không tải lên web.</p>
       </div>
       <div class="glw-hero__act">
         <p class="glw-call" aria-live="polite"><span class="glw-hint__a">Chạm vào viên pha lê</span><span class="glw-hint__b" hidden>Kéo thanh trên ảnh để so</span></p>
@@ -160,7 +161,13 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
 
     <section class="glw-sec glw-end">
       <header class="glw-head"><p class="glw-eye">Riêng tư</p><h2 class="glw-h"><span class="glw-h__t">Ảnh của bạn,</span><span class="glw-h__b">ở lại trên máy</span></h2><p>Ảnh xử lý ngay trong trình duyệt,<br>không tải lên web.</p></header>
-      <a class="glw-btn glw-btn--big" data-l href="/chinh-anh/">Mở Miracle Glow</a>
+    </section>
+
+    <!-- Kết trang (6.12): đang miễn phí, giọng marketing; nút mở app chuyển xuống đây -->
+    <section class="glw-sec glw-end glw-free">
+      <header class="glw-head"><p class="glw-eye">Miễn phí</p><h2 class="glw-h"><span class="glw-h__t">Hoàn toàn miễn phí,</span><span class="glw-h__b">ngay hôm nay</span></h2><p>Đang thử nghiệm, mọi tính năng đều miễn phí.<br>Không cần đăng ký, mở trình duyệt là dùng được.</p></header>
+      <ul class="glw-chips"><li><i aria-hidden="true"></i>Không cần đăng ký</li><li><i aria-hidden="true"></i>Xuất ảnh chất lượng cao</li><li><i aria-hidden="true"></i>Dùng trên điện thoại và máy tính</li></ul>
+      <a class="glw-btn glw-btn--big" data-l href="/chinh-anh/">Dùng miễn phí ngay</a>
       <p class="glw-note">Bản thử nghiệm, kết quả ở mức cơ bản.</p>
     </section>
   </main>
