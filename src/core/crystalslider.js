@@ -115,7 +115,7 @@ function draw(r, st, t, dt, drag) {
 
 // rows: [{ row, canvas, inp, zero(), isShown(), width() }]
 export function crystalSliders(rows, still) {
-  still = still || touchDevice; // điện thoại: thanh pha lê tĩnh (nhẹ máy, 6.12)
+  // 6.12 (anh dặn): điện thoại VẪN chuyển động (trước để tĩnh nên trông đơ) — chỉ vẽ ~30 hình/giây, nét tối đa 2x; đứng yên 6 giây thì ngủ hẳn
   const states = new Map(); let raf = 0, last = 0, timer = 0, seed = 0;
   const frame = (now) => {
     raf = 0;
@@ -129,7 +129,7 @@ export function crystalSliders(rows, still) {
       const w = Math.round(r.width()); if (w < 20) continue;
       let st = states.get(r);
       if (!st) { st = { g: r.canvas.getContext('2d'), w: 0, k: 0, flow: 0, grow: 0, boom: null, drag: false, sig: '', seed: seed++ }; states.set(r, st); }
-      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const dpr = Math.min(touchDevice ? 2 : 3, window.devicePixelRatio || 1);
       if (st.w !== w || st.dpr !== dpr) { st.w = w; st.dpr = dpr; r.canvas.width = Math.round((w + PAD * 2) * dpr); r.canvas.height = Math.round(H * dpr); r.canvas.style.width = r.canvas.width / dpr + 'px'; st.g.setTransform(dpr, 0, 0, dpr, 0, 0); st.sig = ''; }
       const drag = r.row.classList.contains('is-drag');
       st.focus = document.activeElement === r.inp && r.inp.matches(':focus-visible');
@@ -221,13 +221,12 @@ function castState(btn, now) { // spin = số giây "chạy thêm" cộng dồn 
   return { spin, power: (1 - v) ** 2, pull: burst };
 }
 export function crystalGem(btn, still) {
-  still = still || touchDevice;
   const body = btn.querySelector('.ce-xt3d');
   const back = btn.querySelector('.ce-gemfx--sau'), front = btn.querySelector('.ce-gemfx--truoc'); if (!back || !front) return;
   let last = 0, timer = 0, stillSig = null;
   const ao = +btn.dataset.ao || 0; // icon nhỏ: vẽ theo cỡ ảo rồi thu lại cho cân tỉ lệ
   const prep = (cv) => {
-    const s = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(s * dpr), py = Math.round(h * dpr), g = cv.getContext('2d');
+    const s = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(touchDevice ? 2 : 3, window.devicePixelRatio || 1), px = Math.round(s * dpr), py = Math.round(h * dpr), g = cv.getContext('2d');
     if (cv.width !== px || cv.height !== py) { cv.width = px; cv.height = py; }
     const k = ao ? btn.clientWidth / ao : 1;
     g.setTransform((px / s) * k, 0, 0, (py / h) * k, 0, 0); g.clearRect(0, 0, s / k, h / k);
@@ -268,7 +267,7 @@ export function crystalGem(btn, still) {
     if (!btn.isConnected) return; // bản sao ở đầu bảng đã bị thay: dừng vòng vẽ
     if (document.hidden || !front.clientWidth || !front.offsetParent) { timer = setTimeout(() => requestAnimationFrame(frame), 250); return; }
     const sg = still ? `${front.clientWidth}|${btn.disabled}|${btn.className}|${btn.getAttribute('aria-pressed')}` : '';
-    if (now - last >= 15 && (!still || sg !== stillSig || now - last > 2000)) { last = now; stillSig = sg; paint(still ? 1 : now / 1000); } // tĩnh: chỉ vẽ lại khi nút đổi
+    if (now - last >= (touchDevice ? 31 : 15) && (!still || sg !== stillSig || now - last > 2000)) { last = now; stillSig = sg; paint(still ? 1 : now / 1000); } // tĩnh: chỉ vẽ lại khi nút đổi
     if (still || btn.disabled) timer = setTimeout(() => requestAnimationFrame(frame), 250);
     else if (isIdle()) onWake(() => requestAnimationFrame(frame)); // đứng yên: ngủ hẳn tới lần chạm/rê sau
     else requestAnimationFrame(frame);

@@ -45,13 +45,17 @@ export function createMagic(host) {
   const PRIME = [350, 950, 1250, 1500, 1640, 1900, 2060, 2200, 2800];
   return {
     prime() { if (!primed && !calm && host.canPrime() && !done) { primed = true; this.play(null, null, true); } },
+    // hold(): chụp ảnh đang thấy che lên TRƯỚC khi làm việc nặng đổi ảnh (vd. xoá khuyết điểm) → play() dùng luôn bản che này,
+    // nên ảnh mới chỉ lộ ra theo đường sáng quét. release(): bỏ bản che nếu không chạy play nữa (đổi ảnh, lỗi).
+    hold() { flush(); if (calm || !host.ready() || ghost) return; ghost = host.snapshot(); follow(); },
+    release() { if (!done && ghost) { ghost.remove(); ghost = null; } },
     play(apply, after, warm = false) {
       flush(); // bấm dồn: dọn lần trước đã
-      if (!warm) { primed = true; if (calm || !host.ready()) { apply(); after?.(); return; } }
+      if (!warm) { primed = true; if (calm || !host.ready()) { this.release(); apply(); after?.(); return; } }
       const myGen = ++gen, photo = host.stamp();
       fx.style.opacity = warm ? '0.01' : '';
       if (!warm) {
-        ghost = host.snapshot(); follow();
+        if (!ghost) ghost = host.snapshot(); follow(); // đã hold() thì giữ bản chụp ảnh gốc (trước khi xoá mụn)
         host.casting(true); // danh sách "đã làm" + thanh Mức phép thuật chỉ hiện khi đường sáng bắt đầu quét
         done = () => { ghost?.remove(); ghost = null; host.casting(false); after?.(); };
         apply(); host.render();

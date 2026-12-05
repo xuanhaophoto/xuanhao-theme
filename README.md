@@ -1,5 +1,25 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 6.12 (chiều) — DẢI SÁNG, MIRACLE LỘ ẢNH THEO TIA, BỚT GIẬT, SON GIỮ MÀU, ĐIỆN THOẠI CÓ CHUYỂN ĐỘNG, BÓP MẶT NGHIÊNG (CHƯA lên host)
+> - **Thanh kéo Dải sáng**:
+>   - Code: `src/styles/band.css`, `SLIDER_STYLE = 'band'` trong `chinh-anh.js`.
+>   - Muốn về Studio: đổi thành `'studio'`. Muốn về pha lê: đổi thành `'crystal'`.
+> - **Miracle**: `MagicFx.hold()`/`release()` (magicfx.js) che ảnh gốc TRƯỚC khi xoá mụn, nên mụn chỉ biến mất khi đường sáng quét qua.
+> - **Giật sau xoá khuyết điểm / Miracle**:
+>   - Gốc: lúc đang kéo, ảnh 12MP vẫn được vẽ đủ cỡ, mất khoảng 21 ms/khung.
+>   - Sửa: `desktopFitScale` giờ vẽ khoảng 1,3 lần cỡ màn hình, còn khoảng 6–7 ms/khung; thả tay là vẽ lại nét 100%.
+>   - Điện thoại đang kéo cũng đi đường này.
+> - **Trang điểm**:
+>   - Chọn cọ không tự hiện lớp hồng nữa. Thêm nút "Hiện vùng cọ" (`Brush.toggleShow`, nhớ ở localStorage `ce-mkshow`).
+>   - Son: giữ đúng màu đã chọn, vân môi lấy từ độ sáng tối của môi gốc; thanh Son môi kéo hết là phủ đủ màu (shader `K_LIPS`).
+> - **Điện thoại**:
+>   - Hiệu ứng pha lê/đá chạy lại, khoảng 25–30 hình/giây, nét tối đa 2x (crystalslider.js, xtalfill.js).
+>   - Đứng yên 15 giây mới ngủ (idle.js).
+> - **Bóp mặt**:
+>   - Lỗi không riêng điện thoại: mặt nghiêng 3/4 bị kéo méo miệng/cằm.
+>   - `faceReshape.js` `yawSide()` giảm lực bên mặt phía xa cho Gọn mặt, V-line, Gò má, Thái dương, Má.
+> - **Chưa thử iPhone thật.**
+
 > ## BÀN GIAO 5.12 (sáng) — CỠ CHỮ, TRANG ĐIỂM, MIRACLE, MẪU THANH KÉO ĐỘNG (CHƯA lên host)
 > - **Cỡ chữ** `chinh-anh.css`: chỉ còn 11/12/13/14/18, chữ ≤14px không đậm 800.
 > - **Trang điểm**: bỏ 4 thanh Đậm nhạt (`templates/chinh-anh.php`). Cọ sửa vùng `photoeditor.js`: `mkProf` + `_mkSeg`, mỗi nét lấy độ phủ LỚN NHẤT nên mép mềm đúng; Mềm 100 toả gần gấp đôi vòng cọ. Độ toả (`smx`) rộng hơn ~2.3 lần.

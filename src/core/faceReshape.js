@@ -155,6 +155,13 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
     return pt(lm, idx, aspect);
   };
 
+  // Mặt nghiêng (quay 3/4): bên mặt phía xa bị co lại, viền hàm nằm sát mũi/miệng → đẩy viền hàm bên đó sẽ kéo méo mũi, miệng, cằm.
+  // 6.12: mọi thanh đẩy theo từng bên (gọn mặt, V-line, gò má, thái dương, má) giảm dần lực ở bên xa, như Mịn viền mặt đã làm.
+  const noseC0 = pt(lm, 1, aspect);
+  const spanL0 = Math.max(0.01 * iod, dot(sub(noseC0, sidePt(93, 323, false)), axisX));
+  const spanR0 = Math.max(0.01 * iod, dot(sub(sidePt(93, 323, true), noseC0), axisX));
+  const yawSide = (isRight) => smoothstepJS(0.38, 0.82, isRight ? spanR0 / spanL0 : spanL0 / spanR0);
+
   // ==================== 1. DÁNG MẶT ====================
   const smoothT = (params.smoothFace || 0) / 100;
   if (smoothT > 0.005) {
@@ -219,9 +226,10 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
       const pJawAngle = lerpPt(sidePt(58, 288, isRight), sidePt(172, 397, isRight), 0.55);
       const pLowJaw = lerpPt(sidePt(136, 365, isRight), sidePt(150, 379, isRight), 0.50);
 
-      const d1 = mul(inward, slimT * 0.135 * iod);
-      const d2 = mul(inward, slimT * 0.185 * iod);
-      const d3 = add(mul(inward, slimT * 0.145 * iod), mul(axisY, -slimT * 0.025 * iod));
+      const t = slimT * yawSide(isRight); if (t <= 0.003) continue;
+      const d1 = mul(inward, t * 0.135 * iod);
+      const d2 = mul(inward, t * 0.185 * iod);
+      const d3 = add(mul(inward, t * 0.145 * iod), mul(axisY, -t * 0.025 * iod));
 
       pushOp(pMidCheek[0], pMidCheek[1], 0.56 * iod, 0.62 * iod, d1[0], d1[1], 0, axisX, axisY);
       pushOp(pJawAngle[0], pJawAngle[1], 0.58 * iod, 0.60 * iod, d2[0], d2[1], 0, axisX, axisY);
@@ -236,8 +244,9 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
       const pJawLower = lerpPt(sidePt(136, 365, isRight), sidePt(150, 379, isRight), 0.35);
       const pChinSide = lerpPt(sidePt(149, 378, isRight), sidePt(176, 400, isRight), 0.45);
 
-      const d1 = add(mul(inward, vLineT * 0.145 * iod), mul(axisY, -vLineT * 0.032 * iod));
-      const d2 = add(mul(inward, vLineT * 0.115 * iod), mul(axisY, -vLineT * 0.025 * iod));
+      const t = vLineT * yawSide(isRight); if (t <= 0.003) continue;
+      const d1 = add(mul(inward, t * 0.145 * iod), mul(axisY, -t * 0.032 * iod));
+      const d2 = add(mul(inward, t * 0.115 * iod), mul(axisY, -t * 0.025 * iod));
 
       pushOp(pJawLower[0], pJawLower[1], 0.44 * iod, 0.42 * iod, d1[0], d1[1], 0, axisX, axisY);
       pushOp(pChinSide[0], pChinSide[1], 0.38 * iod, 0.36 * iod, d2[0], d2[1], 0, axisX, axisY);
@@ -249,7 +258,8 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
     for (const isRight of [false, true]) {
       const inward = isRight ? mul(axisX, -1) : axisX;
       const pCheek = add(lerpPt(sidePt(234, 454, isRight), sidePt(93, 323, isRight), 0.50), mul(inward, 0.08 * iod));
-      const d = mul(inward, cheekT * 0.135 * iod);
+      const yf = yawSide(isRight); if (yf <= 0.02) continue;
+      const d = mul(inward, cheekT * yf * 0.135 * iod);
       pushOp(pCheek[0], pCheek[1], 0.46 * iod, 0.46 * iod, d[0], d[1], 0, axisX, axisY);
     }
   }
@@ -259,7 +269,8 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
     for (const isRight of [false, true]) {
       const outward = isRight ? axisX : mul(axisX, -1);
       const pTemple = lerpPt(sidePt(162, 389, isRight), sidePt(127, 356, isRight), 0.5);
-      const d = mul(outward, templeT * 0.12 * iod);
+      const yf = yawSide(isRight); if (yf <= 0.02) continue;
+      const d = mul(outward, templeT * yf * 0.12 * iod);
       pushOp(pTemple[0], pTemple[1], 0.42 * iod, 0.40 * iod, d[0], d[1], 0, axisX, axisY);
     }
   }
@@ -269,7 +280,8 @@ export function appendFaceWarpOps(lm, params, aspect, ops) {
     for (const isRight of [false, true]) {
       const outward = isRight ? axisX : mul(axisX, -1);
       const pHollow = lerpPt(sidePt(132, 361, isRight), sidePt(58, 288, isRight), 0.5);
-      const d = mul(outward, cheekPlumpT * 0.13 * iod);
+      const yf = yawSide(isRight); if (yf <= 0.02) continue;
+      const d = mul(outward, cheekPlumpT * yf * 0.13 * iod);
       pushOp(pHollow[0], pHollow[1], 0.44 * iod, 0.46 * iod, d[0], d[1], 0, axisX, axisY);
     }
   }

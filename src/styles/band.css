@@ -1,0 +1,31 @@
+/* Thanh kéo "Dải sáng" (6.12, mẫu docs/mockups/thanh-keo-dong). Chỉ ăn khi .ce-app có class ce-st-band (SLIDER_STYLE = 'band' trong chinh-anh.js).
+   Chữ + số dùng chung studio.css (app gắn cả ce-st-studio). Thanh thật vẫn là input range: rãnh + núm thật trong suốt, phần vẽ nằm trong .ce-band ngay dưới.
+   Biến từ paint(): --p (vị trí núm), --lo / --hi (đầu, cuối phần tô), đều là %. Chuyển động chỉ dùng scale/opacity cho nhẹ máy. */
+.ce-app.ce-st-band .ce-row input[type="range"]::-webkit-slider-runnable-track { height: 28px; background: transparent; box-shadow: none; }
+.ce-app.ce-st-band .ce-row input[type="range"]::-moz-range-track { height: 28px; background: transparent; box-shadow: none; }
+.ce-app.ce-st-band .ce-row input[type="range"]::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; animation: none; }
+.ce-app.ce-st-band .ce-row input[type="range"]::-moz-range-thumb { width: 22px; height: 28px; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 0; }
+.ce-app.ce-st-band .ce-row input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: none; }
+
+.ce-band { display: none; }
+.ce-app.ce-st-band .ce-band { display: block; position: relative; grid-column: 1 / -1; grid-row: 2; align-self: center; height: 28px; pointer-events: none; }
+.ce-band > i { position: absolute; display: block; top: 50%; }
+/* rãnh nền + phần tô: 4px, rê/kéo thì nảy dày lên kiểu lò xo */
+.ce-band .t, .ce-band .f { height: 4px; margin-top: -2px; border-radius: 4px; transition: scale .5s cubic-bezier(.3, 1.9, .4, 1), opacity .2s; }
+.ce-band .t { left: 0; right: 0; background: var(--trk, rgba(236, 231, 252, .1)); }
+.ce-band .f { left: calc(11px + (100% - 22px) * var(--lo-n, 0)); width: calc((100% - 22px) * (var(--hi-n, 0) - var(--lo-n, 0))); background: linear-gradient(90deg, #a97dff, #e58fd0); }
+.ce-row.ce-one .ce-band .f { left: 0; width: calc(11px + (100% - 22px) * var(--hi-n, 0)); }
+.ce-row:not(.is-lit) .ce-band .f, .ce-row:is(.ce-row--h, .ce-row--s, .ce-row--l) .ce-band .f { opacity: 0; }
+/* quầng sáng mềm dưới phần tô, thở rất chậm khi thanh đã chỉnh (chỉ đổi opacity) */
+.ce-band .f::after { content: ''; position: absolute; inset: -3px 0; border-radius: inherit; background: inherit; filter: blur(6px); opacity: .3; }
+.ce-row.is-lit .ce-band .f::after { animation: ceBandBreath 5s ease-in-out infinite alternate; }
+@keyframes ceBandBreath { from { opacity: .18; } to { opacity: .6; } }
+.ce-row:hover .ce-band :is(.t, .f), .ce-row.is-drag .ce-band :is(.t, .f) { scale: 1 1.5; }
+/* núm: viên thuốc dẹt, rê phồng nhẹ, kéo thì sáng hồng */
+.ce-band .k { left: calc(11px + (100% - 22px) * var(--p-n, 0)); width: 18px; height: 9px; margin: -4.5px 0 0 -9px; border-radius: 9px; background: #f4efff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 0 0 1px rgba(14, 11, 22, .35); transition: scale .4s cubic-bezier(.34, 1.7, .6, 1), box-shadow .3s, background .2s; }
+.ce-row:hover .ce-band .k { scale: 1.12 1.2; }
+.ce-row.is-drag .ce-band .k { scale: 1.22 1.25; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 0 12px rgba(229, 143, 208, .65); }
+.ce-row:has(input:focus-visible) .ce-band .k { outline: 2px solid #a97dff; outline-offset: 3px; }
+.ce-row:has(input:disabled) .ce-band { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .ce-band *, .ce-band *::after { animation: none !important; transition: none !important; } }

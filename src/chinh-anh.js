@@ -11,6 +11,7 @@ import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung c�
 import './styles/chinh-anh.css';
 import './styles/glowbar.css';
 import './styles/studio.css';
+import './styles/band.css';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
 import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
@@ -85,6 +86,7 @@ const paint = (s) => { // tô từ 0 (hoặc từ trái nếu thanh không âm) 
   const min = +s.min, max = +s.max, p = ((+s.value - min) / (max - min)) * 100, z = min < 0 ? (-min / (max - min)) * 100 : 0;
   const row = s.closest('.ce-row') || s;
   for (const el of [s, row]) { el.style.setProperty('--lo', Math.min(p, z) + '%'); el.style.setProperty('--hi', Math.max(p, z) + '%'); }
+  row.style.setProperty('--p-n', p / 100); row.style.setProperty('--lo-n', Math.min(p, z) / 100); row.style.setProperty('--hi-n', Math.max(p, z) / 100); // thanh Dải sáng (band.css)
   row.classList.toggle('is-neg', p < z);
 };
 const keyOf = (s) => s.dataset.k || s.dataset.f || s.dataset.b;
@@ -1017,6 +1019,9 @@ const CTCH = ['hi', 'sh', 'hs']; // cọ đánh khối (sửa thẳng vào khố
 const Brush = (() => {
   const ring = $('.ce-brushring');
   let on = false, ch = null, mode = 'add', size = 44, soft = 0.5, sec = null; // soft: Độ mềm cọ 0 (mép sắc) → 1 (mép rất mềm)
+  // 6.12 (anh dặn): KHÔNG tự bật/tắt lớp hồng mỗi lần chọn cọ nữa — người dùng tự bấm nút "Hiện vùng cọ" (nhớ lựa chọn)
+  let show = (() => { try { return localStorage.getItem('ce-mkshow') === '1'; } catch { return false; } })();
+  const viewCh = () => (on && !CTCH.includes(ch) ? ch : null);
   const nr = () => size / 2 / (Z.dw * Z.z) * (ed.view ? ed.view.W / ed.loadedSize[0] : 1); // bán kính theo bề rộng ảnh gốc (vòng trên màn hình giữ nguyên cỡ dù zoom)
   const pt = (e) => { const r = view.getBoundingClientRect(); return toSrc([(e.clientX - r.left - Z.x) / (Z.dw * Z.z), (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]); };
   const halo = document.createElement('i'); halo.className = 'ce-brushsoft'; ring.append(halo); // vòng ngoài = chỗ nét cọ còn ~10% (khớp mkProf trong photoeditor.js): mềm 100 → toả gần gấp đôi vòng cọ
@@ -1033,6 +1038,7 @@ const Brush = (() => {
     b.classList.toggle('is-on', mine);
     b.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(mine && x.dataset.m === mode && (!x.dataset.ch || x.dataset.ch === ch))));
     b.querySelectorAll('.ce-mkb__size').forEach((r) => { r.hidden = !mine && !b.classList.contains('ce-mkb--keep') && !b.classList.contains('ce-liqbox'); }); // thẻ Đánh khối + Cọ nắn luôn hiện Cỡ cọ
+    b.querySelectorAll('.ce-mkb__show').forEach((x) => x.setAttribute('aria-pressed', String(show)));
   });
   const api = {
     get on() { return on; },
@@ -1041,7 +1047,7 @@ const Brush = (() => {
     set(v, o = {}) {
       document.querySelector('.ce-ctview')?.setAttribute('aria-pressed', 'false'); // bật/tắt cọ thì thôi chế độ xem mặt nạ 2 màu
       on = !!v && !!o.ch; if (on) { LiqBrush.set(null); BustPin.set(false); ch = o.ch; mode = o.mode || mode; sec = o.sec || sec; api.fresh = false; if (ch === 'hi' || ch === 'sh') lastPaint = ch; } else { sec = null; api.onOff?.(); }
-      ed?.setMkView(on && !CTCH.includes(ch) ? ch : null); // đánh khối: KHÔNG tự hiện mặt nạ, chỉ hiện khi bấm "Xem vùng đã đánh khối"
+      ed?.setMkView(show ? viewCh() : null); // vùng hồng chỉ hiện khi đã bật "Hiện vùng cọ"; đánh khối: chỉ hiện khi bấm "Xem vùng khối 3D"
       view.classList.toggle('is-brush', on || Heal.on || LiqBrush.on); if (!on && !Heal.on && !LiqBrush.on) ring.hidden = true;
       ui();
     },
@@ -1052,7 +1058,10 @@ const Brush = (() => {
     pin(v, e) { pin = v; if (v && on) { if (e) place(e); ring.hidden = false; } else if (!inside) ring.hidden = true; }, // bảng chuột phải đang mở: giữ vòng cọ hiện
     down(e) { ed.setMkView(null); place(e); ed.mkBegin(ch, mode + '|' + soft, nr()); ed.mkPoint(...pt(e)); }, // đang tô: ẩn vùng hồng, thấy KẾT QUẢ ngay; thả tay mới hiện lại vùng chọn // độ mềm lưu kèm nét cọ (Hoàn tác dựng lại đúng)
     move(e) { place(e); ed.mkPoint(...pt(e)); },
-    up() { ed.mkEnd(); if (on && !CTCH.includes(ch)) ed.setMkView(ch); api.fresh = true; Hist.commit(); markSecs(); },
+    up() { ed.mkEnd(); if (show && viewCh()) ed.setMkView(ch); api.fresh = true; Hist.commit(); markSecs(); },
+    get show() { return show; },
+    // nút "Hiện vùng cọ": bật/tắt lớp hồng; đang chưa chọn cọ thì vẫn cho xem vùng `pv` (vùng của thẻ đang mở)
+    toggleShow(pv) { show = !show; try { localStorage.setItem('ce-mkshow', show ? '1' : '0'); } catch { /* chế độ riêng tư */ } ed.setMkView(show ? (viewCh() || pv || null) : null); ui(); return show; },
     get ch() { return ch; },
     get sec() { return sec; },
     fresh: false, // vừa tô xong một nét trong lần bật cọ này → Esc huỷ được nét đó
@@ -1069,7 +1078,9 @@ function soloOpen(sec) { // mở thẻ này, đóng các thẻ khác CÙNG nhóm
   const open = !sec.classList.contains('is-open'), sc = secScope(sec);
   mkSecs.filter((o) => secScope(o) === sc).forEach((o) => { const v = o === sec && open; o.classList.toggle('is-open', v); o.querySelector('.ce-sec__h').setAttribute('aria-expanded', String(v)); });
   if (Brush.on) Brush.set(false);
+  else if (Brush.show && document.querySelector('.ce-ctview')?.getAttribute('aria-pressed') !== 'true') ed.setMkView(null); // đổi thẻ: bỏ lớp hồng của thẻ cũ
 }
+groupHooks.push((g) => { if (Brush.show && !Brush.on && g?.dataset.g !== 'makeup') ed.setMkView(null); });
 function mkHead(sec) { // dựng thẻ gập: tiêu đề bấm mở/đóng, phần còn lại vào thân thẻ
   const t = sec.querySelector('.ce-sec__t'), body = document.createElement('div'); body.className = 'ce-sec__body';
   while (t.nextSibling) body.append(t.nextSibling);
@@ -1184,7 +1195,8 @@ mkSecs.forEach((sec, k) => {
     <p class="ce-mkb__t">Sửa vùng bị nhận sai</p>
     ${tg.length > 1 ? `<div class="ce-mkb__tg" role="radiogroup" aria-label="Vùng cần sửa"><button type="button" class="is-on" data-t="lid" disabled>Phấn mắt</button><button type="button" data-t="sclera" disabled>Lòng trắng</button></div>` : ''}
     <div class="ce-mkb__btns"><button type="button" class="ce-mkb__b" data-m="add" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c1.5 0 3-1 3-3a2 2 0 0 1 4 0c0 2-2 4-7 3z"/><path d="m10 15 9-9a1.6 1.6 0 0 0-2.3-2.3l-9 9"/></svg>Tô thêm</button>
-    <button type="button" class="ce-mkb__b" data-m="erase" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4 10-10 6 6-8 8z"/><path d="M11 21h9"/><path d="m9 11 6 6"/></svg>Xoá bớt</button></div>
+    <button type="button" class="ce-mkb__b" data-m="erase" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4 10-10 6 6-8 8z"/><path d="M11 21h9"/><path d="m9 11 6 6"/></svg>Xoá bớt</button>
+    <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-mkb__show" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Hiện vùng cọ</button></div>
     <div class="ce-row ce-mkb__size" hidden><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="160" step="1" value="44" disabled /></div>
     <div class="ce-row ce-mkb__size" hidden><label>Độ mềm cọ</label><output>50</output><input class="ce-mkb__soft" type="range" min="0" max="100" step="1" value="50" disabled /></div>
   </div>`);
@@ -1194,11 +1206,16 @@ mkSecs.forEach((sec, k) => {
     if (again) { Brush.set(false); say(''); return; }
     Heal.set(false); Pick.off(); const turned = b.dataset.m === 'add' ? turnOnMain(tgt()) : null; Brush.set(true, { ch: tgt(), mode: b.dataset.m, sec });
     if (turned) { say(`Thanh "${turned}" đang ở 0 nên em tự đặt 50% để anh thấy nét cọ. Chỉnh lại thanh đó nếu cần.`); return; }
-    say(b.dataset.m === 'add' ? 'Tô lên chỗ còn thiếu (vùng hồng là vùng đang được áp). Phóng to ảnh để tô chính xác hơn; giữ Space để kéo ảnh.' : 'Tô lên chỗ bị lem ra ngoài để xoá bớt. Phóng to ảnh để xoá chính xác hơn.');
+    say(b.dataset.m === 'add' ? 'Tô lên chỗ còn thiếu. Bấm "Hiện vùng cọ" để thấy vùng đang được áp (màu hồng). Phóng to ảnh để tô chính xác hơn; giữ Space để kéo ảnh.' : 'Tô lên chỗ bị lem ra ngoài để xoá bớt. Bấm "Hiện vùng cọ" nếu muốn thấy vùng đang áp.');
   }));
+  box.querySelector('.ce-mkb__show').addEventListener('click', () => {
+    const v = Brush.toggleShow(tgt());
+    say(v ? 'Đang hiện vùng cọ (màu hồng). Bấm lại để xem ảnh bình thường.' : '');
+  });
   box.querySelectorAll('.ce-mkb__tg button').forEach((b) => b.addEventListener('click', () => {
     box.querySelectorAll('.ce-mkb__tg button').forEach((o) => o.classList.toggle('is-on', o === b));
     if (Brush.on && sec.contains(box) && box.classList.contains('is-on')) Brush.set(true, { ch: b.dataset.t, sec });
+    else if (Brush.show && !Brush.on) ed.setMkView(b.dataset.t);
   }));
   const sz = box.querySelector('input'), sf = box.querySelector('.ce-mkb__soft'); paint(sz); paint(sf);
   sz.addEventListener('input', () => { Brush.setSize(+sz.value); sz.parentElement.querySelector('output').textContent = sz.value; paint(sz); });
@@ -1690,7 +1707,8 @@ mBtn?.addEventListener('click', async () => {
   clearTimeout(miTimer);
   // bước 1 (5.12): xoá mụn, thâm, khuyết điểm bằng lõi xoá khuyết điểm (giữ vân da) — có bảng chờ riêng, rồi mới tới phép thuật
   const blemDid = hasFaces && !ed.autoKey;
-  if (blemDid) { miBusy = true; try { await Blem.turnOn(); } finally { miBusy = false; } if (!imgOn) return; }
+  // 6.12: che ảnh gốc lại trước khi xoá mụn → mụn chỉ biến mất khi đường sáng quét qua (không lộ trước khi tia bay)
+  if (blemDid) { MagicFx.hold(); const k0 = loadId; miBusy = true; try { await Blem.turnOn(); } catch { MagicFx.release(); } finally { miBusy = false; } if (!imgOn || k0 !== loadId) { MagicFx.release(); return; } }
   const hit = miPre && miSame(miPre.key, miKey()), L = hit ? { ...miPre.L } : autoLight(), A = hit ? miPre.A : analyze(), did = []; miPre = null;
   const v = {
     exposure: L.exposure || 0, contrast: L.contrast || 0, highlights: L.highlights || 0, shadows: L.shadows || 0,
@@ -2835,6 +2853,8 @@ const calmFx = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const appEl = $('.ce-app');
 const inpWidths = new WeakMap();
 const beamRows = []; let beams = null;
+// Kiểu thanh kéo: 'band' = Dải sáng (anh thử 6.12) · 'studio' = Studio sạch (5.12) · 'crystal' = pha lê phép màu (mốc git: kieu-thanh-pha-le)
+const SLIDER_STYLE = 'band';
 const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
   for (const e of entries) if (e.contentRect.width > 0) inpWidths.set(e.target, e.contentRect.width);
 }) : null;
@@ -2842,6 +2862,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   const inp = row.querySelector('input[type="range"]'); if (!inp) return;
   if (!inp.title) inp.title = 'Bấm đúp để đưa thanh này về mặc định';
   const en = document.createElement('canvas'); en.className = 'ce-xtal'; en.setAttribute('aria-hidden', 'true'); row.insertBefore(en, inp);
+  if (SLIDER_STYLE === 'band') { const bd = document.createElement('i'); bd.className = 'ce-band'; bd.setAttribute('aria-hidden', 'true'); bd.innerHTML = '<i class="t"></i><i class="f"></i><i class="k"></i>'; row.insertBefore(bd, inp); row.classList.toggle('ce-one', +inp.min >= 0); }
   inpRO?.observe(inp);
   const grp = row.closest('.ce-group'), sec = row.closest('.ce-sec[data-sec]'), subp = row.closest('.ce-subp'), pop = row.closest('.ce-brushpop');
   const isShown = () => (!appEl || !appEl.classList.contains('is-closed'))
@@ -2856,9 +2877,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   knobGrab(inp);
   beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
-// Kiểu thanh kéo: 'studio' (anh chọn 5.12) · đổi thành 'crystal' là về lại thanh pha lê phép màu (mốc git: kieu-thanh-pha-le)
-const SLIDER_STYLE = 'studio';
-if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio');
+if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : []));
 // Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.
 // Mặc định trình duyệt hút tâm núm về con trỏ → số tụt/nhảy đúng bằng khoảng bấm lệch. Bấm ngoài núm vẫn nhảy tới chỗ bấm.
 function knobGrab(inp) {

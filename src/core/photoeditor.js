@@ -523,15 +523,17 @@ void main(){
         vec3 lc0 = clamp(shade(lipColor, lipTone), .01, .99);
         vec3 oc = lin2ok(toLin(c));
         vec3 ol = lin2ok(toLin(lc0));
+        // 6.12: GIỮ ĐÚNG màu son đã chọn. Độ sáng trung bình của môi = độ sáng màu son; vân môi (nếp, bóng) = độ lệch sáng tối
+        // của từng điểm so với độ sáng trung bình môi gốc (luma ~ L^(3/2.2) → mũ .72). Sắc độ lấy hẳn từ màu son, không pha màu môi gốc.
+        // Thanh "Son môi" = độ phủ: kéo hết là phủ đủ màu son (trước chỉ tới 82% và pha 12–40% màu môi gốc nên đậm không lên).
         float relL = clamp(mkL / max(.08, lipL), .18, 2.2);
-        float lipTargetL = clamp(ol.x * pow(relL, .72) + (oc.x - cbr(max(lipL, .01))) * .22, .06, .96);
+        float lipTargetL = clamp(ol.x * pow(relL, .72), .04, .97);
         float darkCrease = smoothstep(.05, .32, mkL);
         float gloss = smoothstep(.62, .92, mkL) * smoothstep(-.02, .24, mkL - lipL);
-        vec2 lipAB = mix(oc.yz, ol.yz * mix(.62, .92, darkCrease), .88);
-        lipAB *= (1. - gloss * .58);
-        lipTargetL = mix(lipTargetL, max(lipTargetL, oc.x), gloss * .75);
+        vec2 lipAB = ol.yz * mix(.82, 1., darkCrease) * (1. - gloss * .5);
+        lipTargetL = mix(lipTargetL, max(lipTargetL, oc.x), gloss * .7);
         vec3 lipRgb = clamp(fitSoft(vec3(lipTargetL, lipAB), .85), 0., 1.);
-        c = mix(c, lipRgb, lmk * lips * .82);
+        c = mix(c, lipRgb, lmk * lips);
       }
     }
     if (K_BROW) {
@@ -1266,17 +1268,16 @@ export function createEditor(canvas) {
   const lowTex = mkTex(); let lowW = 0, lowH = 0, adaptive = false, kScale = 1, slowN = 0, settleT = 0, forceK = 0, interacting = false, displayLong = 0, lastScale = 1, visBox = FULL_BOX, renderedBox = FULL_BOX; const probe = new Uint8Array(4);
   const timed = (scale) => { passRan = false; const t0 = performance.now(); draw(false, scale); if (passRan) return -1; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probe); return performance.now() - t0; };
   const lowOk = matchMedia('(pointer: coarse)').matches;
+  // Đang kéo thanh ở khung vừa màn: vẽ cỡ ~1,3 lần ảnh trên màn hình (mắt không phân biệt được), thả tay 0,24 giây sau vẽ lại nét 100%.
+  // 6.12: trước đây ảnh ≤ 28MP luôn vẽ đủ cỡ → sau Miracle (da + khối + mắt + răng + trong) ảnh 12MP tốn ~21 ms/khung, 24MP gấp đôi → giật.
   const desktopFitScale = () => {
-    const pxCount = canvas.width * canvas.height;
     const longEdge = Math.max(canvas.width, canvas.height);
-    if (pxCount <= 28000000 && !skinV11.needsHeavy(params)) return 1; // ≤ 28MP: kéo nét 100% 1:1 ngay khi kéo (~5–9.8ms/khung)
-    if (longEdge <= 2400) return 1;
-    const targetLong = Math.min(longEdge, Math.max(2200, (displayLong || 1200) * 1.8));
-    return Math.min(1, targetLong / longEdge);
+    const want = Math.max(1600, (displayLong || 1200) * 1.3);
+    return longEdge > want * 1.15 ? want / longEdge : 1;
   };
   const frame = () => {
     if (forceK) { draw(false, forceK); clearTimeout(settleT); settleT = setTimeout(() => draw(), 160); return; }
-    if (!lowOk) {
+    if (!lowOk || interacting) { // 6.12: điện thoại đang kéo thanh cũng đi đường này (vẽ cỡ màn hình, không chờ đo bằng readPixels mỗi khung)
       const zoomedScissor = !boxIsFull(visBox) && (visBox[2] - visBox[0]) * (visBox[3] - visBox[1]) < 0.92;
       if (interacting && zoomedScissor) {
         draw(false, 1, true); // Đang zoom: render 100% nét 1:1 chỉ trong vùng nhìn thấy (kiểu LR/PTS!)
