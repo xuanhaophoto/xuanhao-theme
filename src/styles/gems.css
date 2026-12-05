@@ -2,7 +2,11 @@
 .ce-rb__gem, .ce-rb__mark { position: absolute; pointer-events: none; max-width: none; display: none; }
 .ce-rb__gem { z-index: 2; width: 56px; height: 56px; }
 .ce-rb__mark { z-index: 3; width: 22px; height: 22px; }
-.ce-rb[aria-pressed="true"] .ce-rb__gem, .ce-rb.is-edited .ce-rb__mark { display: block; }
+.ce-rb[aria-pressed="true"] .ce-rb__gem, .ce-rb.is-edited:not([aria-pressed="true"]) .ce-rb__mark { display: block; }
+/* bấm vào tab: viên đá màu của tab nở ra từ giữa icon */
+.ce-rb[aria-pressed="true"] .ce-rb__gem { animation: ce-gemno .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes ce-gemno { from { transform: scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ce-rb[aria-pressed="true"] .ce-rb__gem { animation: none; } }
 .ce-app .ce-ed .ce-rb.is-edited .ce-rb__ed { display: none; } /* viên đá nhỏ thay chấm tròn cũ */
 
 /* tab thường: icon nét màu trầm, không phát sáng · tab đang mở: ô icon ẩn đi (vẫn giữ chỗ) để viên đá hiện */

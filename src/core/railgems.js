@@ -1,5 +1,5 @@
 // Cột tab hướng A (anh chọn 6.12): tab bình thường giữ icon nét màu trầm · tab đang mở: icon hoá viên đá màu của tab, xoay nhẹ ·
-// tab đã chỉnh (class is-edited do markRail gắn): viên đá nhỏ đứng yên ở góc icon. Chỉ MỘT viên chuyển động nên nhẹ máy.
+// tab đã chỉnh (class is-edited do markRail gắn) mà KHÔNG đang mở: viên đá nhỏ TÍM đứng yên ở góc icon (anh chọn 6.12: nhiều màu cùng lúc bị rối). Chỉ MỘT viên chuyển động nên nhẹ máy.
 import { GEMS } from './gemcolors.js';
 import { drawGem, gemHalo, gemStar } from './crystalslider.js';
 import { isIdle, touchDevice } from './idle.js';
@@ -36,7 +36,7 @@ export function railGems(rails, panel, still) {
     for (const it of items) {
       const active = it.b.getAttribute('aria-pressed') === 'true', edited = it.b.classList.contains('is-edited');
       if (active || edited) place(it);
-      if (edited && !it.marked) { const g = it.mark.getContext('2d'); g.clearRect(0, 0, M, M); gemHalo(g, M / 2, M / 2, M / 2, 0.45, it.pal); drawGem(g, M / 2, M / 2, M, 12, it.pal); it.marked = true; }
+      if (edited && !it.marked) { const g = it.mark.getContext('2d'); g.clearRect(0, 0, M, M); gemHalo(g, M / 2, M / 2, M / 2, 0.45, GEMS.quick); drawGem(g, M / 2, M / 2, M, 12, GEMS.quick); it.marked = true; }
       if (active && it.big) {
         const g = it.big.getContext('2d'), c = S / 2; g.clearRect(0, 0, S, S);
         gemHalo(g, c, c, c, 0.55 + 0.12 * Math.sin(t * 2.4), it.pal);
