@@ -1,5 +1,7 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12 (đêm 4) — đá trên thanh kéo nhỏ lại ~3/4 (KNOB 27→20, core/crystalslider.js; CHƯA lên host)
+
 ## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (đã lên host)
 - App: 8 chấm Trộn màu, chấm vùng, vòng Phối màu và núm vòng theo kiểu đá cắt tròn (`src/styles/gems.css`). Vòng màu KHÔNG có đốm lấp lánh (anh bảo xoá).
 - `/miracle-glow/`: mục "Bộ đá" (nội dung anh đã duyệt) sau mục màu; đá 3D vẽ trực tiếp bằng `drawThoi` (`src/core/xtal3d.js`), chỉ vẽ khi nhìn thấy; có EN/JA.

@@ -6,7 +6,7 @@ import { isIdle, onWake, touchDevice } from './idle.js';
 // Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
 import shardUrl from '../assets/ce-xtal.svg';
 
-const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 27;
+const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 20;
 const im = new Image(); im.src = shardUrl;
 
 // núm = đá hình thoi 3D (core/xtal3d.js): mỗi màu vẽ sẵn 120 góc quay một lần khi cần tới, mỗi lượt vẽ chỉ chép đúng khung (nhẹ máy). Không có WebGL thì dùng hình cũ.
@@ -84,7 +84,7 @@ function aurora(g, x0, x1, t, k, seed) {
   }
 }
 function orbit(g, x, t, k, seed, front) { // hai đốm phép bay quanh núm
-  [[19, 7, -0.45, 2.5, '255,255,255'], [16, 6, 0.55, -3.1, P.t[2]]].forEach(([rx, ry, tilt, sp, c], j) => {
+  [[14.5, 5.4, -0.45, 2.5, '255,255,255'], [12, 4.5, 0.55, -3.1, P.t[2]]].forEach(([rx, ry, tilt, sp, c], j) => {
     const R = 1 + 0.18 * k, cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp + seed + j * 2;
     for (let i = 20; i >= 0; i--) {
       const an = head - Math.sign(sp) * i * 0.075; if ((Math.sin(an) > 0) !== front) continue;
@@ -122,7 +122,7 @@ function draw(r, st, t) {
   if (on) { g.globalCompositeOperation = 'lighter'; line(x0, x1, 2.5, fade(g, x0, x1, P.s, 0.9)); aurora(g, x0, x1, st.phase, k, st.seed * 1.7); }
   const live = on || k > 0.05, pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + st.seed);
   g.globalCompositeOperation = 'lighter';
-  halo(g, x1, CY, 22 + 7 * k, live ? 0.45 + 0.12 * pulse + 0.3 * k : 0.12);
+  halo(g, x1, CY, 17 + 6 * k, live ? 0.45 + 0.12 * pulse + 0.3 * k : 0.12);
   if (live) orbit(g, x1, st.phase, k, st.seed, false);
   g.globalCompositeOperation = 'source-over';
   const h = KNOB * (1 + 0.1 * k), d = h * 1.2, turn = (live ? t * 30 : 0) + st.seed * 13; // đã chỉnh thì đá xoay, chưa chỉnh thì yên
@@ -131,7 +131,7 @@ function draw(r, st, t) {
   if (live) {
     if (k > 0.01) { g.save(); g.globalAlpha = 0.2 * k; drawGem(g, x1, CY, d, turn, P); g.restore(); } // chỉ bừng sáng khi đang kéo (đứng thường mà chồng sáng thì mất mặt cắt)
     orbit(g, x1, st.phase, k, st.seed, true);
-    star(g, x1, CY - h * 0.38, 3 + 3 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 2 * k, 0.85);
+    star(g, x1, CY - h * 0.38, 2.4 + 2.2 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 1.5 * k, 0.85);
   }
   if (st.boom != null) boom(g, x1, st.boom, st.seed);
   g.globalCompositeOperation = 'source-over';
