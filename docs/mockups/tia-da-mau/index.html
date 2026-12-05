@@ -19,7 +19,11 @@ p.sub{font-size:13px;color:#a99fce;text-align:center;margin:6px 0 18px}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.grid{grid-template-columns:1fr}}
 .big{display:block;width:96px;height:96px;margin:0 auto 4px}
-.card h2{margin-bottom:12px}
+.card h2{margin-bottom:0}
+.card small{margin-bottom:12px}
+.rail{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:1280px;margin:0 auto 18px;background:#1d1237;border:1px solid #3c2d68;border-radius:22px;padding:10px}
+.rail figure{width:98px;text-align:center;font-size:12px;font-weight:700;white-space:nowrap}
+.rail canvas{display:block;width:56px;height:56px;margin:0 auto}
 .card{background:#1d1237;border:1px solid #3c2d68;border-radius:22px;padding:18px 20px 12px}
 .card h2{font-size:15px;text-align:center}
 .card small{display:block;font-size:12px;color:#a99fce;text-align:center;margin:3px 0 12px}
@@ -30,9 +34,9 @@ p.sub{font-size:13px;color:#a99fce;text-align:center;margin:6px 0 18px}
 .trk input{position:absolute;left:0;right:0;top:50%;translate:0 -50%;width:100%;height:36px;opacity:0;cursor:grab}
 .trk canvas{position:absolute;left:-16px;top:50%;translate:0 -50%;height:56px;pointer-events:none}
 </style>
-<h1>Đá hình thoi + cực quang: chọn màu</h1>
-<p class="sub">Mỗi ô là một màu. Anh kéo thử được từng thanh.</p>
-
+<h1>Đá hình thoi + cực quang: mỗi tab một màu</h1>
+<p class="sub">11 tab của app, mỗi tab một màu đá. Anh kéo thử được từng thanh.</p>
+<div class="rail"></div>
 <div class="grid"></div>
 <script>
 const TAU = Math.PI * 2, CY = 28, PAD = 16, KNOB = 29, PX = 80, FRAMES = 180;
@@ -107,14 +111,17 @@ void main() {
 }`;
 
 const PALS = [
-  { name: '1 · Tím (đang dùng)', ramp: 0, d: [51,23,153], m: [158,107,255], l: [255,245,255], a: [240,148,255], g: '150,95,255', s: '190,150,255', q: ['150,95,255','255,160,230','170,214,255'], c: '250,240,255', t: ['255,255,255','214,180,255','255,170,232','170,214,255'] },
-  { name: '2 · Trắng tinh', d: [96,106,140], m: [200,210,236], l: [255,255,255], a: [226,220,255], g: '205,218,255', s: '236,242,255', q: ['190,205,245','255,255,255','222,232,255'], c: '255,255,255', t: ['255,255,255','230,238,255','255,255,255','212,226,255'] },
-  { name: '3 · Đỏ hồng ngọc', d: [92,0,24], m: [232,24,62], l: [255,222,220], a: [255,70,130], g: '255,40,70', s: '255,86,104', q: ['255,30,62','255,90,150','255,130,90'], c: '255,232,228', t: ['255,255,255','255,120,130','255,90,160','255,170,130'] },
-  { name: '4 · Vàng hổ phách', d: [120,52,0], m: [247,158,22], l: [255,247,214], a: [255,112,40], g: '255,150,30', s: '255,190,70', q: ['255,138,20','255,206,80','255,100,60'], c: '255,248,222', t: ['255,255,255','255,212,110','255,160,70','255,236,170'] },
-  { name: '5 · Xanh sapphire', d: [2,10,86], m: [20,80,232], l: [214,234,255], a: [16,120,240], g: '26,70,230', s: '66,132,255', q: ['16,48,220','34,132,255','98,82,240'], c: '216,232,255', t: ['255,255,255','100,170,255','60,206,255','140,132,255'] },
-  { name: '6 · Ngọc lục bảo', d: [0,66,52], m: [14,194,134], l: [216,255,238], a: [90,232,220], g: '20,210,140', s: '70,235,170', q: ['0,200,130','150,255,150','40,200,235'], c: '226,255,242', t: ['255,255,255','130,255,190','110,230,255','210,255,150'] },
-  { name: '7 · Hồng đào', d: [124,22,92], m: [250,108,178], l: [255,236,244], a: [255,160,140], g: '255,90,170', s: '255,140,200', q: ['255,70,160','255,170,150','205,140,255'], c: '255,238,246', t: ['255,255,255','255,160,205','255,196,170','220,176,255'] },
-  { name: '8 · Miracle (vàng hồng tím)', d: [84,34,150], m: [240,110,196], l: [255,236,190], a: [255,170,80], g: '235,110,215', s: '255,150,200', q: ['150,95,255','255,110,180','255,196,90'], c: '255,244,232', t: ['255,255,255','255,214,130','255,140,200','180,140,255'] },
+  { name: 'Miracle', tone: 'Tím thạch anh', ramp: 0, d: [51, 23, 153], m: [158, 107, 255], l: [255, 245, 255], a: [240, 148, 255], g: '150,95,255', s: '190,150,255', q: ['150,95,255', '255,160,230', '170,214,255'], c: '250,240,255', t: ['255,255,255', '214,180,255', '255,170,232', '170,214,255'] },
+  { name: 'Kiểu màu', tone: 'Cam hoàng hôn', d: [96, 10, 0], m: [240, 78, 14], l: [255, 222, 190], a: [255, 40, 50], g: '255,86,10', s: '255,126,50', q: ['255,64,0', '255,140,40', '255,50,60'], c: '255,236,220', t: ['255,255,255', '255,160,90', '255,100,60', '255,200,130'] },
+  { name: 'Cắt ảnh', tone: 'Đen huyền ánh bạc', d: [6, 6, 14], m: [58, 58, 82], l: [214, 220, 240], a: [110, 96, 160], g: '150,156,200', s: '190,196,226', q: ['110,116,170', '225,230,250', '140,120,190'], c: '244,246,255', t: ['255,255,255', '196,202,232', '176,164,220', '230,234,250'] },
+  { name: 'Làn da', tone: 'Xanh lục bảo', d: [0, 34, 20], m: [0, 142, 80], l: [198, 255, 214], a: [0, 176, 128], g: '0,196,104', s: '36,220,128', q: ['0,150,76', '60,232,128', '0,160,120'], c: '220,255,232', t: ['255,255,255', '110,255,170', '60,220,150', '190,255,200'] },
+  { name: 'Mặt & Dáng', tone: 'Xanh sapphire', d: [2, 10, 86], m: [20, 80, 232], l: [214, 234, 255], a: [16, 120, 240], g: '26,70,230', s: '66,132,255', q: ['16,48,220', '34,132,255', '98,82,240'], c: '216,232,255', t: ['255,255,255', '100,170,255', '60,206,255', '140,132,255'] },
+  { name: 'Trang điểm', tone: 'Đỏ hồng ngọc', d: [92, 0, 24], m: [232, 24, 62], l: [255, 222, 220], a: [255, 70, 130], g: '255,40,70', s: '255,86,104', q: ['255,30,62', '255,90,150', '255,130,90'], c: '255,232,228', t: ['255,255,255', '255,120,130', '255,90,160', '255,170,130'] },
+  { name: 'Ánh sáng', tone: 'Vàng hoàng kim', d: [122, 66, 0], m: [255, 186, 18], l: [255, 250, 210], a: [255, 140, 20], g: '255,180,20', s: '255,208,60', q: ['255,170,0', '255,226,80', '255,140,30'], c: '255,250,220', t: ['255,255,255', '255,228,110', '255,184,50', '255,244,170'] },
+  { name: 'Đường cong', tone: 'Ngọc lam biển', d: [0, 58, 92], m: [24, 194, 222], l: [226, 255, 255], a: [90, 150, 255], g: '20,200,235', s: '90,226,250', q: ['0,170,220', '120,245,255', '80,150,255'], c: '232,254,255', t: ['255,255,255', '150,246,255', '110,190,255', '200,255,246'] },
+  { name: 'Màu sắc', tone: 'Cánh sen', d: [74, 0, 80], m: [206, 22, 178], l: [255, 214, 250], a: [130, 40, 255], g: '230,30,200', s: '250,80,220', q: ['220,0,180', '255,90,230', '130,60,255'], c: '255,230,252', t: ['255,255,255', '255,130,235', '180,110,255', '255,180,240'] },
+  { name: 'Chi tiết', tone: 'Trắng kim cương', d: [96, 106, 140], m: [200, 210, 236], l: [255, 255, 255], a: [226, 220, 255], g: '205,218,255', s: '236,242,255', q: ['190,205,245', '255,255,255', '222,232,255'], c: '255,255,255', t: ['255,255,255', '230,238,255', '255,255,255', '212,226,255'] },
+  { name: 'Ghép ảnh', tone: 'Xanh cốm', d: [50, 74, 0], m: [142, 200, 10], l: [246, 255, 196], a: [220, 200, 20], g: '160,220,10', s: '186,238,50', q: ['130,196,0', '210,255,70', '230,200,30'], c: '246,255,214', t: ['255,255,255', '214,255,110', '250,230,90', '176,236,90'] },
 ];
 let P = PALS[0];
 const SHAPES = { thoi: { N: 6, rings: [[.14,.70],[-.14,.70]], top: 1.14, twist: .5 } };
@@ -224,9 +231,11 @@ const sliders = [], previews = [];
 const grid = document.querySelector('.grid');
 PALS.forEach((p, pi) => {
   const card = document.createElement('section'); card.className = 'card';
-  card.innerHTML = `<canvas class="big" width="192" height="192"></canvas><h2>${p.name}</h2>` + ROWS.map(([n, v]) => `<div class="row"><div class="lab"><span>${n}</span><output style="color:rgb(${p.s})">${v > 0 ? '+' : ''}${v}</output></div><div class="trk"><canvas></canvas><input type="range" min="-100" max="100" value="${v}" aria-label="${n}"></div></div>`).join('');
+  card.innerHTML = `<canvas class="big" width="192" height="192"></canvas><h2>${p.name}</h2><small>${p.tone}</small>` + ROWS.map(([n, v]) => `<div class="row"><div class="lab"><span>${n}</span><output style="color:rgb(${p.s})">${v > 0 ? '+' : ''}${v}</output></div><div class="trk"><canvas></canvas><input type="range" min="-100" max="100" value="${v}" aria-label="${n}"></div></div>`).join('');
   grid.append(card);
   previews.push([card.querySelector('.big').getContext('2d'), pi]);
+  const fig = document.createElement('figure'); fig.innerHTML = '<canvas width="192" height="192"></canvas>' + p.name;
+  document.querySelector('.rail').append(fig); previews.push([fig.querySelector('canvas').getContext('2d'), pi]);
   card.querySelectorAll('.row').forEach((row) => {
     const s = { b: BEAMS.quang, pi, inp: row.querySelector('input'), c: row.querySelector('canvas'), out: row.querySelector('output'), k: 0, drag: false, phase: 0, seed: sliders.length * 1.7 };
     s.inp.addEventListener('input', () => { s.out.textContent = (s.inp.value > 0 ? '+' : '') + s.inp.value; });
