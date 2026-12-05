@@ -27,7 +27,12 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
   <?php xh_vite_css('src/miracle-glow.js'); wp_head(); ?>
 </head>
 <body class="pf-page glw-page">
-<?php xh_part_header('miracle-glow/', false); ?>
+<?php xh_part_header('miracle-glow/', false); /* menu web Xuân Hào được ẩn trên trang này (CSS .glw-page), thay bằng thanh Glow nhỏ bên dưới — 6.12 */ ?>
+  <nav class="glw-bar" aria-label="Miracle Glow">
+    <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
+    <a class="glw-bar__mark" href="#" aria-label="Về đầu trang"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></a>
+    <a class="glw-bar__open" data-l href="/chinh-anh/">Mở app</a>
+  </nav>
   <div class="cursor" aria-hidden="true"><div class="cursor__box"><i></i><i></i><i></i><i></i></div><div class="cursor__dot"></div></div>
   <div class="backdrop" aria-hidden="true"><svg class="backdrop__rings" viewBox="-500 -500 1000 1000"></svg></div>
   <div class="glw-sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -161,6 +166,11 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
   </main>
 
 <?php xh_part_footer(); ?>
+  <footer class="glw-foot">
+    <a class="glw-bar__back" data-l href="/"><span aria-hidden="true">←</span> <span>Về Xuân Hào</span></a>
+    <nav class="glw-foot__lang" aria-label="Ngôn ngữ"><a href="/miracle-glow/" hreflang="vi" lang="vi">VI</a><a href="/en/miracle-glow/" hreflang="en" lang="en">EN</a><a href="/ja/miracle-glow/" hreflang="ja" lang="ja">JP</a></nav>
+    <p class="glw-foot__copy">© 2026 Xuân Hào · Miracle Glow</p>
+  </footer>
   <?php xh_vite_js('src/miracle-glow.js'); wp_footer(); ?>
 </body>
 </html>
