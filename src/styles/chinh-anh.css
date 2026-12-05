@@ -484,7 +484,6 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 /* 6.12: nhóm đã chỉnh → chấm sáng góc trên trái biểu tượng (góc phải dành cho sao của nhóm đang mở) */
 .ce-rb__ed { display: none; }
 .ce-rb.is-edited .ce-rb__ed { display: block; position: absolute; z-index: 3; pointer-events: none; top: 4px; left: calc(50% - 24px); width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 18%, #e7a6ff 40%, #a974ff 100%); box-shadow: 0 0 0 2px #120d26, 0 0 8px rgba(214, 150, 255, .9); }
-.ce-rb[aria-pressed="true"]::after { content: ''; position: absolute; top: 3px; left: calc(50% + 14px); width: 9px; height: 9px; background: #ded4fa; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 4px #b287fd); animation: ce-twinkle 1.8s ease-in-out infinite; }
 .ce-app.is-closed .ce-rb[aria-pressed="true"] { background: transparent; color: #ab7dfc; }
 .ce-app.is-closed .ce-ed .ce-rb[aria-pressed="true"] svg { color: #ab7dfc; background: rgba(142, 79, 251,.12); border-color: rgba(159, 104, 252,.45); box-shadow: none; }
 .ce-app.is-closed .ce-rb[aria-pressed="true"]::after { display: none; }

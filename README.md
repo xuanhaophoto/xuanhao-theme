@@ -1,5 +1,12 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 6.12 (đêm) — ĐÁ THOI + CỰC QUANG, MỖI TAB MỘT MÀU, CỘT TAB HƯỚNG A (CHƯA lên host)
+> - `SLIDER_STYLE = 'crystal'`: núm đá hình thoi đối xứng (`thoiSheet` trong `core/xtal3d.js`), tia cực quang (`core/crystalslider.js`), **mọi thanh cùng một kiểu, không giữ rãnh màu** (anh dặn). Tia chỉ hiện khi thanh đã chỉnh (`is-lit`).
+> - 11 màu theo `data-g`: `core/gemcolors.js`. Cột tab: `core/railgems.js` + `styles/gems.css` (tab đang mở = viên đá xoay; đã chỉnh = đá nhỏ ở góc thay chấm tròn; tab thường icon nét màu trầm).
+> - Trang `/miracle-glow/` dùng chung `crystalslider.js` nên cũng đổi sang đá thoi + cực quang (màu tím).
+> - Đá phải vẽ sẵn lớn gấp đôi cỡ hiển thị rồi thu lại, vẽ đúng cỡ sẽ bị mờ. Chưa thử trên iPhone thật.
+> - Mẫu: `docs/mockups/tia-da-mau`, `docs/mockups/cot-tab-da`.
+
 > ## BÀN GIAO 6.12 (khuya) — THANH LĂNG KÍNH + 3 THANH DA MẶC ĐỊNH 0 (CHƯA lên host)
 > - Thanh kéo kiểu **Lăng kính**: `SLIDER_STYLE = 'prism'` (`src/chinh-anh.js`), CSS `src/styles/prism.css`. Núm đá lục giác + 2 vòng sóng toả (chỉ khi thanh đã chỉnh/rê/kéo), phần đã kéo là năng lượng trắng chảy VỀ núm (`is-neg` chảy sang trái). Đổi lại: `'band'` / `'studio'` / `'crystal'`.
 > - Mịn chi tiết nhỏ / Mịn vùng vừa / Đều mảng lớn mặc định **0** (giữa thanh) trong `SKIN_V11_DEFAULTS` + template. 14/12/2 chỉ là khuyến nghị (`SKIN_V11_SWEET_SPOT`): Miracle, nút tự động, preset áp; kéo Tổng độ mịn từ 0 khi 3 thanh còn 0 cũng tự áp 14/12/2.

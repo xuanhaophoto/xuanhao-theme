@@ -7,13 +7,13 @@ const VS = `
 attribute vec3 p, n;
 attribute float tone;
 varying float vTone;
-uniform float spin, lean, size, wide; uniform vec2 at; // wide = độ mập của viên đá
+uniform float spin, lean, size, wide, tip; uniform vec2 at; // wide = độ mập của viên đá
 varying vec3 vP, vN, vView;
 mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0., -s, 0., 1., 0., s, 0., c); }
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1., 0., 0., 0., c, s, 0., -s, c); }
 mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
 void main() {
-  mat3 tilt = rotX(0.2), roll = rotZ(lean), M = roll * tilt * rotY(spin);
+  mat3 tilt = rotX(tip), roll = rotZ(lean), M = roll * tilt * rotY(spin);
   vTone = tone;
   vec3 w = M * (p * vec3(wide, 1., wide));
   vP = p; vN = M * normalize(n / vec3(wide, 1., wide));
@@ -24,7 +24,8 @@ void main() {
 
 const FS = `
 precision mediump float;
-uniform float t, power, seed;
+uniform float t, power, seed, ramp;
+uniform vec3 cD, cM, cL, cA;
 varying vec3 vP, vN, vView;
 varying float vTone;
 float hash(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
@@ -66,7 +67,12 @@ void main() {
   col += vec3(0.72, 0.58, 1.0) * fres * 0.75;
   col = col / (1.0 + col * 0.2) * 1.18;
   col = mix(vec3(dot(col, vec3(0.3, 0.55, 0.15))), col, 1.12);
-  gl_FragColor = vec4(col, 1.0);
+  // đổi tông theo màu của tab (ramp = 0: giữ nguyên màu tím gốc)
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
+  vec3 rc = mix(cD, cM, smoothstep(0.16, 0.62, lum));
+  rc = mix(rc, cL, smoothstep(0.60, 1.02, lum));
+  rc = mix(rc, cA, smoothstep(0.50, 0.78, hue) * 0.55 * (1.0 - smoothstep(0.8, 1.0, lum)));
+  gl_FragColor = vec4(mix(col, rc, ramp), 1.0);
 }`;
 
 // Dáng theo viên đá vẽ cũ (assets/ce-xtal.svg): đỉnh nhọn cao, phình rộng ở giữa thấp dần, đáy vát; 6 cạnh, các vòng xoay so le → nhiều mặt cắt tam giác.
@@ -94,6 +100,24 @@ function geometry() {
   return new Float32Array(data);
 }
 
+// Đá hình thoi đối xứng (núm thanh kéo + cột tab, anh chọn 6.12): 6 cạnh, 2 vòng ở giữa so le, đỉnh và đáy bằng nhau, không xê dịch ngẫu nhiên.
+function geometryThoi() {
+  const N = 6, rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); }, data = [];
+  const rings = [0.14, -0.14].map((y, k) => Array.from({ length: N }, (_, i) => { const a = ((i + k * 0.5) / N) * Math.PI * 2; return [Math.cos(a) * 0.7, y, Math.sin(a) * 0.7]; }));
+  const top = [0, 1.14, 0], bot = [0, -1.14, 0]; let face = 0;
+  const tri = (a, b, c) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const d = Math.hypot(...n) || 1, out = n[0] * (a[0] + b[0] + c[0]) + n[1] * (a[1] + b[1] + c[1]) + n[2] * (a[2] + b[2] + c[2]) < 0 ? -1 : 1;
+    n = n.map((x) => (x / d) * out);
+    const tone = rnd(face++ * 7 + 3);
+    for (const q of [a, b, c]) data.push(...q, ...n, tone);
+  };
+  const [A, B] = rings;
+  for (let i = 0; i < N; i++) { const j = (i + 1) % N; tri(top, A[i], A[j]); tri(A[i], A[j], B[i]); tri(B[i], A[j], B[j]); tri(bot, B[j], B[i]); }
+  return new Float32Array(data);
+}
+
 let ctx; // null = máy không có WebGL
 function init() {
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE;
@@ -103,11 +127,15 @@ function init() {
   const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg);
   if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) { console.warn('[xtal3d]', gl.getProgramInfoLog(pg)); return null; }
   gl.useProgram(pg);
-  const data = geometry(); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  for (const [name, len, off] of [['p', 3, 0], ['n', 3, 12], ['tone', 1, 24]]) { const l = gl.getAttribLocation(pg, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, len, gl.FLOAT, false, 28, off); }
-  const U = Object.fromEntries(['spin', 'lean', 'size', 'wide', 'at', 't', 'power', 'seed'].map((k) => [k, gl.getUniformLocation(pg, k)]));
+  const attrs = [['p', 3, 0], ['n', 3, 12], ['tone', 1, 24]].map(([name, len, off]) => [gl.getAttribLocation(pg, name), len, off]);
+  const mesh = (data) => { const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return { buf, count: data.length / 7 }; };
+  const use = (m) => { gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); for (const [l, len, off] of attrs) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, len, gl.FLOAT, false, 28, off); } };
+  const cluster = mesh(geometry()), thoi = mesh(geometryThoi());
+  use(cluster);
+  const U = Object.fromEntries(['spin', 'lean', 'size', 'wide', 'tip', 'at', 't', 'power', 'seed', 'ramp', 'cD', 'cM', 'cL', 'cA'].map((k) => [k, gl.getUniformLocation(pg, k)]));
   gl.enable(gl.DEPTH_TEST);
-  return { cv, gl, U, count: data.length / 7 };
+  gl.uniform1f(U.tip, 0.2); gl.uniform1f(U.ramp, 0);
+  return { cv, gl, U, count: cluster.count, use, cluster, thoi };
 }
 
 // Một viên lớn ở giữa + 4 viên nhỏ tách rời, lơ lửng xung quanh (bố cục anh vẽ). target: canvas vuông, rộng hơn nút 50%.
@@ -170,5 +198,26 @@ export function stoneSheet(px, n, o) {
     gl.drawArrays(gl.TRIANGLES, 0, count);
     g.drawImage(cv, 0, SIZE - px, px, px, f * px, 0, px, px);
   }
+  return sheet;
+}
+
+// Dải hình đá hình thoi xoay đủ 1 vòng theo màu pal (core/gemcolors.js). null = không có WebGL.
+export function thoiSheet(px, n, pal) {
+  if (ctx === undefined) ctx = init();
+  if (!ctx || ctx.gl.isContextLost()) return null;
+  const { cv, gl, U, use, cluster, thoi } = ctx, sheet = document.createElement('canvas');
+  px = Math.min(SIZE, px); sheet.width = px * n; sheet.height = px;
+  const g = sheet.getContext('2d');
+  use(thoi); gl.uniform1f(U.tip, 0.07); gl.uniform1f(U.ramp, pal.ramp ?? 1);
+  for (const [u, k] of [['cD', 'd'], ['cM', 'm'], ['cL', 'l'], ['cA', 'a']]) gl.uniform3fv(U[u], pal[k].map((v) => v / 255));
+  gl.uniform2f(U.at, 0, 0); gl.uniform1f(U.size, 0.8); gl.uniform1f(U.wide, 0.9); gl.uniform1f(U.lean, 0); gl.uniform1f(U.seed, 2.4); gl.uniform1f(U.power, 0);
+  for (let f = 0; f < n; f++) {
+    gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(U.t, 16.8 + Math.min(f, n - f) * 0.045); // mây sáng chạy tới rồi lui: vòng lặp không giật
+    gl.uniform1f(U.spin, 2.4 + (f / n) * Math.PI * 2);
+    gl.drawArrays(gl.TRIANGLES, 0, thoi.count);
+    g.drawImage(cv, 0, SIZE - px, px, px, f * px, 0, px, px);
+  }
+  use(cluster); gl.uniform1f(U.tip, 0.2); gl.uniform1f(U.ramp, 0); // trả lại cho khối pha lê nút Miracle
   return sheet;
 }

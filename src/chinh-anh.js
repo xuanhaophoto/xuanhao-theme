@@ -13,6 +13,9 @@ import './styles/glowbar.css';
 import './styles/studio.css';
 import './styles/band.css';
 import './styles/prism.css';
+import './styles/gems.css';
+import { GEMS } from './core/gemcolors.js';
+import { railGems } from './core/railgems.js';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
 import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
@@ -1708,6 +1711,7 @@ function analyze() {
 }
 const mBtn = $('.ce-mbtn'), mDid = $('.ce-mdid');
 fillStones(matchMedia('(prefers-reduced-motion: reduce)').matches);
+railGems(rails, panel, matchMedia('(prefers-reduced-motion: reduce)').matches); // cột tab: đá màu cho tab đang mở và tab đã chỉnh
 const railGem = $('.ce-rb .ce-gemico'); if (railGem) crystalGem(railGem, matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (mBtn) crystalGem(mBtn, matchMedia('(prefers-reduced-motion: reduce)').matches); // nút Miracle: khối tinh thể có 5 tia bay quanh
 // Đo sẵn lúc rảnh (sau khi mở ảnh / nhận diện mặt xong): bấm Miracle khỏi khựng ~60 ms vì phân tích ảnh. Khoá = ảnh + khung cắt + danh sách mặt; lệch khoá (đổi ảnh, cắt lại) thì đo lại lúc bấm như cũ.
@@ -2881,7 +2885,7 @@ const appEl = $('.ce-app');
 const inpWidths = new WeakMap();
 const beamRows = []; let beams = null;
 // Kiểu thanh kéo: 'band' = Dải sáng (anh thử 6.12) · 'studio' = Studio sạch (5.12) · 'crystal' = pha lê phép màu (mốc git: kieu-thanh-pha-le)
-const SLIDER_STYLE = 'prism'; // 'prism' = Lăng kính, năng lượng trắng chảy vào núm (6.12 tối)
+const SLIDER_STYLE = 'crystal'; // 'crystal' = đá hình thoi + cực quang, màu theo tab (anh chọn 6.12 khuya) · 'prism' = Lăng kính
 const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
   for (const e of entries) if (e.contentRect.width > 0) inpWidths.set(e.target, e.contentRect.width);
 }) : null;
@@ -2903,9 +2907,9 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => inp.addEventListener(ev, () => { row.classList.remove('is-drag'); beams?.kick(); }));
   inp.addEventListener('input', () => beams?.kick());
   knobGrab(inp);
-  beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
+  beamRows.push({ row, canvas: en, inp, isShown, pal: GEMS[grp?.dataset.g] || (pop ? GEMS.makeup : GEMS.quick), lit: () => row.classList.contains('is-lit'), zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
-if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : SLIDER_STYLE === 'prism' ? ['ce-st-prism'] : []));
+if (SLIDER_STYLE === 'crystal') { beams = crystalSliders(beamRows, calmFx); appEl?.classList.add('ce-st-studio', 'ce-st-xtal'); } else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : SLIDER_STYLE === 'prism' ? ['ce-st-prism'] : []));
 // Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.
 // Mặc định trình duyệt hút tâm núm về con trỏ → số tụt/nhảy đúng bằng khoảng bấm lệch. Bấm ngoài núm vẫn nhảy tới chỗ bấm.
 function knobGrab(inp) {

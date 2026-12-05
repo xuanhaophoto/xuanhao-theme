@@ -1,6 +1,7 @@
-import { drawCluster, stoneSheet } from './xtal3d.js';
+import { drawCluster, thoiSheet } from './xtal3d.js';
+import { GEMS } from './gemcolors.js';
 import { isIdle, onWake, touchDevice } from './idle.js';
-// Thanh kéo "tinh thể" của trang chỉnh ảnh: rãnh mảnh, vạch mốc chìm, núm là mũi tinh thể, tia sét + phép thuật chạy từ mốc gốc vào núm.
+// Thanh kéo "tinh thể" của trang chỉnh ảnh: rãnh mảnh, vạch mốc chìm, núm là đá hình thoi, luồng cực quang chảy từ mốc gốc vào núm, màu theo tab.
 // Mỗi thanh một canvas vẽ đè lên <input range> (input vẫn nhận chuột / ngón tay / bàn phím; rãnh và núm gốc bị ẩn bằng .ce-row--xtal).
 // Thanh đứng yên ở mốc gốc chỉ vẽ lại khi đổi; thanh đã kéo thì chạy ~30 khung/giây, đang kéo 60.
 import shardUrl from '../assets/ce-xtal.svg';
@@ -8,17 +9,22 @@ import shardUrl from '../assets/ce-xtal.svg';
 const H = 56, CY = 28, PAD = 16, TAU = Math.PI * 2, KNOB = 27;
 const im = new Image(); im.src = shardUrl;
 
-// núm = viên đá 3D thật: vẽ sẵn 72 góc quay một lần, mỗi lượt vẽ chỉ chép đúng khung cần (nhẹ máy). Không có WebGL thì dùng hình cũ.
-const PX = 96, FRAMES = 72;
-let sheet; // undefined = chưa vẽ
-const knob = (g, x, y, h, turn) => {
-  if (sheet === undefined) sheet = stoneSheet(PX, FRAMES, { spin: 1, lean: 0.14, wide: 0.9, seed: 2.4 });
-  if (!sheet) { const w = (h * im.width) / im.height; g.drawImage(im, x - w / 2, y - h / 2, w, h); return; }
-  const f = ((Math.floor(turn) % FRAMES) + FRAMES) % FRAMES, d = h * 1.16;
-  g.drawImage(sheet, f * PX, 0, PX, PX, x - d / 2, y - d / 2, d, d);
-};
+// núm = đá hình thoi 3D (core/xtal3d.js): mỗi màu vẽ sẵn 120 góc quay một lần khi cần tới, mỗi lượt vẽ chỉ chép đúng khung (nhẹ máy). Không có WebGL thì dùng hình cũ.
+const FRAMES = 120;
+const sheets = new Map();
+export function drawGem(g, x, y, d, turn, pal) {
+  let sh = sheets.get(pal.id);
+  if (sh === undefined) { const px = Math.min(160, Math.round(72 * Math.min(2.5, window.devicePixelRatio || 1))); sh = thoiSheet(px, FRAMES, pal); sheets.set(pal.id, sh); } // vẽ lớn gấp đôi cỡ hiển thị rồi thu lại: nét mặt cắt
+  if (!sh) { const w = (d * 0.8 * im.width) / im.height; g.drawImage(im, x - w / 2, y - d * 0.4, w, d * 0.8); return; }
+  const px = sh.height, f = ((Math.floor(turn) % FRAMES) + FRAMES) % FRAMES;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(sh, f * px, 0, px, px, x - d / 2, y - d / 2, d, d);
+}
+let P = GEMS.quick; // màu đang vẽ (thanh kéo đổi theo tab; nút Miracle luôn tím)
+export const gemHalo = (g, x, y, r, a, pal) => { P = pal; halo(g, x, y, r, a); P = GEMS.quick; };
+export const gemStar = (g, x, y, r, a, pal) => { P = pal; star(g, x, y, r, a); P = GEMS.quick; };
 const hash = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
-const halo = (g, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(226,196,255,${a})`); gr.addColorStop(0.4, `rgba(160,112,255,${a * 0.45})`); gr.addColorStop(1, 'rgba(120,80,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const halo = (g, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${P.s},${a})`); gr.addColorStop(0.4, `rgba(${P.g},${a * 0.45})`); gr.addColorStop(1, `rgba(${P.g},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
 const star = (g, x, y, r, a) => { // sao 4 cánh
   if (a <= 0 || r <= 0) return;
   halo(g, x, y, r * 0.8, a * 0.7); g.fillStyle = `rgba(255,255,255,${a})`;
@@ -53,27 +59,53 @@ function dust(g, x0, x1, t, k, flow, amp, seed) { // hạt sáng quấn theo tia
     star(g, x0 + dir * len * (0.12 + 0.76 * hash(c * 13 + i * 5 + seed)), CY + (hash(c * 7 + i) - 0.5) * 24, Math.sin(Math.PI * p) * (4 + 2 * k), Math.sin(Math.PI * p));
   }
 }
+const fade = (g, x0, x1, c, a) => { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.35, `rgba(${c},${a * 0.75})`); gr.addColorStop(1, `rgba(${c},${a})`); return gr; };
+const env = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.85))), 0.9); // 0 ở hai đầu, phình ở giữa
+// Cực quang: 3 lớp dải sáng mềm phập phồng + 1 sợi lõi + đốm sáng trôi đều vào núm. t = pha (giây, kéo thì chạy nhanh hơn).
+function aurora(g, x0, x1, t, k, seed) {
+  const len = Math.abs(x1 - x0), dir = x1 < x0 ? -1 : 1; if (len < 6) return;
+  const n = Math.max(2, Math.ceil(len / 2)), f = t * 2.6;
+  [[11, 0.045, 1, 0.34], [8, 0.07, 1.4, 0.34], [5, 0.1, 1.9, 0.42]].forEach(([amp, fq, sp, al], j) => {
+    const top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, d = u * len, e = env(u) * (1 + 0.3 * k);
+      const c = CY + Math.sin(d * fq - f * sp + seed) * amp * 0.45 * e, w = amp * (0.5 + 0.5 * Math.sin(d * fq * 0.73 - f * sp * 0.8 + seed * 2 + amp)) * e + 0.6;
+      top.push([x0 + dir * d, c - w]); bot.push([x0 + dir * d, c + w]);
+    }
+    g.beginPath(); top.concat(bot.reverse()).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fade(g, x0, x1, P.q[j], al); g.fill();
+  });
+  g.beginPath();
+  for (let i = 0; i <= n; i++) { const u = i / n, y = CY + Math.sin(u * len * 0.05 - f + seed) * 2.5 * env(u); i ? g.lineTo(x0 + dir * u * len, y) : g.moveTo(x0, y); }
+  g.lineCap = g.lineJoin = 'round';
+  for (const [w, c, al] of [[7.7, P.g, 0.14], [3.3, P.s, 0.5], [1.2, P.c, 1]]) { g.lineWidth = w; g.strokeStyle = fade(g, x0, x1, c, al); g.stroke(); }
+  for (let i = 0, m = Math.min(9, 3 + Math.floor(len / 16)); i < m; i++) {
+    const u = (hash(i + seed) + t * (0.16 + 0.08 * hash(i + 5))) % 1;
+    dot(g, x0 + dir * u * len, CY + (hash(i + 9) - 0.5) * 14 * env(u), 0.7 + hash(i + 2), P.t[i % 4], Math.sin(Math.PI * u) * 0.9);
+  }
+}
 function orbit(g, x, t, k, seed, front) { // hai đốm phép bay quanh núm
-  [[19, 7, -0.45, 2.5, '255,255,255'], [16, 6, 0.55, -3.1, '255,170,232']].forEach(([rx, ry, tilt, sp, c], j) => {
-    const R = 1 + 0.18 * k, cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp * (1 + 0.7 * k) + seed + j * 2;
-    for (let i = 10; i >= 0; i--) {
-      const an = head - Math.sign(sp) * i * 0.15; if ((Math.sin(an) > 0) !== front) continue;
-      const px = Math.cos(an) * rx * R, py = Math.sin(an) * ry * R, f = 1 - i / 11, X = x + px * cs - py * sn, Y = CY + px * sn + py * cs;
-      g.fillStyle = `rgba(${c},${f * f * (front ? 0.95 : 0.5)})`; g.beginPath(); g.arc(X, Y, 0.4 + 1.4 * f, 0, TAU); g.fill();
+  [[19, 7, -0.45, 2.5, '255,255,255'], [16, 6, 0.55, -3.1, P.t[2]]].forEach(([rx, ry, tilt, sp, c], j) => {
+    const R = 1 + 0.18 * k, cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp + seed + j * 2;
+    for (let i = 20; i >= 0; i--) {
+      const an = head - Math.sign(sp) * i * 0.075; if ((Math.sin(an) > 0) !== front) continue;
+      const px = Math.cos(an) * rx * R, py = Math.sin(an) * ry * R, f = 1 - i / 21, X = x + px * cs - py * sn, Y = CY + px * sn + py * cs;
+      g.fillStyle = `rgba(${c},${f * f * (front ? 0.8 : 0.4)})`; g.beginPath(); g.arc(X, Y, 0.3 + 1.2 * f, 0, TAU); g.fill();
       if (!i) star(g, X, Y, 3.8, front ? 0.9 : 0.45);
     }
   });
 }
 function boom(g, x, p, seed) { // thả tay: vòng phép + chùm sao
   const e = 1 - Math.pow(1 - p, 3), a = 1 - p;
-  g.strokeStyle = `rgba(228,204,255,${a})`; g.lineWidth = 1.6 * a + 0.3; g.beginPath(); g.ellipse(x, CY, 8 + 26 * e, 6 + 19 * e, 0, 0, TAU); g.stroke();
+  g.strokeStyle = `rgba(${P.s},${a})`; g.lineWidth = 1.6 * a + 0.3; g.beginPath(); g.ellipse(x, CY, 8 + 26 * e, 6 + 19 * e, 0, 0, TAU); g.stroke();
   for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU + hash(i + seed), d = 8 + e * (18 + 18 * hash(i * 3 + seed)); star(g, x + Math.cos(an) * d * 1.25, CY + Math.sin(an) * d * 0.72 + p * p * 6, (3 + 2.5 * hash(i)) * a, a); }
 }
 
-function draw(r, st, t, dt, drag) {
+function draw(r, st, t) {
   const { g, w } = st, inp = r.inp, min = +inp.min, max = +inp.max, val = +inp.value, origin = r.zero(), full = w + PAD * 2;
   g.clearRect(0, 0, full, H);
-  const X = (v) => PAD + 9 + (w - 18) * ((v - min) / (max - min || 1)), x0 = X(origin), x1 = X(val), on = !inp.disabled && val !== origin, k = st.k;
+  P = r.pal || GEMS.quick;
+  const X = (v) => PAD + 9 + (w - 18) * ((v - min) / (max - min || 1)), x0 = X(origin), x1 = X(val), k = st.k;
+  const on = !inp.disabled && val !== origin && (r.lit ? r.lit() : true);
   const line = (a, b, lw, style) => { g.lineCap = 'round'; g.lineWidth = lw; g.strokeStyle = style; g.beginPath(); g.moveTo(a, CY); g.lineTo(b, CY); g.stroke(); };
   line(X(min), X(max), 5, '#2b2250'); line(X(min), X(max), 1, 'rgba(214,196,255,.28)');
   // vạch mốc chìm; đang kéo mới hiện số (chỉ thanh thang 0…100)
@@ -87,30 +119,24 @@ function draw(r, st, t, dt, drag) {
       if (pct && k > 0.05) { g.fillStyle = `rgba(214,200,250,${k * (hit ? 1 : 0.5)})`; g.fillText(String(q * 25), x, CY + 19); }
     }
   }
-  const amp = (7 + 3.5 * k) * st.grow;
-  if (on) {
-    const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(130,90,255,0)'); gr.addColorStop(0.55, '#a67cff'); gr.addColorStop(1, '#fff');
-    g.globalCompositeOperation = 'lighter';
-    line(x0, x1, 9, 'rgba(150,100,255,.2)'); line(x0, x1, 2.5, gr);
-    wisp(g, x0, x1, amp, st.flow, 0.95, st.seed); wisp(g, x0, x1, amp * 0.8, st.flow * 1.55, 0.7, st.seed + 3.3);
-    dust(g, x0, x1, t, k, st.flow, amp, st.seed);
-  }
+  if (on) { g.globalCompositeOperation = 'lighter'; line(x0, x1, 2.5, fade(g, x0, x1, P.s, 0.9)); aurora(g, x0, x1, st.phase, k, st.seed * 1.7); }
   const live = on || k > 0.05, pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + st.seed);
   g.globalCompositeOperation = 'lighter';
-  halo(g, x1, CY, 22 + 7 * k, live ? 0.45 + 0.14 * pulse + 0.3 * k : 0.12);
-  if (live) orbit(g, x1, t, k, st.seed, false);
+  halo(g, x1, CY, 22 + 7 * k, live ? 0.45 + 0.12 * pulse + 0.3 * k : 0.12);
+  if (live) orbit(g, x1, st.phase, k, st.seed, false);
   g.globalCompositeOperation = 'source-over';
-  const h = KNOB * (1 + 0.1 * k), wd = h * 0.64, turn = (live ? t * 20 : 0) + st.seed * 13; // đã kéo thì đá xoay, đứng ở mốc gốc thì yên
-  g.save(); if (!live) g.globalAlpha = 0.9; knob(g, x1, CY, h, turn); g.restore();
+  const h = KNOB * (1 + 0.1 * k), d = h * 1.2, turn = (live ? t * 30 : 0) + st.seed * 13; // đã chỉnh thì đá xoay, chưa chỉnh thì yên
+  g.save(); if (!live) g.globalAlpha = 0.9; drawGem(g, x1, CY, d, turn, P); g.restore();
   g.globalCompositeOperation = 'lighter';
   if (live) {
-    g.save(); g.globalAlpha = 0.1 * pulse + 0.2 * k; knob(g, x1, CY, h, turn); g.restore(); // tinh thể bừng sáng
-    orbit(g, x1, t, k, st.seed, true);
-    star(g, x1 - wd * 0.1, CY - h * 0.22, 3 + 4 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 2 * k, 0.9);
+    if (k > 0.01) { g.save(); g.globalAlpha = 0.2 * k; drawGem(g, x1, CY, d, turn, P); g.restore(); } // chỉ bừng sáng khi đang kéo (đứng thường mà chồng sáng thì mất mặt cắt)
+    orbit(g, x1, st.phase, k, st.seed, true);
+    star(g, x1, CY - h * 0.38, 3 + 3 * Math.max(0, Math.sin(t * 1.7 + st.seed * 2)) + 2 * k, 0.85);
   }
   if (st.boom != null) boom(g, x1, st.boom, st.seed);
   g.globalCompositeOperation = 'source-over';
-  if (st.focus) { g.strokeStyle = 'rgba(214,190,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x1, CY, 16, 0, TAU); g.stroke(); } // đang dùng bàn phím
+  if (st.focus) { g.strokeStyle = `rgba(${P.s},.9)`; g.lineWidth = 1.5; g.beginPath(); g.arc(x1, CY, 16, 0, TAU); g.stroke(); } // đang dùng bàn phím
+  P = GEMS.quick;
 }
 
 // rows: [{ row, canvas, inp, zero(), isShown(), width() }]
@@ -121,29 +147,29 @@ export function crystalSliders(rows, still) {
     raf = 0;
     if (document.hidden) return wait();
     const dragging = rows.some((r) => r.row.classList.contains('is-drag'));
-    if (!dragging && now - last < 30) return go();
+    if (!dragging && now - last < (touchDevice ? 30 : 14)) return go(); // máy tính vẽ đủ 60 hình/giây cho mượt
     const dt = Math.min(0.06, (now - (last || now)) / 1000); last = now;
     let any = false;
     for (const r of rows) {
       if (!r.isShown()) continue;
       const w = Math.round(r.width()); if (w < 20) continue;
       let st = states.get(r);
-      if (!st) { st = { g: r.canvas.getContext('2d'), w: 0, k: 0, flow: 0, grow: 0, boom: null, drag: false, sig: '', seed: seed++ }; states.set(r, st); }
+      if (!st) { st = { g: r.canvas.getContext('2d'), w: 0, k: 0, phase: 0, grow: 0, boom: null, drag: false, sig: '', seed: seed++ }; states.set(r, st); }
       const dpr = Math.min(touchDevice ? 2 : 3, window.devicePixelRatio || 1);
       if (st.w !== w || st.dpr !== dpr) { st.w = w; st.dpr = dpr; r.canvas.width = Math.round((w + PAD * 2) * dpr); r.canvas.height = Math.round(H * dpr); r.canvas.style.width = r.canvas.width / dpr + 'px'; st.g.setTransform(dpr, 0, 0, dpr, 0, 0); st.sig = ''; }
       const drag = r.row.classList.contains('is-drag');
       st.focus = document.activeElement === r.inp && r.inp.matches(':focus-visible');
-      const on = !r.inp.disabled && +r.inp.value !== r.zero(), moving = !still && ((on && !isIdle()) || drag || st.k > 0.01 || st.boom != null); // đứng yên lâu: vệt sáng nghỉ
-      const sig = [r.inp.value, r.inp.min, r.inp.max, w, st.focus, r.inp.disabled].join();
+      const on = !r.inp.disabled && +r.inp.value !== r.zero() && (r.lit ? r.lit() : true), moving = !still && ((on && !isIdle()) || drag || st.k > 0.01 || st.boom != null); // đứng yên lâu: vệt sáng nghỉ
+      const sig = [r.inp.value, r.inp.min, r.inp.max, w, st.focus, r.inp.disabled, on].join();
       if (st.drag && !drag && !still) st.boom = 0;
       st.drag = drag;
       if (!moving && st.sig === sig) continue;
       st.sig = sig;
       st.k = still ? 0 : st.k + ((drag ? 1 : 0) - st.k) * Math.min(1, dt * 9);
       st.grow = still ? 1 : st.grow + ((on || drag ? 1 : 0) - st.grow) * Math.min(1, dt * 6);
-      st.flow += dt * (26 + 90 * st.k);
+      st.phase += dt * (1 + 0.9 * st.k); // cộng dồn nên đổi tốc độ không giật
       if (st.boom != null) { st.boom += dt * 1.5; if (st.boom >= 1) st.boom = null; st.sig = ''; }
-      draw(r, st, still ? 0 : now / 1000, dt, drag);
+      draw(r, st, still ? 0 : now / 1000);
       if (moving) any = true;
     }
     any ? go() : wait();

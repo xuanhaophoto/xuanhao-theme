@@ -1,5 +1,5 @@
 /* Thanh kéo "A · Studio sạch" (5.12). Chỉ ăn khi .ce-app có class ce-st-studio (SLIDER_STYLE trong chinh-anh.js). */
-.ce-app.ce-st-studio .ce-xtal { display: none; }
+.ce-app.ce-st-studio:not(.ce-st-xtal) .ce-xtal { display: none; }
 .ce-app.ce-st-studio .ce-row input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; box-shadow: none; background: var(--trk, linear-gradient(90deg, #40374f var(--lo), #a97dff var(--lo), #a97dff var(--hi), #40374f var(--hi))); }
 .ce-app.ce-st-studio .ce-row input[type="range"]::-moz-range-track { height: 3px; border-radius: 3px; box-shadow: none; background: var(--trk, linear-gradient(90deg, #40374f var(--lo), #a97dff var(--lo), #a97dff var(--hi), #40374f var(--hi))); }
 .ce-app.ce-st-studio .ce-row input[type="range"]::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -5.5px; border: 0; border-radius: 50%; background: #f4f1fc; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); animation: none; }
