@@ -9,6 +9,10 @@ $desc = 'Vũ Điệu Pha Lê: game chém đá quý chơi ngay trên trình duy�
   <title>Vũ Điệu Pha Lê · Game · Xuân Hào</title>
   <meta name="description" content="<?php echo esc_attr($desc); ?>" />
   <meta name="theme-color" content="#0b0716" /><!-- theme-color = màu nền -->
+  <meta name="apple-mobile-web-app-capable" content="yes" /><!-- thêm vào Màn hình chính thì mở toàn màn hình -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pha Lê" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://xuanhaophoto.com/game/" />
   <meta property="og:type" content="website" />

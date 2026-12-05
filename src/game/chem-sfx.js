@@ -30,12 +30,14 @@ export function createSfx(isMuted = () => false) {
   }
   return {
     wake() {
+      // iPhone để im lặng vẫn tắt tiếng Web Audio → báo là đang "phát nhạc" (iOS 16.4+); tắt tiếng trong game thì trả về mặc định
+      try { if (navigator.audioSession) navigator.audioSession.type = isMuted() ? 'auto' : 'playback'; } catch {}
       if (!AC) {
         AC = new (window.AudioContext || window.webkitAudioContext)();
         out = AC.createDynamicsCompressor(); out.connect(AC.destination); // nhiều tiếng chồng nhau không bị vỡ
         this.ready = decode();
       }
-      if (AC.state === 'suspended') AC.resume();
+      if (AC.state !== 'running') AC.resume()?.catch(() => {}); // gồm cả 'interrupted' của iPhone sau khi chuyển app
       return this.ready;
     },
     // gap: khoảng cách tối thiểu (ms) giữa hai lần phát cùng nhóm

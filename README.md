@@ -1,5 +1,12 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12 (khuya 2): game — có tiếng khi iPhone im lặng + nút toàn màn hình
+
+- `chem-sfx.js`: navigator.audioSession=playback (trừ khi tắt tiếng), resume cả trạng thái interrupted; đánh thức ở pointerup.
+- Nút "Toàn màn hình" (`chem-da.js`); iPhone không hỗ trợ → hiện cách Thêm vào MH chính (meta ở `templates/game.php`). Chưa thử trên iPhone thật.
+
+---
+
 ## BÀN GIAO 6.12 (khuya): game "Vũ Điệu Pha Lê" ở /game/ + mục menu Game (đã lên host host-2026-12-05-2320)
 
 - Trang: `templates/game.php`, `src/game.js`, `src/styles/game.css`; game ở `src/game/chem-*.js`, `gemgl.js`, `gemcut.js`; âm CC0 `src/assets/game-sfx`. Menu: `parts/header.html` (2 chỗ).

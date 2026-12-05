@@ -63,7 +63,9 @@ const CSS = `
 .sd-fever i{background:linear-gradient(90deg,#ffd27a,#ff9ee6)}
 .sd-fever.hot{color:#ffd27a}
 .sd-ctl{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid rgba(244,235,220,.18);background:rgba(20,12,36,.55);color:#f4ebdc;font:600 12px 'Manrope Variable',sans-serif;cursor:pointer}
-.sd-ctl.mute{right:8px}.sd-ctl.pause{left:8px;opacity:0;pointer-events:none;transition:opacity .3s}
+.sd-ctl.mute{right:8px}.sd-ctl.full{right:112px}
+.sd-fulltip{position:absolute;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 44px);z-index:6;padding:12px 16px;border-radius:14px;background:#f4f0ff;color:#1d1240;font:600 12.5px/1.7 'Manrope Variable',sans-serif;white-space:nowrap;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sd-fulltip.on{opacity:1;visibility:visible}.sd-ctl.pause{left:8px;opacity:0;pointer-events:none;transition:opacity .3s}
 .sd-ctl.pause.on{opacity:1;pointer-events:auto}
 .sd-panel{position:absolute;inset:0;z-index:4;display:flex;padding:24px;background:rgba(11,7,22,.55);transition:opacity .35s;overflow:auto}
 .sd-panel.off{opacity:0;pointer-events:none}
@@ -221,6 +223,8 @@ const HTML = `
 <div class="sd-fever" data-k="fever"><div class="sd-bar"><i data-k="fbar" style="transform:scaleX(0)"></i></div><span data-k="ftext">Bùng sáng</span></div>
 <button class="sd-ctl pause" data-k="pause">Menu</button>
 <button class="sd-ctl mute" data-k="mute"></button>
+<button type="button" class="sd-ctl full" data-k="full">Toàn màn hình</button>
+<div class="sd-fulltip" data-k="fulltip" role="status">iPhone chưa cho phóng to ở đây.<br>Bấm nút Chia sẻ của Safari,<br>chọn “Thêm vào MH chính”.</div>
 
 <div class="sd-panel" data-p="menu"><div class="sd-home">
   <a class="sd-site" href="https://xuanhaophoto.com/">Trang chủ Xuân Hào</a>
@@ -835,13 +839,26 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
   const up = () => { mouse.down = false; commit(); endSwing(); };
   cv.addEventListener('pointerdown', (e) => { SFX.wake(); mouse.type = e.pointerType; try { cv.setPointerCapture(e.pointerId); } catch {} down(point(e)); });
   cv.addEventListener('pointermove', (e) => { mouse.type = e.pointerType; const list = e.getCoalescedEvents?.() || []; (list.length ? list : [e]).forEach((c) => move(point(c))); });
-  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointerup', () => { SFX.wake(); up(); }); // điện thoại chỉ cho bật tiếng lúc nhấc ngón tay
   cv.addEventListener('pointercancel', up);
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---------- các màn ----------
   const setMute = () => { muteBtn.textContent = muted ? 'Bật tiếng' : 'Tắt tiếng'; };
-  muteBtn.onclick = () => { muted = !muted; localStorage.setItem('chemDaMute', muted ? '1' : '0'); setMute(); }; setMute();
+  muteBtn.onclick = () => { muted = !muted; localStorage.setItem('chemDaMute', muted ? '1' : '0'); setMute(); SFX.wake(); }; setMute();
+  // toàn màn hình: iPhone không cho trang web tự phóng to → chỉ cách "Thêm vào MH chính"
+  const fullBtn = q('full'), tip = q('fulltip'), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  const setFull = () => { fullBtn.textContent = fsEl() ? 'Thu nhỏ' : 'Toàn màn hình'; };
+  let tipT = 0;
+  fullBtn.onclick = () => {
+    const el0 = document.documentElement, req = el0.requestFullscreen || el0.webkitRequestFullscreen;
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (req) Promise.resolve(req.call(el0)).catch(() => {});
+    else { tip.classList.toggle('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 7000); }
+  };
+  document.addEventListener('fullscreenchange', setFull); document.addEventListener('webkitfullscreenchange', setFull); setFull();
+  if (standalone) fullBtn.remove();
   const reset = () => { BOOM.clear(); S.punch = 0; S.banner = null; S.darts = []; for (const k of ['stones', 'halves', 'chips', 'fx', 'splats', 'bolts', 'comets', 'sparks', 'holes', 'queue', 'texts', 'cuts', 'trail']) S[k] = []; S.swing = null; S.fever = 0; S.feverEnd = 0; S.slowUntil = 0; S.freezeUntil = 0; S.slowEnd = 0; S.stormUntil = 0; };
   function hideHud() { hud.classList.remove('on'); pauseBtn.classList.remove('on'); el.fever.classList.remove('on'); }
   function start(index = null, run = false) {
