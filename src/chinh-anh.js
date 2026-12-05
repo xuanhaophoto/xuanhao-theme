@@ -12,6 +12,7 @@ import './styles/chinh-anh.css';
 import './styles/glowbar.css';
 import './styles/studio.css';
 import './styles/band.css';
+import './styles/prism.css';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
 import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
@@ -2845,7 +2846,12 @@ sliders.forEach((s) => {
   s.addEventListener('input', () => {
     ed.setInteracting?.(true);
     const k = s.dataset.k;
-    if (k === 'skSmooth' && prevSkSmooth === 0 && +s.value > 0) syncV11MicroSharp();
+    if (k === 'skSmooth' && prevSkSmooth === 0 && +s.value > 0) {
+      syncV11MicroSharp();
+      // 3 thanh cấu hình mặc định 0; bật Tổng độ mịn khi cả 3 còn 0 → áp mức khuyến nghị 14/12/2
+      const cfg = ['skFine', 'skMed', 'skLarge'].map((c) => $('#ce-' + c));
+      if (cfg.every((el) => el && +el.value === 0)) cfg.forEach((el) => { const c = el.dataset.k; el.value = SKIN_V11_SWEET_SPOT[c]; showVal(el); ed.set({ [c]: SKIN_V11_SWEET_SPOT[c] }); });
+    }
     if (k && SKIN_SMOOTH_DEPS.has(k)) {
       const sm = $('#ce-skSmooth');
       if (sm && +sm.value === 0) {
@@ -2875,7 +2881,7 @@ const appEl = $('.ce-app');
 const inpWidths = new WeakMap();
 const beamRows = []; let beams = null;
 // Kiểu thanh kéo: 'band' = Dải sáng (anh thử 6.12) · 'studio' = Studio sạch (5.12) · 'crystal' = pha lê phép màu (mốc git: kieu-thanh-pha-le)
-const SLIDER_STYLE = 'band';
+const SLIDER_STYLE = 'prism'; // 'prism' = Lăng kính, năng lượng trắng chảy vào núm (6.12 tối)
 const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
   for (const e of entries) if (e.contentRect.width > 0) inpWidths.set(e.target, e.contentRect.width);
 }) : null;
@@ -2883,6 +2889,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   const inp = row.querySelector('input[type="range"]'); if (!inp) return;
   if (!inp.title) inp.title = 'Bấm đúp để đưa thanh này về mặc định';
   const en = document.createElement('canvas'); en.className = 'ce-xtal'; en.setAttribute('aria-hidden', 'true'); row.insertBefore(en, inp);
+  if (SLIDER_STYLE === 'prism') { const pr = document.createElement('i'); pr.className = 'ce-prism'; pr.setAttribute('aria-hidden', 'true'); pr.innerHTML = '<i class="t"></i><i class="f"></i><i class="r"></i><i class="r r2"></i><i class="k"><i class="g"></i></i>'; row.insertBefore(pr, inp); row.classList.toggle('ce-one', +inp.min >= 0); }
   if (SLIDER_STYLE === 'band') { const bd = document.createElement('i'); bd.className = 'ce-band'; bd.setAttribute('aria-hidden', 'true'); bd.innerHTML = '<i class="t"></i><i class="f"></i><i class="k"></i>'; row.insertBefore(bd, inp); row.classList.toggle('ce-one', +inp.min >= 0); }
   inpRO?.observe(inp);
   const grp = row.closest('.ce-group'), sec = row.closest('.ce-sec[data-sec]'), subp = row.closest('.ce-subp'), pop = row.closest('.ce-brushpop');
@@ -2898,7 +2905,7 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   knobGrab(inp);
   beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
-if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : []));
+if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio', ...(SLIDER_STYLE === 'band' ? ['ce-st-band'] : SLIDER_STYLE === 'prism' ? ['ce-st-prism'] : []));
 // Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.
 // Mặc định trình duyệt hút tâm núm về con trỏ → số tụt/nhảy đúng bằng khoảng bấm lệch. Bấm ngoài núm vẫn nhảy tới chỗ bấm.
 function knobGrab(inp) {

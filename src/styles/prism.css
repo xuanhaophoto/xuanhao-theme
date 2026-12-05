@@ -1,0 +1,55 @@
+/* Thanh kéo "Lăng kính" (6.12, mẫu 4 trong docs/mockups/thanh-keo-pha-le). Chỉ ăn khi .ce-app có class ce-st-prism (SLIDER_STYLE = 'prism' trong chinh-anh.js).
+   Chữ + số dùng chung studio.css. Thanh thật vẫn là input range trong suốt; phần vẽ nằm trong .ce-prism ngay dưới.
+   Phần đã kéo = dòng năng lượng trắng chảy VỀ PHÍA NÚM (is-neg: chảy sang trái). Chuyển động chỉ dùng translate/scale/opacity cho nhẹ máy. */
+.ce-app.ce-st-prism .ce-row input[type="range"]::-webkit-slider-runnable-track { height: 28px; background: transparent; box-shadow: none; }
+.ce-app.ce-st-prism .ce-row input[type="range"]::-moz-range-track { height: 28px; background: transparent; box-shadow: none; }
+.ce-app.ce-st-prism .ce-row input[type="range"]::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; animation: none; }
+.ce-app.ce-st-prism .ce-row input[type="range"]::-moz-range-thumb { width: 22px; height: 28px; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 0; }
+.ce-app.ce-st-prism .ce-row input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: none; }
+
+.ce-prism { display: none; }
+.ce-app.ce-st-prism .ce-prism { display: block; position: relative; grid-column: 1 / -1; grid-row: 2; align-self: center; height: 28px; pointer-events: none; }
+.ce-prism > i { position: absolute; display: block; top: 50%; }
+
+/* rãnh kính: 4px, viền sáng mảnh như mặt kính */
+.ce-prism .t, .ce-prism .f { height: 4px; margin-top: -2px; border-radius: 4px; transition: scale .5s cubic-bezier(.3, 1.9, .4, 1), opacity .25s; }
+.ce-prism .t { left: 0; right: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)); box-shadow: inset 0 0 0 1px rgba(220, 205, 255, .1); }
+
+/* phần tô = năng lượng trắng: nền trắng mờ sáng dần về phía núm + vệt sáng chạy vào núm */
+.ce-prism .f { left: calc(11px + (100% - 22px) * var(--lo-n, 0)); width: calc((100% - 22px) * (var(--hi-n, 0) - var(--lo-n, 0))); overflow: hidden;
+  background: linear-gradient(90deg, rgba(225, 212, 255, .16), rgba(255, 255, 255, .55) 70%, #fff);
+  box-shadow: 0 0 6px rgba(255, 255, 255, .55), 0 0 14px rgba(200, 175, 255, .45); }
+.ce-row.ce-one .ce-prism .f { left: 0; width: calc(11px + (100% - 22px) * var(--hi-n, 0)); }
+.ce-row.is-neg .ce-prism .f { background: linear-gradient(270deg, rgba(225, 212, 255, .16), rgba(255, 255, 255, .55) 70%, #fff); }
+.ce-row:not(.is-lit) .ce-prism .f, .ce-row:is(.ce-row--h, .ce-row--s, .ce-row--l) .ce-prism .f { opacity: 0; }
+/* vệt năng lượng: đuôi mờ, đầu sáng gắt hướng về núm; lặp 36px, trôi 36px mỗi vòng = dòng chảy liền mạch */
+.ce-prism .f::before { content: ''; position: absolute; top: 0; bottom: 0; left: -36px; right: -36px;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255, 255, 255, .25) 18px, rgba(255, 255, 255, .95) 25px, transparent 27px 36px); }
+.ce-row.is-neg .ce-prism .f::before { scale: -1 1; }
+.ce-row.is-lit .ce-prism .f::before { animation: cePrismFlow .7s linear infinite; }
+.ce-row.is-drag .ce-prism .f::before { animation-duration: .35s; }
+@keyframes cePrismFlow { from { transform: translateX(0); } to { transform: translateX(36px); } }
+.ce-row:hover .ce-prism :is(.t, .f), .ce-row.is-drag .ce-prism :is(.t, .f) { scale: 1 1.5; }
+
+/* núm: đá lục giác tán sắc (.g cắt hình) trong khung .k mang bóng + quầng trắng (filter đặt ở khung để bóng không bị cắt) */
+.ce-prism .k, .ce-prism .r { left: calc(11px + (100% - 22px) * var(--p-n, 0)); }
+.ce-prism .k { width: 16px; height: 16px; margin: -8px 0 0 -8px; transition: scale .35s cubic-bezier(.34, 1.6, .6, 1);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)) drop-shadow(0 0 5px rgba(229, 160, 255, .6)); }
+.ce-prism .g { position: absolute; inset: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  background: conic-gradient(from 30deg, #fff 0 16%, #cfb2ff 16% 33%, #f3b5e4 33% 50%, #fff 50% 66%, #a983ff 66% 83%, #ffd9c8 83%); }
+.ce-prism .g::after { content: ''; position: absolute; inset: 28%; clip-path: inherit; background: linear-gradient(135deg, #fff, #f1e5ff); }
+/* thanh đã chỉnh: núm nhận năng lượng → quầng trắng sáng hơn */
+.ce-row.is-lit .ce-prism .k { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)) drop-shadow(0 0 6px rgba(255, 255, 255, .8)) drop-shadow(0 0 10px rgba(214, 170, 255, .55)); }
+.ce-row:hover .ce-prism .k { scale: 1.12; }
+.ce-row.is-drag .ce-prism .k { scale: 1.28; }
+/* 2 vòng sóng sáng toả ra từ núm: chỉ chạy khi thanh đã chỉnh / đang rê / đang kéo */
+.ce-prism .r { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 1.5px solid rgba(240, 225, 255, .9); opacity: 0; }
+.ce-row:is(.is-lit, :hover, .is-drag) .ce-prism .r { animation: cePrismPulse 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
+.ce-row:is(.is-lit, :hover, .is-drag) .ce-prism .r2 { animation-delay: 1.2s; }
+.ce-row.is-drag .ce-prism .r { animation-duration: 1.2s; }
+.ce-row.is-drag .ce-prism .r2 { animation-delay: .6s; }
+@keyframes cePrismPulse { 0% { scale: .7; opacity: .85; } 100% { scale: 1.6; opacity: 0; } }
+
+.ce-row:has(input:focus-visible) .ce-prism .k { outline: 2px solid #a97dff; outline-offset: 3px; }
+.ce-row:has(input:disabled) .ce-prism { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .ce-prism *, .ce-prism *::before, .ce-prism *::after { animation: none !important; transition: none !important; } }

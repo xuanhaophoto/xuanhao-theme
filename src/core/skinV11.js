@@ -8,9 +8,9 @@
 export const SKIN_V11_DEFAULTS = {
   // Làm mịn đa tầng (mặc định skSmooth = 0 để ảnh vừa mở giữ nguyên 100% ảnh gốc; các thanh cấu hình đặt sẵn Điểm ngọt V11)
   skSmooth: 0,
-  skFine: 14,
-  skMed: 12,
-  skLarge: 2,
+  skFine: 0, // mặc định 0 (giữa thanh); 14/12/2 chỉ là khuyến nghị (SWEET_SPOT), áp khi bật mịn da
+  skMed: 0,
+  skLarge: 0,
   skThr: 40,
   skSize: 0,
   // Vùng chọn da

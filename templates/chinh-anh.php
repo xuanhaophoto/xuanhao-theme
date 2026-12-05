@@ -320,18 +320,18 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             <div class="ce-row">
               <label for="ce-skFine">Mịn chi tiết nhỏ</label>
-              <output for="ce-skFine">+14</output>
-              <input id="ce-skFine" type="range" min="-20" max="20" step="1" value="14" data-k="skFine" disabled />
+              <output for="ce-skFine">0</output>
+              <input id="ce-skFine" type="range" min="-20" max="20" step="1" value="0" data-k="skFine" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-skMed">Mịn vùng vừa</label>
-              <output for="ce-skMed">+12</output>
-              <input id="ce-skMed" type="range" min="-20" max="20" step="1" value="12" data-k="skMed" disabled />
+              <output for="ce-skMed">0</output>
+              <input id="ce-skMed" type="range" min="-20" max="20" step="1" value="0" data-k="skMed" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-skLarge">Đều mảng lớn</label>
-              <output for="ce-skLarge">+2</output>
-              <input id="ce-skLarge" type="range" min="-20" max="20" step="1" value="2" data-k="skLarge" disabled />
+              <output for="ce-skLarge">0</output>
+              <input id="ce-skLarge" type="range" min="-20" max="20" step="1" value="0" data-k="skLarge" disabled />
             </div>
             <div class="ce-row">
               <label for="ce-skThr">Ngưỡng giữ nét</label>
