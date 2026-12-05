@@ -718,13 +718,16 @@ export function removeBlemishes({
 
   // ---------- 3b) THANH TÀN NHANG / THÂM: làm mờ LỚP SẮC TỐ (dải > 2.5k), chỉ phần tối hơn và thiên nâu ----------
   let pig = null;
+  // 5.12: bóng đổ tự nhiên ngay sát mắt/mũi/môi (rãnh cánh mũi, nếp mí dưới, đuôi mắt) tối + ngả nâu y như vết thâm → lớp sắc tố
+  // làm phẳng thành mảng "đắp". Nới vùng không làm sắc tố (và không làm đều màu) ra ngoài vùng cấm ~1.5 lần 12k.
+  const protG = gt(blurU(protect, 12 * k), .02);
   if (XOA_NAU > 0) {
     const ycc = [F(), F(), F()];
     for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) ycc[c][i] = Mx[c][0] * healed[0][i] + Mx[c][1] * healed[1][i] + Mx[c][2] * healed[2][i];
     const sm = ycc.map((p) => blur(p, 2.5 * k));                                        // bỏ hẳn cỡ lỗ chân lông (<2.5k)
     const t5 = f32(.5);
     const pa = F();
-    for (let i = 0; i < N; i++) pa[i] = (skin[i] > t5 && okM[i] && !protect[i] && !liner[i] && !dark[i] && !lipsNear[i]) ? 1 : 0;
+    for (let i = 0; i < N; i++) pa[i] = (skin[i] > t5 && okM[i] && !protG[i] && !liner[i] && !dark[i] && !lipsNear[i]) ? 1 : 0;
     const wb = Float32Array.from(pa), dev = [F(), F(), F()], bw = F();
     const c255_4 = f32(4 / 255), c255_25 = f32(2.5 / 255), c25 = f32(.25), c2 = f32(.2), c05 = f32(.05), c24 = f32(.24), c06 = f32(.06);
     for (let it = 0; it < 3; it++) {
@@ -740,12 +743,18 @@ export function removeBlemishes({
       }
     }
     const feather = blur(pa, 4 * k), km = XOA_RUOI <= 0 && any(keepMole) ? blurU(keepMole, 2 * k) : null;
+    // 5.12: bóng của khối mặt (sườn mũi, rãnh má) = độ sáng đổi dần trên diện rộng → dốc lớn ở cỡ 6k; đốm thâm/tàn nhang nhỏ thì dốc nhỏ.
+    // Chỗ dốc lớn không làm sắc tố (tránh làm phẳng bóng thành mảng "đắp").
+    const shade = F();
+    { const b = blur(lg, 6 * k), gx = F(), gy = F(); gradient(b, W, H, gy, gx); const kf = f32(k), c5m = f32(.0035);
+      for (let i = 0; i < N; i++) shade[i] = Math.min(1, Math.max(0, f32(f32(f32(f32(Math.hypot(gx[i], gy[i])) * kf) - c5m) / c5m)));
+      blur(shade, 3 * k, shade); }
     pig = F();
     const c3 = f32(.3), c5 = f32(.5), nf = f32(XOA_NAU), c15 = f32(1.5);
     for (let i = 0; i < N; i++) {
       const fe = Math.min(1, Math.max(0, f32(f32(feather[i] - c3) / c5)));
       const kmv = km ? f32(1 - Math.min(1, Math.max(0, f32(km[i] * 3)))) : 1;
-      pig[i] = f32(f32(f32(nf * bw[i]) * fe) * kmv);
+      pig[i] = f32(f32(f32(f32(nf * bw[i]) * fe) * kmv) * f32(1 - shade[i]));
     }
     blur(pig, 1.0 * k, pig);                                                               // mép mềm
     for (let i = 0; i < N; i++) {
@@ -813,6 +822,40 @@ export function removeBlemishes({
   for (let i = 0; i < N; i++) guard[i] = (protect[i] || liner[i] || !okM[i]) ? 1 : 0;
   blur(guard, 3 * k, guard);
   dbg('soft', soft); dbg('flat', flat); dbg('d', d); dbg('guard', guard);
+
+  // ---------- 5) LÀM ĐỀU MÀU DA (thanh riêng, 5.12): vết đỏ còn lại sau mụn → kéo SẮC (Cb, Cr) về màu da sạch kế cận ----------
+  // Không đổi độ sáng (giữ hạt da, khối). Không gộp vào ảnh kết quả: trả lớp lệch sắc riêng (lE, ×1000, +128) để app nhân theo thanh.
+  // Vết đỏ thường tối hơn da quanh → chỉ bớt đỏ thì thành vệt xám: nâng cả độ sáng, nhưng đo trên ảnh đã làm mờ 2k (bỏ lỗ chân lông) nên hạt da giữ nguyên.
+  const lE = new Uint8Array(N * 3).fill(128);                                                 // Cb, Cr, Y (×1000, +128)
+  {
+    const ew = F(), t5 = f32(.5);
+    for (let i = 0; i < N; i++) ew[i] = (skin[i] > t5 && okM[i] && !protG[i] && !liner[i] && !dark[i] && !lipsNear[i]) ? 1 : 0;
+    const cb = F(), cr = F(), yy = F();
+    for (let i = 0; i < N; i++) { yy[i] = ycc[0][i] - d[0][i]; cb[i] = ycc[1][i] - d[1][i]; cr[i] = ycc[2][i] - d[2][i]; }
+    const ys = blur(yy, 2 * k);
+    // màu da kế cận: trung bình có trọng số trong 20k, bỏ dần chỗ đỏ hơn hẳn xung quanh (2 lượt) để vết đỏ không kéo màu nền lên
+    const wb = Float32Array.from(ew), mb = F(), mr = F(), my = F(), S = 20 * k;
+    const R1 = 1.5 / 255, R2 = 4 / 255;
+    for (let it = 0; it < 2; it++) {
+      const den = blur(wb, S); nblur(cb, wb, S, den, mb); nblur(cr, wb, S, den, mr); if (it) nblur(ys, wb, S, den, my);
+      for (let i = 0; i < N; i++) wb[i] = ew[i] * (1 - Math.min(1, Math.max(0, (cr[i] - mr[i] - R1) / R2)));
+    }
+    const dcb = F(), dcr = F(), dy = F(), LIM = .15;
+    for (let i = 0; i < N; i++) {
+      const ex = cr[i] - mr[i], r = Math.min(1, Math.max(0, (ex - R1) / R2)) * ew[i];
+      dcr[i] = Math.max(-LIM, -ex * r); dcb[i] = Math.min(LIM, Math.max(-LIM, (mb[i] - cb[i]) * r));
+      dy[i] = Math.min(.12, Math.max(0, my[i] - ys[i]) * r);                                  // chỉ làm sáng lên, không làm tối
+    }
+    blur(dcb, 1.5 * k, dcb); blur(dcr, 1.5 * k, dcr); blur(dy, 1.5 * k, dy);                  // mép mềm, không lốm đốm
+    const fe = blur(ew, 3 * k);
+    for (let i = 0; i < N; i++) {
+      const g = Math.min(1, Math.max(0, guard[i] * 2)), m = Math.min(1, fe[i] * 1.5) * (1 - g);
+      lE[3 * i] = Math.max(0, Math.min(255, Math.round(dcb[i] * m * 1000) + 128));
+      lE[3 * i + 1] = Math.max(0, Math.min(255, Math.round(dcr[i] * m * 1000) + 128));
+      lE[3 * i + 2] = Math.max(0, Math.min(255, Math.round(dy[i] * m * 1000) + 128));
+    }
+    dbg('even', dcr);
+  }
   const out = new Uint8ClampedArray(N * 4);
   const t001 = f32(0.001);
   for (let i = 0; i < N; i++) {
@@ -830,7 +873,7 @@ export function removeBlemishes({
   }
   prog(1, 'xong');
   const T1 = (typeof performance !== 'undefined' ? performance : Date).now();
-  return { rgba: out, layers: { a: lA, b: lB, p: lP }, stats: { spots: spots.length, brown: spotsNau.length, moles: moles.length, ms: Math.round(T1 - T0) } };
+  return { rgba: out, layers: { a: lA, b: lB, p: lP, e: lE }, stats: { spots: spots.length, brown: spotsNau.length, moles: moles.length, ms: Math.round(T1 - T0) } };
 }
 
 // np.gradient 2D (sai phân giữa, mép một phía) → gy (trục 0), gx (trục 1)

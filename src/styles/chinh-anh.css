@@ -2057,3 +2057,6 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 @keyframes ce-load-spin { to { transform: rotate(360deg); } }
 @keyframes ce-load-beat { from { transform: scale(.9); } to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .ce-load, .ce-load__gem i, .ce-load__gem b, .ce-load__gem b canvas { animation: none; } }
+
+/* Xoá khuyết điểm chưa bật: các thanh Mụn / Tàn nhang / Nốt ruồi / Làm đều màu da tối xuống, không kéo được (5.12) */
+.ce-row.is-off { opacity: .32; filter: grayscale(.7); pointer-events: none; transition: opacity .25s, filter .25s; }

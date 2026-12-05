@@ -796,9 +796,11 @@ export function createEditor(canvas) {
   const gfP = make(FS_GF, ['tex', 'dir', 'mode']);
   if (!main || !toneBi || !blur || !blUp || !blit || !gfP) return null;
   // trộn xoá khuyết điểm tự động trên GPU khi đang kéo thanh (giống composeAuto): o = ảnh gốc, r = bản gốc của lõi, l = lớp vùng (mụn, nốt ruồi, sắc tố)
-  const blemMix = make('#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv; uniform sampler2D o, r, l; uniform vec3 k;'
+  const blemMix = make('#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv; uniform sampler2D o, r, l, e; uniform vec3 k; uniform float ev;'
     + 'void main(){ vec3 O = texture2D(o, uv).rgb, R = texture2D(r, uv).rgb; vec3 L = texture2D(l, uv).rgb * 255.0;'
-    + ' float w = (k.x * L.r + k.z * L.g + k.y * L.b + 6.0) / (L.r + L.g + L.b + 6.0); gl_FragColor = vec4(O + (R - O) * w, 1.0); }', ['o', 'r', 'l', 'k']);
+    + ' float w = (k.x * L.r + k.z * L.g + k.y * L.b + 6.0) / (L.r + L.g + L.b + 6.0);'
+    + ' vec3 c = (texture2D(e, uv).rgb * 255.0 - 128.0) * (ev / 1000.0);'  // lệch Cb, Cr, Y (0..1) của Làm đều màu da
+    + ' gl_FragColor = vec4(O + (R - O) * w + c.z + vec3(1.402 * c.y, -0.344136 * c.x - 0.714136 * c.y, 1.772 * c.x), 1.0); }', ['o', 'r', 'l', 'e', 'k', 'ev']);
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -955,13 +957,16 @@ export function createEditor(canvas) {
   };
   const refOf = (key) => autoRefs.get(+key.split(',')[2] > 0 ? 'r1' : 'r0');
   const unionBox = (p, q) => !p ? q : !q ? p : [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])];
+  // key = 'mụn,nâu,ruồi,đều' (0..1). Đều màu da: lớp e = lệch (Cb, Cr, Y) ×1000 +128 → đổi sang RGB (YCbCr JPEG), nhân theo thanh.
+  const keyVals = (key) => { const v = key.split(',').map(Number); return [v[0], v[1], v[2], v[3] || 0]; };
   const composeAuto = (ref, key, dst) => {
-    const [mu, nau, ru] = key.split(',').map(Number), { R, a, b, p, idx } = ref, E = 6;
+    const [mu, nau, ru, ev] = keyVals(key), { R, a, b, p, e, idx } = ref, E = 6, s = ev * 0.255;
     for (let j = 0; j < idx.length; j++) {
       const i = idx[j], ai = a[i], bi = b[i], pi = p[i], w = (mu * ai + nau * pi + ru * bi + E) / (ai + bi + pi + E), q = 4 * i;
-      dst[q] = pristine[q] + (R[q] - pristine[q]) * w;
-      dst[q + 1] = pristine[q + 1] + (R[q + 1] - pristine[q + 1]) * w;
-      dst[q + 2] = pristine[q + 2] + (R[q + 2] - pristine[q + 2]) * w;
+      const dcb = (e[3 * i] - 128) * s, dcr = (e[3 * i + 1] - 128) * s, dy = (e[3 * i + 2] - 128) * s;
+      dst[q] = pristine[q] + (R[q] - pristine[q]) * w + dy + 1.402 * dcr;
+      dst[q + 1] = pristine[q + 1] + (R[q + 1] - pristine[q + 1]) * w + dy - 0.344136 * dcb - 0.714136 * dcr;
+      dst[q + 2] = pristine[q + 2] + (R[q + 2] - pristine[q + 2]) * w + dy + 1.772 * dcb;
     }
   };
   // Kéo thanh trên ảnh lớn: trộn bằng GPU (blemMix) thẳng vào texture ảnh, chỉ trong khung mặt → ~1ms thay vì ~100ms CPU ở 24MP.
@@ -1360,9 +1365,10 @@ export function createEditor(canvas) {
     setAutoResult(key, r) {
       const R = r.rgba, n = sw * sh, idx = new Int32Array(n);
       let m = 0, x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+      const e = r.layers.e;
       for (let i = 0; i < n; i++) {
         const q = 4 * i;
-        if (R[q] === pristine[q] && R[q + 1] === pristine[q + 1] && R[q + 2] === pristine[q + 2]) continue;
+        if (R[q] === pristine[q] && R[q + 1] === pristine[q + 1] && R[q + 2] === pristine[q + 2] && e[3 * i] === 128 && e[3 * i + 1] === 128 && e[3 * i + 2] === 128) continue;
         idx[m++] = i; const x = i % sw, y = (i - x) / sw;
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       }
@@ -1380,19 +1386,21 @@ export function createEditor(canvas) {
         this.setHeals([{ auto: key }, ...heals.filter(Array.isArray)]); return true;
       }
       if (!ref.gpu) {
-        const { R, a, b: lb, p } = ref;
+        const { R, a, b: lb, p, e } = ref;
         ref.gpu = [
           boxTex(b, (buf, o, i, w) => buf.set(pristine.subarray(4 * i, 4 * (i + w)), o)),
           boxTex(b, (buf, o, i, w) => buf.set(R.subarray(4 * i, 4 * (i + w)), o)),
           boxTex(b, (buf, o, i, w) => { for (let x = 0; x < w; x++) { const q = o + 4 * x; buf[q] = a[i + x]; buf[q + 1] = lb[i + x]; buf[q + 2] = p[i + x]; buf[q + 3] = 255; } }),
+          boxTex(b, (buf, o, i, w) => { for (let x = 0; x < w; x++) { const q = o + 4 * x; buf[q] = e[3 * (i + x)]; buf[q + 1] = e[3 * (i + x) + 1]; buf[q + 2] = e[3 * (i + x) + 2]; buf[q + 3] = 255; } }),
         ];
       }
-      const [mu, nau, ru] = key.split(',').map(Number), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1;
+      const [mu, nau, ru, ev] = keyVals(key), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1;
       gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
       fboTo(tex, sw, sh); gl.viewport(b[0], sh - b[1] - h, w, h);
       gl.useProgram(blemMix.prog); bindQuad();
       ref.gpu.forEach((t, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); });
-      gl.uniform1i(blemMix.U.o, 0); gl.uniform1i(blemMix.U.r, 1); gl.uniform1i(blemMix.U.l, 2); gl.uniform3f(blemMix.U.k, mu, nau, ru);
+      gl.uniform1i(blemMix.U.o, 0); gl.uniform1i(blemMix.U.r, 1); gl.uniform1i(blemMix.U.l, 2); gl.uniform1i(blemMix.U.e, 3);
+      gl.uniform3f(blemMix.U.k, mu, nau, ru); gl.uniform1f(blemMix.U.ev, ev);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       for (const d of dotBoxes) texUp(d); // chấm cọ tay nằm trong `work` → đè lại cho khỏi mất khi đang kéo

@@ -272,7 +272,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <div class="ce-sec" data-sec="skblem"><p class="ce-sec__t">Xoá khuyết điểm</p>
             <div class="ce-mkb ce-blembox">
               <div class="ce-mkb__btns">
-                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-blemauto" aria-pressed="false" disabled>Tự động xoá khuyết điểm</button>
+                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-blemauto" aria-pressed="false" disabled>Bật xoá khuyết điểm</button>
               </div>
             </div>
             <div class="ce-row">
@@ -289,6 +289,11 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <label for="ce-blRuoi">Nốt ruồi</label>
               <output for="ce-blRuoi">0</output>
               <input id="ce-blRuoi" type="range" min="0" max="100" step="1" value="0" data-bl="ruoi" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-blDeu">Làm đều màu da</label>
+              <output for="ce-blDeu">50</output>
+              <input id="ce-blDeu" type="range" min="0" max="100" step="1" value="50" data-bl="deu" disabled />
             </div>
             <div class="ce-heal">
               <button type="button" class="ce-healbtn" aria-pressed="false" disabled>Cọ xoá tay: bấm vào chỗ còn sót</button>
