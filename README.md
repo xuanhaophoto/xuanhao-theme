@@ -1,6 +1,6 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (đêm 7) — cột tab: đá "đã chỉnh" đều màu tím, tab đang mở chỉ còn 1 viên lớn màu tab (CHƯA lên host)
+## BÀN GIAO 6.12 (đêm 7) — cột tab: đá "đã chỉnh" đều màu tím, tab đang mở chỉ còn 1 viên lớn màu tab (ĐÃ LÊN HOST host-2026-12-05-1759, commit 1d99a8c; anh duyệt: đỡ phèn)
 
 ## BÀN GIAO 6.12 (đêm 6) — ô màu nền Ghép ảnh thành đá; ĐÃ LÊN HOST tag host-2026-12-05-1753 (commit 5f4b701)
 - Gồm mọi mục đêm 4, đêm 5 bên dưới. Đã kiểm trên xuanhaophoto.com: trang chính 200, đủ file, app mở ảnh và bật xoá khuyết điểm chạy đúng.
