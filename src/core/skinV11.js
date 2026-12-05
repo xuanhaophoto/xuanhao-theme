@@ -741,7 +741,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
   const mkPool = () => ({ fbos: null, w: 0, h: 0, maskSig: '', pyrSig: '', smoothSig: '', enhanceSig: '', maskBox: null, pyrBox: null, smoothBox: null, enhanceBox: null });
   const fullPool = mkPool();
   const intPool = mkPool();
-  let sourceVer = 0;
+  let sourceVer = 0, healVer = 0; // healVer: ảnh bị xoá khuyết điểm (đổi vài vùng nhỏ) → chỉ tính lại lớp mịn, giữ mặt nạ da
 
   const makeFbo = (w, h, fmt) => {
     const tex = gl.createTexture();
@@ -1096,6 +1096,13 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       if (!srcCanvas || !width || !height) return;
       this.setSource(srcTex, srcCanvas, width, height);
     },
+    // Xoá khuyết điểm / cọ xoá vừa đổi vài vùng da trong srcTex: chỉ tính lại lớp mịn + kết quả (giữ mặt nạ da và cấu hình vùng da
+    // người dùng đã chọn — setSource sẽ đặt lại cả hai và bắt dựng lại mặt nạ ở cỡ thật mỗi lần kéo thanh, rất chậm ở ảnh 24MP)
+    sourceEdited() {
+      healVer++;
+      // pyrSig để nguyên: nó lệch healVer → tự tính lại, và needsHeavy vẫn biết đây là việc nặng (đang kéo thì vẽ bản nhỏ)
+      for (const pool of [fullPool, intPool]) { pool.smoothSig = ''; pool.smoothBox = null; pool.enhanceSig = ''; pool.enhanceBox = null; }
+    },
 
     getMaskCfg() {
       return { ...maskCfg };
@@ -1161,7 +1168,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const hasFull = !!(fullPool.fbos && fullPool.w === width && fullPool.h === height);
       if (!hasFull || !fullPool.maskSig) return false; // lần bật đầu tiên chạy 1 lần ở full-res để không nhảy mờ → rõ
       const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
-      const pKey = `${sourceVer}|${p.skThr}|${p.skSize}`;
+      const pKey = `${sourceVer}.${healVer}|${p.skThr}|${p.skSize}`;
       if (fullPool.maskSig !== mKey || !boxIsFull(fullPool.maskBox)) return true;
       if (needPyr && fullPool.pyrSig && (fullPool.pyrSig !== pKey || !boxIsFull(fullPool.pyrBox))) return true;
       return false;
@@ -1193,8 +1200,8 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const isZoomRoi = !boxIsFull(wantBox);
       const needPyr = !maskOnly && (p.skSmooth > 0 || p.skSoft > 0);
       const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
-      const pKey = `${sourceVer}|${p.skThr}|${p.skSize}`;
-      const sKey = `${mKey}|${needPyr ? pKey : 'nop'}|${p.skSmooth}|${p.skFine}|${p.skMed}|${p.skLarge}|${p.skOpac}`;
+      const pKey = `${sourceVer}.${healVer}|${p.skThr}|${p.skSize}`;
+      const sKey = `${mKey}|${needPyr ? pKey : 'nop' + healVer}|${p.skSmooth}|${p.skFine}|${p.skMed}|${p.skLarge}|${p.skOpac}`;
       const eKey = `${sKey}|${p.skUseMask}|${p.skSharp}|${p.skSoft}|${p.skWarm}|${p.skTint}|${p.skBright}|${p.skWhite}|${p.skCont}`;
 
       const hasFull = !!(fullPool.fbos && fullPool.w === width && fullPool.h === height);

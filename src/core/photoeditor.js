@@ -795,6 +795,10 @@ export function createEditor(canvas) {
   const toneBi = make(FS_TONE_BI, ['tex', 'dir', 'sigS', 'sigR']);
   const gfP = make(FS_GF, ['tex', 'dir', 'mode']);
   if (!main || !toneBi || !blur || !blUp || !blit || !gfP) return null;
+  // trộn xoá khuyết điểm tự động trên GPU khi đang kéo thanh (giống composeAuto): o = ảnh gốc, r = bản gốc của lõi, l = lớp vùng (mụn, nốt ruồi, sắc tố)
+  const blemMix = make('#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv; uniform sampler2D o, r, l; uniform vec3 k;'
+    + 'void main(){ vec3 O = texture2D(o, uv).rgb, R = texture2D(r, uv).rgb; vec3 L = texture2D(l, uv).rgb * 255.0;'
+    + ' float w = (k.x * L.r + k.z * L.g + k.y * L.b + 6.0) / (L.r + L.g + L.b + 6.0); gl_FragColor = vec4(O + (R - O) * w, 1.0); }', ['o', 'r', 'l', 'k']);
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -943,6 +947,12 @@ export function createEditor(canvas) {
   // Đo trên 2 ảnh mẫu (anh2, anh8): lệch so với tính thật trung bình ~1/255, tối đa 4–14/255 (riêng mụn 0 + nâu cao: tối đa ~50/255 ở ~0.5% điểm).
   const autoRefs = new Map();
   let healBox = null; // khung bao mọi điểm ảnh đang khác ảnh gốc (xoá tự động + chấm cọ) → chỉ tải lên GPU phần này
+  let upBuf = null, cvDirty = null, cvT = 0;
+  const syncCanvas = () => {
+    clearTimeout(cvT); if (!cvDirty || !srcCanvas || !work) { cvDirty = null; return; }
+    const [x0, y0, x1, y1] = cvDirty; cvDirty = null;
+    srcCanvas.getContext('2d').putImageData(work, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  };
   const refOf = (key) => autoRefs.get(+key.split(',')[2] > 0 ? 'r1' : 'r0');
   const unionBox = (p, q) => !p ? q : !q ? p : [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])];
   const composeAuto = (ref, key, dst) => {
@@ -954,6 +964,30 @@ export function createEditor(canvas) {
       dst[q + 2] = pristine[q + 2] + (R[q + 2] - pristine[q + 2]) * w;
     }
   };
+  // Kéo thanh trên ảnh lớn: trộn bằng GPU (blemMix) thẳng vào texture ảnh, chỉ trong khung mặt → ~1ms thay vì ~100ms CPU ở 24MP.
+  // ref.gpu = 3 texture cỡ khung (ảnh gốc, bản gốc của lõi, lớp vùng), tạo khi kéo lần đầu. Thả tay → setHeals tính lại đúng trên CPU.
+  let gpuLive = false, gpuBox = null, dotBoxes = [];
+  const GPU_MIN_PX = 4e6; // khung nhỏ hơn (điện thoại, ảnh vừa) thì CPU đủ nhanh, khỏi tốn bộ nhớ GPU
+  const freeGpu = (ref) => { if (ref?.gpu) { ref.gpu.forEach((t) => gl.deleteTexture(t)); ref.gpu = null; } };
+  const boxTex = (b, fillRow) => { // texture cỡ khung b, hàng lật dọc như texture ảnh; fillRow(buf, vị trí trong buf, chỉ số điểm ảnh đầu hàng, bề rộng)
+    const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, buf = new Uint8Array(w * h * 4);
+    for (let r = 0; r < h; r++) fillRow(buf, r * w * 4, (b[1] + h - 1 - r) * sw + b[0], w);
+    gl.activeTexture(gl.TEXTURE0); const t = mkTex();
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    return t;
+  };
+  const texUp = ([x0, y0, x1, y1]) => { // chép vùng của `work` lên texture ảnh (lật dọc), không qua canvas 2D
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, d = work.data, n = w * h * 4;
+    if (!upBuf || upBuf.length < n) upBuf = new Uint8Array(n);
+    for (let r = 0; r < h; r++) { const s = ((y0 + h - 1 - r) * sw + x0) * 4; upBuf.set(d.subarray(s, s + w * 4), r * w * 4); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, sh - y0 - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, upBuf.subarray(0, n));
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  };
+  const inBox = (p, q) => !p || (!!q && p[0] >= q[0] && p[1] >= q[1] && p[2] <= q[2] && p[3] <= q[3]);
   let lipL = 0.45, browColor = [0.357, 0.239, 0.18], blushColor = [0.95, 0.62, 0.62], lipR = [0.002, 0.002], srcCanvas = null, lipColor = [0.78, 0.06, 0.18], hasMasks = false, skinRef = [0, 0, 0];
 
   const recompileReshape = () => {
@@ -1274,7 +1308,7 @@ export function createEditor(canvas) {
       skinV11.setSource(tex, src, w, h);
       liquify.resize(w, h);
       bmp.close?.();
-      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoRefs.clear(); healBox = null;
+      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoRefs.forEach(freeGpu); autoRefs.clear(); healBox = null; cvDirty = null; clearTimeout(cvT); gpuLive = false; gpuBox = null; dotBoxes = [];
       srcCanvas = src; faces = []; poses = []; roster = []; reshapeGlobal = {}; reshapePerPerson = null; bustOverrides = null;
       hasMasks = false; skinRef = [0, 0, 0];
       for (const [u, t] of [[gl.TEXTURE4, mBTex], [gl.TEXTURE6, mCTex], ...(canNose ? [[gl.TEXTURE0 + mnUnit, mNTex]] : [])]) { gl.activeTexture(u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
@@ -1301,19 +1335,20 @@ export function createEditor(canvas) {
     // ----- Xoá khuyết điểm -----
     // heals = danh sách thao tác, phát lại từ ảnh gốc: phần tử đầu có thể là { auto: 'mụn,nâu,ruồi' } (trộn từ bản gốc của lõi tự động,
     // core/blemish.js, tính trong worker rồi nhớ ở autoRefs), còn lại là chấm cọ [nx, ny, nr]. Hoàn tác/Làm lại chỉ cần đổi danh sách.
-    heal(nx, ny, nr) { heals.push([nx, ny, nr]); const b = this._healOne(nx, ny, nr, true); healBox = unionBox(healBox, b); },
+    heal(nx, ny, nr) { heals.push([nx, ny, nr]); const b = this._healOne(nx, ny, nr, true); healBox = unionBox(healBox, b); if (b) dotBoxes.push(b); },
     setHeals(list) {
       const same = list.length === heals.length && list.every((h, i) => h === heals[i] || JSON.stringify(h) === JSON.stringify(heals[i]));
-      if (same || !work) return;
+      if ((same && !gpuLive) || !work) return;
       heals = list.slice();
-      const key = this.autoKey, ref = key ? refOf(key) : null, old = healBox;
+      const key = this.autoKey, ref = key ? refOf(key) : null, old = unionBox(healBox, gpuLive ? gpuBox : null);
+      gpuLive = false; gpuBox = null; dotBoxes = [];
       let box = null;
       if (old) { // chỉ đặt lại phần đang khác ảnh gốc (ảnh 12MP: chép cả ảnh ~48MB mỗi lần kéo là phí)
         const [x0, y0, x1, y1] = old, d = work.data;
         for (let y = y0; y <= y1; y++) { const o = (y * sw + x0) * 4; d.set(pristine.subarray(o, o + (x1 - x0 + 1) * 4), o); }
       }
       if (ref) { composeAuto(ref, key, work.data); box = ref.box; }
-      for (const h of heals) if (Array.isArray(h)) box = unionBox(box, this._healOne(h[0], h[1], h[2], false));
+      for (const h of heals) if (Array.isArray(h)) { const b = this._healOne(h[0], h[1], h[2], false); if (b) dotBoxes.push(b); box = unionBox(box, b); }
       healBox = box;
       const up = unionBox(old, box);
       if (up) this._upload(up);
@@ -1331,7 +1366,41 @@ export function createEditor(canvas) {
         idx[m++] = i; const x = i % sw, y = (i - x) / sw;
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       }
-      autoRefs.set(+key.split(',')[2] > 0 ? 'r1' : 'r0', { R, ...r.layers, idx: idx.slice(0, m), box: m ? [x0, y0, x1, y1] : null });
+      const tag = +key.split(',')[2] > 0 ? 'r1' : 'r0';
+      freeGpu(autoRefs.get(tag));
+      autoRefs.set(tag, { R, ...r.layers, idx: idx.slice(0, m), box: m ? [x0, y0, x1, y1] : null, gpu: null });
+    },
+    // Đang kéo thanh: hiện mức `key` ngay. Khung mặt lớn → trộn trên GPU (chưa đổi `work`/heals; thả tay gọi setHeals để chốt đúng);
+    // khung nhỏ → setHeals luôn (CPU đủ nhanh). Trả false nếu chưa có bản gốc cho mức này.
+    previewAuto(key) {
+      if (!work || !this.autoKey) return false;
+      const ref = refOf(key); if (!ref) return false;
+      const b = ref.box;
+      if (!b || !blemMix || (b[2] - b[0] + 1) * (b[3] - b[1] + 1) < GPU_MIN_PX || !inBox(healBox, b)) {
+        this.setHeals([{ auto: key }, ...heals.filter(Array.isArray)]); return true;
+      }
+      if (!ref.gpu) {
+        const { R, a, b: lb, p } = ref;
+        ref.gpu = [
+          boxTex(b, (buf, o, i, w) => buf.set(pristine.subarray(4 * i, 4 * (i + w)), o)),
+          boxTex(b, (buf, o, i, w) => buf.set(R.subarray(4 * i, 4 * (i + w)), o)),
+          boxTex(b, (buf, o, i, w) => { for (let x = 0; x < w; x++) { const q = o + 4 * x; buf[q] = a[i + x]; buf[q + 1] = lb[i + x]; buf[q + 2] = p[i + x]; buf[q + 3] = 255; } }),
+        ];
+      }
+      const [mu, nau, ru] = key.split(',').map(Number), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1;
+      gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+      fboTo(tex, sw, sh); gl.viewport(b[0], sh - b[1] - h, w, h);
+      gl.useProgram(blemMix.prog); bindQuad();
+      ref.gpu.forEach((t, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); });
+      gl.uniform1i(blemMix.U.o, 0); gl.uniform1i(blemMix.U.r, 1); gl.uniform1i(blemMix.U.l, 2); gl.uniform3f(blemMix.U.k, mu, nau, ru);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      for (const d of dotBoxes) texUp(d); // chấm cọ tay nằm trong `work` → đè lại cho khỏi mất khi đang kéo
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gpuLive = true; gpuBox = b;
+      skinV11.sourceEdited();
+      smDone3 = false; blKey = ''; clKey = ''; schedule();
+      return true;
     },
     // dữ liệu cho lõi tự động: ảnh gốc, mặt nạ da V11 (tab Làn da), bản đồ mặt + 478 mốc (điểm ảnh), tỉ lệ k (mặt rộng 1900px = 1)
     blemishInputs() {
@@ -1349,18 +1418,16 @@ export function createEditor(canvas) {
       return { rgba: new Uint8ClampedArray(pristine), W: sw, H: sh, skin, face, landmarks, k };
     },
     _healOne(nx, ny, nr, push) { const box = healDot(work, nx * sw, ny * sh, nr * sw); if (push && box) this._upload(box); return box; },
+    // Đưa vùng vừa đổi của `work` lên GPU: chép thẳng các hàng (lật dọc như texture) → không đi vòng putImageData/getImageData qua
+    // canvas 2D (ảnh 24MP: vài trăm ms mỗi lần). Canvas nguồn (srcCanvas: lược đồ, ảnh nhỏ, dò mặt…) đồng bộ sau khi ngừng tay 250ms.
     _upload([x0, y0, x1, y1]) {
-      const w = x1 - x0 + 1, h = y1 - y0 + 1, ctx = srcCanvas.getContext('2d');
-      ctx.putImageData(work, 0, 0, x0, y0, w, h);
-      const sub = ctx.getImageData(x0, y0, w, h);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, sh - y0 - h, gl.RGBA, gl.UNSIGNED_BYTE, sub);
-      skinV11.invalidateSource(srcCanvas);
+      texUp([x0, y0, x1, y1]);
+      cvDirty = unionBox(cvDirty, [x0, y0, x1, y1]); clearTimeout(cvT); cvT = setTimeout(syncCanvas, 250);
+      skinV11.sourceEdited();
       smDone3 = false; blKey = ''; clKey = ''; schedule();
     },
 
-    get source() { return srcCanvas; },
+    get source() { syncCanvas(); return srcCanvas; },
     get faceCount() { return faces.length; },
     get poseCount() { return poses.length; },
     get roster() { return roster; },
@@ -1371,7 +1438,7 @@ export function createEditor(canvas) {
       if (hasMasks) {
         // tính mặt nạ mất ~1 giây → nhớ theo danh sách khuôn mặt, chuyển qua lại giữa các ảnh khỏi tính lại (giữ 6 ảnh gần nhất cho đỡ tốn bộ nhớ)
         let memo = maskMemo.get(faces);
-        if (!memo || memo.w !== sw || memo.h !== sh) memo = { w: sw, h: sh, m: fx.buildMasks(faces, sw, sh, srcCanvas), ref: fx.sampleSkin(srcCanvas, faces) };
+        syncCanvas(); if (!memo || memo.w !== sw || memo.h !== sh) memo = { w: sw, h: sh, m: fx.buildMasks(faces, sw, sh, srcCanvas), ref: fx.sampleSkin(srcCanvas, faces) };
         maskMemo.delete(faces); maskMemo.set(faces, memo); if (maskMemo.size > 6) maskMemo.delete(maskMemo.keys().next().value);
         const m = memo.m;
         const mw = faces.reduce((a, f) => a + Math.hypot(f[61][0] - f[291][0], (f[61][1] - f[291][1]) * sh / sw), 0) / faces.length;
@@ -1388,14 +1455,14 @@ export function createEditor(canvas) {
         const ref = memo.ref;
         skinRef = m.skinMap ? [ref ? ref[0] : 0, ref ? ref[1] : 0, 2] : (ref ? [ref[0], ref[1], 1] : [0, 0, 0]);
       }
-      roster = buildPersonRoster(faces, poses, srcCanvas);
+      syncCanvas(); roster = buildPersonRoster(faces, poses, srcCanvas);
       blKey = ''; clKey = '';
       recompileReshape();
       schedule();
     },
     setPoses(list) {
       poses = Array.isArray(list) ? list : [];
-      roster = buildPersonRoster(faces, poses, srcCanvas);
+      syncCanvas(); roster = buildPersonRoster(faces, poses, srcCanvas);
       recompileReshape();
       schedule();
       return roster;
@@ -1451,7 +1518,7 @@ export function createEditor(canvas) {
     get view() { return view || makeView(sw, sh, geo, crop); }, // phép đổi toạ độ giữa ảnh đang hiện và ảnh gốc (core/geometry.js)
     setLevels(lv) { levels = lv && (lv.b || lv.w) ? { b: lv.b || null, w: lv.w || null } : null; schedule(); },
     pickColor(x, y) { // màu trung bình một chấm nhỏ trên ảnh gốc (0..1)
-      if (!srcCanvas) return null;
+      if (!srcCanvas) return null; syncCanvas();
       const r = Math.max(2, Math.round(sw / 900)), c = document.createElement('canvas'); c.width = c.height = 1;
       const cx = c.getContext('2d', { willReadFrequently: true });
       const d = document.createElement('canvas'); d.width = d.height = r * 2 + 1;

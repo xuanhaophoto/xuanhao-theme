@@ -672,13 +672,13 @@ const Blem = (() => {
   const preview = () => {
     live = 0;
     const key = keyNow();
-    if (!imgOn || busy || !ed.autoKey || !ed.hasAuto(key)) return;
-    ed.setHeals([{ auto: key }, ...ed.heals.filter(Array.isArray)]);
+    if (!imgOn || busy || !ed.autoKey) return;
+    ed.previewAuto(key); // ảnh lớn: trộn trên GPU; thả tay (change → apply → setHeals) mới chốt và ghi Hoàn tác
   };
   ins.forEach((s) => {
     paint(s);
-    s.addEventListener('input', () => { show(s); live ||= requestAnimationFrame(preview); });
-    s.addEventListener('change', () => apply(keyNow()));
+    s.addEventListener('input', () => { show(s); if (ed.autoKey) ed.setInteracting?.(true); live ||= requestAnimationFrame(preview); });
+    s.addEventListener('change', () => { if (live) { cancelAnimationFrame(live); preview(); } ed.setInteracting?.(false); apply(keyNow()); });
     s.addEventListener('dblclick', () => { s.value = s.defaultValue; show(s); apply(keyNow()); });
   });
   return {
