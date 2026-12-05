@@ -68,7 +68,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Miracle Glow · Chỉnh ảnh một chạm" />
   <meta property="og:description" content="Chỉnh ảnh chân dung một chạm ngay trên trình duyệt. Ảnh không tải lên web." />
-  <meta property="og:image" content="https://xuanhaophoto.com/img/og-glow.jpg" />
+  <meta property="og:image" content="https://xuanhaophoto.com/img/og-glow-2.jpg" />
   <meta property="og:locale" content="vi_VN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b0818" /><!-- trang nền tối: theme-color = màu nền, để iPhone không tô dải lạ ở đáy -->
