@@ -2,7 +2,8 @@
 
 ## BÀN GIAO 6.12: game thêm màn và phép (CHƯA lên host)
 
-- Chém + chọn phép: 3 chặng x 4 đợt + 3 trùm (30/45/65 nhát), `STAGES` trong `chem-run.js`; 16 phép (thêm meteor, vortex, chain, rich, fever, hammer, slow, net).
+- Chém + chọn phép: 5 chặng x 4 đợt + 5 trùm (30/45/60/80/100 nhát), `STAGES` trong `chem-run.js`; 24 phép (đợt đầu thêm meteor, vortex, chain, rich, fever, hammer, slow, net; đợt sau thêm echo, beam, rain, feather, wind, titan, chest, revive).
+- Máy chạy giả lập hết ván không lỗi; CHƯA có người chơi thử độ khó. Ván dài, hết mạng là chơi lại từ đầu (chưa làm điểm lưu giữa chừng).
 - Hành trình: 40 màn / 8 chương; màn 26-40 tặng sẵn phép (`gift`), cảnh mới frost/cave/galaxy. Mốc sao là ước lượng, chưa có người chơi thật.
 - Âm thanh anh đã chọn (chưa gắn, anh bảo làm sau): nhạc menu-1, chơi-1, trùm-2; đá màu mau-1,4,5,6,8,9,10,12; sao-1; chop-1. Chưa ưng: viên to, băng, nguyệt, cầu vồng, đen, khói.
 

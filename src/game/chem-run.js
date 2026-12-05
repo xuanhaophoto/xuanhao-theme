@@ -1,8 +1,8 @@
-// Chế độ "Chém + chọn phép" (bản thử): sống qua 12 đợt chia 3 chặng, hết đợt chọn 1 trong 3 phép, cuối chặng đấu trùm. Gục là chơi lại từ đầu.
+// Chế độ "Chém + chọn phép" (bản thử): sống qua 20 đợt chia 5 chặng, hết đợt chọn 1 trong 3 phép, cuối chặng đấu trùm. Gục là chơi lại từ đầu.
 const ALL = ['bottom', 'top', 'left', 'right', 'cross'];
 export const RUN_TIME = 20, RUN_MISS = 6, MAX_LIVES = 5, BOSS_HP = 40;
 
-// speed = đá bay nhanh hơn; càng về sau càng dày và lắm khói. Ba chặng, mỗi chặng 4 đợt + 1 trận trùm; mỗi đợt một kiểu riêng (note).
+// speed = đá bay nhanh hơn; càng về sau càng dày và lắm khói. Năm chặng, mỗi chặng 4 đợt + 1 trận trùm; mỗi đợt một kiểu riêng (note).
 const W = (gap, count, smoke, speed, cols, extra = {}) => ({ gap, count, smoke, speed, cols, ways: ALL, specials: ['flash', 'hole', 'ice'], note: 'Đá nhanh và dày hơn', ...extra });
 const BOSS = (name, hp, time, scene, extra = {}) => ({ name, boss: true, hp, time, scene, gap: 1350, count: [2, 3], smoke: 0.24, speed: 1.15, cols: [0, 4, 5, 6], ways: ALL, specials: ['flash'], ...extra });
 export const STAGES = [
@@ -23,7 +23,19 @@ export const STAGES = [
   W(670, [5, 6], 0.3, 1.44, [2, 3, 7, 0], { note: 'Đêm khói: nhìn kỹ rồi hãy vuốt', specials: ['ice', 'slow', 'flash'], scene: 'cave' }),
   W(640, [5, 7], 0.22, 1.5, [1, 4, 5, 7, 6], { note: 'Đá phóng cực nhanh', specials: ['flash', 'slow', 'gold', 'star'], giant: true, scene: 'galaxy' }),
   W(610, [5, 7], 0.24, 1.54, [0, 1, 2, 3, 4, 5], { note: 'Đợt cuối: đủ mọi loại đá', specials: ['gold', 'flash', 'ice', 'slow', 'star', 'bow', 'hole'], giant: true, scene: 'galaxy' }),
-  BOSS('Chúa Tể Pha Lê', 65, 75, 'galaxy', { speed: 1.3, smoke: 0.28, gap: 1100, count: [3, 4], specials: ['flash', 'ice', 'bow'] }),
+  BOSS('Trùm Băng', 60, 70, 'frost', { speed: 1.28, smoke: 0.26, gap: 1150, count: [3, 4], cols: [2, 6, 0, 5], specials: ['flash', 'ice', 'bow'] }),
+  // chặng 4
+  W(610, [5, 7], 0.24, 1.55, [2, 6, 3, 7], { note: 'Gió tuyết: đá lao từ trên xuống', ways: ['top', 'cross'], specials: ['ice', 'slow', 'gold', 'star'], scene: 'frost' }),
+  W(600, [5, 7], 0.26, 1.56, [1, 4, 5, 7], { note: 'Mưa than: khói dày, nổ cũng nhiều', specials: ['flash', 'flash', 'hole'], giant: true, scene: 'lava' }),
+  W(600, [6, 7], 0.24, 1.58, [0, 5, 2, 6], { note: 'Ngàn sao: đá thưởng khắp trời', specials: ['star', 'gold', 'gold', 'bow', 'slow'], scene: 'night' }),
+  W(590, [6, 7], 0.27, 1.6, [3, 6, 7, 1], { note: 'Vực sâu: đá đen gom đá', specials: ['hole', 'hole', 'ice', 'flash'], giant: true, scene: 'deep' }),
+  BOSS('Trùm Bóng Tối', 80, 80, 'cave', { speed: 1.34, smoke: 0.3, gap: 1050, count: [3, 5], cols: [0, 5, 3, 2], specials: ['flash', 'hole', 'ice', 'slow'] }),
+  // chặng 5
+  W(590, [6, 7], 0.25, 1.6, [0, 1, 2, 3, 4], { note: 'Cổng ngân hà mở ra', specials: ['bow', 'star', 'flash', 'ice'], scene: 'galaxy' }),
+  W(580, [6, 7], 0.28, 1.62, [4, 5, 6, 7], { note: 'Hai bên quăng dồn dập', ways: ['left', 'right', 'cross'], specials: ['slow', 'bow', 'gold'], giant: true, scene: 'galaxy' }),
+  W(580, [6, 7], 0.3, 1.62, [1, 4, 0, 7], { note: 'Đêm không trăng: khói dày nhất', specials: ['ice', 'flash', 'slow'], scene: 'cave' }),
+  W(570, [6, 8], 0.26, 1.64, [0, 1, 2, 3, 4, 5, 6, 7], { note: 'Đợt cuối: tất cả cùng đổ về', specials: ['gold', 'flash', 'ice', 'slow', 'star', 'bow', 'hole'], giant: true, scene: 'galaxy' }),
+  BOSS('Chúa Tể Pha Lê', 100, 90, 'galaxy', { speed: 1.38, smoke: 0.3, gap: 1000, count: [3, 5], specials: ['flash', 'ice', 'bow', 'slow'] }),
 ];
 // đánh số đợt (không tính trận trùm)
 let no = 0;
@@ -47,6 +59,14 @@ export const POWERS = {
   hammer: { name: 'Búa tạ', col: '210,215,235', max: 2, say: (l) => `Viên to và trùm: mỗi nhát ăn bằng ${l + 1} nhát` },
   slow: { name: 'Ngưng giờ', col: '150,160,255', max: 3, say: (l) => `Mỗi combo làm đá quay chậm ${[1, 1.6, 2.2][l - 1]} giây`.replace(/(\d)\.(\d)/, '$1,$2') },
   net: { name: 'Lưới đỡ', col: '140,255,150', max: 3, say: (l) => `Được để rớt thêm ${l * 3} viên mới mất một mạng` },
+  echo: { name: 'Nhát kép', col: '255,255,255', max: 3, say: (l) => `Cứ ${[5, 4, 3][l - 1]} nhát, một lưỡi dao bóng chém thêm viên khác` },
+  beam: { name: 'Tia xuyên', col: '120,255,240', max: 3, say: (l) => `Mỗi combo phóng một tia ${['mảnh', 'dày', 'cực dày'][l - 1]} quét ngang màn` },
+  rain: { name: 'Gọi mưa', col: '255,170,230', max: 3, say: (l) => `Cứ ${[22, 17, 12][l - 1]} giây có một trận mưa đá, không khói` },
+  feather: { name: 'Lông vũ', col: '200,240,255', max: 3, say: (l) => `Đá bay lơ lửng, chậm hơn ${[12, 20, 28][l - 1]}%` },
+  wind: { name: 'Gió lành', col: '180,255,200', max: 3, say: (l) => `Gió thổi bớt ${[30, 50, 70][l - 1]}% đá khói` },
+  titan: { name: 'Gọi khổng lồ', col: '255,190,110', max: 3, say: (l) => `Cứ ${[18, 14, 10][l - 1]} giây một viên khổng lồ, phá được thưởng x${l + 1}` },
+  chest: { name: 'Kho báu', col: '255,220,90', max: 3, say: (l) => `Cứ ${[10, 8, 6][l - 1]} giây rơi thêm một viên đá quyền năng` },
+  revive: { name: 'Hồi sinh', col: '255,150,170', max: 1, say: () => 'Hết mạng được đứng dậy một lần với 2 mạng' },
   heart: { name: 'Thêm mạng', col: '255,130,150', max: 9, say: () => `Hồi một mạng ngay (tối đa ${MAX_LIVES})` },
 };
 
@@ -54,5 +74,5 @@ export const POWERS = {
 export function offer(have, lives) {
   const pool = Object.keys(POWERS).filter((k) => (k === 'heart' ? lives < MAX_LIVES : (have[k] || 0) < POWERS[k].max));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, 3);
+  return pool.length ? pool.slice(0, 3) : ['heart']; // đầy hết phép thì vẫn còn một lựa chọn
 }

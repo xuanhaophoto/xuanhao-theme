@@ -233,7 +233,7 @@ const HTML = `
     <p class="sd-lead">Vuốt ngang qua đá để chém. Một nhát từ 3 viên là combo, 3 viên cùng màu liên tiếp thì cả màu nổ theo.</p>
     <div class="sd-modes" role="group" aria-labelledby="sdModes">
       <h2 id="sdModes">Chọn chế độ chơi</h2>
-      <button type="button" class="sd-mode main" data-k="runGo"><span><b>Chém + chọn phép</b><small>12 đợt, 16 phép để chọn, 3 trận trùm</small></span><i aria-hidden="true"></i></button>
+      <button type="button" class="sd-mode main" data-k="runGo"><span><b>Chém + chọn phép</b><small>20 đợt, 24 phép để chọn, 5 trận trùm</small></span><i aria-hidden="true"></i></button>
       <button type="button" class="sd-mode" data-k="journey"><span><b>Hành trình</b><small>40 màn, 8 chương, chấm sao theo điểm</small></span><i aria-hidden="true"></i></button>
       <button type="button" class="sd-mode" data-k="go"><span><b>Tự do 60 giây</b><small>Chém cho đã, phá kỷ lục</small></span><i aria-hidden="true"></i></button>
     </div>
@@ -366,12 +366,13 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
     const giant = kind === 'giant', plain = !kind || giant, roll = Math.random();
     const size = giant ? 2 : kind === 'smoke' ? 1 : kind ? (kind === 'gold' ? 1 : 2) : roll < 0.18 ? 0 : roll < 0.88 ? 1 : 2;
     const r = base() * (giant ? 2.4 : [0.78, 1, 1.4][size] * (kind && size === 2 ? 0.85 : 1));
-    let x = W * (giant ? 0.35 + Math.random() * 0.3 : 0.1 + Math.random() * 0.8), y = H + r + 4, gk = giant ? 0.32 : 1, vx, vy;
-    if (from === 'top') { gk = 0.3; y = -r - 4; vy = H * (0.1 + Math.random() * 0.14); vx = (Math.random() - 0.5) * W * 0.08; }
+    const light = 1 - [0, 0.12, 0.2, 0.28][pow('feather')]; // phép Lông vũ: cùng độ cao nhưng bay chậm hơn
+    let x = W * (giant ? 0.35 + Math.random() * 0.3 : 0.1 + Math.random() * 0.8), y = H + r + 4, gk = (giant ? 0.32 : 1) * light * light, vx, vy;
+    if (from === 'top') { gk = 0.3 * light * light; y = -r - 4; vy = H * (0.1 + Math.random() * 0.14) * light; vx = (Math.random() - 0.5) * W * 0.08; }
     else if (from === 'left' || from === 'right') {
       const d = from === 'left' ? 1 : -1;
-      gk = 0.6; x = d > 0 ? -r : W + r; y = H * (0.42 + Math.random() * 0.36);
-      vy = -Math.sqrt(2 * gravity() * gk * H * (0.14 + Math.random() * 0.24)); vx = d * W * (0.32 + Math.random() * 0.24);
+      gk = 0.6 * light * light; x = d > 0 ? -r : W + r; y = H * (0.42 + Math.random() * 0.36);
+      vy = -Math.sqrt(2 * gravity() * gk * H * (0.14 + Math.random() * 0.24)); vx = d * W * (0.32 + Math.random() * 0.24) * light;
     } else {
       const G = gravity() * gk, apex = H * (giant ? 0.42 : 0.16 + Math.random() * 0.34);
       vy = -Math.sqrt(2 * G * (y - apex)); vx = giant ? (W / 2 - x) * 0.08 : ((W / 2 - x) / (-vy / G)) * (0.15 + Math.random() * 0.55);
@@ -402,7 +403,7 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
       let kind;
       if (L) { // trong màn: chỉ ra những loại đá đặc biệt màn đó có
         const k = Math.floor(roll / 0.05);
-        kind = k < L.specials.length ? L.specials[k] : !fever && !storm && roll > 1 - L.smoke ? 'smoke' : null;
+        kind = k < L.specials.length ? L.specials[k] : !fever && !storm && roll > 1 - L.smoke * (1 - [0, 0.3, 0.5, 0.7][pow('wind')]) ? 'smoke' : null;
       } else kind = menu ? null : roll < 0.022 ? 'gold' : roll < 0.044 ? 'flash' : roll < 0.064 ? 'hole' : roll < 0.084 ? 'bow' : roll < 0.124 ? 'ice' : roll < 0.158 ? 'slow' : roll < 0.188 ? 'star' : !fever && !storm && roll < 0.188 + W0.smoke ? 'smoke' : null;
       if ((kind === 'smoke' && !OPT().smoke) || (kind === 'hole' && !OPT().hole)) kind = null;
       if (kind === 'ice' || kind === 'slow' || kind === 'star') { // quyền năng thưa ra: cách nhau tối thiểu 11 giây
@@ -621,7 +622,12 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
   }
   function loseLife(why, x, y) {
     if (S.run?.dead) return; // trùm đã gục thì thôi
-    S.lives--; S.shake = 18; text(x, y, why, 'mất 1 mạng', '255,130,140', 28); drawLives();
+    S.lives--; S.shake = 18;
+    if (S.lives <= 0 && pow('revive') && !S.run.revived) { // phép Hồi sinh: một lần mỗi ván
+      S.run.revived = true; S.lives = 2; S.flash = 1; S.missed = 0; drawLives(); SFX.play('xu', { gap: 0 });
+      for (const o of live()) if (o.pi === SMOKE) { o.pi = Math.floor(Math.random() * NC); S.rings.push({ x: o.x, y: o.y, r0: o.r, col: POWERS.revive.col, born: gt }); }
+      banner('Hồi sinh!', 'Đứng dậy với 2 mạng', POWERS.revive.col, 1600); return;
+    } text(x, y, why, 'mất 1 mạng', '255,130,140', 28); drawLives();
     if (S.lives <= 0) finish('Hết mạng');
   }
   const drawLives = () => { el.lives.innerHTML = Array.from({ length: Math.max(LIVES, S.lives || 0) }, (_, i) => `<i class="${i < S.lives ? '' : 'off'}"></i>`).join(''); el.miss.textContent = `rớt ${S.missed}/${missMax()}`; };
@@ -669,7 +675,7 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
         return;
       }
       if (s.max > 1) { // nhát cuối: nổ tung
-        const bonus = (s.giant ? (perk('giant') ? 1800 : 600) : 100) * (fevering() ? 2 : 1); S.score += bonus; if (s.giant) S.nGiant++;
+        const bonus = (s.giant ? (perk('giant') ? 1800 : 600) * (1 + pow('titan')) : 100) * (fevering() ? 2 : 1); S.score += bonus; if (s.giant) S.nGiant++;
         text(s.x, s.y - s.r, s.giant ? 'Vỡ tung!' : 'Nổ!', '+' + fmt(bonus), '255,214,122', s.giant ? 52 : 32);
         S.flash = s.giant ? 1 : 0.6; SFX.play('no', { rate: s.giant ? 0.75 : 1.1, gap: 0 }); S.slowUntil = performance.now() + (s.giant ? 800 : 280);
         BOOM.explode(s.x, s.y, s.r, PALS[s.pi], s.giant ? 2.6 : 1.8); S.punch = s.giant ? 1.4 : 0.9;
@@ -720,6 +726,11 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
     }
     if (shard) for (let i = 0, a0 = Math.random() * 6.28; i <= shard; i++) { const a = a0 + (i / (shard + 1)) * Math.PI * 2; S.darts.push({ x: s.x, y: s.y, from: s, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, born: gt }); }
     if (frost && n % [14, 10, 7][frost - 1] === 0) { if (gt >= S.freezeUntil) S.frozeAt = performance.now(); S.freezeUntil = Math.max(S.freezeUntil, gt + [1500, 2000, 2600][frost - 1]); S.flash = 0.6; SFX.play('chuong', { i: 2, rate: 0.55, gap: 0 }); }
+    const echo = pow('echo');
+    if (echo && n % [5, 4, 3][echo - 1] === 0) {
+      const list = prey(s), o = list[Math.floor(Math.random() * list.length)];
+      if (o) { S.cuts.push({ x: o.x, y: o.y, ang: Math.random() * 3.14, len: o.r * 4.5, born: gt + 110, col: '255,255,255' }); SFX.play('chem', { rate: 1.3, vol: 0.8, gap: 90 }); queue(o, 150, 1); }
+    }
     const vortex = pow('vortex');
     if (vortex && n % [18, 13, 9][vortex - 1] === 0) {
       const R = base() * [5, 6.5, 8][vortex - 1];
@@ -736,6 +747,16 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
     S.rings.push({ x: o.x, y: o.y, r0: R / 3.2, col, born: gt + 220 }); spark(o.x, o.y, R, col, 520); S.shake = Math.min(16, S.shake + 7); SFX.play('no', { rate: 0.9, vol: 0.7, gap: 150 });
     BOOM.explode(o.x, o.y, o.r, PALS[o.pi], 1.5, 220);
     prey(o, R).forEach((x) => queue(x, 280 + Math.random() * 100, 1)); queue(o, 220, 1);
+  }
+  function timedPowers() { // phép tự chạy theo giờ: mưa đá, khổng lồ, kho báu (không chạy lúc đấu trùm trừ kho báu)
+    const rain = pow('rain'), titan = pow('titan'), chest = pow('chest'), boss = S.run?.boss;
+    if (rain && !boss && gt >= S.nextRain) { S.nextRain = gt + [22000, 17000, 12000][rain - 1]; S.stormUntil = Math.max(S.stormUntil, gt + 3000); S.nextWave = gt; banner('Mưa đá!', 'Đá tuôn xuống, không có khói', POWERS.rain.col, 1100); }
+    if (titan && !boss && gt >= S.nextTitan) { S.nextTitan = gt + [18000, 14000, 10000][titan - 1]; toss('giant', 150); }
+    if (chest && gt >= S.nextChest) {
+      S.nextChest = gt + [10000, 8000, 6000][chest - 1];
+      const kinds = ['flash', 'bow', 'ice', ...(OPT().hole ? ['hole'] : [])];
+      toss(kinds[Math.floor(Math.random() * kinds.length)], 0, 'top', true);
+    }
   }
   function shockwave(w) {
     const R = base() * (2.4 + 1.8 * pow('shock'));
@@ -790,7 +811,7 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
     const r = S.run, st = STAGES[r.n], boss = !!st.boss;
     r.boss = boss; r.dead = 0; r.shield = pow('shield');
     S.dur = (boss ? st.time : RUN_TIME) * 1000;
-    Object.assign(S, { mode: 'play', paused: false, end: gt + S.dur, nextWave: gt + (boss ? 3200 : 1100), nextGiant: !boss && rules().giant ? gt + 5000 : Infinity, nextPower: gt + 5000, freezeUntil: 0, slowEnd: 0, stormUntil: 0, missed: 0 });
+    Object.assign(S, { nextMeteor: gt + 3000, nextRain: gt + 7000, nextTitan: gt + 6000, nextChest: gt + 4000, mode: 'play', paused: false, end: gt + S.dur, nextWave: gt + (boss ? 3200 : 1100), nextGiant: !boss && rules().giant ? gt + 5000 : Infinity, nextPower: gt + 5000, freezeUntil: 0, slowEnd: 0, stormUntil: 0, missed: 0 });
     show(null); hud.classList.add('on'); pauseBtn.classList.add('on'); el.fever.classList.add('on'); drawLives(); el.tbar.classList.remove('hot');
     if (boss) spawnBoss(); else banner(st.name, st.note, '255,214,122', 1500);
   }
@@ -836,6 +857,12 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
     spark(w.x, w.y, 60 + w.n * 14, '255,214,122', 500); S.shake = Math.min(16, w.n * 2.2);
     SFX.play('xu', { rate: 1 + w.n * 0.04, gap: 0 });
     if (pow('shock')) shockwave(w);
+    if (pow('beam')) {
+      const band = base() * [0.9, 1.4, 2][pow('beam') - 1], col = POWERS.beam.col;
+      for (let i = 0; i < pow('beam'); i++) S.cuts.push({ x: W / 2, y: w.y + (i - (pow('beam') - 1) / 2) * band * 0.7, ang: 0, len: W * 1.3, born: gt + i * 40, col });
+      S.shake = Math.min(16, S.shake + 6); SFX.play('set', { rate: 1.2, vol: 0.6, gap: 150 });
+      live().filter((o) => o.pi !== SMOKE && Math.abs(o.y - w.y) < band + o.r).forEach((o) => queue(o, 60 + Math.abs(o.x - w.x) * 0.25, 1));
+    }
     if (pow('slow')) S.slowEnd = Math.max(S.slowEnd, gt + [1000, 1600, 2200][pow('slow') - 1]);
     if (w.n >= 4 && gt >= (S.nextBarrage || 0)) barrage();
     if (big) { // chậm lại một nhịp cho sướng
@@ -1022,7 +1049,7 @@ export function mountChemDa(root, { home = 'https://xuanhaophoto.com/', sounds =
       if (gt >= S.end && !S.queue.length && !S.run?.dead) return S.run && !S.run.boss ? clearWave() : finish('Hết giờ');
       const w = waveAt();
       if (!S.lvl && !S.run && w !== S.wave) { S.wave = w; el.wave.textContent = WAVES[w].name; banner(WAVES[w].name, 'Đá nhiều hơn, khói nhiều hơn', '255,214,122', 1300); }
-      meteor();
+      meteor(); timedPowers();
       if (S.lvl?.boss && S.nGiant >= 1) return finish('Hạ trùm');
       if (S.lvl?.need) { // qua mốc sao thì báo, vẫn chơi tiếp tới hết giờ
         const n = starsByScore(S.lvl, S.score);
