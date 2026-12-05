@@ -494,7 +494,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
                   <svg class="ce-mbtn__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><path d="M18.5 14c.3 2 1.3 3 3.3 3.3-2 .3-3 1.3-3.3 3.3-.3-2-1.3-3-3.3-3.3 2-.3 3-1.3 3.3-3.3z"/><path d="M5 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/></svg>
                 </button>
                 <p class="ce-mtitle"><span class="mg-word"><span class="mg-m">Miracle</span><span class="mg-g">Glow</span></span></p>
-                <p class="ce-msub">Chạm một lần, ảnh đẹp nhất</p>
+                <p class="ce-msub">Đẹp chỉ bằng 1 chạm</p>
               </div>
               <p class="ce-mnote">Máy đọc ảnh như một thợ chỉnh ảnh,<br>tự cân sáng, màu, nhiễu, độ nét và da.</p>
               <ul class="ce-mdid" hidden aria-label="Những gì phép thuật đã làm"></ul>

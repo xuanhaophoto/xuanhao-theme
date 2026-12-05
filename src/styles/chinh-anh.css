@@ -481,6 +481,9 @@ html body.pf-page.ce-page { background-color: transparent; } /* nền body trong
 .ce-rb[aria-pressed="true"] { background: transparent; color: #ab7dfc; }
 .ce-ed .ce-rb[aria-pressed="true"] svg { color: #140e2b; border-color: transparent; background: linear-gradient(150deg, #c3a0ff 0%, #9f68fc 45%, #9f44fb 100%);
   box-shadow: 0 8px 22px -6px rgba(142, 79, 251,.75), 0 0 0 1px rgba(195, 160, 255,.5) inset, 0 0 28px -4px rgba(168, 119, 252,.45); }
+/* 6.12: nhóm đã chỉnh → chấm sáng góc trên trái biểu tượng (góc phải dành cho sao của nhóm đang mở) */
+.ce-rb__ed { display: none; }
+.ce-rb.is-edited .ce-rb__ed { display: block; position: absolute; z-index: 3; pointer-events: none; top: 4px; left: calc(50% - 24px); width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 18%, #e7a6ff 40%, #a974ff 100%); box-shadow: 0 0 0 2px #120d26, 0 0 8px rgba(214, 150, 255, .9); }
 .ce-rb[aria-pressed="true"]::after { content: ''; position: absolute; top: 3px; left: calc(50% + 14px); width: 9px; height: 9px; background: #ded4fa; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 4px #b287fd); animation: ce-twinkle 1.8s ease-in-out infinite; }
 .ce-app.is-closed .ce-rb[aria-pressed="true"] { background: transparent; color: #ab7dfc; }
 .ce-app.is-closed .ce-ed .ce-rb[aria-pressed="true"] svg { color: #ab7dfc; background: rgba(142, 79, 251,.12); border-color: rgba(159, 104, 252,.45); box-shadow: none; }
@@ -1391,10 +1394,11 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 .ce-app .ce-ed .ce-rb:not([data-go="quick"]):not([aria-pressed="true"]):hover svg,
 .ce-app .ce-ed .ce-rb:not([data-go="quick"]):not([aria-pressed="true"]):focus-visible svg { border-color: rgba(159, 104, 252,.45); background: rgba(159, 104, 252,.08); box-shadow: 0 0 16px -6px rgba(159, 104, 252,.6); }
 
-/* vòng độ toả của cọ: vòng ngoài mờ dần (vòng trong = cỡ cọ) */
-.ce-brushsoft { position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none; transition: opacity .15s; border: 1px dashed rgba(223, 214, 250,.5);
-  background: radial-gradient(closest-side, transparent var(--in, 100%), rgba(234, 184, 255,.16) calc(var(--in, 100%) + 1%), rgba(234, 184, 255,0) 100%); }
-.ce-brushring.is-erase .ce-brushsoft { border-style: dotted; }
+/* độ mềm cọ kiểu Photoshop (6.12): vòng cọ = mép nét; vòng đứt nét bên trong = lõi 100%; giữa hai vòng tô mờ dần cho thấy độ mềm */
+.ce-brushsoft { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; transition: opacity .15s;
+  background: radial-gradient(closest-side, rgba(234, 184, 255,.2) var(--core, 100%), rgba(234, 184, 255,0) 100%); }
+.ce-brushsoft::after { content: ''; position: absolute; box-sizing: border-box; left: calc((100% - var(--core, 100%)) / 2); top: calc((100% - var(--core, 100%)) / 2); width: var(--core, 100%); height: var(--core, 100%); border-radius: 50%; border: 1px dashed rgba(223, 214, 250,.6); }
+.ce-brushring.is-erase .ce-brushsoft::after { border-style: dotted; }
 /* bảng Cỡ cọ + Độ mềm cọ (chuột phải): cùng phong cách bảng công cụ (nhung tím, đường kẻ phẳng, thanh trượt có năng lượng + sao) */
 .ce-brushpop { width: 244px; padding: 8px 14px 10px; border-radius: 16px; background: linear-gradient(180deg, rgba(34, 25, 44,.97), rgba(20, 14, 28,.97)); border: 1px solid rgba(201, 170, 255,.14); box-shadow: 0 16px 44px -10px rgba(0, 0, 0,.75), 0 0 28px -12px rgba(182, 147, 255,.4); }
 .ce-brushpop .ce-row { padding: 6px 0 4px; }

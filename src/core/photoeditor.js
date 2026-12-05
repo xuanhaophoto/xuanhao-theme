@@ -935,7 +935,10 @@ export function createEditor(canvas) {
   let ctBuf = null, ctBox = null, ctT = 0;
   // Cọ trang điểm (5.12): mỗi nét lấy độ phủ LỚN NHẤT theo khoảng cách tới đường cọ (không cộng dồn từng chấm → mép mềm không bị cứng lại).
   // soft 0 = mép sắc đúng vòng cọ · soft 1 = không lõi cứng, toả mềm ra gần gấp đôi vòng cọ. Trả [lõi, độ mềm σ, tầm với].
-  const mkProf = (R, soft) => { const rc = R * (1 - soft) * 0.92, sg = Math.max(0.6, R * (0.06 + 0.9 * soft)); return [rc, sg, rc + 3 * sg]; };
+  // 6.12 (anh dặn, giống cọ Photoshop): vòng cọ = mép ngoài cùng của nét (tới đó mới hết tác dụng); Độ mềm chỉ dời lõi 100% vào trong:
+  // mềm 0 = cả vòng tác dụng 100%, mềm 100 = chỉ tâm 100% rồi giảm đều tới 0 ở vòng ngoài → tô/xoá bằng phần vòng ngoài vẫn ăn.
+  const mkProf = (R, soft) => [R * (1 - soft), R];
+  const mkFall = (d, rc, R) => { if (d <= rc) return 1; if (d >= R) return 0; const u = (d - rc) / (R - rc); return 1 - u * u; }; // giảm dần, phần gần vòng ngoài vẫn còn tác dụng rõ (u=0,75 → 44%)
   const isCt = (st) => st && (st[0] === 'hi' || st[0] === 'sh' || st[0] === 'hs');
   const ctReset = () => {
     if (!ctBuf || ctBuf.length !== mkW * mkH) { ctBuf = new Float32Array(mkW * mkH); ctBox = null; return; }
@@ -1623,7 +1626,7 @@ export function createEditor(canvas) {
     },
     _mkSeg(st, ax, ay, bx, by, up) { // một đoạn của nét cọ sửa vùng trang điểm (tô thêm / xoá bớt)
       const [md, sv] = st[1].split('|'), add = md === 'add', soft = sv == null ? 1 : +sv, [ti, c] = MKCH[st[0]];
-      const R = Math.max(1.5, st[2] * mkW), [rc, sg, reach] = mkProf(R, soft), is2 = 0.5 / (sg * sg), r2 = reach * reach;
+      const R = Math.max(1.5, st[2] * mkW), [rc, reach] = mkProf(R, soft), r2 = reach * reach;
       const Ax = ax * mkW, Ay = ay * mkH, Bx = bx * mkW, By = by * mkH, dx = Bx - Ax, dy = By - Ay, L2 = dx * dx + dy * dy;
       const x0 = Math.max(0, Math.floor(Math.min(Ax, Bx) - reach)), x1 = Math.min(mkW - 1, Math.ceil(Math.max(Ax, Bx) + reach));
       const y0 = Math.max(0, Math.floor(Math.min(Ay, By) - reach)), y1 = Math.min(mkH - 1, Math.ceil(Math.max(Ay, By) + reach));
@@ -1634,7 +1637,7 @@ export function createEditor(canvas) {
         for (let x = x0; x <= x1; x++) {
           const px = x + 0.5; let t = L2 > 0 ? ((px - Ax) * dx + (py - Ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
           const ex = Ax + t * dx - px, ey = Ay + t * dy - py, d2 = ex * ex + ey * ey; if (d2 >= r2) continue;
-          const d = Math.sqrt(d2), p = d <= rc ? 1 : Math.exp(-(d - rc) * (d - rc) * is2), i = y * mkW + x;
+          const d = Math.sqrt(d2), p = mkFall(d, rc, reach), i = y * mkW + x;
           if (p <= ctBuf[i]) continue;
           ctBuf[i] = p; const k = i * 4 + c;
           a[k] = add ? sn[k] + (255 - sn[k]) * p : sn[k] * (1 - p);
@@ -1652,18 +1655,18 @@ export function createEditor(canvas) {
     _ctSeg(st, ax, ay, bx, by, up) {
       const [md, sv] = st[1].split('|'), soft = sv == null ? 1 : +sv, erase = md === 'erase', all = st[0] === 'hs', c = st[0] === 'sh' ? 1 : 0;
       const R = Math.max(1.5, st[2] * mkW), ts = params.sculptHandSoft ?? 0.5;
-      const [rc, sg] = mkProf(R, soft), s = Math.max(0.7, Math.hypot(sg, lipR[0] * mkW * (0.4 + 5 * ts) * 0.6)), reach = rc + 3 * s, OP = 0.55;
+      const [rc, R0] = mkProf(R, soft), reach = R0 + 2 * lipR[0] * mkW * (0.4 + 5 * ts) * 0.6, OP = 0.55; // Độ mềm nét đánh khối: loang thêm ra ngoài vòng cọ
       const Ax = ax * mkW, Ay = ay * mkH, Bx = bx * mkW, By = by * mkH, dx = Bx - Ax, dy = By - Ay, L2 = dx * dx + dy * dy;
       const x0 = Math.max(0, Math.floor(Math.min(Ax, Bx) - reach)), x1 = Math.min(mkW - 1, Math.ceil(Math.max(Ax, Bx) + reach));
       const y0 = Math.max(0, Math.floor(Math.min(Ay, By) - reach)), y1 = Math.min(mkH - 1, Math.ceil(Math.max(Ay, By) + reach));
       if (x1 < x0 || y1 < y0) return;
-      const a = mkCur[2], sn = mkSnap, r2 = reach * reach, is2 = 0.5 / (s * s);
+      const a = mkCur[2], sn = mkSnap, r2 = reach * reach;
       for (let y = y0; y <= y1; y++) {
         const py = y + 0.5;
         for (let x = x0; x <= x1; x++) {
           const px = x + 0.5; let t = L2 > 0 ? ((px - Ax) * dx + (py - Ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
           const ex = Ax + t * dx - px, ey = Ay + t * dy - py, d2 = ex * ex + ey * ey; if (d2 >= r2) continue;
-          const d = Math.sqrt(d2), p = d <= rc ? 1 : Math.exp(-(d - rc) * (d - rc) * is2), i = y * mkW + x;
+          const d = Math.sqrt(d2), p = mkFall(d, rc, reach), i = y * mkW + x;
           if (p <= ctBuf[i]) continue;
           ctBuf[i] = p; const k = i * 4;
           if (all) { for (let q = 0; q < 4; q++) a[k + q] = sn[k + q] * (1 - p); }

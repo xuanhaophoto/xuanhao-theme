@@ -1024,10 +1024,10 @@ const Brush = (() => {
   const viewCh = () => (on && !CTCH.includes(ch) ? ch : null);
   const nr = () => size / 2 / (Z.dw * Z.z) * (ed.view ? ed.view.W / ed.loadedSize[0] : 1); // bán kính theo bề rộng ảnh gốc (vòng trên màn hình giữ nguyên cỡ dù zoom)
   const pt = (e) => { const r = view.getBoundingClientRect(); return toSrc([(e.clientX - r.left - Z.x) / (Z.dw * Z.z), (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]); };
-  const halo = document.createElement('i'); halo.className = 'ce-brushsoft'; ring.append(halo); // vòng ngoài = chỗ nét cọ còn ~10% (khớp mkProf trong photoeditor.js): mềm 100 → toả gần gấp đôi vòng cọ
+  const halo = document.createElement('i'); halo.className = 'ce-brushsoft'; ring.append(halo); // kiểu Photoshop (khớp mkProf trong photoeditor.js): vòng cọ = mép nét, vòng đứt nét bên trong = lõi 100%, giữa hai vòng mờ dần
   let lx = null, ly = null, inside = false, pin = false, tmr = 0;
   const place = (e) => { lx = e.clientX; ly = e.clientY; const r = view.getBoundingClientRect(); ring.style.width = ring.style.height = size + 'px'; ring.style.transform = `translate(${e.clientX - r.left - size / 2}px, ${e.clientY - r.top - size / 2}px)`; ring.classList.toggle('is-erase', mode === 'erase');
-    const k = (1 - soft) * 0.92 + 2.15 * (0.06 + 0.9 * soft), d = size * k; halo.style.cssText = `width:${d}px;height:${d}px;margin:${-(d - size) / 2 - 1.5}px 0 0 ${-(d - size) / 2 - 1.5}px;--in:${(100 / k).toFixed(1)}%;opacity:${soft < 0.02 ? 0 : 1}`; };
+    halo.style.cssText = `--core:${((1 - soft) * 100).toFixed(1)}%;opacity:${soft < 0.02 ? 0 : 1}`; };
   const refresh = () => { if (!on) return; const r = view.getBoundingClientRect(); place({ clientX: lx ?? r.left + r.width / 2, clientY: ly ?? r.top + r.height / 2 }); };
   const peek = () => { // chỉnh Cỡ cọ / Độ mềm: hiện vòng cọ tại chỗ (hoặc giữa ảnh) để thấy ngay, rồi tự ẩn nếu chuột không ở trên ảnh
     if (!on) return; refresh(); ring.hidden = false; clearTimeout(tmr); tmr = setTimeout(() => { if (!inside && !pin) ring.hidden = true; }, 1600); };
@@ -1046,7 +1046,7 @@ const Brush = (() => {
     get lastPaint() { return lastPaint; },
     set(v, o = {}) {
       document.querySelector('.ce-ctview')?.setAttribute('aria-pressed', 'false'); // bật/tắt cọ thì thôi chế độ xem mặt nạ 2 màu
-      on = !!v && !!o.ch; if (on) { LiqBrush.set(null); BustPin.set(false); ch = o.ch; mode = o.mode || mode; sec = o.sec || sec; api.fresh = false; if (ch === 'hi' || ch === 'sh') lastPaint = ch; } else { sec = null; api.onOff?.(); }
+      on = !!v && !!o.ch; if (on) { LiqBrush.set(null); BustPin.set(false); ch = o.ch; mode = o.mode || mode; sec = o.sec || sec; api.fresh = false; if (ch === 'hi' || ch === 'sh') lastPaint = ch; } else { sec = null; halo.style.opacity = 0; api.onOff?.(); }
       ed?.setMkView(show ? viewCh() : null); // vùng hồng chỉ hiện khi đã bật "Hiện vùng cọ"; đánh khối: chỉ hiện khi bấm "Xem vùng khối 3D"
       view.classList.toggle('is-brush', on || Heal.on || LiqBrush.on); if (!on && !Heal.on && !LiqBrush.on) ring.hidden = true;
       ui();
@@ -1100,7 +1100,7 @@ function buildContour(sec) { // thẻ Đánh khối 3D Pro: Nổi khối theo á
   body.insertAdjacentHTML('beforeend', `<div class="ce-mkb ce-mkb--keep">
     <p class="ce-mkb__t">Cọ Dodge &amp; Burn thủ công</p>
     <div class="ce-mkb__btns"><button type="button" class="ce-mkb__b" data-m="add" data-ch="hi" aria-pressed="false" disabled>Đánh sáng</button><button type="button" class="ce-mkb__b" data-m="add" data-ch="sh" aria-pressed="false" disabled>Đánh tối</button><button type="button" class="ce-mkb__b ce-mkb__b--wide" data-m="erase" data-ch="hi" data-x aria-pressed="false" disabled>Xoá vùng sáng</button></div>
-    <div class="ce-row ce-mkb__size"><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="160" step="1" value="44" disabled /></div>
+    <div class="ce-row ce-mkb__size"><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="300" step="1" value="44" disabled /></div>
     <div class="ce-row ce-mkb__size"><label>Độ mềm cọ</label><output>50</output><input class="ce-mkb__soft" type="range" min="0" max="100" step="1" value="50" disabled /></div>
   </div>`);
   body.insertAdjacentHTML('beforeend', '<div class="ce-mkb ce-mkb--view"><button type="button" class="ce-mkb__b ce-ctview" aria-pressed="false" disabled>Xem vùng khối 3D</button><p class="ce-mkb__legend"><i style="--c:#ffc740"></i>Vùng sáng <i style="--c:#4073ff"></i>Vùng tối</p></div>');
@@ -1197,7 +1197,7 @@ mkSecs.forEach((sec, k) => {
     <div class="ce-mkb__btns"><button type="button" class="ce-mkb__b" data-m="add" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c1.5 0 3-1 3-3a2 2 0 0 1 4 0c0 2-2 4-7 3z"/><path d="m10 15 9-9a1.6 1.6 0 0 0-2.3-2.3l-9 9"/></svg>Tô thêm</button>
     <button type="button" class="ce-mkb__b" data-m="erase" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4 10-10 6 6-8 8z"/><path d="M11 21h9"/><path d="m9 11 6 6"/></svg>Xoá bớt</button>
     <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-mkb__show" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Hiện vùng cọ</button></div>
-    <div class="ce-row ce-mkb__size" hidden><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="160" step="1" value="44" disabled /></div>
+    <div class="ce-row ce-mkb__size" hidden><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="300" step="1" value="44" disabled /></div>
     <div class="ce-row ce-mkb__size" hidden><label>Độ mềm cọ</label><output>50</output><input class="ce-mkb__soft" type="range" min="0" max="100" step="1" value="50" disabled /></div>
   </div>`);
   const box = body.querySelector('.ce-mkb'), tgt = () => box.querySelector('.ce-mkb__tg .is-on')?.dataset.t || tg[0];
@@ -1240,13 +1240,31 @@ function markSecs() {
   const strokes = ed?.mkStrokes || [];
   const skAuto = ed?.getSkinMaskCfg?.().auto ?? true;
   mkSecs.forEach((sec) => markOneSec(sec, strokes, skAuto));
+  markRail();
+}
+// 6.12: chấm "đã chỉnh" trên các nút nhóm ở thanh bên (Miracle, Kiểu màu, Cắt ảnh, Làn da…) — nhìn từ ngoài biết nhóm nào có sửa
+function markRail() {
+  try {
+    const off = (x) => Math.abs(+x.value - zeroOf(x)) > 1e-6, nz = (o) => !!o && Object.values(o).some((v) => (v && typeof v === 'object' ? nz(v) : Math.abs(+v || 0) > 1e-6));
+    const special = {
+      quick: () => preset?.name === 'miracle', blend: () => !!Blend.cur, crop: () => !!Crop.rect || !!Crop.geo, curve: () => !!Curve.state || !!Levels.state,
+      skin: () => !!ed.heals?.length, face: () => nz(globalReshape) || nz(perPersonReshape) || nz(bustOverrides) || !!ed.hasWarp, makeup: () => !!ed.mkStrokes?.length,
+    };
+    document.querySelectorAll('.ce-rb[data-go]').forEach((b) => {
+      const id = b.dataset.go, g = panel.querySelector(`.ce-group[data-g="${id}"]`);
+      const on = imgOn && !!g && ([...g.querySelectorAll('input[type="range"][data-k], input[type="range"][data-f], input[type="range"][data-b]')].some(off)
+        || !!g.querySelector('.ce-sec.is-edited, .ce-mixdot.is-edited') || !!special[id]?.());
+      if (!b.querySelector('.ce-rb__ed')) b.insertAdjacentHTML('beforeend', '<i class="ce-rb__ed" aria-hidden="true"></i>');
+      b.classList.toggle('is-edited', on);
+    });
+  } catch { /* lúc khởi động các phần chưa dựng xong: bỏ qua, lần sau đánh dấu lại */ }
 }
 groupHooks.push((g) => { if (Brush.on && g !== Brush.sec?.closest('.ce-group')) { Brush.set(false); say(''); } });
 view.addEventListener('pointerleave', () => { Brush.leave(); LiqBrush.leave(); });
 // ---------- Bảng nhỏ chuột phải khi đang dùng cọ: Cỡ cọ + Độ mềm cọ ngay tại con trỏ. Enter / Esc / bấm ra ngoài để đóng ----------
 const BrushPop = (() => {
   const el = document.createElement('div'); el.className = 'ce-brushpop'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cỡ cọ và độ mềm cọ');
-  el.innerHTML = '<div class="ce-row"><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="160" step="1" value="44" /></div><div class="ce-row"><label>Độ mềm cọ</label><output>50</output><input type="range" min="0" max="100" step="1" value="50" /></div><p>Enter hoặc bấm ra ngoài để đóng</p>';
+  el.innerHTML = '<div class="ce-row"><label>Cỡ cọ</label><output>44</output><input type="range" min="10" max="300" step="1" value="44" /></div><div class="ce-row"><label>Độ mềm cọ</label><output>50</output><input type="range" min="0" max="100" step="1" value="50" /></div><p>Enter hoặc bấm ra ngoài để đóng</p>';
   view.append(el);
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'dblclick', 'wheel', 'contextmenu']) el.addEventListener(t, (e) => { e.stopPropagation(); if (t === 'contextmenu') e.preventDefault(); }); // thao tác trong bảng không được tô lên ảnh
   const ins = el.querySelectorAll('input'), outs = el.querySelectorAll('output');
@@ -1784,6 +1802,9 @@ mBtn?.addEventListener('click', async () => {
   v.dehaze = Math.max(v.dehaze || 0, 0.05);
   if (!L._backlit) v.contrast = Math.max(v.contrast, 0.1);
   v.clarity = Math.max(v.clarity || 0, 0.08);
+  // 6.12 (anh dặn): đã mở Vùng tối / kéo Vùng sáng lên thì ảnh dễ đục, mờ → hạ Màu đen tương ứng để giữ điểm đen sâu, ảnh trong
+  const lift = Math.max(0, v.shadows || 0) + 0.5 * Math.max(0, v.highlights || 0);
+  if (lift > 0.03 && !L._backlit) { v.blacks = Math.min(v.blacks || 0, -+Math.min(0.36, 0.06 + lift * 0.85).toFixed(2)); did.push('Hạ màu đen giữ ảnh trong, không đục'); }
   if (v.sculpt) Object.assign(v, { sculpt: +(v.sculpt * 0.55).toFixed(2), sculptDa: 0.36 });
   // Studio phông trắng sáng: theo 9 cặp ảnh mẫu anh tự chỉnh (nền sáng bật, đỏ rực, tương phản, da mịn trong) — số dò bằng cách so ảnh.
   if (A.faces && A.white > STUDIO_WHITE && !L._backlit) {
@@ -2239,7 +2260,7 @@ const applyState = (s) => {
 const Hist = (() => {
   let stack = [], idx = -1, mute = false, onSync = () => {};
   const same = (a, b) => a.grid === b.grid && a.mk === b.mk && JSON.stringify([a.v, a.gR, a.pR, a.bOv, a.lip, a.blush, a.brow, a.skMask, a.pre, a.heals, a.crop, a.geo, a.lv, a.curve, a.blend]) === JSON.stringify([b.v, b.gR, b.pR, b.bOv, b.lip, b.blush, b.brow, b.skMask, b.pre, b.heals, b.crop, b.geo, b.lv, b.curve, b.blend]);
-  const sync = () => { undoB.disabled = !imgOn || idx <= 0; redoB.disabled = !imgOn || idx >= stack.length - 1; onSync(); syncGSoon(); };
+  const sync = () => { undoB.disabled = !imgOn || idx <= 0; redoB.disabled = !imgOn || idx >= stack.length - 1; onSync(); syncGSoon(); markRail(); };
   const api = {
     reset() { const s0 = snapState(); s0.t = Date.now(); stack = [s0]; idx = 0; sync(); },
     commit() {

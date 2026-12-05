@@ -1,5 +1,19 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 6.12 (tối) — CHẤM ĐÃ CHỈNH Ở THANH BÊN, MIRACLE HẠ MÀU ĐEN, PC KHÔNG NGỦ HIỆU ỨNG, CỌ MỀM KIỂU PHOTOSHOP, 4 MẪU THANH PHA LÊ (CHƯA lên host)
+> - Chữ dưới Miracle Glow: "Đẹp chỉ bằng 1 chạm" (`templates/chinh-anh.php`).
+> - **Chấm "đã chỉnh"**:
+>   - Nút nhóm ở thanh bên có chấm khi nhóm đó có sửa: `markRail()` + `.ce-rb__ed` trong chinh-anh.js/css.
+>   - Chấm được cập nhật trong `markSecs` và `Hist.sync`.
+> - **Miracle**: mở Vùng tối / kéo Vùng sáng thì tự hạ Màu đen `-(0.06 + lift×0.85)`, tối đa −0.36. Điểm tối ảnh test 34→24 và 50→40, hết đục.
+> - **Máy tính**:
+>   - Hiệu ứng không bao giờ ngủ: `isIdle()` chỉ tính trên máy cảm ứng (idle.js).
+>   - Điện thoại vẫn nghỉ sau 15 giây đứng yên.
+> - **Cọ trang điểm / đánh khối kiểu Photoshop**:
+>   - Vòng cọ = mép nét; vòng đứt nét bên trong = lõi 100%; giữa hai vòng giảm dần `1−u²` (`mkProf`/`mkFall`).
+>   - Cỡ cọ tối đa 300.
+> - **Thanh kéo**: 4 mẫu mặt đá pha lê trong `docs/mockups/thanh-keo-pha-le/` (Thạch anh mặt cắt, Băng pha lê, Thạch anh tím vân đá, Lăng kính), **chờ anh chọn**.
+
 > ## BÀN GIAO 6.12 (chiều) — DẢI SÁNG, MIRACLE LỘ ẢNH THEO TIA, BỚT GIẬT, SON GIỮ MÀU, ĐIỆN THOẠI CÓ CHUYỂN ĐỘNG, BÓP MẶT NGHIÊNG (CHƯA lên host)
 > - **Thanh kéo Dải sáng**:
 >   - Code: `src/styles/band.css`, `SLIDER_STYLE = 'band'` trong `chinh-anh.js`.
