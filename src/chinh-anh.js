@@ -22,6 +22,7 @@ import { fillStones } from './core/xtalfill.js';
 import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo, crystalImg } from './core/crystalslider.js';
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
+import { isIdle, onWake } from './core/idle.js';
 
 const shell = initPfShell();
 
@@ -430,12 +431,24 @@ const Disp = (() => {
 
 // ---------- Chế độ chỉnh (kiểu Pixlr): có ảnh là khung .ce-ed phủ kín màn hình, che phần còn lại của web; "Thoát" về màn đầu, ảnh vẫn giữ ----------
 const resumeB = $('.ce-resume');
+// mất ngữ cảnh đồ hoạ (máy hết bộ nhớ GPU): báo nhẹ nhàng thay vì để trang trắng / tự tải lại
+canvas?.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('Máy đang thiếu bộ nhớ đồ hoạ. Bạn lưu ảnh đang chỉnh, đóng bớt ứng dụng khác rồi mở lại ảnh giúp mình nhé.', true); });
 function setEdit(on) {
   if (on) requestAnimationFrame(moveInd);
   // trong khung chỉnh: tắt con trỏ khung ngắm của web, dùng con trỏ thường của máy cho mượt — CSS: html.ce-locked
   app.classList.toggle('is-edit', on);
   document.documentElement.classList.toggle('ce-locked', on); // khoá cuộn trang phía dưới
   window.__lenis?.[on ? 'stop' : 'start']?.();
+  // nền mảng màu loang + vệt đèn nằm sau khung chỉnh: dừng hẳn khi đang chỉnh (máy nóng, 6.12)
+  shell.gsap?.getTweensOf?.('.pf-ambient i, .pf-beam').forEach((t) => (on ? t.pause() : t.resume()));
+  // nhịp chung của gsap (~60–120 lần/giây) cũng NGỦ khi đang chỉnh mà máy đứng yên; chạm/rê lại là chạy ngay (tween mới cũng tự đánh thức)
+  clearInterval(setEdit.nap);
+  const tk = shell.gsap?.ticker;
+  if (tk?.sleep) {
+    const wake = () => { if (setEdit.zz) { setEdit.zz = 0; tk.wake(); document.documentElement.classList.remove('ce-nap'); } };
+    if (on) setEdit.nap = setInterval(() => { if (isIdle() && !setEdit.zz) { setEdit.zz = 1; tk.sleep(); document.documentElement.classList.add('ce-nap'); onWake(wake); } }, 2000);
+    else wake();
+  }
   if (!on && document.fullscreenElement) document.exitFullscreen?.();
   resumeB.hidden = on || !items.length;
   if (!on && items.length) resumeB.textContent = `Tiếp tục chỉnh ${items.length > 1 ? items.length + ' ảnh' : 'ảnh'}`;
@@ -3380,7 +3393,7 @@ const Collage = (() => {
       if (k >= 1) shoot = null;
     }
   };
-  const loop = (t) => { if (!document.hidden && !app.classList.contains('is-edit')) draw(t); requestAnimationFrame(loop); }; // trong khung chỉnh nền trung tính, sao nghỉ
+  const loop = (t) => { if (app.classList.contains('is-edit') || document.hidden) { setTimeout(() => requestAnimationFrame(loop), 500); return; } draw(t); requestAnimationFrame(loop); }; // trong khung chỉnh nền trung tính, sao nghỉ (không gọi khung hình)
   init(); addEventListener('resize', () => { init(); if (calm) draw(0); });
   if (calm) draw(0); else requestAnimationFrame(loop);
 })();

@@ -835,7 +835,8 @@ export function createEditor(canvas) {
   for (const t of [mATex, mBTex, mCTex, mNTex]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   queueMicrotask(() => uploadLut(null)); // hàng Camera Raw phải có ngay cả khi chưa dùng Đường cong
   const fbo = gl.createFramebuffer();
-  const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), matchMedia('(pointer: coarse)').matches ? 3072 : 8192);
+  // điện thoại: ảnh làm việc cạnh dài 2048 (3072 cũ → bộ nhớ đồ hoạ gấp ~2.25 lần, iPhone hết bộ nhớ là Safari tự tải lại trang — 6.12)
+  const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), matchMedia('(pointer: coarse)').matches ? 2048 : 8192);
 
   let params = { ...DEFAULTS };
   let sw = 1, sh = 1, geo = null, view = null, levels = null, crop = null, useCurve = false, curveLumaMode = false, lutWidth = 256, faceWpx = 0;

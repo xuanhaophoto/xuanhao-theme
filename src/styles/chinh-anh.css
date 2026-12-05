@@ -2068,3 +2068,8 @@ html:root:has(body.pf-page.ce-page) { background-color: #0b0818; } /* phải m�
 .ce-scan[hidden] { display: none; }
 .ce-scan i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(201, 170, 255, .28); border-top-color: #c9aaff; animation: ce-load-spin 1s linear infinite; }
 @media (max-width: 520px) { .ce-scan { top: 8px; font-size: 10.5px; padding: 5px 10px 5px 8px; } }
+
+/* Máy đứng yên khi đang chỉnh (6.12, điện thoại nóng máy): mọi hiệu ứng CSS lặp vô hạn trong app tạm dừng; bảng chờ & pill nhận diện vẫn quay */
+html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *),
+html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::before,
+html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { animation-play-state: paused !important; }

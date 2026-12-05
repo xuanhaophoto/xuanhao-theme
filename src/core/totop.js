@@ -14,13 +14,15 @@ export function initToTop(gsap, lenis) {
   if (!tc || !('IntersectionObserver' in window)) return;
   const t0 = performance.now(), p = (n) => String(n).padStart(2, '0');
   const fmt = () => { const f = Math.floor((performance.now() - t0) / 40); return `${p(Math.floor(f / 90000) % 24)}:${p(Math.floor(f / 1500) % 60)}:${p(Math.floor(f / 25) % 60)}:${p(f % 25)}`; };
-  let raf = 0;
-  const run = () => { tc.textContent = fmt(); raf = requestAnimationFrame(run); };
-  run();
+  // chỉ chạy số khi chân trang vừa ló vào (nhìn thấy được); khuất hẳn thì nghỉ (khỏi vẽ 60 lần/giây vô ích — máy nóng, 6.12); tới 40% thì dừng "END"
+  let raf = 0; // (hẹn giờ 25 khung/giây như timecode thật; trang đang khoá cuộn — khung chỉnh ảnh che — thì không ghi chữ)
+  const run = () => { if (!document.documentElement.classList.contains('ce-locked')) tc.textContent = fmt(); raf = setTimeout(run, 40); };
+  tc.textContent = fmt();
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { cancelAnimationFrame(raf); raf = 0; tc.textContent = fmt(); } // tới footer: dừng
-    else if (!raf) run(); // cuộn lên lại: ghi tiếp
-  }, { threshold: 0.4 }).observe(tc.closest('.footer'));
+    const r = e.intersectionRatio;
+    if (!e.isIntersecting || r >= 0.4) { clearTimeout(raf); raf = 0; tc.textContent = fmt(); }
+    else if (!raf) run();
+  }, { threshold: [0, 0.05, 0.4] }).observe(tc.closest('.footer'));
 })();
 
 // Footer: cuộn tới thì vạch vàng chạy ngang ở mép trên (CSS .footer.is-in)
