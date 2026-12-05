@@ -1,0 +1,3 @@
+/* Trang /game/: nền trang = màu nền game; máy cảm ứng cho lớp game dừng cách mép dưới 8px (Safari không tô dải màu đáy). */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0716; }
+@media (pointer: coarse) { #game.sd { bottom: 8px; } }

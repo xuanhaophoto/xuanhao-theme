@@ -1,0 +1,23 @@
+# Âm thanh game đá (CC0, Freesound qua Openverse)
+
+- chem-1.mp3: classic double swwosh .wav — martian — CC0 — https://freesound.org/people/martian/sounds/19312
+- chem-2.mp3: arrow_damage.wav — braqoon — CC0 — https://freesound.org/people/braqoon/sounds/161098
+- chem-3.mp3: Melee Weapon Swings — deleted_user_3656686 — CC0 — https://freesound.org/people/deleted_user_3656686/sounds/215160
+- vo-1.mp3: Glass Shatter 5.wav — Greg_Surr — CC0 — https://freesound.org/people/Greg_Surr/sounds/554570
+- vo-2.mp3: Glass Shatter 1 — lurpsis — CC0 — https://freesound.org/people/lurpsis/sounds/444134
+- vo-3.mp3: glass-shattering-hit_01.ogg — C_Rogers — CC0 — https://freesound.org/people/C_Rogers/sounds/203368
+- chuong-1.mp3: Fantasy_ui_Button_3.wav — ZenithInfinitiveStudios — CC0 — https://freesound.org/people/ZenithInfinitiveStudios/sounds/376745
+- chuong-2.mp3: Fantasy_ui_Button_6.wav — ZenithInfinitiveStudios — CC0 — https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748
+- chuong-3.mp3: Fantasy_ui_Button_2.wav — ZenithInfinitiveStudios — CC0 — https://freesound.org/people/ZenithInfinitiveStudios/sounds/376746
+- no-1.mp3: Supernatural Explosion — Quaker540 — CC0 — https://freesound.org/people/Quaker540/sounds/256960
+- no-2.mp3: Energy impact 1 — ihitokage — CC0 — https://freesound.org/people/ihitokage/sounds/413219
+- no-3.mp3: magicProjectile_impact.wav — rafaelzimrp — CC0 — https://freesound.org/people/rafaelzimrp/sounds/570855
+- set-1.mp3: Electric zap.wav — michael_grinnell — CC0 — https://freesound.org/people/michael_grinnell/sounds/512471
+- set-2.mp3: Electricity Sound — NachtmahrTV — CC0 — https://freesound.org/people/NachtmahrTV/sounds/556717
+- bom-1.mp3: Kick 001.wav — AudioPapkin — CC0 — https://freesound.org/people/AudioPapkin/sounds/648890
+- bom-2.mp3: Kick 002.wav — AudioPapkin — CC0 — https://freesound.org/people/AudioPapkin/sounds/648889
+- bom-3.mp3: Whoosh Whoosh Boom — adh.dreaming — CC0 — https://freesound.org/people/adh.dreaming/sounds/638262
+- hut-1.mp3: Backwards Whoosh — SlavicMagic — CC0 — https://freesound.org/people/SlavicMagic/sounds/446010
+- hut-2.mp3: Hard Swing 1 — magnuswaker — CC0 — https://freesound.org/people/magnuswaker/sounds/523230
+- xu-1.mp3: Coin Pickup Sound V 0.2 — Davidsraba — CC0 — https://freesound.org/people/Davidsraba/sounds/347174
+- xu-2.mp3: Coin Pickup Sound — Davidsraba — CC0 — https://freesound.org/people/Davidsraba/sounds/347172

@@ -243,3 +243,33 @@ export function thoiSheet(px, n, pal) {
   use(cluster); gl.uniform1f(U.tip, 0.2); gl.uniform1f(U.ramp, 0); // trả lại cho khối pha lê nút Miracle
   return sheet;
 }
+
+// Các dáng đá đối xứng ở mẫu docs/mockups/tia-da-doi-xung (game Săn đá dùng). rings = [cao, bán kính].
+const SHAPES = {
+  nhon: { N: 6, rings: [[0.46, 0.5], [0, 0.66], [-0.46, 0.5]], top: 1.14, twist: 0.5 },
+  lang: { N: 6, rings: [[0.56, 0.52], [-0.56, 0.52]], top: 1.1, twist: 0 },
+  nuoc: { N: 8, rings: [[0.68, 0.36], [0.3, 0.63], [-0.3, 0.63], [-0.68, 0.36]], top: 1.08, twist: 0.5 },
+};
+function geometryShape({ N, rings: spec, top: h, twist }) {
+  const rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); }, data = [];
+  const rings = spec.map(([y, r], k) => Array.from({ length: N }, (_, i) => { const a = ((i + k * twist) / N) * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; }));
+  const top = [0, h, 0], bot = [0, -h, 0]; let face = 0;
+  const tri = (a, b, c) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const d = Math.hypot(...n) || 1, out = n[0] * (a[0] + b[0] + c[0]) + n[1] * (a[1] + b[1] + c[1]) + n[2] * (a[2] + b[2] + c[2]) < 0 ? -1 : 1;
+    n = n.map((x) => (x / d) * out);
+    const tone = rnd(face++ * 7 + 3);
+    for (const q of [a, b, c]) data.push(...q, ...n, tone);
+  };
+  const last = rings.length - 1;
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    tri(top, rings[0][i], rings[0][j]);
+    for (let k = 0; k < last; k++) { const A = rings[k], B = rings[k + 1]; tri(A[i], A[j], B[i]); tri(B[i], A[j], B[j]); }
+    tri(bot, rings[last][j], rings[last][i]);
+  }
+  return new Float32Array(data);
+}
+// Nguồn shader + hình đá cho nơi tự dựng 3D mỗi khung hình (game/gemgl.js).
+export const gemSource = () => ({ VS, FS, meshes: { thoi: geometryThoi(), ...Object.fromEntries(Object.entries(SHAPES).map(([k, v]) => [k, geometryShape(v)])) } });

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<title>Ghép đá mở ảnh</title>
+<!-- Trang xem thử "Ghép đá mở ảnh". Code ở src/game/ghep-da.js; cùng server "game-da" cổng 5196. -->
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/geist-mono/600.css">
+<style>html,body{margin:0;height:100%;background:#0b0716;overflow:hidden}</style>
+</head>
+<body>
+<div id="game"></div>
+<script type="module">
+import { mountGhepDa } from '/src/game/ghep-da.js';
+window.ghepDa = mountGhepDa(document.getElementById('game'));
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quầng sáng đá thường</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>html,body{margin:0;background:#0b0716;color:#f4ebdc;font-family:'Manrope Variable',sans-serif}canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<canvas></canvas>
+<script type="module">
+import { createGems } from '/src/game/gemgl.js';
+import { createFx } from '/src/game/chem-fx.js';
+import { GEMS } from '/src/core/gemcolors.js';
+const cv = document.querySelector('canvas'), g = cv.getContext('2d'), gems = createGems();
+const glow = (col, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); const al = Math.max(0, Math.min(1, a)); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(0.35, `rgba(${col},${al * 0.45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const star = (x, y, r, col, a) => { glow(col, x, y, r * 0.8, a * 0.8); g.fillStyle = `rgba(255,255,255,${a})`; for (const [w, h] of [[r, r * 0.09], [r * 0.09, r]]) { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y, x, y - h); g.quadraticCurveTo(x, y, x + w, y); g.quadraticCurveTo(x, y, x, y + h); g.quadraticCurveTo(x, y, x - w, y); g.fill(); } };
+const FX = createFx(g, { glow, star });
+const smokePal = { ramp: 1, d: [12, 11, 16], m: [56, 54, 64], l: [130, 128, 138], a: [72, 68, 82] };
+const list = ['Tím','Cam','Xanh dương','Lục bảo','Hồng ngọc','Cánh sen','Ngọc lam','Xanh cốm'].map((n, i) => ['', n, GEMS[['quick','blend','face','skin','makeup','color','curve','collage'][i]], ['thoi','nhon','lang','nuoc'][i % 4]]);
+(function loop(now) {
+  const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), cols = W > H ? 4 : 2, rows = Math.ceil(list.length / cols), cw = W / cols, ch = H / rows, r = Math.min(cw, ch) * 0.16, t = now * 0.001;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); gems.resize(cv.width, cv.height); }
+  const at = list.map((_, i) => [(i % cols + 0.5) * cw, (Math.floor(i / cols) + 0.5) * ch]);
+  g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#150e2a'; g.fillRect(0, 0, W, H);
+  list.forEach(([, , pal], i) => { g.globalCompositeOperation = 'lighter'; glow(pal.g, ...at[i], r * 1.85, 0.3); FX.aura(i, pal.g, ...at[i], r, t, i); g.globalCompositeOperation = 'source-over'; });
+  gems.render(list.map(([k, , pal, shape], i) => ({ x: at[i][0] * d, y: at[i][1] * d, d: ((2 * r) / 0.91) * d, pal, shape, spin: shape === 'ngoisao' ? Math.sin(t) * 0.6 : t * 0.8 + i, lean: 0.2 * Math.sin(t + i), tip: 0.2, t: 4 + t * 0.55, seed: i, power: 0 })));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gems.canvas, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+  list.forEach(([k, name], i) => { g.fillStyle = '#f4ebdc'; g.textAlign = 'center'; g.font = "700 13px 'Manrope Variable', sans-serif"; g.fillText(name, at[i][0], (Math.floor(i / cols) + 1) * ch - 10); });
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>

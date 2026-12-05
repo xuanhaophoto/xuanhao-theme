@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vũ Điệu Pha Lê: chữ và nút đá quý</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:60px 14px 30px;background:radial-gradient(70% 70% at 50% 42%,#3d2169,#190e34 60%,#0a0618);color:#f4ebdc;font-family:'Manrope Variable',sans-serif;text-align:center}
+nav{position:fixed;top:12px;left:50%;translate:-50% 0;display:flex;gap:6px;padding:5px;border-radius:99px;background:#0c0718cc;border:1px solid #ffffff1f;white-space:nowrap}
+nav button{font:700 12px 'Manrope Variable',sans-serif;color:#f4ebdc;background:none;border:0;border-radius:99px;padding:7px 14px;cursor:pointer}
+nav button.on{background:linear-gradient(90deg,#ffd27a,#ff9ee6,#b89bff);color:#1c0f33}
+h1{display:flex;flex-direction:column;align-items:center;line-height:1}
+h1 span{font-size:clamp(30px,5vw,46px);font-weight:300;letter-spacing:.34em;text-indent:.34em;line-height:1.4;white-space:nowrap}
+h1 canvas{margin-top:-6px;max-width:96vw;height:auto!important}
+p{max-width:430px;font-size:14px;line-height:1.6;color:#f4ebdcc2}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:8px}
+.g{position:relative;isolation:isolate;border:0;background:none;cursor:pointer;font-family:inherit;white-space:nowrap;font-weight:800;color:#fff;font-size:15px;padding:15px 38px;text-shadow:0 2px 6px #12002ecc;transition:transform .15s,filter .15s}
+.g.main{font-size:21px;padding:22px 66px}
+.g:hover{transform:translateY(-3px);filter:brightness(1.15)}.g:active{transform:scale(.96)}.g:focus-visible{outline:2px solid #fff;outline-offset:6px}
+body[data-v=diamond] .g.main{color:#1a1140;text-shadow:0 1px 0 #ffffffb0}
+</style>
+</head>
+<body>
+<nav><button data-v="diamond">A. Kim cương</button><button data-v="royal">B. Nạm vàng</button><button data-v="crystal">C. Pha lê màu</button></nav>
+<h1 aria-label="Vũ Điệu Pha Lê"><span>VŨ ĐIỆU</span></h1>
+<p>Vuốt ngang qua đá để chém. Một nhát từ 3 viên là combo, 3 viên cùng màu liên tiếp thì cả màu nổ theo.</p>
+<div class="row"><button class="g main">Chém + chọn phép</button></div>
+<div class="row"><button class="g">Hành trình</button><button class="g">Tự do 60 giây</button></div>
+<script type="module">
+import { gemText, gemButton } from '/src/game/chem-gemui.js';
+await document.fonts.load("800 100px 'Manrope Variable'", 'Pha Lê');
+let parts = [];
+const show = (v) => {
+  document.body.dataset.v = v; history.replaceState(null, '', '#' + v);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('h1 canvas, .g canvas').forEach((c) => c.remove());
+  const title = gemText('Pha Lê', Math.min(138, innerWidth * 0.24), v);
+  document.querySelector('h1').appendChild(title.canvas);
+  parts = [title, ...[...document.querySelectorAll('.g')].map((b) => gemButton(b, v, b.classList.contains('main')))];
+};
+document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => show(b.dataset.v)));
+const first = location.hash.slice(1);
+show(['diamond', 'royal', 'crystal'].includes(first) ? first : 'diamond');
+(function loop(now) { for (const p of parts) p.draw(now * 0.001); requestAnimationFrame(loop); })(0);
+</script>
+</body>
+</html>

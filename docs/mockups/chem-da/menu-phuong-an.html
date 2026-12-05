@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chém đá: 3 phương án menu</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>
+:root{--night:#150e2a;--cream:#f4ebdc;--gold:#ffd27a;--pink:#ff9be0;--violet:#b79bff;--grad:linear-gradient(100deg,var(--gold),var(--pink) 55%,var(--violet))}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(90% 70% at 50% 35%,#2c1c55,var(--night) 70%,#0e0920);background-attachment:fixed;color:var(--cream);font-family:'Manrope Variable',sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3}
+section{display:none;min-height:100%;padding:64px 24px 28px}
+section.on{display:flex}
+nav{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:5;display:flex;gap:6px;padding:5px;border-radius:99px;background:#0c0718cc;border:1px solid #ffffff1f;white-space:nowrap}
+nav button{font:700 12px 'Manrope Variable',sans-serif;color:var(--cream);background:none;border:0;border-radius:99px;padding:7px 14px;cursor:pointer}
+nav button.on{background:var(--grad);color:#1c0f33}
+button.play,button.mode,button.chip{font-family:inherit;white-space:nowrap;cursor:pointer;border-radius:99px;color:var(--cream)}
+button.play{font-weight:800;font-size:19px;padding:18px 44px;border:0;background:var(--grad);color:#1c0f33;box-shadow:0 10px 44px #ff9be055,inset 0 1px 0 #fff9}
+button.mode{font-weight:700;font-size:14px;padding:12px 22px;background:#ffffff0d;border:1px solid #ffffff2b}
+button.chip{display:flex;align-items:center;gap:9px;font-weight:600;font-size:12.5px;padding:7px 14px;background:none;border:0;color:#f4ebdcb8}
+button.chip b{width:30px;height:17px;border-radius:99px;background:#ffffff26;position:relative}
+button.chip b::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--cream)}
+button.chip.is b{background:var(--gold)}button.chip.is b::after{left:15px}
+button:hover{filter:brightness(1.15)}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.gem{display:block;width:64px;height:64px;flex:none}
+p{line-height:1.55}
+.by{font-size:12.5px;color:#f4ebdc80}
+
+/* A: Nhát chém */
+#a{flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;position:relative}
+.cut{position:relative;font-size:clamp(76px,13vw,168px);font-weight:800;letter-spacing:-.045em;line-height:1.14;white-space:nowrap}
+.cut span{display:block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}
+.cut span:first-child{clip-path:polygon(0 0,100% 0,100% 40%,0 66%)}
+.cut span+span{position:absolute;inset:0;clip-path:polygon(0 66%,100% 40%,100% 100%,0 100%);translate:14px 3px}
+.cut::after{content:'';position:absolute;left:-12%;right:-12%;top:53%;height:3px;rotate:-6.6deg;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);filter:drop-shadow(0 0 9px var(--pink))}
+.float{position:absolute;width:110px;height:110px}
+.guide{display:grid;grid-template-columns:repeat(4,minmax(0,210px));gap:8px 22px;margin-top:14px}
+.guide div{display:flex;flex-direction:column;align-items:center;gap:8px}
+.guide p{font-size:13px;color:#f4ebdcc4}
+
+/* B: Bệ đá */
+#b{flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+#b h1{font-size:clamp(52px,7vw,84px);font-weight:300;letter-spacing:.01em;line-height:1.15}
+.altar{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#b79bff33,transparent 68%);display:grid;place-items:center}
+.altar .gem{width:190px;height:190px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+.tile{width:210px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #ffffff24;background:#ffffff0a;color:var(--cream);font-family:inherit;cursor:pointer;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
+.tile strong{font-size:16px;white-space:nowrap}.tile small{font-size:12.5px;opacity:.75;line-height:1.45}
+.tile.main{width:260px;padding:28px 16px;background:var(--grad);border:0;color:#1c0f33}.tile.main strong{font-size:20px}
+.line{max-width:640px;font-size:13px;color:#f4ebdca8}
+
+/* C: Bảng đá */
+#c{align-items:center;justify-content:center;gap:64px;flex-wrap:wrap}
+.left{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:440px}
+.left h1{font-size:clamp(64px,8vw,108px);font-weight:800;letter-spacing:-.04em;line-height:1.12;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.05em}
+.left p{font-size:15px;color:#f4ebdcc4}
+.left .row{justify-content:flex-start}
+.book{width:430px;max-width:100%;display:flex;flex-direction:column}
+.book h2{font-size:15px;font-weight:700;margin-bottom:6px}
+.book div{display:flex;align-items:center;gap:20px;padding:11px 0;border-top:1px solid #ffffff17}
+.book strong{display:block;font-size:14px}.book p{font-size:12.5px;color:#f4ebdca8}
+
+@media(max-width:760px){
+  section{padding:60px 16px 22px}
+  .guide{grid-template-columns:repeat(2,minmax(0,170px))}
+  .float{display:none}
+  .left{align-items:center;text-align:center}.left .row{justify-content:center}
+}
+</style>
+</head>
+<body>
+<nav><button data-v="a">A. Nhát chém</button><button data-v="b">B. Bệ đá</button><button data-v="c">C. Bảng đá</button></nav>
+
+<section id="a">
+  <i class="gem float" style="left:9%;top:17%" data-pal="face" data-shape="nhon" data-aura="2"></i>
+  <i class="gem float" style="right:10%;top:14%" data-pal="color" data-shape="thoi" data-aura="5"></i>
+  <i class="gem float" style="left:13%;top:48%" data-pal="blend" data-shape="nuoc" data-aura="1"></i>
+  <i class="gem float" style="right:14%;top:45%" data-pal="skin" data-shape="lang" data-aura="3"></i>
+  <h1 class="cut"><span>Chém đá</span><span aria-hidden="true">Chém đá</span></h1>
+  <p>Giữ chuột hoặc ngón tay rồi vuốt ngang qua đá để chém.</p>
+  <button class="play">Chém + chọn phép</button>
+  <div class="row"><button class="mode">Hành trình</button><button class="mode">Tự do 60 giây</button><button class="mode">Chọn âm thanh</button></div>
+  <div class="row"><button class="chip">Đá khói (bom)<b></b></button><button class="chip is">Đá đen (hố hút)<b></b></button></div>
+  <div class="guide">
+    <div><i class="gem" data-pal="quick" data-shape="thoi" data-aura="0"></i><p>Một nhát từ 3 viên là combo. Từ 4 viên, đá tràn về.</p></div>
+    <div><i class="gem" data-pal="makeup" data-shape="lang" data-aura="4"></i><p>Chém liên tiếp 3 viên cùng màu, cả màu đó nổ theo.</p></div>
+    <div><i class="gem" data-pal="crop" data-shape="nhon" data-fx="smoke"></i><p>Né đá khói viền đỏ. Rớt 8 viên cũng mất 1 mạng.</p></div>
+    <div><i class="gem" data-pal="curve" data-shape="lang" data-fx="ice"></i><p>Đá băng đóng băng màn, đá nguyệt quay chậm, đá sao gọi mưa đá.</p></div>
+  </div>
+</section>
+
+<section id="b">
+  <h1>Chém đá</h1>
+  <div class="altar"><i class="gem" data-pal="quick" data-shape="thoi" data-aura="0"></i></div>
+  <p>Giữ chuột hoặc ngón tay rồi vuốt ngang qua đá để chém.</p>
+  <div class="tiles">
+    <button class="tile"><strong>Hành trình</strong><small>15 màn, 3 chương, chấm sao</small></button>
+    <button class="tile main"><strong>Chém + chọn phép</strong><small>5 đợt, mỗi đợt thêm một phép, rồi đấu trùm</small></button>
+    <button class="tile"><strong>Tự do 60 giây</strong><small>Chém cho đã, phá kỷ lục</small></button>
+  </div>
+  <p class="line">Một nhát từ 3 viên là combo. 3 viên cùng màu liên tiếp thì cả màu nổ. Né đá khói viền đỏ, rớt 8 viên mất 1 mạng. Đá băng, đá nguyệt, đá sao có phép riêng.</p>
+  <div class="row"><button class="chip">Đá khói (bom)<b></b></button><button class="chip is">Đá đen (hố hút)<b></b></button><button class="mode">Chọn âm thanh</button></div>
+</section>
+
+<section id="c">
+  <div class="left">
+    <h1>Chém đá</h1>
+    <p>Giữ chuột hoặc ngón tay rồi vuốt ngang qua đá để chém. Một nhát từ 3 viên là combo, rớt 8 viên mất 1 mạng.</p>
+    <button class="play">Chém + chọn phép</button>
+    <div class="row"><button class="mode">Hành trình</button><button class="mode">Tự do 60 giây</button><button class="mode">Chọn âm thanh</button></div>
+    <div class="row"><button class="chip">Đá khói (bom)<b></b></button><button class="chip is">Đá đen (hố hút)<b></b></button></div>
+  </div>
+  <div class="book">
+    <h2>Những viên cần nhớ</h2>
+    <div><i class="gem" data-pal="curve" data-shape="lang" data-fx="ice"></i><span><strong>Đá băng</strong><p>Đóng băng cả màn.</p></span></div>
+    <div><i class="gem" data-pal="quick" data-shape="kimcuong" data-fx="slow"></i><span><strong>Đá nguyệt</strong><p>Thời gian quay chậm.</p></span></div>
+    <div><i class="gem" data-pal="color" data-shape="ngoisao" data-fx="star"></i><span><strong>Đá sao</strong><p>Gọi một trận mưa đá.</p></span></div>
+    <div><i class="gem" data-pal="crop" data-shape="nhon" data-fx="smoke"></i><span><strong>Đá khói</strong><p>Viền đỏ. Đừng chém.</p></span></div>
+  </div>
+</section>
+
+<canvas></canvas>
+<script type="module">
+import { createGems } from '/src/game/gemgl.js';
+import { createFx } from '/src/game/chem-fx.js';
+import { GEMS } from '/src/core/gemcolors.js';
+const cv = document.querySelector('canvas'), g = cv.getContext('2d'), gems = createGems();
+const glow = (col, x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); const al = Math.max(0, Math.min(1, a)); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(0.35, `rgba(${col},${al * 0.45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const star = (x, y, r, col, a) => glow(col, x, y, r, a);
+const FX = createFx(g, { glow, star });
+
+const show = (v) => {
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === v));
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  history.replaceState(null, '', '#' + v);
+};
+document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => show(b.dataset.v)));
+document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => b.classList.toggle('is')));
+show(['a', 'b', 'c'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'a');
+
+(function loop(now) {
+  const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), t = now * 0.001;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); gems.resize(cv.width, cv.height); }
+  const list = [...document.querySelectorAll('section.on .gem')].map((el, i) => {
+    const b = el.getBoundingClientRect(), k = b.width / 2;
+    return { x: b.x + k, y: b.y + k + Math.sin(t * 1.3 + i * 1.7) * k * 0.06, r: k * 0.52, i, ...el.dataset };
+  }).filter((o) => o.r > 0);
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  for (const o of list) {
+    if (o.fx) FX.behind(o.fx, o.x, o.y, o.r * 0.8, t, o.i);
+    else { g.globalCompositeOperation = 'lighter'; glow(GEMS[o.pal].g, o.x, o.y, o.r * 1.8, 0.25); FX.aura(+o.aura, GEMS[o.pal].g, o.x, o.y, o.r, t, o.i); g.globalCompositeOperation = 'source-over'; }
+  }
+  gems.render(list.map((o) => ({ x: o.x * d, y: o.y * d, d: ((2 * o.r) / 0.91) * d, pal: GEMS[o.pal], shape: o.shape, spin: o.shape === 'ngoisao' ? Math.sin(t) * 0.6 : t * 0.7 + o.i, lean: 0.2 * Math.sin(t + o.i), tip: 0.2, t: 4 + t * 0.55, seed: o.i, power: 0 })));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gems.canvas, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+  for (const o of list) if (o.fx) FX.front(o.fx, o.x, o.y, o.r * 0.8, t, o.i);
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>

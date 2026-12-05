@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lò Luyện Pha Lê — Crystal Forge</title>
+<style>
+  :root {
+    --bg: #0e091b;
+    --panel: rgba(25, 16, 48, 0.92);
+    --border: #3d2d6b;
+    --text: #efeaff;
+    --muted: #a69bcc;
+    --gold: #ffd479;
+    --cyan: #8cecff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: radial-gradient(circle at 50% -10%, #271554 0%, #0f0a1c 56%, #080510 100%);
+    color: var(--text);
+    font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 {
+    font-size: clamp(19px, 3vw, 25px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff 0%, #d4b6ff 45%, #7ce9ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Thanh bộ sưu tập 11 viên đá từ mockup */
+  .rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 7px 10px;
+  }
+  .rail figure {
+    width: 78px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: transform .25s ease, opacity .25s ease, color .25s ease;
+  }
+  .rail figure.locked { opacity: 0.28; filter: grayscale(0.8); }
+  .rail figure.unlocked { opacity: 1; color: #fff; }
+  .rail figure.just-unlocked { animation: popUnlock .65s ease; }
+  .rail figure small { display: block; font-size: 9px; font-weight: 600; color: var(--cyan); opacity: .85; }
+  @keyframes popUnlock { 0%{transform:scale(1)} 40%{transform:scale(1.26)} 100%{transform:scale(1)} }
+  .rail canvas { display: block; width: 42px; height: 42px; margin: 0 auto; }
+
+  /* Layout chính */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 470px) minmax(290px, 370px);
+    gap: 16px;
+    width: 100%;
+    max-width: 860px;
+    align-items: start;
+  }
+
+  .forge-shell {
+    position: relative;
+    background: linear-gradient(180deg, rgba(28, 17, 56, 0.94) 0%, rgba(12, 8, 25, 0.98) 100%);
+    border: 1.5px solid #493680;
+    border-radius: 24px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 0 42px rgba(135, 85, 255, 0.14);
+    overflow: hidden;
+    touch-action: none;
+  }
+  .forge-shell.storm {
+    border-color: #7ee8ff;
+    box-shadow: 0 0 40px rgba(85, 210, 255, 0.35), inset 0 0 48px rgba(155, 110, 255, 0.28);
+  }
+  #forgeCanvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 470 / 590;
+    display: block;
+    cursor: grab;
+  }
+  #forgeCanvas.dragging { cursor: grabbing; }
+
+  /* Bảng nâng cấp & điều khiển bên phải */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 15px;
+  }
+  .wallet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .stat-v { font-size: 22px; font-weight: 800; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-v.gold { color: var(--gold); }
+  .stat-v.cyan { color: var(--cyan); font-size: 18px; }
+  .storm-pill {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 11px;
+    background: rgba(15, 10, 30, 0.75);
+    border: 1px solid rgba(170, 130, 255, 0.28);
+  }
+  .storm-pill.active {
+    background: linear-gradient(90deg, rgba(120, 65, 255, 0.35), rgba(45, 200, 255, 0.35));
+    border-color: #82ebff;
+    color: #fff;
+  }
+
+  /* Nút triệu hồi đá */
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .12s ease, filter .15s ease, opacity .2s ease;
+    color: #fff;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-summon {
+    background: linear-gradient(135deg, #7f44ff 0%, #c85bff 55%, #40d9ff 100%);
+    box-shadow: 0 8px 24px rgba(145, 85, 255, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+  }
+  .btn-summon small { font-size: 12px; font-weight: 700; opacity: .95; }
+
+  .auto-progress {
+    margin-top: 8px;
+    height: 6px;
+    border-radius: 99px;
+    background: #120b24;
+    overflow: hidden;
+  }
+  .auto-progress > div {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #8b55ff, #6de6ff);
+    transition: width .1s linear;
+  }
+  .auto-caption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* Danh sách nâng cấp */
+  .shop-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #d6c8ff;
+    margin-bottom: 8px;
+  }
+  .upg-list { display: flex; flex-direction: column; gap: 7px; }
+  .upg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: rgba(15, 10, 31, 0.72);
+    border: 1px solid #35275f;
+  }
+  .upg-info b { display: block; font-size: 12.5px; color: #fff; }
+  .upg-info span { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .upg-btn {
+    flex-shrink: 0;
+    min-width: 92px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid #6b4cd1;
+    background: #2b1b58;
+    color: var(--gold);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .upg-btn:hover:not(:disabled) { background: #3b2478; }
+  .upg-btn:disabled { opacity: 0.35; cursor: not-allowed; color: #9c92bf; border-color: #36295c; }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-ghost {
+    background: #231744;
+    border: 1px solid #443375;
+    color: #e4dcff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .btn-ascend {
+    background: linear-gradient(135deg, #f3a826, #ff5d9e);
+    box-shadow: 0 6px 20px rgba(255, 120, 140, 0.3);
+    margin-top: 8px;
+  }
+
+  @media (max-width: 780px) {
+    .main-grid { grid-template-columns: 1fr; max-width: 470px; }
+    .rail figure { width: 58px; font-size: 9px; }
+    .rail canvas { width: 34px; height: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lò Luyện Pha Lê</h1>
+  <p class="sub">Kéo ghép 2 viên đá cùng màu để tiến hóa • Tia cực quang tự truyền năng lượng lên Lõi Trung Tâm</p>
+</header>
+
+<div class="rail" id="evoRail"></div>
+
+<div class="main-grid">
+  <div class="forge-shell" id="forgeShell">
+    <canvas id="forgeCanvas" width="470" height="590"></canvas>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <div class="wallet">
+        <div>
+          <div class="stat-k">Tinh thể năng lượng</div>
+          <div class="stat-v gold" id="essenceVal">0</div>
+        </div>
+        <div>
+          <div class="stat-k">Sản lượng / giây</div>
+          <div class="stat-v cyan" id="cpsVal">0 /s</div>
+        </div>
+      </div>
+      <div class="storm-pill" id="stormPill">
+        <span>🌌 Bão cực quang (x3 sản lượng)</span>
+        <span id="stormTimer">Sắp tới: 40s</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn btn-summon" id="summonBtn">
+        <span>✨ Triệu Hồi Viên Đá</span>
+        <small id="summonCost">15</small>
+      </button>
+      <div class="auto-progress"><div id="spawnBar"></div></div>
+      <div class="auto-caption">
+        <span>Tự sinh đá miễn phí</span>
+        <span id="spawnCdLabel">4.0s</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="shop-title">Nâng cấp lò luyện</div>
+      <div class="upg-list" id="upgList"></div>
+      <button class="btn btn-ascend" id="ascendBtn" style="display:none"></button>
+    </div>
+
+    <div class="card">
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="autoMergeBtn" style="display:none">🤖 Tự ghép: Tắt</button>
+        <button class="btn btn-ghost" id="soundBtn">🔊 Âm thanh: Bật</button>
+        <button class="btn btn-ghost" id="resetBtn">↻ Chơi lại</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// =====================================================================
+// 1. SHADER & 11 VIÊN ĐÁ PHA LÊ TỪ MOCKUP TIA-DA-MAU
+// =====================================================================
+const TAU = Math.PI * 2, PX = 96, FRAMES = 180;
+
+const VS = `
+attribute vec3 p, n;
+attribute float tone;
+varying float vTone;
+uniform float spin, lean, size, wide, tip; uniform vec2 at;
+varying vec3 vP, vN, vView;
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0., -s, 0., 1., 0., s, 0., c); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1., 0., 0., 0., c, s, 0., -s, c); }
+mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
+void main() {
+  mat3 tilt = rotX(tip), roll = rotZ(lean), M = roll * tilt * rotY(spin);
+  vTone = tone;
+  vec3 w = M * (p * vec3(wide, 1., wide));
+  vP = p; vN = M * normalize(n / vec3(wide, 1., wide));
+  vView = vec3(0., 0., 1.) * M;
+  float persp = 1.0 + w.z * 0.09;
+  gl_Position = vec4(at + w.xy * size * persp, -w.z * 0.3 * size, 1.0);
+}`;
+
+const FS = `
+precision mediump float;
+uniform float t, power, seed, ramp;
+uniform vec3 cD, cM, cL, cA;
+varying vec3 vP, vN, vView;
+varying float vTone;
+float hash(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 q) { return 0.55 * noise(q) + 0.3 * noise(q * 2.13 + 3.1) + 0.15 * noise(q * 4.31 + 7.7); }
+void main() {
+  vec3 N = normalize(vN), V = vec3(0., 0., 1.), D = normalize(vView);
+  float ndv = clamp(abs(dot(N, V)), 0.0, 1.0), fres = pow(1.0 - ndv, 2.0);
+  float deep = 0.0, hot = 0.0, hue = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float k = float(i);
+    vec3 q = vP - D * (0.16 * k + 0.02) + N * 0.05 * k;
+    vec3 flow = q * vec3(2.6, 1.5, 2.6) + vec3(seed, -t * (0.32 + 0.05 * k), seed * 1.7);
+    float f = fbm(flow + 1.3 * noise(flow * 0.8 + t * 0.12));
+    float w = 1.0 - k * 0.18;
+    deep += f * w; hot = max(hot, smoothstep(0.60, 0.86, f) * w); hue += noise(q * 1.4 + vec3(0., t * 0.18, seed + 4.0)) * w;
+  }
+  deep /= 2.92; hue /= 2.92;
+  vec3 col = mix(vec3(0.20, 0.09, 0.60), vec3(0.62, 0.42, 1.00), smoothstep(0.36, 0.62, deep));
+  col = mix(col, vec3(0.94, 0.58, 1.00), smoothstep(0.54, 0.76, hue) * 0.8);
+  col = mix(col, vec3(0.52, 0.62, 1.00), smoothstep(0.48, 0.30, hue) * 0.8);
+  col += vec3(1.0, 0.86, 1.0) * hot * (0.75 + 0.6 * power);
+  float core = exp(-3.2 * length((vP - D * 0.3) * vec3(1.25, 0.8, 1.25)));
+  col += vec3(1.0, 0.88, 1.0) * core * (0.28 + 0.12 * sin(t * 2.2 + seed) + 1.1 * power);
+  vec3 L1 = normalize(vec3(-0.5, 0.62, 0.6)), L2 = normalize(vec3(0.82, 0.05, 0.45)), R = reflect(-V, N);
+  float diff = max(dot(N, L1), 0.0), flash = fract(vTone * 3.7 + dot(N, vec3(1.3, 0.7, 0.9)));
+  col = mix(col, vec3(0.22, 0.10, 0.62), smoothstep(0.52, 0.08, vTone) * 0.8);
+  col = mix(col, vec3(0.72, 0.55, 1.0), smoothstep(0.45, 0.95, vTone) * 0.45);
+  col *= 0.50 + 0.38 * vTone + 0.55 * diff * diff + 0.22 * max(dot(N, L2), 0.0);
+  col = mix(col, vec3(1.0, 0.96, 1.0), smoothstep(0.76, 0.98, flash) * (0.35 + 0.55 * diff));
+  col += vec3(0.88, 0.9, 1.0) * (pow(max(dot(R, L1), 0.0), 14.0) * 0.7 + pow(max(dot(R, L2), 0.0), 22.0) * 0.55);
+  col += vec3(0.72, 0.58, 1.0) * fres * 0.75;
+  col = col / (1.0 + col * 0.2) * 1.18;
+  col = mix(vec3(dot(col, vec3(0.3, 0.55, 0.15))), col, 1.12);
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
+  vec3 rc = mix(cD, cM, smoothstep(0.16, 0.62, lum));
+  rc = mix(rc, cL, smoothstep(0.60, 1.02, lum));
+  rc = mix(rc, cA, smoothstep(0.50, 0.78, hue) * 0.55 * (1.0 - smoothstep(0.8, 1.0, lum)));
+  gl_FragColor = vec4(mix(col, rc, ramp), 1.0);
+}`;
+
+const PALS = [
+  { name: 'Xanh cốm',      cps: 2,     ramp: 1, d: [50, 74, 0],   m: [142, 200, 10], l: [246, 255, 196], a: [220, 200, 20], g: '160,220,10', s: '186,238,50',  q: ['130,196,0', '210,255,70', '230,200,30'],  c: '246,255,214', t: ['255,255,255', '214,255,110', '250,230,90', '176,236,90'] },
+  { name: 'Cam hoàng hôn', cps: 6,     ramp: 1, d: [128, 36, 0],  m: [255, 118, 6],  l: [255, 232, 196], a: [255, 76, 20],  g: '255,112,0',  s: '255,146,40',  q: ['255,64,0', '255,140,40', '255,50,60'],    c: '255,236,220', t: ['255,255,255', '255,160,90', '255,100,60', '255,200,130'] },
+  { name: 'Vàng hoàng kim',cps: 16,    ramp: 1, d: [122, 66, 0],  m: [255, 186, 18], l: [255, 250, 210], a: [255, 140, 20], g: '255,180,20', s: '255,208,60',  q: ['255,170,0', '255,226,80', '255,140,30'],  c: '255,250,220', t: ['255,255,255', '255,228,110', '255,184,50', '255,244,170'] },
+  { name: 'Lục bảo',       cps: 42,    ramp: 1, d: [0, 34, 20],   m: [0, 142, 80],   l: [198, 255, 214], a: [0, 176, 128],  g: '0,196,104',  s: '36,220,128',  q: ['0,150,76', '60,232,128', '0,160,120'],    c: '220,255,232', t: ['255,255,255', '110,255,170', '60,220,150', '190,255,200'] },
+  { name: 'Ngọc lam',      cps: 110,   ramp: 1, d: [0, 58, 92],   m: [24, 194, 222], l: [226, 255, 255], a: [90, 150, 255], g: '20,200,235', s: '90,226,250',  q: ['0,170,220', '120,245,255', '80,150,255'], c: '232,254,255', t: ['255,255,255', '150,246,255', '110,190,255', '200,255,246'] },
+  { name: 'Sapphire',      cps: 280,   ramp: 1, d: [2, 10, 86],   m: [20, 80, 232],  l: [214, 234, 255], a: [16, 120, 240], g: '26,70,230',  s: '66,132,255',  q: ['16,48,220', '34,132,255', '98,82,240'],   c: '216,232,255', t: ['255,255,255', '100,170,255', '60,206,255', '140,132,255'] },
+  { name: 'Miracle Tím',   cps: 720,   ramp: 0, d: [51, 23, 153], m: [158, 107, 255],l: [255, 245, 255], a: [240, 148, 255],g: '150,95,255', s: '190,150,255', q: ['150,95,255', '255,160,230', '170,214,255'],c: '250,240,255', t: ['255,255,255', '214,180,255', '255,170,232', '170,214,255'] },
+  { name: 'Cánh sen',      cps: 1900,  ramp: 1, d: [74, 0, 80],   m: [206, 22, 178], l: [255, 214, 250], a: [130, 40, 255], g: '230,30,200', s: '250,80,220',  q: ['220,0,180', '255,90,230', '130,60,255'],  c: '255,230,252', t: ['255,255,255', '255,130,235', '180,110,255', '255,180,240'] },
+  { name: 'Hồng ngọc',     cps: 5000,  ramp: 1, d: [92, 0, 24],   m: [232, 24, 62],  l: [255, 222, 220], a: [255, 70, 130], g: '255,40,70',  s: '255,86,104',  q: ['255,30,62', '255,90,150', '255,130,90'],  c: '255,232,228', t: ['255,255,255', '255,120,130', '255,90,160', '255,170,130'] },
+  { name: 'Đen huyền',     cps: 13500, ramp: 1, d: [6, 6, 14],    m: [58, 58, 82],   l: [214, 220, 240], a: [110, 96, 160], g: '150,156,200',s: '190,196,226', q: ['110,116,170', '225,230,250', '140,120,190'],c: '244,246,255', t: ['255,255,255', '196,202,232', '176,164,220', '230,234,250'] },
+  { name: 'Kim cương',     cps: 38000, ramp: 1, d: [96, 106, 140],m: [200, 210, 236],l: [255, 255, 255], a: [226, 220, 255],g: '205,218,255',s: '236,242,255', q: ['190,205,245', '255,255,255', '222,232,255'],c: '255,255,255', t: ['255,255,255', '230,238,255', '255,255,255', '212,226,255'] },
+];
+
+function geometry(s) {
+  const N = s.N, rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); }, data = [];
+  const rings = s.rings.map(([y, r], k) => Array.from({ length: N }, (_, i) => {
+    const a = ((i + k * s.twist) / N) * TAU;
+    return [Math.cos(a) * r, y, Math.sin(a) * r];
+  }));
+  const top = [0, s.top, 0], bot = [0, -s.top, 0]; let face = 0;
+  const tri = (a, b, c) => {
+    const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+    let n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const d = Math.hypot(...n) || 1, out = n[0]*(a[0]+b[0]+c[0]) + n[1]*(a[1]+b[1]+c[1]) + n[2]*(a[2]+b[2]+c[2]) < 0 ? -1 : 1;
+    n = n.map((x) => (x / d) * out);
+    const tone = rnd(face++ * 7 + 3);
+    for (const q of [a, b, c]) data.push(...q, ...n, tone);
+  };
+  const last = rings.length - 1;
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    tri(top, rings[0][i], rings[0][j]);
+    for (let k = 0; k < last; k++) { const A = rings[k], B = rings[k + 1]; tri(A[i], A[j], B[i]); tri(B[i], A[j], B[j]); }
+    tri(bot, rings[last][j], rings[last][i]);
+  }
+  return new Float32Array(data);
+}
+
+const cv = document.createElement('canvas'); cv.width = cv.height = PX;
+const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true, alpha: true });
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+for (const [name, len, off] of [['p',3,0],['n',3,12],['tone',1,24]]) {
+  const l = gl.getAttribLocation(pg, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, len, gl.FLOAT, false, 28, off);
+}
+const U = Object.fromEntries(['spin','lean','size','wide','tip','at','t','power','seed','ramp','cD','cM','cL','cA'].map((k) => [k, gl.getUniformLocation(pg, k)]));
+gl.enable(gl.DEPTH_TEST);
+
+const GEM_DATA = geometry({ N: 6, rings: [[.14,.70],[-.14,.70]], top: 1.14, twist: .5 });
+gl.bufferData(gl.ARRAY_BUFFER, GEM_DATA, gl.STATIC_DRAW);
+
+const sheets = PALS.map((p) => {
+  gl.uniform1f(U.ramp, p.ramp ?? 1);
+  for (const [u, k] of [['cD','d'],['cM','m'],['cL','l'],['cA','a']]) gl.uniform3fv(U[u], p[k].map((v) => v / 255));
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d');
+  sheet.width = PX * FRAMES; sheet.height = PX;
+  for (let f = 0; f < FRAMES; f++) {
+    gl.viewport(0, 0, PX, PX); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(U.t, 16.8 + (f < FRAMES / 2 ? f : FRAMES - f) * .03);
+    gl.uniform1f(U.power, 0); gl.uniform2f(U.at, 0, 0);
+    gl.uniform1f(U.size, .8); gl.uniform1f(U.wide, .9);
+    gl.uniform1f(U.spin, 2.4 + (f / FRAMES) * TAU); gl.uniform1f(U.lean, 0); gl.uniform1f(U.tip, .07); gl.uniform1f(U.seed, 2.4);
+    gl.drawArrays(gl.TRIANGLES, 0, GEM_DATA.length / 7);
+    g.drawImage(cv, f * PX, 0);
+  }
+  return sheet;
+});
+
+function drawGem(g, x, y, h, turn, key) {
+  const f = ((Math.floor(turn) % FRAMES) + FRAMES) % FRAMES;
+  const d = h * 1.16;
+  g.drawImage(sheets[key], f * PX, 0, PX, PX, x - d / 2, y - d / 2, d, d);
+}
+
+const hash = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const env = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, .85))), .9);
+
+function halo(g, x, y, r, a, pal) {
+  if (a <= 0 || r <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${pal.s},${a})`);
+  gr.addColorStop(.42, `rgba(${pal.g},${a * .45})`);
+  gr.addColorStop(1, `rgba(${pal.g},0)`);
+  g.fillStyle = gr;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function star(g, x, y, r, a, pal) {
+  if (a <= 0 || r <= 0) return;
+  halo(g, x, y, r * .8, a * .7, pal);
+  g.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[r, .55], [.55, r]]) {
+    g.beginPath(); g.moveTo(x - w, y);
+    g.quadraticCurveTo(x, y, x, y - h); g.quadraticCurveTo(x, y, x + w, y);
+    g.quadraticCurveTo(x, y, x, y + h); g.quadraticCurveTo(x, y, x - w, y); g.fill();
+  }
+}
+
+// Tia cực quang chảy từ viên đá (x0,y0) về Lõi Trung Tâm (x1,y1)
+function drawAuroraStream(g, x0, y0, x1, y1, t, speedBoost, thickness, pal, seed) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ang = Math.atan2(dy, dx);
+  g.save();
+  g.translate(x0, y0);
+  g.rotate(ang);
+  const n = Math.max(4, Math.ceil(len / 8));
+  const f = t * (2.4 + speedBoost * 2.6);
+
+  // Dải khói cực quang mềm
+  for (const [amp, fq, sp, col, al] of [
+    [8 * thickness, .035, 1.0, pal.q[0], .22],
+    [5 * thickness, .055, 1.4, pal.q[1], .26],
+  ]) {
+    const top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, d = u * len, e = env(u);
+      const c = Math.sin(d * fq - f * sp + seed) * amp * .45 * e;
+      const w = amp * (.4 + .6 * Math.sin(d * fq * .7 - f * sp * .8 + seed * 2)) * e + 0.5;
+      top.push([d, c - w]); bot.push([d, c + w]);
+    }
+    g.beginPath();
+    top.concat(bot.reverse()).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.closePath();
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, `rgba(${col},0)`);
+    gr.addColorStop(.35, `rgba(${col},${al})`);
+    gr.addColorStop(1, `rgba(${col},${al * 1.2})`);
+    g.fillStyle = gr;
+    g.fill();
+  }
+
+  // Sợi lõi
+  g.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, d = u * len;
+    const y = Math.sin(d * .04 - f + seed) * 2.2 * env(u);
+    i ? g.lineTo(d, y) : g.moveTo(d, y);
+  }
+  const coreGr = g.createLinearGradient(0, 0, len, 0);
+  coreGr.addColorStop(0, `rgba(${pal.s}, 0.08)`);
+  coreGr.addColorStop(0.5, `rgba(${pal.s}, ${0.35 + 0.25 * thickness})`);
+  coreGr.addColorStop(1, `rgba(${pal.c}, 0.85)`);
+  g.lineWidth = 1.1 + thickness * 0.7;
+  g.strokeStyle = coreGr;
+  g.stroke();
+
+  // Đốm sáng trôi về Lõi
+  const moteCount = Math.min(6, 2 + Math.floor(thickness * 2));
+  for (let i = 0; i < moteCount; i++) {
+    const u = (hash(i + seed) + t * (0.28 + 0.14 * hash(i + 5)) * (1 + speedBoost)) % 1;
+    const px = u * len;
+    const py = Math.sin(px * .04 - f + seed) * 2.2 * env(u) + (hash(i + 9) - .5) * 6 * env(u);
+    g.fillStyle = `rgba(${pal.t[i % 4]}, ${Math.sin(Math.PI * u) * 0.9})`;
+    g.beginPath();
+    g.arc(px, py, 1.1 + hash(i + 2) * 0.9, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+function drawOrbit(g, x, y, rScale, t, pal, seed, front) {
+  [[20 * rScale, 7 * rScale, -.45, 2.5, '255,255,255'], [17 * rScale, 6 * rScale, .55, -3.1, pal.t[2]]].forEach(([rx, ry, tilt, sp, c], j) => {
+    const cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp + seed + j * 2;
+    for (let i = 16; i >= 0; i--) {
+      const an = head - Math.sign(sp) * i * .085;
+      if ((Math.sin(an) > 0) !== front) continue;
+      const px = Math.cos(an) * rx, py = Math.sin(an) * ry, f = 1 - i / 17;
+      const X = x + px * cs - py * sn, Y = y + px * sn + py * cs;
+      g.fillStyle = `rgba(${c},${f * f * (front ? .82 : .38)})`;
+      g.beginPath(); g.arc(X, Y, .4 + 1.1 * f, 0, TAU); g.fill();
+      if (!i) star(g, X, Y, 3.5, front ? .9 : .45, pal);
+    }
+  });
+}
+
+// =====================================================================
+// 2. ÂM THANH PHA LÊ (WEB AUDIO API)
+// =====================================================================
+class ForgeAudio {
+  constructor() { this.enabled = true; this.ctx = null; }
+  ensure() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+  tone(f, d = 0.14, v = 0.08, type = 'sine', f2 = null) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + d);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(v, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + d + 0.02);
+  }
+  tap(lvl = 0) { this.tone(420 + lvl * 35, 0.09, 0.055, 'sine', 640 + lvl * 45); }
+  summon() { this.tone(360, 0.12, 0.06, 'triangle', 540); }
+  merge(lvl) {
+    const sc = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5];
+    const f = sc[Math.min(lvl, sc.length - 1)];
+    this.tone(f, 0.25, 0.1, 'sine');
+    this.tone(f * 1.5, 0.3, 0.05, 'triangle');
+  }
+  storm() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 0.07, 'sine'), i * 55)); }
+}
+const sfx = new ForgeAudio();
+
+// =====================================================================
+// 3. TRẠNG THÁI GAME LÒ LUYỆN 4x4 + LƯU TRỮ TỰ ĐỘNG
+// =====================================================================
+const COLS = 4, ROWS = 4, SLOTS = COLS * ROWS;
+const W = 470, H = 590;
+const CORE_POS = { x: W / 2, y: 84 };
+const CELL_SIZE = 92, CELL_GAP = 14;
+const GRID_W = COLS * CELL_SIZE + (COLS - 1) * CELL_GAP;
+const GRID_X0 = (W - GRID_W) / 2;
+const GRID_Y0 = 166;
+
+const SAVE_KEY = 'aurora_crystal_forge_v1';
+
+const defaultState = () => ({
+  essence: 30,
+  totalEssence: 30,
+  grid: [0, 0, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  unlocked: [0],
+  ascensions: 0,
+  autoMergeOn: false,
+  upg: {
+    startLvl: 0,    // Cấp đá triệu hồi ban đầu
+    speed: 0,       // Tốc độ tự sinh đá
+    resonance: 0,   // Hệ số sản lượng cực quang
+    autoMerge: 0,   // Mở khóa Auto-Merge (0 = chưa mua, 1..5 = nhanh hơn)
+  },
+  summonBuys: 0,
+});
+
+let game = loadGame();
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      ...d,
+      ...parsed,
+      upg: { ...d.upg, ...(parsed.upg || {}) },
+      grid: Array.isArray(parsed.grid) && parsed.grid.length === SLOTS ? parsed.grid : d.grid,
+      unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : d.unlocked,
+    };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch {}
+}
+
+function fmt(n) {
+  if (n < 1000) return Math.floor(n).toLocaleString('vi-VN');
+  const units = ['K', 'M', 'B', 'T', 'Qa', 'Qi'];
+  let u = -1, v = n;
+  while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + units[u];
+}
+
+// Runtime animations (không lưu vào localStorage)
+const fx = {
+  slotScale: Array(SLOTS).fill(1),
+  slotBoost: Array(SLOTS).fill(0), // Kích xung khi bấm vào viên đá
+  coreBoost: 0,
+  spawnTimer: 0,
+  autoMergeTimer: 0,
+  stormActive: false,
+  stormTime: 40, // Đếm ngược tới bão cực quang hoặc thời gian bão còn lại
+  particles: [],
+  rings: [],
+  popups: [],
+  drag: null, // { fromIdx, level, x, y, startX, startY, moved }
+};
+
+function cellCenter(idx) {
+  const c = idx % COLS, r = Math.floor(idx / COLS);
+  return {
+    x: GRID_X0 + c * (CELL_SIZE + CELL_GAP) + CELL_SIZE / 2,
+    y: GRID_Y0 + r * (CELL_SIZE + CELL_GAP) + CELL_SIZE / 2,
+  };
+}
+
+function hitSlot(px, py) {
+  for (let i = 0; i < SLOTS; i++) {
+    const { x, y } = cellCenter(i);
+    if (Math.abs(px - x) <= CELL_SIZE / 2 && Math.abs(py - y) <= CELL_SIZE / 2) return i;
+  }
+  return -1;
+}
+
+// =====================================================================
+// 4. CÔNG THỨC SẢN LƯỢNG & NÂNG CẤP
+// =====================================================================
+function globalMult() {
+  const resMult = Math.pow(1.4, game.upg.resonance);
+  const ascMult = 1 + game.ascensions * 0.5;
+  const stormMult = fx.stormActive ? 3 : 1;
+  return resMult * ascMult * stormMult;
+}
+
+function getTotalCPS() {
+  let sum = 0;
+  const m = globalMult();
+  for (let i = 0; i < SLOTS; i++) {
+    const lvl = game.grid[i];
+    if (lvl !== null) {
+      sum += PALS[lvl].cps * m * (1 + fx.slotBoost[i] * 1.8);
+    }
+  }
+  return sum;
+}
+
+function getSummonCost() {
+  return Math.round(12 * Math.pow(1.16, game.summonBuys));
+}
+
+function getSpawnInterval() {
+  const base = Math.max(1.2, 4.0 * Math.pow(0.86, game.upg.speed));
+  return fx.stormActive ? base * 0.5 : base;
+}
+
+function getAutoMergeInterval() {
+  return Math.max(0.8, 3.4 - game.upg.autoMerge * 0.52);
+}
+
+const UPGRADES = [
+  {
+    id: 'startLvl',
+    title: 'Tinh Thể Khởi Đầu',
+    desc: () => `Triệu hồi ra đá cấp ${game.upg.startLvl + 1} (${PALS[game.upg.startLvl].name})`,
+    cost: () => Math.round(60 * Math.pow(3.4, game.upg.startLvl)),
+    max: 6,
+  },
+  {
+    id: 'resonance',
+    title: 'Khuyếch Đại Cực Quang',
+    desc: () => `Sản lượng tất cả tia x${Math.pow(1.4, game.upg.resonance).toFixed(1)}`,
+    cost: () => Math.round(45 * Math.pow(2.15, game.upg.resonance)),
+    max: 25,
+  },
+  {
+    id: 'speed',
+    title: 'Nhịp Thở Lò Luyện',
+    desc: () => `Tự sinh đá mỗi ${getSpawnInterval().toFixed(1)}s`,
+    cost: () => Math.round(50 * Math.pow(2.35, game.upg.speed)),
+    max: 8,
+  },
+  {
+    id: 'autoMerge',
+    title: 'Linh Hồn Tự Ghép',
+    desc: () => game.upg.autoMerge === 0 ? 'Mở khóa tự ghép cặp giống nhau' : `Tự ghép mỗi ${getAutoMergeInterval().toFixed(1)}s`,
+    cost: () => Math.round(280 * Math.pow(2.9, game.upg.autoMerge)),
+    max: 5,
+  },
+];
+
+// =====================================================================
+// 5. THANH BỘ SƯU TẬP 11 VIÊN ĐÁ (EVO RAIL)
+// =====================================================================
+const evoRail = document.getElementById('evoRail');
+const railItems = [];
+PALS.forEach((p, idx) => {
+  const fig = document.createElement('figure');
+  fig.className = game.unlocked.includes(idx) ? 'unlocked' : 'locked';
+  fig.innerHTML = `<canvas width="96" height="96"></canvas><span>${p.name}</span><small>+${fmt(p.cps)}/s</small>`;
+  evoRail.append(fig);
+  railItems.push({ ctx: fig.querySelector('canvas').getContext('2d'), fig, idx });
+});
+
+function unlockGem(lvl) {
+  if (lvl >= PALS.length || game.unlocked.includes(lvl)) return;
+  game.unlocked.push(lvl);
+  const item = railItems[lvl];
+  item.fig.classList.remove('locked');
+  item.fig.classList.add('unlocked', 'just-unlocked');
+  setTimeout(() => item.fig.classList.remove('just-unlocked'), 700);
+}
+
+// =====================================================================
+// 6. HÀNH ĐỘNG CHÍNH: TRIỆU HỒI, GHÉP, KÍCH XUNG, THĂNG HOA
+// =====================================================================
+function spawnGem(paid = false) {
+  const empty = [];
+  for (let i = 0; i < SLOTS; i++) if (game.grid[i] === null) empty.push(i);
+  if (empty.length === 0) return false;
+
+  if (paid) {
+    const cost = getSummonCost();
+    if (game.essence < cost) return false;
+    game.essence -= cost;
+    game.summonBuys++;
+  }
+
+  const slot = empty[Math.floor(Math.random() * empty.length)];
+  const lvl = Math.min(6, game.upg.startLvl);
+  game.grid[slot] = lvl;
+  fx.slotScale[slot] = 1.45;
+  unlockGem(lvl);
+
+  const { x, y } = cellCenter(slot);
+  emitBurst(x, y, lvl, 10);
+  if (paid) sfx.summon();
+  saveGame();
+  refreshUI();
+  return true;
+}
+
+function mergeSlots(fromIdx, toIdx) {
+  if (fromIdx === toIdx) return;
+  const a = game.grid[fromIdx], b = game.grid[toIdx];
+  if (a === null) return;
+
+  // Ô đích trống -> di chuyển
+  if (b === null) {
+    game.grid[toIdx] = a;
+    game.grid[fromIdx] = null;
+    fx.slotScale[toIdx] = 1.15;
+    saveGame();
+    return;
+  }
+
+  // Cùng cấp & chưa đạt cấp tối đa -> HỢP NHẤT!
+  if (a === b && a < PALS.length - 1) {
+    const nextLvl = a + 1;
+    game.grid[toIdx] = nextLvl;
+    game.grid[fromIdx] = null;
+    fx.slotScale[toIdx] = 1.55;
+    fx.slotBoost[toIdx] = 1.0;
+    unlockGem(nextLvl);
+
+    const { x, y } = cellCenter(toIdx);
+    const bonus = Math.round(PALS[nextLvl].cps * globalMult() * 4);
+    game.essence += bonus;
+    game.totalEssence += bonus;
+
+    emitBurst(x, y, nextLvl, 18 + nextLvl * 2);
+    fx.rings.push({ x, y, r: 14, maxR: 72, pal: PALS[nextLvl], life: 0.45, maxLife: 0.45 });
+    fx.popups.push({ x, y: y - 22, text: `${PALS[nextLvl].name} +${fmt(bonus)}`, col: PALS[nextLvl].s, life: 1.0, maxLife: 1.0 });
+    sfx.merge(nextLvl);
+    saveGame();
+    refreshUI();
+    return;
+  }
+
+  // Khác cấp -> hoán đổi vị trí cho gọn bàn
+  game.grid[toIdx] = a;
+  game.grid[fromIdx] = b;
+  fx.slotScale[fromIdx] = 1.12;
+  fx.slotScale[toIdx] = 1.12;
+  saveGame();
+}
+
+function tryAutoMerge() {
+  // Tìm cặp cấp thấp nhất trước để dọn bàn thông minh
+  for (let lvl = 0; lvl < PALS.length - 1; lvl++) {
+    const matches = [];
+    for (let i = 0; i < SLOTS; i++) if (game.grid[i] === lvl) matches.push(i);
+    if (matches.length >= 2) {
+      mergeSlots(matches[0], matches[1]);
+      return true;
+    }
+  }
+  return false;
+}
+
+function emitBurst(x, y, lvl, count = 12) {
+  const pal = PALS[lvl];
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * TAU + Math.random() * 0.4;
+    const spd = 45 + Math.random() * 125;
+    fx.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: 1.4 + Math.random() * 2.2,
+      col: pal.t[i % 4],
+      life: 0.35 + Math.random() * 0.35,
+      maxLife: 0.7,
+    });
+  }
+}
+
+function pulseCore() {
+  fx.coreBoost = 1.0;
+  const gain = Math.max(2, Math.round(getTotalCPS() * 0.55 + (game.ascensions + 1) * 2));
+  game.essence += gain;
+  game.totalEssence += gain;
+  for (let i = 0; i < SLOTS; i++) {
+    if (game.grid[i] !== null) fx.slotBoost[i] = Math.max(fx.slotBoost[i], 0.7);
+  }
+  emitBurst(CORE_POS.x, CORE_POS.y, 6, 14);
+  fx.rings.push({ x: CORE_POS.x, y: CORE_POS.y, r: 24, maxR: 92, pal: PALS[6], life: 0.4, maxLife: 0.4 });
+  fx.popups.push({ x: CORE_POS.x, y: CORE_POS.y - 34, text: `+${fmt(gain)}`, col: '180,245,255', life: 0.75, maxLife: 0.75 });
+  sfx.tap(3);
+  refreshUI();
+}
+
+function ascendForge() {
+  if (!game.unlocked.includes(10)) return;
+  game.ascensions += 1;
+  game.essence = 50;
+  game.grid = defaultState().grid;
+  game.unlocked = [0];
+  game.summonBuys = 0;
+  game.upg = { startLvl: 0, speed: 0, resonance: 0, autoMerge: game.upg.autoMerge > 0 ? 1 : 0 };
+  railItems.forEach(({ fig, idx }) => {
+    fig.classList.toggle('unlocked', idx === 0);
+    fig.classList.toggle('locked', idx !== 0);
+  });
+  sfx.storm();
+  saveGame();
+  refreshUI();
+}
+
+// =====================================================================
+// 7. CẬP NHẬT GIAO DIỆN HUD & SHOP
+// =====================================================================
+const essenceEl = document.getElementById('essenceVal');
+const cpsEl = document.getElementById('cpsVal');
+const summonBtn = document.getElementById('summonBtn');
+const summonCostEl = document.getElementById('summonCost');
+const spawnBarEl = document.getElementById('spawnBar');
+const spawnCdLabel = document.getElementById('spawnCdLabel');
+const upgListEl = document.getElementById('upgList');
+const autoMergeBtn = document.getElementById('autoMergeBtn');
+const ascendBtn = document.getElementById('ascendBtn');
+const stormPill = document.getElementById('stormPill');
+const stormTimerEl = document.getElementById('stormTimer');
+const forgeShell = document.getElementById('forgeShell');
+
+const upgRows = UPGRADES.map((u) => {
+  const row = document.createElement('div');
+  row.className = 'upg';
+  row.innerHTML = `<div class="upg-info"><b>${u.title}</b><span></span></div><button class="upg-btn"></button>`;
+  const btn = row.querySelector('button');
+  btn.addEventListener('click', () => {
+    const cur = game.upg[u.id];
+    const c = u.cost();
+    if (cur >= u.max || game.essence < c) return;
+    game.essence -= c;
+    game.upg[u.id]++;
+    if (u.id === 'autoMerge' && game.upg.autoMerge === 1) game.autoMergeOn = true;
+    sfx.merge(4);
+    saveGame();
+    refreshUI();
+  });
+  upgListEl.append(row);
+  return { u, descEl: row.querySelector('span'), btn };
+});
+
+function refreshUI() {
+  essenceEl.textContent = fmt(game.essence);
+  cpsEl.textContent = fmt(getTotalCPS()) + ' /s';
+
+  const hasSpace = game.grid.some((x) => x === null);
+  const sCost = getSummonCost();
+  summonCostEl.textContent = hasSpace ? fmt(sCost) : 'Đầy bàn';
+  summonBtn.disabled = !hasSpace || game.essence < sCost;
+
+  for (const { u, descEl, btn } of upgRows) {
+    const lvl = game.upg[u.id];
+    descEl.textContent = u.desc();
+    if (lvl >= u.max) {
+      btn.textContent = 'Tối đa';
+      btn.disabled = true;
+    } else {
+      const c = u.cost();
+      btn.textContent = fmt(c);
+      btn.disabled = game.essence < c;
+    }
+  }
+
+  if (game.upg.autoMerge > 0) {
+    autoMergeBtn.style.display = 'block';
+    autoMergeBtn.textContent = game.autoMergeOn ? '🤖 Tự ghép: Bật' : '🤖 Tự ghép: Tắt';
+  } else {
+    autoMergeBtn.style.display = 'none';
+  }
+
+  if (game.unlocked.includes(10)) {
+    ascendBtn.style.display = 'block';
+    ascendBtn.textContent = `🌟 Thăng Hoa Lò Luyện (+50% vĩnh viễn · Lần ${game.ascensions + 1})`;
+  } else {
+    ascendBtn.style.display = 'none';
+  }
+}
+
+// =====================================================================
+// 8. VÒNG LẶP GAME & RENDER CANVAS CHÍNH
+// =====================================================================
+const canvas = document.getElementById('forgeCanvas');
+const ctx = canvas.getContext('2d');
+let lastNow = 0, clock = 0, saveClock = 0;
+
+function update(dt) {
+  // Thu hoạch Tinh Thể từ các viên đá
+  const cps = getTotalCPS();
+  const gain = cps * dt;
+  game.essence += gain;
+  game.totalEssence += gain;
+
+  // Thanh tự sinh đá
+  const interval = getSpawnInterval();
+  const hasSpace = game.grid.some((x) => x === null);
+  if (hasSpace) {
+    fx.spawnTimer += dt;
+    if (fx.spawnTimer >= interval) {
+      fx.spawnTimer = 0;
+      spawnGem(false);
+    }
+  } else {
+    fx.spawnTimer = interval;
+  }
+  spawnBarEl.style.width = `${Math.min(100, (fx.spawnTimer / interval) * 100)}%`;
+  spawnCdLabel.textContent = hasSpace ? `${Math.max(0, interval - fx.spawnTimer).toFixed(1)}s` : 'Đầy ô';
+
+  // Tự ghép nếu đã bật
+  if (game.upg.autoMerge > 0 && game.autoMergeOn) {
+    fx.autoMergeTimer += dt;
+    if (fx.autoMergeTimer >= getAutoMergeInterval()) {
+      fx.autoMergeTimer = 0;
+      tryAutoMerge();
+    }
+  }
+
+  // Chu kỳ Bão Cực Quang (40s nghỉ -> 14s bão x3)
+  fx.stormTime -= dt;
+  if (fx.stormTime <= 0) {
+    fx.stormActive = !fx.stormActive;
+    fx.stormTime = fx.stormActive ? 14 : 40;
+    forgeShell.classList.toggle('storm', fx.stormActive);
+    stormPill.classList.toggle('active', fx.stormActive);
+    if (fx.stormActive) sfx.storm();
+  }
+  stormTimerEl.textContent = fx.stormActive
+    ? `Đang nổ x3: ${Math.ceil(fx.stormTime)}s`
+    : `Sắp tới: ${Math.ceil(fx.stormTime)}s`;
+
+  // Giảm dần các hiệu ứng boost
+  fx.coreBoost = Math.max(0, fx.coreBoost - dt * 2.2);
+  for (let i = 0; i < SLOTS; i++) {
+    fx.slotScale[i] += (1 - fx.slotScale[i]) * Math.min(1, dt * 11);
+    fx.slotBoost[i] = Math.max(0, fx.slotBoost[i] - dt * 1.4);
+  }
+  fx.rings = fx.rings.filter((r) => (r.life -= dt) > 0);
+  fx.popups = fx.popups.filter((p) => { p.y -= 32 * dt; p.life -= dt; return p.life > 0; });
+  fx.particles = fx.particles.filter((pt) => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+
+  saveClock += dt;
+  if (saveClock >= 3) { saveClock = 0; saveGame(); }
+}
+
+function render(t) {
+  ctx.clearRect(0, 0, W, H);
+
+  // Vầng sáng đỉnh Lõi Trung Tâm
+  const corePal = fx.stormActive ? PALS[4] : PALS[6];
+  ctx.globalCompositeOperation = 'lighter';
+  halo(ctx, CORE_POS.x, CORE_POS.y, 110 + fx.coreBoost * 36, 0.45 + fx.coreBoost * 0.4, corePal);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Vẽ 16 ô bàn cờ
+  const dragLvl = fx.drag ? fx.drag.level : -1;
+  for (let i = 0; i < SLOTS; i++) {
+    const c = i % COLS, r = Math.floor(i / COLS);
+    const x0 = GRID_X0 + c * (CELL_SIZE + CELL_GAP);
+    const y0 = GRID_Y0 + r * (CELL_SIZE + CELL_GAP);
+    const lvl = game.grid[i];
+    const isMatchTarget = fx.drag && fx.drag.moved && i !== fx.drag.fromIdx && lvl === dragLvl && lvl < PALS.length - 1;
+
+    ctx.fillStyle = isMatchTarget ? 'rgba(130, 85, 255, 0.25)' : 'rgba(18, 12, 36, 0.72)';
+    ctx.strokeStyle = isMatchTarget
+      ? `rgba(${PALS[lvl].s}, ${0.75 + 0.25 * Math.sin(t * 10)})`
+      : 'rgba(145, 115, 235, 0.22)';
+    ctx.lineWidth = isMatchTarget ? 2.4 : 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, CELL_SIZE, CELL_SIZE, 18);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Vẽ tia cực quang chảy từ từng viên đá về Lõi Trung Tâm!
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < SLOTS; i++) {
+    const lvl = game.grid[i];
+    if (lvl === null) continue;
+    if (fx.drag && fx.drag.moved && fx.drag.fromIdx === i) continue;
+    const { x, y } = cellCenter(i);
+    const speedBoost = fx.slotBoost[i] + (fx.stormActive ? 1.2 : 0) + fx.coreBoost * 0.8;
+    const thickness = 0.55 + lvl * 0.11;
+    drawAuroraStream(ctx, x, y, CORE_POS.x, CORE_POS.y, t, speedBoost, thickness, PALS[lvl], i * 3.7 + 1);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Vẽ Lõi Trung Tâm (viên Miracle Tím hoặc Kim Cương nếu đang Bão)
+  const highestLvl = Math.max(...game.unlocked);
+  const coreKey = fx.stormActive ? 4 : Math.max(6, highestLvl);
+  ctx.globalCompositeOperation = 'lighter';
+  drawOrbit(ctx, CORE_POS.x, CORE_POS.y, 2.3, t, PALS[coreKey], 12, false);
+  ctx.globalCompositeOperation = 'source-over';
+  drawGem(ctx, CORE_POS.x, CORE_POS.y, 92 * (1 + fx.coreBoost * 0.14), t * 34, coreKey);
+  ctx.globalCompositeOperation = 'lighter';
+  drawOrbit(ctx, CORE_POS.x, CORE_POS.y, 2.3, t, PALS[coreKey], 12, true);
+  star(ctx, CORE_POS.x, CORE_POS.y - 36, 7 + fx.coreBoost * 5, 0.9, PALS[coreKey]);
+  ctx.globalCompositeOperation = 'source-over';
+
+  ctx.fillStyle = 'rgba(235, 224, 255, 0.72)';
+  ctx.font = '700 11px Manrope, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CHẠM VÀO LÕI ĐỂ KÍCH XUNG', CORE_POS.x, CORE_POS.y + 52);
+
+  // Vẽ các viên đá trong 16 ô
+  for (let i = 0; i < SLOTS; i++) {
+    const lvl = game.grid[i];
+    if (lvl === null) continue;
+    if (fx.drag && fx.drag.moved && fx.drag.fromIdx === i) continue;
+    const { x, y } = cellCenter(i);
+    const pal = PALS[lvl];
+    const h = 66 * fx.slotScale[i];
+
+    ctx.globalCompositeOperation = 'lighter';
+    halo(ctx, x, y, 34 + lvl * 1.6 + fx.slotBoost[i] * 14, 0.34 + fx.slotBoost[i] * 0.35, pal);
+    if (lvl >= 5) drawOrbit(ctx, x, y, 1.05, t, pal, i * 2.3, false);
+    ctx.globalCompositeOperation = 'source-over';
+
+    drawGem(ctx, x, y, h, t * (28 + lvl * 2) + i * 19, lvl);
+
+    if (lvl >= 5) {
+      ctx.globalCompositeOperation = 'lighter';
+      drawOrbit(ctx, x, y, 1.05, t, pal, i * 2.3, true);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Nhãn cấp nhỏ ở góc dưới ô
+    ctx.fillStyle = `rgba(${pal.c}, 0.72)`;
+    ctx.font = '800 10px Manrope, sans-serif';
+    ctx.fillText(`Lv.${lvl + 1}`, x, y + 39);
+  }
+
+  // Vẽ viên đang được kéo theo con trỏ
+  if (fx.drag && fx.drag.moved) {
+    const pal = PALS[fx.drag.level];
+    ctx.globalCompositeOperation = 'lighter';
+    halo(ctx, fx.drag.x, fx.drag.y, 48, 0.72, pal);
+    drawOrbit(ctx, fx.drag.x, fx.drag.y, 1.35, t * 1.4, pal, 5, false);
+    ctx.globalCompositeOperation = 'source-over';
+    drawGem(ctx, fx.drag.x, fx.drag.y, 82, t * 48, fx.drag.level);
+    ctx.globalCompositeOperation = 'lighter';
+    drawOrbit(ctx, fx.drag.x, fx.drag.y, 1.35, t * 1.4, pal, 5, true);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Vòng sóng, hạt nổ và chữ thưởng
+  ctx.globalCompositeOperation = 'lighter';
+  for (const rg of fx.rings) {
+    const p = 1 - rg.life / rg.maxLife;
+    const rad = rg.r + (rg.maxR - rg.r) * (1 - (1 - p) * (1 - p));
+    ctx.strokeStyle = `rgba(${rg.pal.s}, ${(1 - p) * 0.85})`;
+    ctx.lineWidth = 3 * (1 - p) + 0.5;
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, rad, 0, TAU); ctx.stroke();
+  }
+  for (const pt of fx.particles) {
+    const a = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = `rgba(${pt.col}, ${a})`;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * a, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  ctx.textAlign = 'center';
+  for (const pp of fx.popups) {
+    const a = Math.min(1, pp.life / pp.maxLife * 1.4);
+    ctx.font = '800 13px Manrope, sans-serif';
+    ctx.fillStyle = `rgba(${pp.col}, ${a})`;
+    ctx.shadowColor = `rgba(${pp.col}, 0.85)`;
+    ctx.shadowBlur = 8;
+    ctx.fillText(pp.text, pp.x, pp.y);
+    ctx.shadowBlur = 0;
+  }
+
+  // Render 11 viên trên thanh bộ sưu tập phía trên
+  for (const item of railItems) {
+    const g = item.ctx, pal = PALS[item.idx];
+    g.clearRect(0, 0, 96, 96);
+    if (game.unlocked.includes(item.idx)) {
+      g.globalCompositeOperation = 'lighter';
+      halo(g, 48, 48, 44, 0.45, pal);
+      g.globalCompositeOperation = 'source-over';
+    }
+    drawGem(g, 48, 48, 78, t * 28 + item.idx * 17, item.idx);
+  }
+}
+
+let uiTick = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - (lastNow || now)) / 1000);
+  lastNow = now;
+  clock += dt;
+
+  update(dt);
+  render(clock);
+
+  uiTick += dt;
+  if (uiTick >= 0.15) {
+    uiTick = 0;
+    refreshUI();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+// =====================================================================
+// 9. TƯƠNG TÁC POINTER (KÉO GHÉP + CHẠM KÍCH XUNG)
+// =====================================================================
+function canvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * W,
+    y: ((e.clientY - rect.top) / rect.height) * H,
+  };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  sfx.ensure();
+  const pt = canvasCoords(e);
+
+  // Bấm vào Lõi Trung Tâm
+  if (Math.hypot(pt.x - CORE_POS.x, pt.y - CORE_POS.y) <= 58) {
+    pulseCore();
+    return;
+  }
+
+  const slot = hitSlot(pt.x, pt.y);
+  if (slot !== -1 && game.grid[slot] !== null) {
+    fx.drag = {
+      fromIdx: slot,
+      level: game.grid[slot],
+      x: pt.x,
+      y: pt.y,
+      startX: pt.x,
+      startY: pt.y,
+      moved: false,
+    };
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!fx.drag) return;
+  const pt = canvasCoords(e);
+  fx.drag.x = pt.x;
+  fx.drag.y = pt.y;
+  if (!fx.drag.moved && Math.hypot(pt.x - fx.drag.startX, pt.y - fx.drag.startY) > 8) {
+    fx.drag.moved = true;
+    canvas.classList.add('dragging');
+  }
+});
+
+function endDrag(e) {
+  if (!fx.drag) return;
+  const d = fx.drag;
+  fx.drag = null;
+  canvas.classList.remove('dragging');
+
+  if (!d.moved) {
+    // Chạm nhanh vào viên đá -> kích xung tăng tốc viên đó!
+    fx.slotBoost[d.fromIdx] = 1.0;
+    fx.slotScale[d.fromIdx] = 1.25;
+    const bonus = Math.max(1, Math.round(PALS[d.level].cps * globalMult() * 0.8));
+    game.essence += bonus;
+    game.totalEssence += bonus;
+    const { x, y } = cellCenter(d.fromIdx);
+    fx.popups.push({ x, y: y - 16, text: `+${fmt(bonus)}`, col: PALS[d.level].s, life: 0.65, maxLife: 0.65 });
+    sfx.tap(d.level);
+    refreshUI();
+    return;
+  }
+
+  const target = hitSlot(d.x, d.y);
+  if (target !== -1) {
+    mergeSlots(d.fromIdx, target);
+  }
+}
+
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+summonBtn.addEventListener('click', () => { sfx.ensure(); spawnGem(true); });
+
+autoMergeBtn.addEventListener('click', () => {
+  game.autoMergeOn = !game.autoMergeOn;
+  saveGame();
+  refreshUI();
+});
+
+ascendBtn.addEventListener('click', ascendForge);
+
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', () => {
+  sfx.enabled = !sfx.enabled;
+  soundBtn.textContent = sfx.enabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Xóa tiến trình lò luyện hiện tại để chơi lại từ đầu?')) return;
+  game = defaultState();
+  railItems.forEach(({ fig, idx }) => {
+    fig.classList.toggle('unlocked', idx === 0);
+    fig.classList.toggle('locked', idx !== 0);
+  });
+  saveGame();
+  refreshUI();
+});
+
+refreshUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

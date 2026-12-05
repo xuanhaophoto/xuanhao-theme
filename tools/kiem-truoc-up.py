@@ -13,7 +13,7 @@ import glob, json, os, re, subprocess, sys, urllib.error, urllib.request
 THEME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHP = os.path.expandvars(r'%APPDATA%\Local\lightning-services\php-8.4.4+2\bin\win64\php.exe')
 DEV = 'http://localhost:5174'
-PAGES = ['/', '/miracle-glow/', '/about/', '/bang-gia/', '/podcast/', '/portfolio/', '/nhiep-anh/', '/quay-dung/',
+PAGES = ['/', '/miracle-glow/', '/game/', '/about/', '/bang-gia/', '/podcast/', '/portfolio/', '/nhiep-anh/', '/quay-dung/',
          '/thiet-ke-website/', '/en/', '/ja/']
 SKIP = ('node_modules', 'dist', '.git')
 

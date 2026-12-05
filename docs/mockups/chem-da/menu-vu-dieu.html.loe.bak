@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vũ Điệu Pha Lê: vòng đá nhảy múa</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(55% 60% at 50% 48%,#38206a,#1b1038 58%,#0a0719);background-attachment:fixed;color:#f4efff;font-family:'Manrope Variable',sans-serif;overflow-x:hidden}
+canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+#back{z-index:0}#front{z-index:3}
+main{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px 12px}
+h1{display:flex;flex-direction:column;align-items:center}
+h1 span{font-size:clamp(28px,3.6vw,44px);font-weight:200;letter-spacing:.42em;text-indent:.42em;white-space:nowrap;line-height:1.5;text-shadow:0 0 22px #a678ff}
+h1 canvas{margin-top:-12px;max-width:94vw;height:auto!important}
+p{max-width:380px;font-size:13.5px;line-height:1.7;color:#ded2ffc4}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.shard{position:relative;isolation:isolate;border:0;background:none;cursor:pointer;color:#fff;font:700 14px 'Manrope Variable',sans-serif;white-space:nowrap;padding:15px 34px;transition:transform .18s,filter .18s;text-shadow:0 1px 8px #1a0650}
+.shard.main{font-size:20px;font-weight:800;padding:21px 66px;margin-top:6px;color:#1d0c4a;text-shadow:0 1px 0 #ffffffaa}
+.shard:hover{transform:translateY(-3px);filter:brightness(1.18)}.shard:active{transform:scale(.96)}.shard:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.shard canvas{position:absolute;left:-16px;top:-16px;z-index:-1;pointer-events:none}
+.ring{display:contents}
+.gm{position:fixed;z-index:2;width:92px;height:92px;translate:-50% -50%}
+.gm span{position:absolute;top:50%;translate:0 -50%;width:150px;font-size:12.5px;line-height:1.5;color:#ece4ffd9;text-shadow:0 1px 8px #0a0719,0 0 4px #0a0719}
+.gm b{display:block;font-size:15px;font-weight:800;white-space:nowrap;color:rgb(var(--c));text-shadow:0 0 14px rgba(var(--c),.7)}
+.gm.l span{right:calc(100% + 18px);text-align:right}
+.gm.r span{left:calc(100% + 18px);text-align:left}
+@media (max-width:979px){
+  .ring{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;width:min(600px,100%);margin-top:12px}
+  .gm{position:static;translate:none;width:auto;height:auto;display:flex;flex-direction:column;align-items:center}
+  .gm::before{content:'';display:block;width:76px;height:80px}
+  .gm span,.gm.l span,.gm.r span{position:static;translate:none;width:auto;text-align:center;font-size:11px}
+  .gm b{font-size:12.5px}
+}
+@media (max-width:520px){.ring{grid-template-columns:repeat(2,minmax(0,1fr))}.shard.main{font-size:18px;padding:19px 48px}.shard{padding:13px 24px;font-size:13px}}
+</style>
+</head>
+<body>
+<canvas class="fx" id="back"></canvas>
+<main>
+  <h1 aria-label="Vũ Điệu Pha Lê"><span>VŨ ĐIỆU</span></h1>
+  <p>Vuốt ngang qua đá để chém. Một nhát từ 3 viên là combo, 3 viên cùng màu liên tiếp thì cả màu nổ theo.</p>
+  <button class="shard main">Chém + chọn phép</button>
+  <div class="row"><button class="shard">Hành trình</button><button class="shard">Tự do 60 giây</button></div>
+  <div class="ring">
+    <div class="gm l" style="--c:130,220,255" data-fx="ice" data-pal="curve" data-shape="lang"><span><b>Đá băng</b>Đóng băng cả màn</span></div>
+    <div class="gm l" style="--c:178,155,255" data-fx="slow" data-pal="quick" data-shape="kimcuong"><span><b>Đá nguyệt</b>Thời gian quay chậm</span></div>
+    <div class="gm l" style="--c:255,145,220" data-fx="star" data-pal="color" data-shape="ngoisao"><span><b>Đá sao</b>Gọi trận mưa đá</span></div>
+    <div class="gm l" style="--c:255,208,100" data-fx="gold" data-pal="light" data-shape="batdien"><span><b>Đá vàng</b>Thêm 3 giây</span></div>
+    <div class="gm r" style="--c:228,238,255" data-fx="flash" data-pal="detail" data-shape="thoi"><span><b>Đá chớp</b>Nổ lan viên gần</span></div>
+    <div class="gm r" style="--c:208,125,255" data-fx="hole" data-pal="quick" data-shape="batdien"><span><b>Đá đen</b>Hút đá quanh nó</span></div>
+    <div class="gm r" style="--c:130,240,205" data-fx="bow" data-pal="color" data-shape="lang"><span><b>Đá cầu vồng</b>Sét đánh cả một màu</span></div>
+    <div class="gm r" style="--c:255,105,120" data-fx="smoke" data-pal="crop" data-shape="nhon"><span><b>Đá khói</b>Viền đỏ, đừng chém</span></div>
+  </div>
+</main>
+<canvas class="fx" id="front"></canvas>
+<script type="module">
+import { createGems } from '/src/game/gemgl.js';
+import { createFx } from '/src/game/chem-fx.js';
+import { gemText } from '/src/game/chem-gemui.js';
+import { GEMS } from '/src/core/gemcolors.js';
+const TAU = Math.PI * 2, frac = (v) => v - Math.floor(v), hash = (i) => frac(Math.sin(i * 127.1 + 311.7) * 43758.5453);
+const back = document.querySelector('#back'), front = document.querySelector('#front'), g = back.getContext('2d'), f = front.getContext('2d'), gems = createGems();
+const glowOn = (q) => (col, x, y, r, a) => { const gr = q.createRadialGradient(x, y, 0, x, y, r), al = Math.max(0, Math.min(1, a)); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(0.35, `rgba(${col},${al * 0.45})`); gr.addColorStop(1, `rgba(${col},0)`); q.fillStyle = gr; q.fillRect(x - r, y - r, r * 2, r * 2); };
+const glow = glowOn(g), glowF = glowOn(f);
+const FX = createFx(g, { glow, star: (x, y, r, col, a) => glow(col, x, y, r, a) });
+const cells = [...document.querySelectorAll('.gm')];
+
+await document.fonts.load("800 100px 'Manrope Variable'", 'Pha Lê');
+const title = gemText('Pha Lê', Math.min(124, innerWidth * 0.23, innerHeight * 0.18), 'aurora');
+document.querySelector('h1').appendChild(title.canvas);
+
+// nút "lưỡi pha lê": hai đầu vát chéo như bị chém, viền lăng kính, tia điện chạy quanh mép
+const blades = [...document.querySelectorAll('.shard')].map((btn, n) => {
+  const main = btn.classList.contains('main'), cv = btn.appendChild(document.createElement('canvas')), q = cv.getContext('2d'), P = 16;
+  return (t) => {
+    const w = btn.offsetWidth, h = btn.offsetHeight, d = Math.min(2, devicePixelRatio || 1), W = w + P * 2, H = h + P * 2;
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+    q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, W, H); q.translate(P, P);
+    const c = h * 0.5, pts = [[c * 0.9, 0], [w + 6, 0], [w - c * 0.2, h * 0.42], [w - c * 0.9, h], [-6, h], [c * 0.2, h * 0.58]];
+    const path = () => { q.beginPath(); pts.forEach((p, i) => (i ? q.lineTo(...p) : q.moveTo(...p))); q.closePath(); };
+    const fill = q.createLinearGradient(0, 0, w, h);
+    (main ? ['#f7f0ff', '#cdb0ff', '#9a70ff', '#d9c2ff'] : ['rgba(86,52,170,.85)', 'rgba(34,18,84,.85)', 'rgba(60,32,130,.85)', 'rgba(110,70,210,.85)']).forEach((col, i) => fill.addColorStop(i / 3, col));
+    q.save(); q.shadowColor = 'rgba(160,110,255,.9)'; q.shadowBlur = main ? 24 : 12; path(); q.fillStyle = fill; q.fill(); q.restore();
+    q.save(); path(); q.clip();
+    for (const [u, wd, al] of [[0.1, 0.12, 0.2], [0.3, 0.03, 0.3], [0.68, 0.18, 0.12], [0.9, 0.04, 0.25]]) { q.fillStyle = `rgba(255,255,255,${al * (main ? 1.6 : 0.8)})`; q.beginPath(); q.moveTo(w * u, 0); q.lineTo(w * (u + wd), 0); q.lineTo(w * (u + wd) - h * 0.8, h); q.lineTo(w * u - h * 0.8, h); q.fill(); }
+    q.restore();
+    const edge = q.createLinearGradient(0, 0, w, h); ['#ffffff', '#8fd4ff', '#c9a6ff', '#ffb4ee', '#ffffff'].forEach((col, i) => edge.addColorStop(i / 4, col));
+    path(); q.strokeStyle = edge; q.lineWidth = main ? 2 : 1.4; q.stroke();
+    // tia điện chạy một đoạn quanh mép
+    const L = pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1])), total = L.reduce((a, b) => a + b);
+    const at = (s) => { s = ((s % total) + total) % total; let i = 0; while (s > L[i]) s -= L[i++]; const a = pts[i], b = pts[(i + 1) % pts.length], u = s / L[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    const head = t * (main ? 190 : 120) + n * 130;
+    q.globalCompositeOperation = 'lighter'; q.lineCap = 'round';
+    for (let i = 0; i < 14; i++) { const a = at(head - i * 7), b = at(head - i * 7 - 7), j = (k) => (hash(k + Math.floor(t * 22)) - 0.5) * 4; q.strokeStyle = `rgba(235,220,255,${(1 - i / 14) * 0.95})`; q.lineWidth = 3 * (1 - i / 14) + 0.5; q.beginPath(); q.moveTo(a[0] + j(i), a[1] + j(i + 40)); q.lineTo(b[0] + j(i + 1), b[1] + j(i + 41)); q.stroke(); }
+    const tip = at(head); glowOn(q)('200,170,255', tip[0], tip[1], main ? 14 : 9, 0.9);
+    q.globalCompositeOperation = 'source-over';
+  };
+});
+
+const wide = matchMedia('(min-width: 980px)');
+// đường elip mà đá "nhảy múa" quanh tên game
+const orbit = () => { const W = innerWidth, H = innerHeight; return { cx: W / 2, cy: H / 2, rx: Math.min(W / 2 - 228, 460), ry: Math.min(H * 0.43, 330) }; };
+const bolt = (q, a, b, seed, al) => {
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  q.beginPath(); for (let i = 0; i <= 14; i++) { const u = i / 14, k = (hash(i * 7 + seed) - 0.5) * 22 * Math.sin(u * Math.PI); i ? q.lineTo(a.x + dx * u + nx * k, a.y + dy * u + ny * k) : q.moveTo(a.x, a.y); }
+  q.strokeStyle = `rgba(150,100,255,${al * 0.45})`; q.lineWidth = 6; q.stroke(); q.strokeStyle = `rgba(240,230,255,${al})`; q.lineWidth = 1.3; q.stroke();
+};
+
+(function loop(now) {
+  const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), t = now * 0.001, big = wide.matches;
+  for (const cv of [back, front]) if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); if (cv === back) gems.resize(cv.width, cv.height); }
+  const o = orbit();
+  if (big) cells.forEach((el, i) => { const left = i < 4, k = i % 4, dy = (k - 1.5) / 1.5 * o.ry * 0.86 + Math.sin(t * 1.1 + i * 1.6) * 9, x = Math.sqrt(1 - (dy / (o.ry * 1.12)) ** 2) * o.rx + Math.cos(t * 0.8 + i) * 6; el.style.left = `${o.cx + (left ? -x : x)}px`; el.style.top = `${o.cy + dy}px`; });
+  else cells.forEach((el) => { el.style.left = el.style.top = ''; });
+  const list = cells.map((el, i) => { const b = el.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + (big ? b.height / 2 : 38), r: big ? 28 : 19, i, ...el.dataset }; });
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); f.setTransform(d, 0, 0, d, 0, 0); f.clearRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  // bụi pha lê trôi
+  for (let i = 0; i < 46; i++) glow(i % 3 ? '170,140,255' : '255,255,255', hash(i) * W + Math.sin(t * 0.4 + i) * 20, frac(hash(i + 9) - t * (0.008 + hash(i + 3) * 0.015)) * H, 2 + hash(i + 5) * 6, 0.25 + 0.35 * Math.sin(t + i) ** 2);
+  if (big) { // ba vòng quỹ đạo và dải sáng lượn theo
+    g.lineWidth = 1.2;
+    [[1, 0, 0.3], [0.9, 0.07, 0.16], [1.07, -0.06, 0.13]].forEach(([k, tilt, al]) => { g.strokeStyle = `rgba(190,160,255,${al})`; g.beginPath(); g.ellipse(o.cx, o.cy, o.rx * k, o.ry * 1.12 * k, tilt, 0, TAU); g.stroke(); });
+    for (const [k, tilt, sp, off] of [[1, 0, 0.55, 0], [1, 0, 0.55, Math.PI], [0.9, 0.07, -0.4, 1.7]]) for (let j = 0; j < 40; j++) { const a = t * sp + off - j * 0.022 * Math.sign(sp), c = Math.cos(tilt), s = Math.sin(tilt), ex = Math.cos(a) * o.rx * k, ey = Math.sin(a) * o.ry * 1.12 * k; glow(j < 4 ? '255,255,255' : '170,125,255', o.cx + ex * c - ey * s, o.cy + ex * s + ey * c, 9 * (1 - j / 40) + 1, 0.8 * (1 - j / 40)); }
+    // tia điện nhảy giữa hai viên kề nhau
+    const phase = Math.floor(t / 0.9), u = frac(t / 0.9);
+    if (u < 0.35) { const side = phase % 2 ? 4 : 0, k = side + Math.floor(hash(phase) * 3); bolt(g, list[k], list[k + 1], Math.floor(t * 24), 1 - u / 0.35); }
+  }
+  for (const s of list) FX.behind(s.fx, s.x, s.y, s.r, t, s.i);
+  g.globalCompositeOperation = 'source-over';
+  gems.render(list.map((s) => ({ x: s.x * d, y: s.y * d, d: ((2.3 * s.r) / 0.91) * d, pal: GEMS[s.pal], shape: s.shape, spin: s.shape === 'ngoisao' ? Math.sin(t) * 0.6 : t * 0.7 + s.i, lean: 0.28 * Math.sin(t * 1.4 + s.i), tip: 0.2, t: 4 + t * 0.55, seed: s.i, power: 0 })));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(gems.canvas, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+  for (const s of list) FX.front(s.fx, s.x, s.y, s.r, t, s.i);
+  title.draw(t);
+  // thỉnh thoảng một nhát chém sáng vụt qua tên game
+  const cut = frac(t / 4.5) / 0.16;
+  if (cut < 1) {
+    const b = title.canvas.getBoundingClientRect(), x0 = b.x - 30, x1 = b.right + 30, y0 = b.y + b.height * 0.82, y1 = b.y + b.height * 0.2;
+    const head = Math.min(1, cut * 2), tail = Math.max(0, cut * 2 - 1), P = (u) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u], a = P(tail), z = P(head), nx = 0.25, ny = 0.97;
+    f.globalCompositeOperation = 'lighter';
+    for (const [wd, col] of [[7, 'rgba(160,110,255,.5)'], [2.4, 'rgba(255,255,255,.95)']]) { const m = P((tail + head) / 2); f.fillStyle = col; f.beginPath(); f.moveTo(...a); f.lineTo(m[0] + nx * wd, m[1] + ny * wd); f.lineTo(...z); f.lineTo(m[0] - nx * wd, m[1] - ny * wd); f.fill(); }
+    glowF('210,185,255', z[0], z[1], 26, 1 - cut);
+    f.globalCompositeOperation = 'source-over';
+  }
+  blades.forEach((draw) => draw(t));
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>

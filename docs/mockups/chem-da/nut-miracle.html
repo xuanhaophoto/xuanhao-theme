@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vũ Điệu Pha Lê: kiểu Miracle Glow</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<link rel="stylesheet" href="/src/styles/miracle-glow.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#140c28}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:34px 14px;background:radial-gradient(60% 60% at 50% 36%,#3a2168,#1a0f36 60%,#0b0719)!important;color:#f4ebdc;font-family:'Manrope Variable',sans-serif;text-align:center;overflow-x:hidden}
+.stage{position:relative;width:260px;height:240px;display:grid;place-items:center}
+.stage .ring{position:absolute;left:50%;top:50%;width:236px;height:236px;translate:-50% -50%;border-radius:50%;border:1.5px solid rgba(205,175,255,.3);background:radial-gradient(closest-side,rgba(140,95,255,.28),transparent);box-shadow:0 0 40px rgba(140,95,255,.25),inset 0 0 40px rgba(140,95,255,.2)}
+.stage .glw-gem{width:170px;margin-top:6px;cursor:pointer}
+h1{font-size:clamp(46px,8.4vw,92px);filter:drop-shadow(0 0 24px rgba(160,110,255,.6))}
+h1 .mg-word{margin-right:0}
+p{max-width:440px;font-size:14px;line-height:1.65;color:#e6dbffc4}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+button.glw-btn{border:0;cursor:pointer;font-family:inherit}
+.main{min-height:64px!important;padding:0 56px!important;font-size:19px!important}
+.sub{cursor:pointer;font:800 14px 'Manrope Variable',sans-serif;white-space:nowrap;color:#fff;min-height:48px;padding:0 28px;border:0;border-radius:999px;background:linear-gradient(62deg,transparent 0 22%,rgba(255,255,255,.14) 22% 30%,transparent 30% 48%,rgba(255,255,255,.08) 76% 83%,transparent 83%),rgba(40,22,96,.65);box-shadow:0 0 0 1.5px rgba(205,180,255,.7) inset,0 0 26px rgba(150,100,255,.4);transition:translate .2s,box-shadow .2s}
+.sub:hover{translate:0 -2px;box-shadow:0 0 0 1.5px #fff inset,0 0 44px rgba(170,120,255,.85)}
+button:focus-visible{outline:2px solid #fff;outline-offset:5px}
+@media (max-width:560px){h1 .mg-word{flex-direction:column;align-items:center;gap:0;padding-right:0}}
+</style>
+</head>
+<body>
+<div class="stage"><i class="ring" aria-hidden="true"></i>
+  <button type="button" class="glw-gem" aria-label="Viên pha lê">
+    <canvas class="ce-gemfx ce-gemfx--sau" aria-hidden="true"></canvas><canvas class="ce-xt3d" aria-hidden="true"></canvas><canvas class="ce-gemfx ce-gemfx--truoc" aria-hidden="true"></canvas>
+  </button>
+</div>
+<h1 aria-label="Vũ Điệu Pha Lê"><span class="mg-word"><span class="mg-m">Vũ Điệu</span><span class="mg-g">Pha Lê</span></span></h1>
+<p>Vuốt ngang qua đá để chém. Một nhát từ 3 viên là combo, 3 viên cùng màu liên tiếp thì cả màu nổ theo.</p>
+<div class="row"><button class="glw-btn main">Chém + chọn phép</button></div>
+<div class="row"><button class="sub">Hành trình</button><button class="sub">Tự do 60 giây</button></div>
+<script type="importmap">{"imports":{"/src/assets/ce-xtal.svg":"data:text/javascript,export default '/src/assets/ce-xtal.svg'"}}</script>
+<script type="module">
+import { crystalGem } from '/src/core/crystalslider.js';
+crystalGem(document.querySelector('.glw-gem'), matchMedia('(prefers-reduced-motion: reduce)').matches);
+</script>
+</body>
+</html>

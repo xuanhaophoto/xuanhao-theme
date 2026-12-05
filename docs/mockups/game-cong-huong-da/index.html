@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cộng Hưởng Pha Lê — Aurora Resonance</title>
+<style>
+  :root {
+    --bg: #0f0a1c;
+    --panel: #191030;
+    --border: #3a2b66;
+    --text: #efeaff;
+    --muted: #a69bcc;
+    --accent: #c9a8ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #211346 0%, #0f0a1c 58%, #090612 100%);
+    color: var(--text);
+    font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px 24px;
+    overflow-x: hidden;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff 0%, #d8bfff 50%, #8be8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Thanh tiến hóa 11 viên đá từ mockup */
+  .rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto 12px;
+    background: rgba(25, 16, 48, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 6px 8px;
+    backdrop-filter: blur(8px);
+  }
+  .rail figure {
+    width: 68px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: transform .25s ease, opacity .25s ease, color .25s ease;
+    position: relative;
+  }
+  .rail figure.locked {
+    opacity: 0.32;
+    filter: grayscale(0.75);
+  }
+  .rail figure.unlocked {
+    opacity: 1;
+    color: #fff;
+  }
+  .rail figure.just-unlocked {
+    animation: popUnlock 0.65s ease;
+  }
+  @keyframes popUnlock {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.26); }
+    100% { transform: scale(1); }
+  }
+  .rail canvas {
+    display: block;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+  }
+
+  /* Bố cục khu vực chơi */
+  .stage-wrap {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 860px;
+  }
+  .board-shell {
+    position: relative;
+    width: min(440px, 100%);
+    aspect-ratio: 440 / 590;
+    background: linear-gradient(180deg, rgba(28, 17, 56, 0.92) 0%, rgba(14, 9, 28, 0.98) 100%);
+    border: 1.5px solid #48357d;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(135, 85, 255, 0.12);
+    overflow: hidden;
+    touch-action: none;
+  }
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Panel thông tin bên cạnh */
+  .hud {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: rgba(25, 16, 48, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 12px 14px;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val.best { color: #ffd479; }
+
+  .next-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    background: rgba(12, 8, 24, 0.6);
+    border: 1px solid rgba(180, 148, 255, 0.2);
+    border-radius: 14px;
+    padding: 8px 6px;
+  }
+  .preview-box canvas {
+    width: 54px;
+    height: 54px;
+  }
+  .preview-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #dcd0ff;
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  /* Thanh năng lượng cực quang */
+  .aurora-box {
+    position: relative;
+  }
+  .aurora-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .aurora-head span:last-child { color: #9be8ff; }
+  #auroraBar {
+    width: 100%;
+    height: 36px;
+    display: block;
+    border-radius: 10px;
+    background: rgba(10, 6, 20, 0.7);
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s ease, filter .15s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-prism {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #7f4dff 0%, #c66bff 50%, #3fe2ff 100%);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(145, 95, 255, 0.45);
+  }
+  .btn-prism:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-ghost {
+    background: #241846;
+    border: 1px solid #473578;
+    color: #e4dcff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  .btn-ghost:hover { filter: brightness(1.15); }
+
+  .tips {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .tips b { color: #efeaff; }
+
+  /* Overlay Game Over / Bắt đầu */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 6, 22, 0.84);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+    z-index: 5;
+  }
+  .overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .overlay h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .overlay p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .overlay .final-score {
+    font-size: 40px;
+    font-weight: 800;
+    color: #ffd479;
+    margin-bottom: 16px;
+  }
+  .overlay .btn-play {
+    width: auto;
+    min-width: 190px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #8b55ff, #df6bff);
+    color: #fff;
+    box-shadow: 0 8px 28px rgba(150, 95, 255, 0.45);
+  }
+
+  /* Responsive cho điện thoại */
+  @media (max-width: 760px) {
+    .stage-wrap {
+      flex-direction: column;
+      align-items: center;
+    }
+    .hud {
+      width: min(440px, 100%);
+      order: -1;
+    }
+    .rail figure { width: 54px; font-size: 9px; }
+    .rail canvas { width: 32px; height: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cộng Hưởng Pha Lê</h1>
+  <p class="sub">Thả &amp; ghép 2 viên đá cùng màu để kích hoạt tia cực quang tiến hóa lên cấp Trắng Kim Cương</p>
+</header>
+
+<div class="rail" id="evoRail"></div>
+
+<div class="stage-wrap">
+  <div class="board-shell" id="boardShell">
+    <canvas id="gameCanvas" width="440" height="590"></canvas>
+    <div class="overlay" id="gameOverOverlay">
+      <h2>Lò Pha Lê Quá Tải!</h2>
+      <p>Các viên đá đã vượt quá vạch cực quang.</p>
+      <div class="final-score" id="finalScore">0</div>
+      <button class="btn btn-play" id="restartBtn">Chơi Lại Ngay</button>
+    </div>
+  </div>
+
+  <aside class="hud">
+    <div class="card score-grid">
+      <div>
+        <div class="stat-label">Điểm số</div>
+        <div class="stat-val" id="scoreVal">0</div>
+      </div>
+      <div>
+        <div class="stat-label">Kỷ lục</div>
+        <div class="stat-val best" id="bestVal">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="next-row">
+        <div class="preview-box">
+          <div class="stat-label">Tiếp theo</div>
+          <canvas id="nextCanvas" width="108" height="108"></canvas>
+          <div class="preview-name" id="nextName">—</div>
+        </div>
+        <div class="preview-box" style="cursor:pointer" id="holdBox" title="Nhấn hoặc bấm phím C / Chuột phải để đổi viên">
+          <div class="stat-label">Dự trữ (C)</div>
+          <canvas id="holdCanvas" width="108" height="108"></canvas>
+          <div class="preview-name" id="holdName">Trống</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card aurora-box">
+      <div class="aurora-head">
+        <span>Năng lượng cực quang</span>
+        <span id="chargePct">0%</span>
+      </div>
+      <canvas id="auroraBar" width="420" height="72"></canvas>
+      <button class="btn btn-prism" id="prismBtn" disabled>
+        ⚡ Xung Lăng Kính (Chưa đầy)
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="soundBtn">🔊 Âm thanh: Bật</button>
+        <button class="btn btn-ghost" id="resetBtn">↻ Ván mới</button>
+      </div>
+    </div>
+
+    <div class="card tips">
+      <b>Mẹo cuốn tay:</b><br>
+      • Di chuột / chạm để ngắm, thả ra để rơi.<br>
+      • Ghép liên tiếp trong 1.5s để nhân <b>Combo x2, x3...</b><br>
+      • Nhấn <b>C</b> (hoặc ô Dự trữ) để cất/đổi viên đang cầm.<br>
+      • Đủ 100% năng lượng: kích hoạt <b>Xung Lăng Kính</b> biến viên đang cầm thành <b>Đá Cộng Hưởng</b> — rơi trúng viên nào là thăng cấp ngay viên đó!
+    </div>
+  </aside>
+</div>
+
+<script>
+// =====================================================================
+// 1. TÀI NGUYÊN PHA LÊ 3D & BẢNG MÀU TỪ MOCKUP TIA-DA-MAU
+// =====================================================================
+const TAU = Math.PI * 2, PX = 96, FRAMES = 180;
+
+const VS = `
+attribute vec3 p, n;
+attribute float tone;
+varying float vTone;
+uniform float spin, lean, size, wide, tip; uniform vec2 at;
+varying vec3 vP, vN, vView;
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0., -s, 0., 1., 0., s, 0., c); }
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1., 0., 0., 0., c, s, 0., -s, c); }
+mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
+void main() {
+  mat3 tilt = rotX(tip), roll = rotZ(lean), M = roll * tilt * rotY(spin);
+  vTone = tone;
+  vec3 w = M * (p * vec3(wide, 1., wide));
+  vP = p; vN = M * normalize(n / vec3(wide, 1., wide));
+  vView = vec3(0., 0., 1.) * M;
+  float persp = 1.0 + w.z * 0.09;
+  gl_Position = vec4(at + w.xy * size * persp, -w.z * 0.3 * size, 1.0);
+}`;
+
+const FS = `
+precision mediump float;
+uniform float t, power, seed, ramp;
+uniform vec3 cD, cM, cL, cA;
+varying vec3 vP, vN, vView;
+varying float vTone;
+float hash(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 q) { return 0.55 * noise(q) + 0.3 * noise(q * 2.13 + 3.1) + 0.15 * noise(q * 4.31 + 7.7); }
+void main() {
+  vec3 N = normalize(vN), V = vec3(0., 0., 1.), D = normalize(vView);
+  float ndv = clamp(abs(dot(N, V)), 0.0, 1.0), fres = pow(1.0 - ndv, 2.0);
+  float deep = 0.0, hot = 0.0, hue = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float k = float(i);
+    vec3 q = vP - D * (0.16 * k + 0.02) + N * 0.05 * k;
+    vec3 flow = q * vec3(2.6, 1.5, 2.6) + vec3(seed, -t * (0.32 + 0.05 * k), seed * 1.7);
+    float f = fbm(flow + 1.3 * noise(flow * 0.8 + t * 0.12));
+    float w = 1.0 - k * 0.18;
+    deep += f * w; hot = max(hot, smoothstep(0.60, 0.86, f) * w); hue += noise(q * 1.4 + vec3(0., t * 0.18, seed + 4.0)) * w;
+  }
+  deep /= 2.92; hue /= 2.92;
+  vec3 col = mix(vec3(0.20, 0.09, 0.60), vec3(0.62, 0.42, 1.00), smoothstep(0.36, 0.62, deep));
+  col = mix(col, vec3(0.94, 0.58, 1.00), smoothstep(0.54, 0.76, hue) * 0.8);
+  col = mix(col, vec3(0.52, 0.62, 1.00), smoothstep(0.48, 0.30, hue) * 0.8);
+  col += vec3(1.0, 0.86, 1.0) * hot * (0.75 + 0.6 * power);
+  float core = exp(-3.2 * length((vP - D * 0.3) * vec3(1.25, 0.8, 1.25)));
+  col += vec3(1.0, 0.88, 1.0) * core * (0.28 + 0.12 * sin(t * 2.2 + seed) + 1.1 * power);
+  vec3 L1 = normalize(vec3(-0.5, 0.62, 0.6)), L2 = normalize(vec3(0.82, 0.05, 0.45)), R = reflect(-V, N);
+  float diff = max(dot(N, L1), 0.0), flash = fract(vTone * 3.7 + dot(N, vec3(1.3, 0.7, 0.9)));
+  col = mix(col, vec3(0.22, 0.10, 0.62), smoothstep(0.52, 0.08, vTone) * 0.8);
+  col = mix(col, vec3(0.72, 0.55, 1.0), smoothstep(0.45, 0.95, vTone) * 0.45);
+  col *= 0.50 + 0.38 * vTone + 0.55 * diff * diff + 0.22 * max(dot(N, L2), 0.0);
+  col = mix(col, vec3(1.0, 0.96, 1.0), smoothstep(0.76, 0.98, flash) * (0.35 + 0.55 * diff));
+  col += vec3(0.88, 0.9, 1.0) * (pow(max(dot(R, L1), 0.0), 14.0) * 0.7 + pow(max(dot(R, L2), 0.0), 22.0) * 0.55);
+  col += vec3(0.72, 0.58, 1.0) * fres * 0.75;
+  col = col / (1.0 + col * 0.2) * 1.18;
+  col = mix(vec3(dot(col, vec3(0.3, 0.55, 0.15))), col, 1.12);
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
+  vec3 rc = mix(cD, cM, smoothstep(0.16, 0.62, lum));
+  rc = mix(rc, cL, smoothstep(0.60, 1.02, lum));
+  rc = mix(rc, cA, smoothstep(0.50, 0.78, hue) * 0.55 * (1.0 - smoothstep(0.8, 1.0, lum)));
+  gl_FragColor = vec4(mix(col, rc, ramp), 1.0);
+}`;
+
+// Sắp xếp 11 màu theo thứ tự tiến hóa từ nhỏ -> đại tinh thể Trắng Kim Cương
+const PALS = [
+  { name: 'Xanh cốm',     r: 17, pts: 2,   ramp: 1, d: [50, 74, 0],   m: [142, 200, 10], l: [246, 255, 196], a: [220, 200, 20], g: '160,220,10', s: '186,238,50',  q: ['130,196,0', '210,255,70', '230,200,30'],  c: '246,255,214', t: ['255,255,255', '214,255,110', '250,230,90', '176,236,90'] },
+  { name: 'Cam hoàng hôn',r: 22, pts: 4,   ramp: 1, d: [128, 36, 0],  m: [255, 118, 6],  l: [255, 232, 196], a: [255, 76, 20],  g: '255,112,0',  s: '255,146,40',  q: ['255,64,0', '255,140,40', '255,50,60'],    c: '255,236,220', t: ['255,255,255', '255,160,90', '255,100,60', '255,200,130'] },
+  { name: 'Vàng hoàng kim',r: 27, pts: 8,  ramp: 1, d: [122, 66, 0],  m: [255, 186, 18], l: [255, 250, 210], a: [255, 140, 20], g: '255,180,20', s: '255,208,60',  q: ['255,170,0', '255,226,80', '255,140,30'],  c: '255,250,220', t: ['255,255,255', '255,228,110', '255,184,50', '255,244,170'] },
+  { name: 'Lục bảo',      r: 33, pts: 16,  ramp: 1, d: [0, 34, 20],   m: [0, 142, 80],   l: [198, 255, 214], a: [0, 176, 128],  g: '0,196,104',  s: '36,220,128',  q: ['0,150,76', '60,232,128', '0,160,120'],    c: '220,255,232', t: ['255,255,255', '110,255,170', '60,220,150', '190,255,200'] },
+  { name: 'Ngọc lam',     r: 39, pts: 32,  ramp: 1, d: [0, 58, 92],   m: [24, 194, 222], l: [226, 255, 255], a: [90, 150, 255], g: '20,200,235', s: '90,226,250',  q: ['0,170,220', '120,245,255', '80,150,255'], c: '232,254,255', t: ['255,255,255', '150,246,255', '110,190,255', '200,255,246'] },
+  { name: 'Sapphire',     r: 45, pts: 64,  ramp: 1, d: [2, 10, 86],   m: [20, 80, 232],  l: [214, 234, 255], a: [16, 120, 240], g: '26,70,230',  s: '66,132,255',  q: ['16,48,220', '34,132,255', '98,82,240'],   c: '216,232,255', t: ['255,255,255', '100,170,255', '60,206,255', '140,132,255'] },
+  { name: 'Miracle Tím',  r: 52, pts: 128, ramp: 0, d: [51, 23, 153], m: [158, 107, 255],l: [255, 245, 255], a: [240, 148, 255],g: '150,95,255', s: '190,150,255', q: ['150,95,255', '255,160,230', '170,214,255'],c: '250,240,255', t: ['255,255,255', '214,180,255', '255,170,232', '170,214,255'] },
+  { name: 'Cánh sen',     r: 59, pts: 256, ramp: 1, d: [74, 0, 80],   m: [206, 22, 178], l: [255, 214, 250], a: [130, 40, 255], g: '230,30,200', s: '250,80,220',  q: ['220,0,180', '255,90,230', '130,60,255'],  c: '255,230,252', t: ['255,255,255', '255,130,235', '180,110,255', '255,180,240'] },
+  { name: 'Hồng ngọc',    r: 66, pts: 512, ramp: 1, d: [92, 0, 24],   m: [232, 24, 62],  l: [255, 222, 220], a: [255, 70, 130], g: '255,40,70',  s: '255,86,104',  q: ['255,30,62', '255,90,150', '255,130,90'],  c: '255,232,228', t: ['255,255,255', '255,120,130', '255,90,160', '255,170,130'] },
+  { name: 'Đen huyền',    r: 74, pts: 1024,ramp: 1, d: [6, 6, 14],    m: [58, 58, 82],   l: [214, 220, 240], a: [110, 96, 160], g: '150,156,200',s: '190,196,226', q: ['110,116,170', '225,230,250', '140,120,190'],c: '244,246,255', t: ['255,255,255', '196,202,232', '176,164,220', '230,234,250'] },
+  { name: 'Kim cương',    r: 82, pts: 2048,ramp: 1, d: [96, 106, 140],m: [200, 210, 236],l: [255, 255, 255], a: [226, 220, 255],g: '205,218,255',s: '236,242,255', q: ['190,205,245', '255,255,255', '222,232,255'],c: '255,255,255', t: ['255,255,255', '230,238,255', '255,255,255', '212,226,255'] },
+];
+
+function geometry(s) {
+  const N = s.N, rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); }, data = [];
+  const rings = s.rings.map(([y, r], k) => Array.from({ length: N }, (_, i) => {
+    const a = ((i + k * s.twist) / N) * TAU;
+    return [Math.cos(a) * r, y, Math.sin(a) * r];
+  }));
+  const top = [0, s.top, 0], bot = [0, -s.top, 0]; let face = 0;
+  const tri = (a, b, c) => {
+    const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+    let n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const d = Math.hypot(...n) || 1, out = n[0]*(a[0]+b[0]+c[0]) + n[1]*(a[1]+b[1]+c[1]) + n[2]*(a[2]+b[2]+c[2]) < 0 ? -1 : 1;
+    n = n.map((x) => (x / d) * out);
+    const tone = rnd(face++ * 7 + 3);
+    for (const q of [a, b, c]) data.push(...q, ...n, tone);
+  };
+  const last = rings.length - 1;
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    tri(top, rings[0][i], rings[0][j]);
+    for (let k = 0; k < last; k++) { const A = rings[k], B = rings[k + 1]; tri(A[i], A[j], B[i]); tri(B[i], A[j], B[j]); }
+    tri(bot, rings[last][j], rings[last][i]);
+  }
+  return new Float32Array(data);
+}
+
+const cv = document.createElement('canvas'); cv.width = cv.height = PX;
+const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true, alpha: true });
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+for (const [name, len, off] of [['p',3,0],['n',3,12],['tone',1,24]]) {
+  const l = gl.getAttribLocation(pg, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, len, gl.FLOAT, false, 28, off);
+}
+const U = Object.fromEntries(['spin','lean','size','wide','tip','at','t','power','seed','ramp','cD','cM','cL','cA'].map((k) => [k, gl.getUniformLocation(pg, k)]));
+gl.enable(gl.DEPTH_TEST);
+
+const GEM_DATA = geometry({ N: 6, rings: [[.14,.70],[-.14,.70]], top: 1.14, twist: .5 });
+gl.bufferData(gl.ARRAY_BUFFER, GEM_DATA, gl.STATIC_DRAW);
+
+const sheets = PALS.map((p) => {
+  gl.uniform1f(U.ramp, p.ramp ?? 1);
+  for (const [u, k] of [['cD','d'],['cM','m'],['cL','l'],['cA','a']]) gl.uniform3fv(U[u], p[k].map((v) => v / 255));
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d');
+  sheet.width = PX * FRAMES; sheet.height = PX;
+  for (let f = 0; f < FRAMES; f++) {
+    gl.viewport(0, 0, PX, PX); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(U.t, 16.8 + (f < FRAMES / 2 ? f : FRAMES - f) * .03);
+    gl.uniform1f(U.power, 0); gl.uniform2f(U.at, 0, 0);
+    gl.uniform1f(U.size, .8); gl.uniform1f(U.wide, .9);
+    gl.uniform1f(U.spin, 2.4 + (f / FRAMES) * TAU); gl.uniform1f(U.lean, 0); gl.uniform1f(U.tip, .07); gl.uniform1f(U.seed, 2.4);
+    gl.drawArrays(gl.TRIANGLES, 0, GEM_DATA.length / 7);
+    g.drawImage(cv, f * PX, 0);
+  }
+  return sheet;
+});
+
+function drawGem(g, x, y, h, turn, key, tiltRad = 0) {
+  const f = ((Math.floor(turn) % FRAMES) + FRAMES) % FRAMES;
+  const d = h * 1.18;
+  g.save();
+  g.translate(x, y);
+  if (tiltRad) g.rotate(tiltRad);
+  g.drawImage(sheets[key], f * PX, 0, PX, PX, -d / 2, -d / 2, d, d);
+  g.restore();
+}
+
+// Đồ vẽ ánh sáng & cực quang từ mockup
+const hash = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const env = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, .85))), .9);
+
+function halo(g, x, y, r, a, pal) {
+  if (a <= 0 || r <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${pal.s},${a})`);
+  gr.addColorStop(.4, `rgba(${pal.g},${a * .45})`);
+  gr.addColorStop(1, `rgba(${pal.g},0)`);
+  g.fillStyle = gr;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function star(g, x, y, r, a, pal) {
+  if (a <= 0 || r <= 0) return;
+  halo(g, x, y, r * .8, a * .7, pal);
+  g.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[r, .55], [.55, r]]) {
+    g.beginPath();
+    g.moveTo(x - w, y);
+    g.quadraticCurveTo(x, y, x, y - h);
+    g.quadraticCurveTo(x, y, x + w, y);
+    g.quadraticCurveTo(x, y, x, y + h);
+    g.quadraticCurveTo(x, y, x - w, y);
+    g.fill();
+  }
+}
+
+// Vẽ tia cực quang nối giữa 2 điểm bất kỳ (x0,y0) -> (x1,y1)
+function drawAuroraLink(g, x0, y0, x1, y1, t, intensity, pal, seed = 1) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ang = Math.atan2(dy, dx);
+  g.save();
+  g.translate(x0, y0);
+  g.rotate(ang);
+  const n = Math.max(4, Math.ceil(len / 4));
+  const f = t * (3.2 + 2.0 * intensity);
+
+  for (const [amp, fq, sp, col, al] of [
+    [12, .045, 1.0, pal.q[0], .38 * intensity],
+    [8,  .07,  1.4, pal.q[1], .40 * intensity],
+    [5,  .10,  1.9, pal.q[2], .48 * intensity],
+  ]) {
+    const top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, d = u * len, e = env(u) * (0.8 + 0.5 * intensity);
+      const c = Math.sin(d * fq - f * sp + seed) * amp * .45 * e;
+      const w = (amp * (.5 + .5 * Math.sin(d * fq * .73 - f * sp * .8 + seed * 2 + amp))) * e + .8;
+      top.push([d, c - w]);
+      bot.push([d, c + w]);
+    }
+    g.beginPath();
+    top.concat(bot.reverse()).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.closePath();
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, `rgba(${col},${al * .55})`);
+    gr.addColorStop(.5, `rgba(${col},${al})`);
+    gr.addColorStop(1, `rgba(${col},${al * .55})`);
+    g.fillStyle = gr;
+    g.fill();
+  }
+
+  // Lõi sợi sáng trung tâm
+  g.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, d = u * len;
+    const y = Math.sin(d * .05 - f + seed) * 2.8 * env(u);
+    i ? g.lineTo(d, y) : g.moveTo(d, y);
+  }
+  g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = 5 * intensity; g.strokeStyle = `rgba(${pal.g},${0.22 * intensity})`; g.stroke();
+  g.lineWidth = 2.2 * intensity; g.strokeStyle = `rgba(${pal.s},${0.65 * intensity})`; g.stroke();
+  g.lineWidth = 1.0 * intensity; g.strokeStyle = `rgba(${pal.c},${0.95 * intensity})`; g.stroke();
+
+  // Đốm sáng trôi trên tia
+  for (let i = 0; i < 6; i++) {
+    const u = (hash(i + seed) + t * (0.45 + 0.2 * hash(i + 5))) % 1;
+    const px = u * len;
+    const py = Math.sin(px * .05 - f + seed) * 2.8 * env(u) + (hash(i + 9) - .5) * 10 * env(u);
+    g.fillStyle = `rgba(${pal.t[i % 4]},${Math.sin(Math.PI * u) * intensity})`;
+    g.beginPath();
+    g.arc(px, py, 1.3 + hash(i + 2), 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+function drawOrbit(g, x, y, rScale, t, pal, seed, front) {
+  [[18 * rScale, 6 * rScale, -.45, 2.6, '255,255,255'], [15 * rScale, 5.5 * rScale, .55, -3.2, pal.t[2]]].forEach(([rx, ry, tilt, sp, c], j) => {
+    const cs = Math.cos(tilt), sn = Math.sin(tilt), head = t * sp + seed + j * 2;
+    for (let i = 16; i >= 0; i--) {
+      const an = head - Math.sign(sp) * i * .085;
+      if ((Math.sin(an) > 0) !== front) continue;
+      const px = Math.cos(an) * rx, py = Math.sin(an) * ry, f = 1 - i / 17;
+      const X = x + px * cs - py * sn, Y = y + px * sn + py * cs;
+      g.fillStyle = `rgba(${c},${f * f * (front ? .82 : .38)})`;
+      g.beginPath();
+      g.arc(X, Y, .4 + 1.2 * f, 0, TAU);
+      g.fill();
+      if (!i) star(g, X, Y, 3.6, front ? .9 : .45, pal);
+    }
+  });
+}
+
+// =====================================================================
+// 2. ÂM THANH PHA LÊ (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+// =====================================================================
+class CrystalAudio {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+  ensure() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+  tone(freq, dur = 0.14, gainVal = 0.08, type = 'sine', slideTo = null) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  drop() { this.tone(330, 0.09, 0.06, 'triangle', 220); }
+  clink(speed) {
+    if (speed < 110) return;
+    const v = Math.min(0.045, (speed - 110) * 0.00012);
+    this.tone(720 + Math.random() * 240, 0.06, v, 'sine');
+  }
+  merge(level, combo) {
+    const scale = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+    const base = scale[Math.min(level, scale.length - 1)] * (1 + Math.min(combo - 1, 6) * 0.06);
+    this.tone(base, 0.24, 0.11, 'sine');
+    this.tone(base * 1.5, 0.28, 0.06, 'triangle');
+  }
+  prism() {
+    [523, 659, 784, 1046, 1318].forEach((f, idx) => {
+      setTimeout(() => this.tone(f, 0.3, 0.08, 'sine'), idx * 45);
+    });
+  }
+  gameOver() {
+    [392, 349, 293, 220].forEach((f, idx) => {
+      setTimeout(() => this.tone(f, 0.26, 0.09, 'triangle'), idx * 110);
+    });
+  }
+}
+const sfx = new CrystalAudio();
+
+// =====================================================================
+// 3. KHỞI TẠO THANH TIẾN HÓA & PREVIEW HUD
+// =====================================================================
+const evoRail = document.getElementById('evoRail');
+const railPreviews = [];
+const unlockedLevels = new Set([0, 1, 2, 3]);
+
+PALS.forEach((p, idx) => {
+  const fig = document.createElement('figure');
+  fig.className = unlockedLevels.has(idx) ? 'unlocked' : 'locked';
+  fig.dataset.level = idx;
+  fig.innerHTML = `<canvas width="96" height="96"></canvas><span>${p.name}</span>`;
+  evoRail.append(fig);
+  railPreviews.push({ ctx: fig.querySelector('canvas').getContext('2d'), idx, fig });
+});
+
+function unlockLevel(idx) {
+  if (idx >= PALS.length || unlockedLevels.has(idx)) return;
+  unlockedLevels.add(idx);
+  const item = railPreviews[idx];
+  item.fig.classList.remove('locked');
+  item.fig.classList.add('unlocked', 'just-unlocked');
+  setTimeout(() => item.fig.classList.remove('just-unlocked'), 700);
+}
+
+// =====================================================================
+// 4. ENGINE GAME CỘNG HƯỞNG PHA LÊ (VẬT LÝ + HIỆU ỨNG)
+// =====================================================================
+const W = 440, H = 590;
+const WALL_PAD = 14;
+const FLOOR_Y = H - 16;
+const DROP_Y = 56;
+const DANGER_Y = 104;
+const GRAVITY = 960;
+const MAX_SPAWN_LEVEL = 3; // Chỉ thả từ cấp 0 -> 3 (Xanh cốm -> Lục bảo)
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const nextCanvas = document.getElementById('nextCanvas');
+const nextCtx = nextCanvas.getContext('2d');
+const holdCanvas = document.getElementById('holdCanvas');
+const holdCtx = holdCanvas.getContext('2d');
+const auroraBar = document.getElementById('auroraBar');
+const auroraCtx = auroraBar.getContext('2d');
+
+const scoreEl = document.getElementById('scoreVal');
+const bestEl = document.getElementById('bestVal');
+const nextNameEl = document.getElementById('nextName');
+const holdNameEl = document.getElementById('holdName');
+const chargePctEl = document.getElementById('chargePct');
+const prismBtn = document.getElementById('prismBtn');
+const gameOverOverlay = document.getElementById('gameOverOverlay');
+const finalScoreEl = document.getElementById('finalScore');
+
+let bestScore = Number(localStorage.getItem('aurora_gem_best') || 0);
+bestEl.textContent = bestScore.toLocaleString('vi-VN');
+
+const state = {
+  gems: [],
+  beams: [],      // Tia cực quang lóe lên khi ghép hoặc cộng hưởng
+  particles: [],  // Hạt ánh sáng nổ
+  popups: [],     // Chữ điểm + combo bay lên
+  rings: [],      // Vòng sóng xung kích
+  score: 0,
+  combo: 0,
+  comboTimer: 0,
+  charge: 0,      // 0..100
+  aimX: W / 2,
+  curLevel: 0,
+  nextLevel: 1,
+  holdLevel: null,
+  holdUsedThisTurn: false,
+  isPrismActive: false, // Viên đang cầm hóa thành Đá Cộng Hưởng
+  dropCooldown: 0,
+  dangerTimer: 0,
+  over: false,
+  uid: 1,
+  shake: 0,
+};
+
+function randomDropLevel() {
+  const weights = [38, 30, 20, 12];
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return i;
+  }
+  return 0;
+}
+
+function resetGame() {
+  state.gems = [];
+  state.beams = [];
+  state.particles = [];
+  state.popups = [];
+  state.rings = [];
+  state.score = 0;
+  state.combo = 0;
+  state.comboTimer = 0;
+  state.charge = 0;
+  state.aimX = W / 2;
+  state.curLevel = randomDropLevel();
+  state.nextLevel = randomDropLevel();
+  state.holdLevel = null;
+  state.holdUsedThisTurn = false;
+  state.isPrismActive = false;
+  state.dropCooldown = 0;
+  state.dangerTimer = 0;
+  state.over = false;
+  state.shake = 0;
+
+  unlockedLevels.clear();
+  [0, 1, 2, 3].forEach((i) => unlockedLevels.add(i));
+  railPreviews.forEach(({ fig, idx }) => {
+    fig.classList.toggle('unlocked', unlockedLevels.has(idx));
+    fig.classList.toggle('locked', !unlockedLevels.has(idx));
+  });
+
+  scoreEl.textContent = '0';
+  gameOverOverlay.classList.remove('show');
+  updateHudLabels();
+}
+
+function updateHudLabels() {
+  nextNameEl.textContent = PALS[state.nextLevel].name;
+  holdNameEl.textContent = state.holdLevel === null ? 'Trống' : PALS[state.holdLevel].name;
+  const pct = Math.min(100, Math.floor(state.charge));
+  chargePctEl.textContent = pct + '%';
+  prismBtn.disabled = pct < 100 || state.isPrismActive || state.over;
+  if (state.isPrismActive) {
+    prismBtn.textContent = '✨ Đang giữ Đá Cộng Hưởng!';
+  } else if (pct >= 100) {
+    prismBtn.textContent = '⚡ Kích hoạt Xung Lăng Kính!';
+  } else {
+    prismBtn.textContent = `⚡ Xung Lăng Kính (${pct}%)`;
+  }
+}
+
+function addScore(pts) {
+  state.score += pts;
+  scoreEl.textContent = state.score.toLocaleString('vi-VN');
+  if (state.score > bestScore) {
+    bestScore = state.score;
+    bestEl.textContent = bestScore.toLocaleString('vi-VN');
+    localStorage.setItem('aurora_gem_best', String(bestScore));
+  }
+}
+
+function clampAim(x) {
+  const r = state.isPrismActive ? 24 : PALS[state.curLevel].r;
+  return Math.max(WALL_PAD + r + 2, Math.min(W - WALL_PAD - r - 2, x));
+}
+
+function spawnDrop() {
+  if (state.over || state.dropCooldown > 0) return;
+  const x = clampAim(state.aimX);
+  const isPrism = state.isPrismActive;
+  const level = isPrism ? 6 : state.curLevel; // Viên cộng hưởng mang dáng Miracle Tím phát sáng đặc biệt
+  const r = isPrism ? 24 : PALS[level].r;
+
+  state.gems.push({
+    id: state.uid++,
+    level,
+    isPrism,
+    x,
+    y: DROP_Y,
+    vx: (Math.random() - 0.5) * 14,
+    vy: 55,
+    r,
+    mass: r * r,
+    turn: Math.random() * FRAMES,
+    spinVel: (Math.random() - 0.5) * 40,
+    tilt: 0,
+    scale: 1.18,
+    age: 0,
+    merging: false,
+  });
+
+  sfx.drop();
+  if (isPrism) {
+    state.isPrismActive = false;
+  } else {
+    state.curLevel = state.nextLevel;
+    state.nextLevel = randomDropLevel();
+  }
+  state.holdUsedThisTurn = false;
+  state.dropCooldown = 0.36;
+  updateHudLabels();
+}
+
+function swapHold() {
+  if (state.over || state.isPrismActive || state.holdUsedThisTurn) return;
+  if (state.holdLevel === null) {
+    state.holdLevel = state.curLevel;
+    state.curLevel = state.nextLevel;
+    state.nextLevel = randomDropLevel();
+  } else {
+    const tmp = state.curLevel;
+    state.curLevel = state.holdLevel;
+    state.holdLevel = tmp;
+  }
+  state.holdUsedThisTurn = true;
+  state.aimX = clampAim(state.aimX);
+  sfx.tone(540, 0.08, 0.05, 'sine', 680);
+  updateHudLabels();
+}
+
+function activatePrism() {
+  if (state.charge < 100 || state.isPrismActive || state.over) return;
+  state.charge = 0;
+  state.isPrismActive = true;
+  state.aimX = clampAim(state.aimX);
+  sfx.prism();
+  updateHudLabels();
+}
+
+// Tạo hiệu ứng nổ hạt & tia cực quang khi ghép
+function emitMergeFX(x, y, x0, y0, x1, y1, level, combo) {
+  const pal = PALS[level];
+  state.beams.push({ x0, y0, x1, y1, pal, life: 0.45, maxLife: 0.45, seed: Math.random() * 20 });
+  state.rings.push({ x, y, r: pal.r * 0.6, maxR: pal.r * 2.5 + combo * 10, pal, life: 0.42, maxLife: 0.42 });
+
+  const count = 12 + level * 2 + Math.min(combo, 5) * 3;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * TAU + Math.random() * 0.4;
+    const spd = 70 + Math.random() * 190;
+    state.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 35,
+      r: 1.5 + Math.random() * 2.6,
+      col: pal.t[i % 4],
+      life: 0.45 + Math.random() * 0.35,
+      maxLife: 0.8,
+    });
+  }
+}
+
+function triggerSupernova(a, b) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  a.dead = true;
+  b.dead = true;
+  state.shake = 14;
+  sfx.prism();
+  addScore(2500);
+  state.popups.push({ x: mx, y: my - 10, text: 'SIÊU TÂN TINH +2500!', col: '255,255,255', life: 1.4, maxLife: 1.4, big: true });
+  state.rings.push({ x: mx, y: my, r: 20, maxR: 280, pal: PALS[10], life: 0.7, maxLife: 0.7 });
+
+  // Quét các viên nhỏ cấp 0..2 và bắn tia cực quang nối tới từng viên
+  for (const g of state.gems) {
+    if (g.dead) continue;
+    if (g.level <= 2) {
+      g.dead = true;
+      emitMergeFX(g.x, g.y, mx, my, g.x, g.y, g.level, 3);
+      addScore(PALS[g.level].pts * 4);
+    }
+  }
+}
+
+function performMerge(a, b, forceTargetLevel = null) {
+  if (a.dead || b.dead) return;
+  if (a.level === 10 && b.level === 10 && forceTargetLevel === null) {
+    triggerSupernova(a, b);
+    return;
+  }
+
+  const nextLvl = forceTargetLevel !== null ? forceTargetLevel : Math.min(10, a.level + 1);
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+
+  a.dead = true;
+  b.dead = true;
+
+  // Cộng dồn combo
+  state.combo = state.comboTimer > 0 ? state.combo + 1 : 1;
+  state.comboTimer = 1.45;
+  const mult = 1 + (state.combo - 1) * 0.5;
+  const earned = Math.round(PALS[nextLvl].pts * mult);
+  addScore(earned);
+
+  // Nạp năng lượng cực quang
+  state.charge = Math.min(100, state.charge + 6 + nextLvl * 1.6 + state.combo * 1.8);
+  updateHudLabels();
+
+  // Viên mới sinh ra
+  const np = PALS[nextLvl];
+  const merged = {
+    id: state.uid++,
+    level: nextLvl,
+    isPrism: false,
+    x: Math.max(WALL_PAD + np.r, Math.min(W - WALL_PAD - np.r, mx)),
+    y: Math.min(FLOOR_Y - np.r, my),
+    vx: (a.vx + b.vx) * 0.35,
+    vy: Math.min(-60, (a.vy + b.vy) * 0.35 - 40),
+    r: np.r,
+    mass: np.r * np.r,
+    turn: (a.turn + b.turn) * 0.5,
+    spinVel: 75,
+    tilt: 0,
+    scale: 1.38,
+    age: 0,
+    merging: false,
+  };
+  state.gems.push(merged);
+  unlockLevel(nextLvl);
+
+  // Hiệu ứng tia cực quang & âm thanh
+  emitMergeFX(merged.x, merged.y, a.x, a.y, b.x, b.y, nextLvl, state.combo);
+  state.shake = Math.min(9, 2 + state.combo * 1.4);
+  sfx.merge(nextLvl, state.combo);
+
+  const label = state.combo >= 2 ? `+${earned}  x${mult.toFixed(1).replace('.0','')}` : `+${earned}`;
+  state.popups.push({
+    x: merged.x,
+    y: merged.y - np.r * 0.7,
+    text: label,
+    col: np.s,
+    life: 0.95,
+    maxLife: 0.95,
+    big: state.combo >= 3 || nextLvl >= 7,
+  });
+}
+
+// =====================================================================
+// 5. VẬT LÝ & VÒNG LẶP CẬP NHẬT
+// =====================================================================
+function stepPhysics(dt) {
+  if (state.over) return;
+
+  if (state.dropCooldown > 0) state.dropCooldown = Math.max(0, state.dropCooldown - dt);
+  if (state.comboTimer > 0) {
+    state.comboTimer -= dt;
+    if (state.comboTimer <= 0) state.combo = 0;
+  }
+
+  const subSteps = 7;
+  const sdt = dt / subSteps;
+  const gems = state.gems;
+
+  for (let step = 0; step < subSteps; step++) {
+    for (let i = 0; i < gems.length; i++) {
+      const g = gems[i];
+      if (g.dead) continue;
+      g.vy += GRAVITY * sdt;
+      g.x += g.vx * sdt;
+      g.y += g.vy * sdt;
+      g.vx *= 0.996;
+      g.vy *= 0.998;
+
+      // Va chạm tường & sàn
+      if (g.x - g.r < WALL_PAD) {
+        g.x = WALL_PAD + g.r;
+        g.vx = Math.abs(g.vx) * 0.35;
+      } else if (g.x + g.r > W - WALL_PAD) {
+        g.x = W - WALL_PAD - g.r;
+        g.vx = -Math.abs(g.vx) * 0.35;
+      }
+      if (g.y + g.r > FLOOR_Y) {
+        g.y = FLOOR_Y - g.r;
+        if (Math.abs(g.vy) > 90) sfx.clink(Math.abs(g.vy));
+        g.vy = -Math.abs(g.vy) * 0.22;
+        if (Math.abs(g.vy) < 12) g.vy = 0;
+        g.vx *= 0.96;
+      }
+    }
+
+    // Va chạm giữa các viên đá
+    for (let i = 0; i < gems.length; i++) {
+      const a = gems[i];
+      if (a.dead) continue;
+      for (let j = i + 1; j < gems.length; j++) {
+        const b = gems[j];
+        if (b.dead) continue;
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minD = a.r + b.r;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < minD * minD) {
+          // Trường hợp viên Cộng Hưởng chạm bất kỳ viên nào -> thăng cấp viên đó!
+          if (a.isPrism || b.isPrism) {
+            const target = a.isPrism ? b : a;
+            const prismGem = a.isPrism ? a : b;
+            const upLvl = Math.min(10, target.level + 1);
+            performMerge(prismGem, target, upLvl);
+            continue;
+          }
+
+          // Cùng cấp chạm nhau -> hợp nhất!
+          if (a.level === b.level) {
+            performMerge(a, b);
+            continue;
+          }
+
+          const dist = Math.sqrt(distSq) || 0.001;
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = minD - dist;
+          const totalM = a.mass + b.mass;
+          const wa = b.mass / totalM, wb = a.mass / totalM;
+
+          a.x -= nx * overlap * wa;
+          a.y -= ny * overlap * wa;
+          b.x += nx * overlap * wb;
+          b.y += ny * overlap * wb;
+
+          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+          const velAlongNormal = rvx * nx + rvy * ny;
+          if (velAlongNormal < 0) {
+            const restitution = 0.22;
+            const jImp = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+            const ix = jImp * nx, iy = jImp * ny;
+            a.vx -= ix / a.mass; a.vy -= iy / a.mass;
+            b.vx += ix / b.mass; b.vy += iy / b.mass;
+
+            // Ma sát tiếp tuyến tạo lực lăn cho sprite
+            const tx = -ny, ty = nx;
+            const vt = rvx * tx + rvy * ty;
+            a.spinVel += vt * 0.15;
+            b.spinVel -= vt * 0.15;
+            if (step === 0) sfx.clink(-velAlongNormal);
+          }
+        }
+      }
+    }
+  }
+
+  // Dọn viên chết & cập nhật animation từng viên
+  state.gems = gems.filter((g) => !g.dead);
+  let overLine = false;
+  for (const g of state.gems) {
+    g.age += dt;
+    g.scale += (1 - g.scale) * Math.min(1, dt * 12);
+    g.spinVel += (22 - g.spinVel) * Math.min(1, dt * 2.5);
+    g.turn += (g.spinVel + g.vx * 0.35) * dt;
+    g.tilt = Math.max(-0.28, Math.min(0.28, g.vx * 0.0012));
+    if (g.age > 1.1 && g.y - g.r < DANGER_Y && Math.hypot(g.vx, g.vy) < 45) {
+      overLine = true;
+    }
+  }
+
+  if (overLine) {
+    state.dangerTimer += dt;
+    if (state.dangerTimer >= 2.2) {
+      state.over = true;
+      finalScoreEl.textContent = state.score.toLocaleString('vi-VN');
+      gameOverOverlay.classList.add('show');
+      sfx.gameOver();
+      updateHudLabels();
+    }
+  } else {
+    state.dangerTimer = Math.max(0, state.dangerTimer - dt * 2);
+  }
+}
+
+function stepEffects(dt) {
+  state.shake *= Math.pow(0.02, dt);
+  state.beams = state.beams.filter((b) => (b.life -= dt) > 0);
+  state.rings = state.rings.filter((r) => (r.life -= dt) > 0);
+  state.popups = state.popups.filter((p) => {
+    p.y -= 38 * dt;
+    p.life -= dt;
+    return p.life > 0;
+  });
+  state.particles = state.particles.filter((pt) => {
+    pt.vy += 260 * dt;
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    return pt.life > 0;
+  });
+}
+
+// =====================================================================
+// 6. RENDER TOÀN BỘ CANVAS & HUD
+// =====================================================================
+let lastNow = 0, clock = 0;
+
+function renderBoard(t) {
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+
+  if (state.shake > 0.3) {
+    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  }
+
+  // Lưới nền & viền lò pha lê
+  ctx.strokeStyle = 'rgba(165, 130, 255, 0.07)';
+  ctx.lineWidth = 1;
+  for (let x = WALL_PAD; x <= W - WALL_PAD; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, FLOOR_Y); ctx.stroke();
+  }
+  // Thành lò phát sáng
+  ctx.strokeStyle = 'rgba(182, 146, 255, 0.32)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(WALL_PAD, 36);
+  ctx.lineTo(WALL_PAD, FLOOR_Y);
+  ctx.lineTo(W - WALL_PAD, FLOOR_Y);
+  ctx.lineTo(W - WALL_PAD, 36);
+  ctx.stroke();
+
+  // Vạch cảnh báo nguy hiểm
+  const warnRatio = Math.min(1, state.dangerTimer / 2.2);
+  ctx.save();
+  ctx.setLineDash([7, 7]);
+  ctx.lineWidth = warnRatio > 0 ? 2 : 1.2;
+  ctx.strokeStyle = warnRatio > 0
+    ? `rgba(255, 86, 120, ${0.45 + 0.45 * Math.sin(t * 14)})`
+    : 'rgba(201, 168, 255, 0.24)';
+  ctx.beginPath();
+  ctx.moveTo(WALL_PAD + 4, DANGER_Y);
+  ctx.lineTo(W - WALL_PAD - 4, DANGER_Y);
+  ctx.stroke();
+  ctx.restore();
+
+  // Tia ngắm & viên đá chuẩn bị thả
+  if (!state.over && state.dropCooldown <= 0) {
+    const ax = clampAim(state.aimX);
+    const holdPal = state.isPrismActive ? PALS[6] : PALS[state.curLevel];
+    const holdR = state.isPrismActive ? 24 : holdPal.r;
+
+    const grad = ctx.createLinearGradient(0, DROP_Y, 0, FLOOR_Y);
+    grad.addColorStop(0, `rgba(${holdPal.s}, 0.52)`);
+    grad.addColorStop(1, `rgba(${holdPal.g}, 0)`);
+    ctx.save();
+    ctx.setLineDash([4, 6]);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(ax, DROP_Y + holdR); ctx.lineTo(ax, FLOOR_Y); ctx.stroke();
+    ctx.restore();
+
+    ctx.globalCompositeOperation = 'lighter';
+    halo(ctx, ax, DROP_Y, holdR * 1.9, state.isPrismActive ? 0.85 : 0.42, holdPal);
+    if (state.isPrismActive) drawOrbit(ctx, ax, DROP_Y, 1.45, t, holdPal, 7, false);
+    ctx.globalCompositeOperation = 'source-over';
+    drawGem(ctx, ax, DROP_Y, holdR * 2.2, t * 38, state.isPrismActive ? 6 : state.curLevel);
+    if (state.isPrismActive) {
+      ctx.globalCompositeOperation = 'lighter';
+      drawOrbit(ctx, ax, DROP_Y, 1.45, t, holdPal, 7, true);
+      star(ctx, ax, DROP_Y - holdR * 0.9, 6, 0.95, holdPal);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // Tia cực quang dự báo khi 2 viên cùng màu ở gần nhau!
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < state.gems.length; i++) {
+    const a = state.gems[i];
+    for (let j = i + 1; j < state.gems.length; j++) {
+      const b = state.gems[j];
+      if (a.level !== b.level || a.isPrism || b.isPrism) continue;
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      const threshold = (a.r + b.r) * 1.45;
+      if (d < threshold) {
+        const power = 1 - (d - (a.r + b.r)) / (threshold - (a.r + b.r));
+        drawAuroraLink(ctx, a.x, a.y, b.x, b.y, t, Math.max(0.25, Math.min(1, power)), PALS[a.level], a.id + b.id);
+      }
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Vẽ toàn bộ viên đá trong lò
+  for (const g of state.gems) {
+    const pal = PALS[g.level];
+    const h = g.r * 2.22 * g.scale;
+
+    ctx.globalCompositeOperation = 'lighter';
+    halo(ctx, g.x, g.y, g.r * (g.level >= 6 || g.isPrism ? 1.85 : 1.35), g.level >= 6 ? 0.42 : 0.24, pal);
+    if (g.level >= 6 || g.isPrism) {
+      drawOrbit(ctx, g.x, g.y, g.r / 28, t, pal, g.id, false);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    drawGem(ctx, g.x, g.y, h, g.turn, g.level, g.tilt);
+
+    if (g.level >= 6 || g.isPrism) {
+      ctx.globalCompositeOperation = 'lighter';
+      drawOrbit(ctx, g.x, g.y, g.r / 28, t, pal, g.id, true);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // Vẽ tia cực quang bùng nổ & vòng xung kích & hạt sáng
+  ctx.globalCompositeOperation = 'lighter';
+  for (const b of state.beams) {
+    const k = b.life / b.maxLife;
+    drawAuroraLink(ctx, b.x0, b.y0, b.x1, b.y1, t * 1.6, k * 1.5, b.pal, b.seed);
+  }
+  for (const rg of state.rings) {
+    const p = 1 - rg.life / rg.maxLife;
+    const rad = rg.r + (rg.maxR - rg.r) * (1 - (1 - p) * (1 - p));
+    ctx.strokeStyle = `rgba(${rg.pal.s}, ${(1 - p) * 0.8})`;
+    ctx.lineWidth = 3.5 * (1 - p) + 0.5;
+    ctx.beginPath();
+    ctx.arc(rg.x, rg.y, rad, 0, TAU);
+    ctx.stroke();
+  }
+  for (const pt of state.particles) {
+    const a = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = `rgba(${pt.col}, ${a})`;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.r * a, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Chữ điểm số & combo
+  ctx.textAlign = 'center';
+  for (const pp of state.popups) {
+    const a = Math.min(1, pp.life / pp.maxLife * 1.4);
+    ctx.font = pp.big ? '800 18px Manrope, sans-serif' : '800 14px Manrope, sans-serif';
+    ctx.fillStyle = `rgba(${pp.col}, ${a})`;
+    ctx.shadowColor = `rgba(${pp.col}, 0.85)`;
+    ctx.shadowBlur = 10;
+    ctx.fillText(pp.text, pp.x, pp.y);
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.restore();
+}
+
+function renderHudCanvases(t) {
+  // 11 viên trên thanh tiến hóa
+  for (const item of railPreviews) {
+    const g = item.ctx, pal = PALS[item.idx];
+    g.clearRect(0, 0, 96, 96);
+    if (unlockedLevels.has(item.idx)) {
+      g.globalCompositeOperation = 'lighter';
+      halo(g, 48, 48, 44, 0.42, pal);
+      g.globalCompositeOperation = 'source-over';
+    }
+    drawGem(g, 48, 48, 78, t * 28 + item.idx * 15, item.idx);
+  }
+
+  // Ô Tiếp theo
+  nextCtx.clearRect(0, 0, 108, 108);
+  const np = PALS[state.nextLevel];
+  nextCtx.globalCompositeOperation = 'lighter';
+  halo(nextCtx, 54, 54, 48, 0.48, np);
+  nextCtx.globalCompositeOperation = 'source-over';
+  drawGem(nextCtx, 54, 54, 84, t * 34, state.nextLevel);
+
+  // Ô Dự trữ
+  holdCtx.clearRect(0, 0, 108, 108);
+  if (state.holdLevel !== null) {
+    const hp = PALS[state.holdLevel];
+    holdCtx.globalCompositeOperation = 'lighter';
+    halo(holdCtx, 54, 54, 48, 0.48, hp);
+    holdCtx.globalCompositeOperation = 'source-over';
+    drawGem(holdCtx, 54, 54, 84, t * 34 + 30, state.holdLevel);
+  }
+
+  // Thanh năng lượng cực quang (render trực tiếp tia cực quang theo %)
+  auroraCtx.clearRect(0, 0, 420, 72);
+  auroraCtx.strokeStyle = '#33245f';
+  auroraCtx.lineWidth = 6;
+  auroraCtx.lineCap = 'round';
+  auroraCtx.beginPath(); auroraCtx.moveTo(18, 36); auroraCtx.lineTo(402, 36); auroraCtx.stroke();
+
+  const ratio = Math.min(1, state.charge / 100);
+  if (ratio > 0.01) {
+    const endX = 18 + 384 * ratio;
+    const barPal = ratio >= 1 ? PALS[6] : PALS[4];
+    auroraCtx.globalCompositeOperation = 'lighter';
+    drawAuroraLink(auroraCtx, 18, 36, endX, 36, t * (ratio >= 1 ? 1.8 : 1.0), 0.7 + ratio * 0.7, barPal, 4.2);
+    halo(auroraCtx, endX, 36, 22, 0.7, barPal);
+    auroraCtx.globalCompositeOperation = 'source-over';
+    drawGem(auroraCtx, endX, 36, 28, t * 45, ratio >= 1 ? 6 : 4);
+  }
+}
+
+function frame(now) {
+  const dt = Math.min(0.035, (now - (lastNow || now)) / 1000);
+  lastNow = now;
+  clock += dt;
+
+  stepPhysics(dt);
+  stepEffects(dt);
+  renderBoard(clock);
+  renderHudCanvases(clock);
+
+  requestAnimationFrame(frame);
+}
+
+// =====================================================================
+// 7. ĐIỀU KHIỂN CHUỘT, CẢM ỨNG & BÀN PHÍM
+// =====================================================================
+function getCanvasX(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  return ((clientX - rect.left) / rect.width) * W;
+}
+
+let pointerActive = false;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button === 2) return;
+  sfx.ensure();
+  pointerActive = true;
+  state.aimX = clampAim(getCanvasX(e.clientX));
+});
+window.addEventListener('pointermove', (e) => {
+  if (e.target === canvas || pointerActive) {
+    state.aimX = clampAim(getCanvasX(e.clientX));
+  }
+});
+window.addEventListener('pointerup', (e) => {
+  if (!pointerActive) return;
+  pointerActive = false;
+  if (e.button !== 2) spawnDrop();
+});
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  swapHold();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.aimX = clampAim(state.aimX - 18);
+  else if (e.code === 'ArrowRight' || e.code === 'KeyD') state.aimX = clampAim(state.aimX + 18);
+  else if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); spawnDrop(); }
+  else if (e.code === 'KeyC') swapHold();
+  else if (e.code === 'KeyE') activatePrism();
+});
+
+document.getElementById('holdBox').addEventListener('click', swapHold);
+prismBtn.addEventListener('click', activatePrism);
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+document.getElementById('restartBtn').addEventListener('click', resetGame);
+
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', () => {
+  sfx.enabled = !sfx.enabled;
+  soundBtn.textContent = sfx.enabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+});
+
+resetGame();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

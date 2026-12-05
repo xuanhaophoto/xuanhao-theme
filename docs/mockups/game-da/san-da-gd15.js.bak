@@ -1,0 +1,522 @@
+// Game "Săn đá" (GĐ1.5, 5.12): giữ lên viên đá để lấy nét, rê theo, thả đúng lúc để chụp; mỗi đợt một đơn chụp của khách.
+// Đá thoi + màu dùng chung với web (core/xtal3d.js, core/gemcolors.js). Gọi mountSanDa(phần tử) là chạy, CSS tự chèn.
+import { thoiSheet } from '../core/xtal3d.js';
+import { GEMS } from '../core/gemcolors.js';
+
+const ZALO = 'https://zalo.me/0772529177';
+const SMOKE_PAL = { ramp: 1, d: [12, 11, 16], m: [56, 54, 64], l: [130, 128, 138], a: [72, 68, 82], g: '110,108,120', q: ['60,58,70', '90,88,100', '70,66,80'], t: ['150,148,160', '110,108,120', '90,88,100', '180,178,186'] };
+// 8 màu thường · 1 đá vàng (khoảnh khắc vàng) · 1 đá khói (né)
+const PALS = [...['quick', 'blend', 'skin', 'face', 'makeup', 'curve', 'color', 'collage'].map((k) => GEMS[k]), GEMS.light, SMOKE_PAL];
+const NC = 8, GOLD = 8, SMOKE = 9, PX = 176, FR = 36;
+const DUR = 60000, PERF = 120, GOOD = 280;
+// 3 đợt, mỗi đợt 20 giây; [đầu đợt, cuối đợt] nội suy theo thời gian
+const WAVES = [
+  { name: 'Nắng sớm', sub: 'Đá bay chậm, dễ bám nét', D: [950, 850], gap: [950, 800], max: [3, 4], smoke: 0.05, drift: 18, life: 6500 },
+  { name: 'Giờ vàng', sub: 'Đá trôi nhanh hơn', D: [850, 750], gap: [760, 620], max: [4, 5], smoke: 0.12, drift: 40, life: 5600 },
+  { name: 'Đêm sao', sub: 'Đá bay lẹ, nhiều đá khói', D: [750, 620], gap: [600, 460], max: [5, 6], smoke: 0.18, drift: 62, life: 4800 },
+];
+const RANKS = [[0, 'Thợ ảnh tập sự'], [2000, 'Tay máy vững'], [4500, 'Thợ săn ánh sáng'], [8000, 'Bậc thầy khoảnh khắc']];
+const MILESTONES = [5, 10, 15, 20, 30, 40, 50];
+const TAP = 180; // thả sớm hơn mức này coi là chạm nhầm, không phạt
+// Đơn chụp của khách: mỗi đợt một đơn. pis = màu được tính · perf = phải nét căng · streak = hỏng là đếm lại · thirds = đá nằm ở điểm 1/3
+const ORDERS = [
+  { id: 'warm', name: 'Bộ ảnh tông ấm', need: 3, pis: [1, 4, GOLD] },
+  { id: 'cool', name: 'Bộ ảnh tông lạnh', need: 3, pis: [2, 3, 5] },
+  { id: 'violet', name: 'Bộ ảnh tím hồng', need: 3, pis: [0, 6] },
+  { id: 'sharp', name: 'Ảnh nét căng', need: 3, perf: true },
+  { id: 'streak', name: 'Liền tay không hỏng', need: 4, streak: true },
+  { id: 'thirds', name: 'Bố cục một phần ba', need: 2, thirds: true },
+];
+
+const CSS = `
+.sd{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0b0716;color:#f4ebdc;font-family:'Manrope Variable',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+.sd *{box-sizing:border-box;margin:0;padding:0}
+.sd canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none}
+.sd .num{font-family:'Geist Mono','Manrope Variable',monospace;font-variant-numeric:tabular-nums}
+.sd-hud{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;opacity:0;transition:opacity .4s}
+.sd-hud.on{opacity:1}
+.sd-box{min-width:88px;padding:8px 12px;border-radius:14px;background:rgba(20,12,36,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(244,235,220,.12);white-space:nowrap}
+.sd-box.r{text-align:right}
+.sd-box small{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,235,220,.6)}
+.sd-box b{font-size:22px;font-weight:600;line-height:1.2}
+.sd-box em{font-style:normal;font-size:13px;margin-left:6px;color:#ffd27a}
+.sd-time{flex:1;max-width:380px}
+.sd-bar{height:6px;border-radius:6px;background:rgba(244,235,220,.14);overflow:hidden}
+.sd-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9e6bff,#ff9ee6,#aad6ff);transform-origin:left center}
+.sd-bar.hot i{background:linear-gradient(90deg,#ff5a7a,#ffb36b)}
+.sd-tl{display:flex;justify-content:center;gap:10px;font-size:12px;margin-top:5px;color:rgba(244,235,220,.75);white-space:nowrap}
+.sd-tl span{font-family:'Manrope Variable',sans-serif;font-weight:600;color:rgba(244,235,220,.55)}
+.sd-order{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 62px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(20,12,36,.6);border:1px solid rgba(255,210,122,.3);white-space:nowrap;font-size:13px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
+.sd-order.on{opacity:1}
+.sd-order.done{border-color:#ffd27a;background:rgba(255,190,80,.22)}
+.sd-order b{font-size:13px;color:#ffd27a}
+.sd-order i{display:inline-block;width:9px;height:9px;rotate:45deg;margin-right:5px;border-radius:1px}
+.sd-order i:empty:last-child{margin-right:0}
+.sd-ctl{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid rgba(244,235,220,.18);background:rgba(20,12,36,.55);color:#f4ebdc;font:600 12px 'Manrope Variable',sans-serif;cursor:pointer}
+.sd-ctl.mute{right:8px}.sd-ctl.pause{left:8px;opacity:0;pointer-events:none;transition:opacity .3s}
+.sd-ctl.pause.on{opacity:1;pointer-events:auto}
+.sd-panel{position:absolute;inset:0;z-index:4;display:flex;padding:24px;background:rgba(11,7,22,.55);transition:opacity .35s;overflow:auto}
+.sd-panel.off{opacity:0;pointer-events:none}
+.sd-card{margin:auto;width:min(440px,100%);text-align:center;padding:28px 24px;border-radius:24px;background:rgba(22,14,40,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(244,235,220,.14);box-shadow:0 0 60px rgba(158,107,255,.25)}
+.sd-tag{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,235,220,.55)}
+.sd h1{font-size:clamp(40px,10vw,60px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:6px 0 10px;background:linear-gradient(90deg,#ffd27a,#ff9ee6 45%,#b89bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sd-lead{font-size:15px;line-height:1.55;color:rgba(244,235,220,.85)}
+.sd-rules{list-style:none;display:grid;gap:10px;margin:20px 0 24px;text-align:left;font-size:14px;line-height:1.5;color:rgba(244,235,220,.85)}
+.sd-rules li{display:flex;gap:10px;align-items:flex-start}
+.sd-rules i{flex:none;width:22px;height:22px;margin-top:1px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:rgba(244,235,220,.1);color:#ffd27a}
+.sd-btns{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sd-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:14px 34px;border-radius:999px;border:0;font:800 16px 'Manrope Variable',sans-serif;color:#1a0f2e;background:linear-gradient(90deg,#ffd27a,#ff9ee6,#b89bff);cursor:pointer;box-shadow:0 0 32px rgba(255,158,230,.35);transition:transform .15s;text-decoration:none}
+.sd-btn:active{transform:scale(.96)}
+.sd-btn.ghost{padding:11px 22px;font-size:14px;font-weight:700;color:#f4ebdc;background:rgba(244,235,220,.06);border:1px solid rgba(244,235,220,.22);box-shadow:none}
+.sd-load .sd-bar{max-width:240px;margin:16px auto 0}
+.sd-big{font-size:56px;font-weight:600;line-height:1.1;margin:4px 0}
+.sd-rank{font-size:18px;font-weight:800;margin-top:2px;background:linear-gradient(90deg,#ffd27a,#ff9ee6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sd-best{font-size:14px;margin-top:4px;color:rgba(244,235,220,.7)}
+.sd-best.new{color:#ffd27a;font-weight:700}
+.sd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 24px}
+.sd-stats div{padding:10px 4px;border-radius:12px;background:rgba(244,235,220,.06)}
+.sd-stats b{display:block;font-size:20px;font-weight:600}
+.sd-stats span{font-size:11px;white-space:nowrap;color:rgba(244,235,220,.65)}
+.sd-cta{font-size:13px;line-height:1.5;color:rgba(244,235,220,.7);margin-bottom:4px}
+`;
+
+const HTML = `
+<canvas></canvas>
+<div class="sd-hud">
+  <div class="sd-box"><small>Điểm</small><b class="num" data-k="score">0</b></div>
+  <div class="sd-time"><div class="sd-bar" data-k="tbar"><i data-k="bar"></i></div><div class="sd-tl"><b class="num" data-k="tl">60</b><span data-k="wave"></span></div></div>
+  <div class="sd-box r"><small>Combo</small><b class="num" data-k="combo">0</b><em class="num" data-k="mult"></em></div>
+</div>
+<div class="sd-order" data-k="order"><span data-k="oDots"></span><span data-k="oName"></span><b class="num" data-k="oCount"></b></div>
+<button class="sd-ctl pause" data-k="pause">Tạm dừng</button>
+<button class="sd-ctl mute" data-k="mute"></button>
+
+<div class="sd-panel sd-load" data-p="load"><div class="sd-card">
+  <div class="sd-tag">Chờ em chút nha</div>
+  <p class="sd-lead" style="margin-top:10px">Đang mài đá <span class="num" data-k="lp">0%</span></p>
+  <div class="sd-bar"><i data-k="lbar" style="transform:scaleX(0)"></i></div>
+</div></div>
+
+<div class="sd-panel off" data-p="menu"><div class="sd-card">
+  <div class="sd-tag">Trò chơi của Xuân Hào</div>
+  <h1>Săn đá</h1>
+  <p class="sd-lead">60 giây. Chụp những viên đá pha lê đúng khoảnh khắc nét căng.</p>
+  <ul class="sd-rules">
+    <li><i>1</i><span>Giữ lên viên đá để lấy nét và rê theo nó. Khung chuyển vàng thì thả tay ra là chụp.</span></li>
+    <li><i>2</i><span>Mỗi đợt khách đặt một bộ ảnh. Giao đủ được thưởng lớn và thêm giây.</span></li>
+    <li><i>3</i><span>Viên vàng lấp lánh bay nhanh, chụp trúng được cộng thêm giây.</span></li>
+    <li><i>4</i><span>Đá khói xám thì đừng chụp, bị trừ điểm.</span></li>
+  </ul>
+  <div class="sd-btns"><button class="sd-btn" data-k="go">Bắt đầu</button></div>
+</div></div>
+
+<div class="sd-panel off" data-p="pause"><div class="sd-card">
+  <div class="sd-tag">Tạm dừng</div>
+  <p class="sd-lead" style="margin:12px 0 22px">Đá vẫn đứng yên chờ anh chị.</p>
+  <div class="sd-btns"><button class="sd-btn" data-k="resume">Chơi tiếp</button><button class="sd-btn ghost" data-k="quit">Về màn đầu</button></div>
+</div></div>
+
+<div class="sd-panel off" data-p="over"><div class="sd-card">
+  <div class="sd-tag">Hết giờ</div>
+  <div class="sd-big num" data-k="fScore">0</div>
+  <div class="sd-rank" data-k="fRank"></div>
+  <div class="sd-best" data-k="fBest"></div>
+  <div class="sd-stats">
+    <div><b class="num" data-k="sPerf">0</b><span>Nét căng</span></div>
+    <div><b class="num" data-k="sOrder">0</b><span>Đơn giao đủ</span></div>
+    <div><b class="num" data-k="sCombo">0</b><span>Combo dài nhất</span></div>
+    <div><b class="num" data-k="sGold">0</b><span>Khoảnh khắc vàng</span></div>
+    <div><b class="num" data-k="sMiss">0</b><span>Mờ, lỡ, khói</span></div>
+    <div><b class="num" data-k="sAcc">0%</b><span>Độ chuẩn</span></div>
+  </div>
+  <div class="sd-btns">
+    <button class="sd-btn" data-k="again">Chơi lại</button>
+    <p class="sd-cta">Ngoài đời, Xuân Hào cũng săn khoảnh khắc như vậy.</p>
+    <a class="sd-btn ghost" href="${ZALO}" target="_blank" rel="noopener">Đặt lịch chụp qua Zalo</a>
+  </div>
+</div></div>
+`;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rgb = (s, a) => `rgba(${s},${a})`;
+const fmt = (n) => n.toLocaleString('vi-VN');
+const wait0 = () => new Promise((r) => setTimeout(r, 0));
+
+// ---------- đá: vẽ trước mỗi màu một dải 36 khung xoay đủ vòng ----------
+function flatSheet(pal) { // máy không có WebGL: viên thoi phẳng tô chuyển màu
+  const sheet = document.createElement('canvas'); sheet.width = PX * FR; sheet.height = PX;
+  const sg = sheet.getContext('2d'), c = (a) => `rgb(${a})`;
+  for (let f = 0; f < FR; f++) {
+    const w = PX * (0.12 + 0.2 * Math.abs(Math.cos((f / FR) * Math.PI * 2))), cx = f * PX + PX / 2;
+    const gr = sg.createLinearGradient(cx - w, 0, cx + w, PX); gr.addColorStop(0, c(pal.l)); gr.addColorStop(0.5, c(pal.m)); gr.addColorStop(1, c(pal.d));
+    sg.fillStyle = gr; sg.beginPath(); sg.moveTo(cx, PX * 0.04); sg.lineTo(cx + w, PX / 2); sg.lineTo(cx, PX * 0.96); sg.lineTo(cx - w, PX / 2); sg.fill();
+  }
+  return sheet;
+}
+async function makeSheets(onProgress) {
+  const out = [];
+  for (let i = 0; i < PALS.length; i++) { out.push(thoiSheet(PX, FR, PALS[i]) || flatSheet(PALS[i])); onProgress((i + 1) / PALS.length); await wait0(); }
+  return out;
+}
+
+// ---------- âm thanh tự tổng hợp (GĐ2 thay bằng SFX thật) ----------
+function makeAudio(isMuted) {
+  let AC = null, NOISE = null;
+  const ok = () => AC && !isMuted();
+  const env = (node, t0, peak, len) => { const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len); node.connect(g); g.connect(AC.destination); };
+  const noise = (t0, freq, q, peak, len, type = 'bandpass') => { const s = AC.createBufferSource(); s.buffer = NOISE; const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); env(f, t0, peak, len); s.start(t0); s.stop(t0 + len + 0.02); };
+  const tone = (t0, freq, peak, len, type = 'sine', to) => { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t0); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + len); env(o, t0, peak, len); o.start(t0); o.stop(t0 + len + 0.02); };
+  const note = (n) => 880 * Math.pow(2, (Math.floor(n / 5) * 12 + [0, 2, 4, 7, 9][n % 5]) / 12);
+  return {
+    wake() {
+      if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); NOISE = AC.createBuffer(1, AC.sampleRate * 0.4, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      if (AC.state === 'suspended') AC.resume();
+    },
+    shutter() { if (!ok()) return; const t = AC.currentTime; noise(t, 3200, 1.2, 0.5, 0.035); tone(t, 150, 0.25, 0.05, 'sine', 70); noise(t + 0.06, 2400, 1.2, 0.35, 0.03); },
+    chime(n, perf) { if (!ok()) return; const t = AC.currentTime + 0.02, f = note(Math.min(n, 14)); tone(t, f, perf ? 0.16 : 0.1, 0.6, 'triangle'); tone(t, f * 2.01, perf ? 0.07 : 0.04, 0.4); if (perf) tone(t + 0.06, f * 1.5, 0.06, 0.5); noise(t, 7000, 0.8, 0.08, 0.25, 'highpass'); },
+    gold() { if (!ok()) return; const t = AC.currentTime + 0.02; [0, 4, 7, 12].forEach((k, i) => tone(t + i * 0.07, 660 * Math.pow(2, k / 12), 0.12, 0.7, 'triangle')); noise(t, 8000, 0.7, 0.12, 0.5, 'highpass'); },
+    fanfare() { if (!ok()) return; const t = AC.currentTime + 0.05; [0, 4, 7].forEach((k) => tone(t, 523 * Math.pow(2, k / 12), 0.09, 0.9, 'triangle')); },
+    thud() { if (!ok()) return; const t = AC.currentTime; tone(t, 110, 0.4, 0.25, 'sine', 45); noise(t, 400, 0.7, 0.2, 0.2, 'lowpass'); },
+    tick(hi) { if (!ok()) return; tone(AC.currentTime, hi ? 1760 : 1320, 0.08, 0.06); },
+  };
+}
+
+export function mountSanDa(root) {
+  const style = document.createElement('style'); style.textContent = CSS; document.head.append(style);
+  root.classList.add('sd'); root.innerHTML = HTML;
+  const q = (k) => root.querySelector(`[data-k="${k}"]`), panels = [...root.querySelectorAll('[data-p]')];
+  const show = (name) => panels.forEach((p) => p.classList.toggle('off', p.dataset.p !== name));
+  const cv = root.querySelector('canvas'), g = cv.getContext('2d'), aur = document.createElement('canvas'), ag = aur.getContext('2d');
+  const HAS_FILTER = typeof g.filter === 'string';
+  const el = Object.fromEntries(['score', 'combo', 'mult', 'bar', 'tbar', 'tl', 'wave'].map((k) => [k, q(k)]));
+  const hud = root.querySelector('.sd-hud'), pauseBtn = q('pause'), muteBtn = q('mute');
+
+  let muted = localStorage.getItem('sanDaMute') === '1';
+  const SFX = makeAudio(() => muted);
+  let W = 0, H = 0, DPR = 1, SHEETS = null, gt = 0, last = performance.now();
+  const mouse = { x: -999, y: -999, type: 'mouse', on: false };
+  const S = { mode: 'load', paused: false, hold: null, order: null, orderGoneAt: 0, stones: [], shards: [], rings: [], texts: [], banner: null, flash: 0, shake: 0, theme: 0, nextSpawn: 0 };
+  const STARS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.1, ph: Math.random() * 6.3 }));
+  const AUR = [0, 1, 2].map((i) => PALS[0].q[i].split(',').map(Number));
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W = root.clientWidth; H = root.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    aur.width = Math.max(8, Math.ceil(W / 8)); aur.height = Math.max(8, Math.ceil(H / 8));
+  }
+  addEventListener('resize', resize); resize();
+
+  // ---------- nhịp độ ----------
+  const elapsed = () => clamp(gt - S.start, 0, 1e9);
+  const waveAt = () => (S.mode !== 'play' ? -1 : elapsed() >= 40000 ? 2 : elapsed() >= 20000 ? 1 : 0);
+  function pace() {
+    const w = waveAt();
+    if (w < 0) return { D: 900, gap: 1300, max: 3, smoke: 0, drift: 14, life: 6500 };
+    const W0 = WAVES[w], t = clamp((elapsed() - w * 20000) / 20000, 0, 1);
+    return { D: lerp(...W0.D, t), gap: lerp(...W0.gap, t), max: Math.round(lerp(...W0.max, t)), smoke: W0.smoke, drift: W0.drift, life: W0.life };
+  }
+
+  function place(r) {
+    const top = 132 + r * 1.3, bottom = H - 64 - r * 1.3, left = r * 1.6, right = W - r * 1.6;
+    for (let k = 0; k < 16; k++) {
+      const x = left + Math.random() * Math.max(0, right - left), y = top + Math.random() * Math.max(0, bottom - top);
+      if (S.stones.every((s) => s.state === 'gone' || Math.hypot(s.x - x, s.y - y) > (s.r + r) * 1.7)) return [x, y];
+    }
+    return null;
+  }
+  function spawn(kind) {
+    const P = pace(), gold = kind === 'gold', smoke = !gold && S.mode === 'play' && Math.random() < P.smoke;
+    const r = clamp(Math.min(W, H) * 0.085, 36, 64) * (gold ? 0.78 : 0.85 + Math.random() * 0.3), at = place(r);
+    if (!at) return false;
+    const tut = S.tutorial && !smoke && !gold; if (tut) S.tutorial = false;
+    const D = gold ? 650 : tut ? 1500 : P.D, drift = gold ? 95 : tut ? 6 : P.drift, a = Math.random() * Math.PI * 2;
+    // đang có đơn theo màu thì ưu tiên ra đúng màu để đơn làm được
+    const want = S.order?.pis?.filter((i) => i < NC), pick = want && Math.random() < 0.5 ? want[Math.floor(Math.random() * want.length)] : Math.floor(Math.random() * NC);
+    const s = { x: at[0], y: at[1], r, vx: Math.cos(a) * drift * (0.5 + Math.random() * 0.5), vy: Math.sin(a) * drift * 0.6, pi: gold ? GOLD : smoke ? SMOKE : pick,
+      smoke, gold, tut, born: gt, D, life: gold ? 4200 : tut ? 12000 : smoke ? 3600 : P.life, dir: Math.random() < 0.5 ? -1 : 1, f0: Math.random() * FR, state: 'live', t1: 0, ph: Math.random() * 6.3 };
+    S.stones.push(s); return true;
+  }
+
+  const text = (x, y, big, small, col) => S.texts.push({ x, y, big, small, col, born: gt });
+  const banner = (big, small, col = '244,235,220', len = 1400) => { S.banner = { big, small, col, born: gt, len }; };
+  function burst(s, pal, n, power) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (60 + Math.random() * 260) * power;
+      S.shards.push({ x: s.x, y: s.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, sz: 3 + Math.random() * 7, col: pal.t[i % 4], born: gt, life: 600 + Math.random() * 500 });
+    }
+    S.rings.push({ x: s.x, y: s.y, r0: s.r, col: pal.g, born: gt });
+  }
+
+  // ---------- đơn chụp ----------
+  const showOrder = () => {
+    const o = S.order, box = q('order');
+    box.classList.toggle('on', !!o); box.classList.toggle('done', !!o?.done);
+    if (!o) return;
+    q('oDots').innerHTML = (o.pis || []).map((i) => `<i style="background:rgb(${PALS[i].m})"></i>`).join('');
+    q('oName').textContent = o.done ? 'Giao đủ đơn!' : o.name;
+    q('oCount').textContent = `${o.got}/${o.need}`;
+  };
+  function newOrder(wave) {
+    const pool = ORDERS.filter((o) => !S.usedOrders.includes(o.id) && (wave > 0 || o.pis || o.perf));
+    const o = pool[Math.floor(Math.random() * pool.length)];
+    S.usedOrders.push(o.id); S.order = { ...o, got: 0, done: false }; S.orderGoneAt = 0; showOrder();
+  }
+  const THIRDS = () => [1, 2].flatMap((i) => [1, 2].map((j) => [(W * i) / 3, (H * j) / 3]));
+  const onThird = (s) => THIRDS().some(([x, y]) => Math.hypot(s.x - x, s.y - y) < Math.max(70, Math.min(W, H) * 0.13));
+  function feedOrder(s, perf) {
+    const o = S.order;
+    if (!o || o.done) return;
+    if (o.pis && !o.pis.includes(s.pi)) return;
+    if (o.perf && !perf) return;
+    if (o.thirds && !onThird(s)) { text(s.x, s.y + s.r + 24, '', 'chưa đúng điểm 1/3', '190,188,200'); return; }
+    o.got++;
+    if (o.got >= o.need) {
+      o.done = true; S.orderGoneAt = gt + 1800; S.nOrder++; S.score += 500; S.end = Math.min(gt + DUR, S.end + 3000);
+      banner('Giao đủ đơn!', '+500 điểm · +3 giây', '255,214,122', 1300); SFX.gold();
+    }
+    showOrder();
+  }
+  const breakStreak = () => { S.combo = 0; if (S.order?.streak && !S.order.done) { S.order.got = 0; showOrder(); } };
+
+  // ---------- lấy nét và chụp ----------
+  const held = () => (S.hold ? gt - S.hold.t0 : 0);
+  const inReach = (s, x, y, touch, k) => Math.hypot(s.x - x, s.y - y) < s.r * k * (touch ? 1.3 : 1);
+  function press(x, y, touch) { // đặt tay lên đá: bắt đầu lấy nét
+    SFX.wake();
+    let best = null, bd = 1e9;
+    for (const s of S.stones) { if (s.state !== 'live' || !inReach(s, x, y, touch, 1.25)) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+    if (!best) return false;
+    S.hold = { s: best, t0: gt, touch, beeped: false }; SFX.tick(false);
+    return true;
+  }
+  function release() { // thả tay: chụp
+    const h = S.hold;
+    if (!h) return;
+    const t = held(), s = h.s; S.hold = null;
+    if (s.state !== 'live') return;
+    if (t < TAP) { text(s.x, s.y - s.r - 10, '', 'giữ lâu hơn để lấy nét', '244,235,220'); return; }
+    SFX.shutter(); S.flash = Math.max(S.flash, 0.25); s.state = 'hit';
+    if (s.smoke) {
+      S.score = Math.max(0, S.score - 50); breakStreak(); S.nSmoke++; S.shake = 12;
+      burst(s, PALS[SMOKE], 14, 0.6); text(s.x, s.y - s.r - 10, 'Đá khói', '−50', '190,188,200'); SFX.thud(); return;
+    }
+    const dt = t - s.D, ad = Math.abs(dt);
+    if (ad > GOOD) {
+      breakStreak(); S.nMiss++; S.shake = 6;
+      burst(s, PALS[SMOKE], 10, 0.5); text(s.x, s.y - s.r - 10, 'Mờ', dt < 0 ? 'thả sớm quá' : 'thả trễ rồi', '190,188,200'); SFX.thud(); return;
+    }
+    localStorage.setItem('sanDaHold', '1');
+    const perf = ad <= PERF, same = !s.gold && s.pi === S.lastPi, mult = Math.min(4, 1 + Math.floor(S.combo / 4) * 0.5);
+    const pts = Math.round((s.gold ? (perf ? 300 : 150) : perf ? 100 : 50) * mult * (same ? 1.5 : 1));
+    S.score += pts; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); perf ? S.nPerf++ : S.nGood++;
+    S.lastPi = s.pi; S.theme = s.pi; S.flash = perf ? 1 : 0.6;
+    const pal = PALS[s.pi]; burst(s, pal, s.gold ? 40 : perf ? 26 : 16, s.gold ? 1.5 : perf ? 1.2 : 0.8);
+    if (s.gold) {
+      const add = perf ? 3000 : 2000; S.end = Math.min(gt + DUR, S.end + add); S.nGold++;
+      text(s.x, s.y - s.r - 10, 'Khoảnh khắc vàng!', `+${pts} · +${add / 1000} giây`, '255,214,122'); SFX.gold();
+    } else {
+      text(s.x, s.y - s.r - 10, perf ? 'Nét căng!' : 'Ổn', '+' + pts + (same ? ' · cùng màu' : ''), perf ? '255,214,122' : pal.t[1]); SFX.chime(S.combo, perf);
+    }
+    if (MILESTONES.includes(S.combo)) { banner(`Combo ${S.combo}`, `Nhân điểm ×${Math.min(4, 1 + Math.floor(S.combo / 4) * 0.5)}`, '255,214,122', 1100); SFX.fanfare(); }
+    feedOrder(s, perf);
+  }
+
+  const point = (e) => { mouse.type = e.pointerType; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; };
+  cv.addEventListener('pointerdown', (e) => {
+    point(e);
+    if (S.mode === 'play' && !S.paused && e.button === 0) { try { cv.setPointerCapture(e.pointerId); } catch {} press(e.clientX, e.clientY, e.pointerType !== 'mouse'); }
+  });
+  cv.addEventListener('pointermove', point);
+  cv.addEventListener('pointerup', (e) => { point(e); if (e.pointerType !== 'mouse') mouse.on = false; release(); });
+  cv.addEventListener('pointercancel', () => { S.hold = null; });
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('pointerleave', () => { mouse.on = false; });
+
+  // ---------- các màn ----------
+  const setMute = () => { muteBtn.textContent = muted ? 'Bật tiếng' : 'Tắt tiếng'; };
+  muteBtn.onclick = () => { muted = !muted; localStorage.setItem('sanDaMute', muted ? '1' : '0'); setMute(); }; setMute();
+  const clearStones = () => { for (const s of S.stones) if (s.state === 'live') { s.state = 'gone'; s.t1 = gt; } };
+
+  function start() { // đếm ngược 3-2-1 rồi mới chơi
+    SFX.wake(); clearStones();
+    Object.assign(S, { mode: 'count', paused: false, hold: null, order: null, orderGoneAt: 0, usedOrders: [], nOrder: 0, countStart: gt, lastCount: 4, score: 0, combo: 0, maxCombo: 0, lastPi: -1, nPerf: 0, nGood: 0, nMiss: 0, nSmoke: 0, nGold: 0, lastSec: -1, wave: -1, banner: null, tutorial: !localStorage.getItem('sanDaHold') });
+    show(null); hud.classList.add('on'); pauseBtn.classList.add('on');
+    el.score.textContent = '0'; el.combo.textContent = '0'; el.mult.textContent = ''; el.bar.style.transform = 'scaleX(1)'; el.tl.textContent = '60'; el.wave.textContent = ''; el.tbar.classList.remove('hot'); showOrder();
+  }
+  function begin() { Object.assign(S, { mode: 'play', start: gt, end: gt + DUR, nextSpawn: gt + 200, nextGold: gt + 9000 + Math.random() * 5000 }); }
+  function finish() {
+    S.mode = 'over'; S.hold = null; S.order = null; showOrder(); hud.classList.remove('on'); pauseBtn.classList.remove('on'); clearStones();
+    const best = +(localStorage.getItem('sanDaBest') || 0), isNew = S.score > best;
+    if (isNew || !localStorage.getItem('sanDaBest')) localStorage.setItem('sanDaBest', Math.max(best, S.score));
+    const shots = S.nPerf + S.nGood + S.nMiss + S.nSmoke;
+    q('fScore').textContent = fmt(S.score);
+    q('fRank').textContent = RANKS.filter(([min]) => S.score >= min).at(-1)[1];
+    q('fBest').textContent = isNew && best > 0 ? 'Kỷ lục mới!' : 'Kỷ lục: ' + fmt(Math.max(best, S.score));
+    q('fBest').classList.toggle('new', isNew && best > 0);
+    for (const [k, v] of [['sPerf', S.nPerf], ['sOrder', S.nOrder], ['sCombo', S.maxCombo], ['sGold', S.nGold], ['sMiss', S.nMiss + S.nSmoke]]) q(k).textContent = v;
+    q('sAcc').textContent = (shots ? Math.round(((S.nPerf + S.nGood) / shots) * 100) : 0) + '%';
+    setTimeout(() => show('over'), 600);
+  }
+  function pause(on) {
+    if (S.mode !== 'play' && S.mode !== 'count') return;
+    S.paused = on; S.hold = null; show(on ? 'pause' : null); pauseBtn.classList.toggle('on', !on);
+  }
+  function quit() { S.paused = false; S.mode = 'menu'; S.hold = null; S.order = null; showOrder(); clearStones(); hud.classList.remove('on'); pauseBtn.classList.remove('on'); show('menu'); }
+  q('go').onclick = start; q('again').onclick = start; q('resume').onclick = () => pause(false); q('quit').onclick = quit;
+  pauseBtn.onclick = () => pause(true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+  addEventListener('blur', () => pause(true));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'p') pause(!S.paused); });
+
+  // ---------- cập nhật ----------
+  function update(dt) {
+    if (S.mode === 'count') {
+      const n = 3 - Math.floor((gt - S.countStart) / 700);
+      if (n !== S.lastCount) { S.lastCount = n; if (n > 0) { banner(String(n), '', '244,235,220', 700); SFX.tick(false); } else { banner('Chụp!', '', '255,214,122', 700); SFX.tick(true); begin(); } }
+    }
+    if (S.mode === 'play' && gt >= S.end) finish();
+    const play = S.mode === 'play';
+    if (play) {
+      const w = waveAt();
+      if (w !== S.wave) { S.wave = w; S.hold = null; newOrder(w); if (w > 0) banner(`Đợt ${w + 1} · ${WAVES[w].name}`, WAVES[w].sub, '255,214,122', 1600); el.wave.textContent = WAVES[w].name; }
+      if (S.orderGoneAt && gt >= S.orderGoneAt) { S.order = null; S.orderGoneAt = 0; showOrder(); }
+      if (gt >= S.nextGold && !S.stones.some((s) => s.gold && s.state === 'live')) { if (spawn('gold')) S.nextGold = gt + 11000 + Math.random() * 5000; }
+    }
+    const P = pace(), live = S.stones.filter((s) => s.state === 'live').length;
+    if (S.mode !== 'count' && S.mode !== 'load' && gt >= S.nextSpawn && live < P.max) { spawn(); S.nextSpawn = gt + P.gap * (0.7 + Math.random() * 0.6); }
+    for (const s of S.stones) {
+      s.x += (s.vx * dt) / 1000; s.y += (s.vy * dt) / 1000;
+      if ((s.x < s.r && s.vx < 0) || (s.x > W - s.r && s.vx > 0)) s.vx *= -1;
+      if ((s.y < 124 && s.vy < 0) || (s.y > H - 60 && s.vy > 0)) s.vy *= -1;
+      if (s.state === 'live') {
+        if (gt > s.born + s.life && S.hold?.s !== s) { s.state = 'gone'; s.t1 = gt; }
+      } else if (s.state === 'gone') s.vy -= (dt / 1000) * 60;
+    }
+    const h = S.hold;
+    if (h) {
+      if (mouse.on && !inReach(h.s, mouse.x, mouse.y, h.touch, 1.9)) { S.hold = null; text(h.s.x, h.s.y - h.s.r - 10, '', 'tuột nét, rê theo đá nhé', '244,235,220'); }
+      else if (!h.s.smoke && !h.beeped && held() >= h.s.D - PERF) { h.beeped = true; SFX.tick(true); }
+      else if (held() > h.s.D + GOOD + 250) { h.t0 = gt; h.beeped = false; } // giữ quá lâu: máy dò nét lại
+    }
+    S.stones = S.stones.filter((s) => s.state === 'live' || (s.state === 'gone' && gt - s.t1 < 400));
+    for (const p of S.shards) { const k = dt / 1000; p.x += p.vx * k; p.y += p.vy * k; p.vy += 520 * k; p.vx *= 0.985; p.rot += p.vr * k; }
+    S.shards = S.shards.filter((p) => gt - p.born < p.life);
+    S.rings = S.rings.filter((r) => gt - r.born < 500);
+    S.texts = S.texts.filter((t) => gt - t.born < 900);
+    if (S.banner && gt - S.banner.born > S.banner.len) S.banner = null;
+    S.flash = Math.max(0, S.flash - dt / 220); S.shake = Math.max(0, S.shake - dt / 30);
+    const k = 1 - Math.exp(-dt / 700); // cực quang ngả dần về màu viên vừa chụp
+    PALS[S.theme].q.forEach((c, i) => c.split(',').forEach((v, j) => { AUR[i][j] += (v - AUR[i][j]) * k; }));
+    if (play) {
+      const left = Math.max(0, S.end - gt), sec = Math.ceil(left / 1000);
+      el.score.textContent = fmt(S.score); el.combo.textContent = S.combo;
+      const mult = Math.min(4, 1 + Math.floor(S.combo / 4) * 0.5); el.mult.textContent = mult > 1 ? '×' + mult : '';
+      el.bar.style.transform = `scaleX(${Math.min(1, left / DUR)})`; el.tl.textContent = sec; el.tbar.classList.toggle('hot', sec <= 10);
+      if (sec !== S.lastSec) { if (sec <= 5 && sec > 0 && S.lastSec !== -1) SFX.tick(false); S.lastSec = sec; }
+    }
+  }
+
+  // ---------- vẽ ----------
+  function drawBg() {
+    const w = aur.width, h = aur.height;
+    ag.globalCompositeOperation = 'source-over'; ag.fillStyle = '#0b0716'; ag.fillRect(0, 0, w, h);
+    ag.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const x = (0.2 + 0.3 * i + 0.14 * Math.sin(gt * 0.00011 * (i + 1) + i)) * w, y = (0.3 + 0.22 * Math.sin(gt * 0.00008 * (i + 2) + i * 2)) * h;
+      const rad = Math.max(w, h) * (0.42 + 0.08 * Math.sin(gt * 0.0002 + i)), c = AUR[i].map(Math.round).join(',');
+      const gr = ag.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, rgb(c, 0.42)); gr.addColorStop(1, rgb(c, 0));
+      ag.fillStyle = gr; ag.fillRect(0, 0, w, h);
+    }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(aur, 0, 0, W, H);
+    g.fillStyle = '#f4ebdc';
+    for (const s of STARS) { g.globalAlpha = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(gt * 0.0015 + s.ph)); g.fillRect(s.x * W, s.y * H, s.r, s.r); }
+    g.globalAlpha = 1;
+    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(5,3,12,0)'); v.addColorStop(1, 'rgba(5,3,12,.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  }
+  function corners(x, y, side, len, lw, col) {
+    const h = side / 2; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'square'; g.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = x + sx * h, cy = y + sy * h; g.moveTo(cx, cy - sy * len); g.lineTo(cx, cy); g.lineTo(cx - sx * len, cy); }
+    g.stroke();
+  }
+  function drawStone(s) {
+    const fade = s.state === 'gone' ? 1 - (gt - s.t1) / 400 : Math.min(1, (gt - s.born) / 250);
+    const mine = S.hold?.s === s, off = mine ? held() - s.D : -s.D;
+    const k = s.smoke ? 0.5 : mine ? clamp(Math.abs(off) / s.D, 0, 1) : 0.55, sharp = 1 - k;
+    const y = s.y + Math.sin(gt * 0.0018 + s.ph) * 4, sz = (2 * s.r) / 0.91, pal = PALS[s.pi];
+    g.globalCompositeOperation = 'lighter'; // quầng sáng sau đá, rực nhất lúc nét
+    const glow = s.gold ? 0.3 + 0.3 * sharp : s.smoke ? 0.12 : 0.1 + 0.35 * sharp * sharp;
+    const gr = g.createRadialGradient(s.x, y, 0, s.x, y, s.r * 2); gr.addColorStop(0, rgb(pal.g, glow * fade)); gr.addColorStop(1, rgb(pal.g, 0));
+    g.fillStyle = gr; g.fillRect(s.x - s.r * 2, y - s.r * 2, s.r * 4, s.r * 4);
+    if (s.gold) for (let i = 0; i < 6; i++) { // đá vàng lấp lánh
+      const a = gt * 0.003 + i * 1.047, d = s.r * (1.3 + 0.2 * Math.sin(gt * 0.008 + i)), tw = 0.5 + 0.5 * Math.sin(gt * 0.012 + i * 2);
+      g.fillStyle = rgb('255,236,170', tw * fade); g.fillRect(s.x + Math.cos(a) * d - 1.5, y + Math.sin(a) * d - 1.5, 3, 3);
+    }
+    g.globalCompositeOperation = 'source-over';
+    const f = Math.floor((((s.f0 + gt * 0.016 * s.dir) % FR) + FR) % FR), blur = s.smoke ? 3 : k * 9;
+    g.globalAlpha = clamp(fade, 0, 1) * (HAS_FILTER ? 1 : 0.6 + 0.4 * sharp);
+    if (HAS_FILTER && blur > 0.3) g.filter = `blur(${(blur * DPR).toFixed(1)}px)`;
+    g.drawImage(SHEETS[s.pi], f * PX, 0, PX, PX, s.x - sz / 2, y - sz / 2, sz, sz);
+    g.filter = 'none'; g.globalAlpha = 1;
+    if (s.state !== 'live') return;
+    if (mine) { // khung lấy nét co dần khi đang giữ, khít viên đá đúng lúc nét căng
+      const c = clamp(-off / s.D, 0, 1), side = s.r * 2.3 * (1 + 1.1 * c), inPerf = !s.smoke && Math.abs(off) <= PERF, late = off > PERF;
+      const col = inPerf ? '255,214,122' : late ? '255,120,130' : '244,235,220';
+      corners(s.x, y, side, side * 0.2, inPerf ? 3.5 : 2, rgb(col, 0.95));
+      if (inPerf) { g.fillStyle = rgb('255,214,122', 0.9); g.fillRect(s.x - 2, y - 2, 4, 4); }
+    } else if (s.gold) corners(s.x, y, s.r * 2.6, s.r * 0.4, 2, rgb('255,214,122', 0.7 * fade));
+    if (s.tut) { g.textAlign = 'center'; g.font = "700 14px 'Manrope Variable', sans-serif"; g.fillStyle = rgb('244,235,220', 0.95 * fade); g.fillText(mine ? (Math.abs(off) <= PERF ? 'Thả ra!' : 'Giữ yên, chờ khung vàng') : 'Giữ lên viên đá này', clamp(s.x, 100, W - 100), y + s.r * 1.6 + 34); }
+  }
+  function draw() {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (S.shake) g.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
+    drawBg();
+    if (S.order?.thirds && !S.order.done) { // lưới một phần ba khi khách đặt bố cục
+      g.strokeStyle = 'rgba(244,235,220,.16)'; g.lineWidth = 1; g.beginPath();
+      for (const i of [1, 2]) { g.moveTo((W * i) / 3, 0); g.lineTo((W * i) / 3, H); g.moveTo(0, (H * i) / 3); g.lineTo(W, (H * i) / 3); }
+      g.stroke();
+      for (const [x, y] of THIRDS()) corners(x, y, 22, 6, 2, 'rgba(255,214,122,.8)');
+    }
+    if (SHEETS) for (const s of S.stones) drawStone(s);
+    g.globalCompositeOperation = 'lighter';
+    for (const r of S.rings) { const t = (gt - r.born) / 500; g.strokeStyle = rgb(r.col, 0.7 * (1 - t)); g.lineWidth = 3 * (1 - t) + 0.5; g.beginPath(); g.arc(r.x, r.y, r.r0 * (1 + 2.2 * t), 0, Math.PI * 2); g.stroke(); }
+    for (const p of S.shards) {
+      const t = (gt - p.born) / p.life; g.fillStyle = rgb(p.col, 1 - t); g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+      g.beginPath(); g.moveTo(0, -p.sz); g.lineTo(p.sz * 0.5, p.sz * 0.6); g.lineTo(-p.sz * 0.5, p.sz * 0.6); g.fill(); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over'; g.textAlign = 'center';
+    for (const t of S.texts) {
+      const k = (gt - t.born) / 900, y = t.y - 34 * k, a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      g.font = "800 24px 'Manrope Variable', sans-serif"; g.fillStyle = rgb(t.col, a); g.shadowColor = rgb(t.col, 0.6 * a); g.shadowBlur = 14; g.fillText(t.big, t.x, y);
+      g.shadowBlur = 0; if (t.small) { g.font = "600 14px 'Geist Mono', 'Manrope Variable', monospace"; g.fillStyle = rgb('244,235,220', a * 0.9); g.fillText(t.small, t.x, y + 20); }
+    }
+    if (S.banner) { // chữ lớn giữa màn: đếm ngược, đợt mới, combo
+      const b = S.banner, k = (gt - b.born) / b.len, pop = 1 + 0.25 * Math.max(0, 1 - k * 5), a = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25, size = Math.min(64, W * 0.12);
+      g.save(); g.translate(W / 2, H * 0.42); g.scale(pop, pop);
+      g.font = `800 ${size}px 'Manrope Variable', sans-serif`; g.fillStyle = rgb(b.col, a); g.shadowColor = rgb(b.col, 0.5 * a); g.shadowBlur = 24; g.fillText(b.big, 0, 0);
+      g.shadowBlur = 0; if (b.small) { g.font = "600 15px 'Manrope Variable', sans-serif"; g.fillStyle = rgb('244,235,220', 0.8 * a); g.fillText(b.small, 0, size * 0.55); }
+      g.restore();
+    }
+    if (S.flash > 0) { g.fillStyle = rgb('255,250,240', S.flash * 0.22); g.fillRect(0, 0, W, H); }
+    if (mouse.on && mouse.type === 'mouse' && S.mode === 'play' && !S.paused) { // con trỏ khung ngắm (chỉ khi dùng chuột)
+      const over = !!S.hold || S.stones.some((s) => s.state === 'live' && Math.hypot(s.x - mouse.x, s.y - mouse.y) < s.r * 1.25), col = over ? 'rgba(255,214,122,.95)' : 'rgba(244,235,220,.85)';
+      corners(mouse.x, mouse.y, over ? 26 : 34, 8, 2, col); g.fillStyle = col; g.fillRect(mouse.x - 1.5, mouse.y - 1.5, 3, 3);
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(50, now - last); last = now;
+    if (!S.paused) { gt += dt; update(dt); }
+    draw(); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  (async () => {
+    await document.fonts.ready;
+    SHEETS = await makeSheets((p) => { q('lp').textContent = Math.round(p * 100) + '%'; q('lbar').style.transform = `scaleX(${p})`; });
+    S.mode = 'menu'; S.nextSpawn = gt; show('menu');
+  })();
+
+  // dùng khi kiểm tra tự động (giả lập thời gian), không ảnh hưởng người chơi
+  // aim: dời tâm ngắm giả lập (người chơi rê theo đá)
+  return { S, press, release, aim(x, y) { mouse.x = x; mouse.y = y; mouse.on = true; }, step(ms) { for (let i = 0; i < ms / 16; i++) { gt += 16; update(16); } draw(); }, now: () => gt };
+}

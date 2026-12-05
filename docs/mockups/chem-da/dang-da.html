@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 dáng đá</title>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/manrope/index.css">
+<style>html,body{margin:0;background:#0b0716;color:#f4ebdc;font-family:'Manrope Variable',sans-serif}canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<canvas></canvas>
+<script type="module">
+import { createGems } from '/src/game/gemgl.js';
+import { SHAPES, NAMES } from '/src/game/gemcut.js';
+import { GEMS } from '/src/core/gemcolors.js';
+const cv = document.querySelector('canvas'), g = cv.getContext('2d'), gems = createGems();
+const pals = ['quick', 'blend', 'face', 'skin', 'makeup', 'color', 'curve', 'collage', 'light'].map((k) => GEMS[k]);
+// 9 dáng thêm xếp trước, 4 dáng cũ sau
+const keys = [...Object.keys(SHAPES).slice(4), ...Object.keys(SHAPES).slice(0, 4)];
+(function loop(now) {
+  const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), cols = W > H ? 5 : 3, rows = Math.ceil(keys.length / cols), cw = W / cols, ch = H / rows, size = Math.min(cw, ch - 26) * 0.92;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); gems.resize(cv.width, cv.height); }
+  const t = now * 0.001;
+  gems.render(keys.map((k, i) => ({ x: (i % cols + 0.5) * cw * d, y: (Math.floor(i / cols) * ch + (ch - 22) / 2) * d, d: size * d, pal: pals[i % pals.length], shape: k,
+    spin: SHAPES[k].flat ? Math.sin(t * 0.9 + i) * 0.7 : t * 0.8 + i, lean: 0.12 * Math.sin(t + i), tip: 0.2, t: 4 + t * 0.55, seed: i, power: 0 })));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(gems.canvas, 0, 0);
+  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#f4ebdc'; g.textAlign = 'center'; g.font = "700 12px 'Manrope Variable', sans-serif";
+  keys.forEach((k, i) => (g.fillStyle = i < 9 ? '#ffd27a' : '#a99fce', g.fillText(NAMES[k], (i % cols + 0.5) * cw, (Math.floor(i / cols) + 1) * ch - 8)));
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>
