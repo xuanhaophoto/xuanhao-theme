@@ -736,7 +736,7 @@ const Blem = (() => {
   const sync = () => {
     const key = ed?.autoKey || null;
     btn.setAttribute('aria-pressed', String(!!key));
-    btn.textContent = key ? 'Tắt xoá khuyết điểm' : 'Bật xoá khuyết điểm';
+    btn.querySelector('span').textContent = key ? 'Tắt xoá khuyết điểm' : 'Bật xoá khuyết điểm';
     if (key) key.split(',').forEach((v, i) => { if (ins[i]) ins[i].value = Math.round(+v * 100); });
     else if (!busy) ins.forEach((s) => { s.value = 0; }); // chưa bật / ảnh khác chưa bật thì về 0
     // chưa bật thì các thanh tối xuống, không kéo được (anh dặn 5.12)
@@ -792,7 +792,7 @@ const Blem = (() => {
   });
   return {
     sync,
-    // nút "Tự động làm đẹp da": xoá khuyết điểm chạy TRƯỚC (không ghi Hoàn tác riêng), rồi mới tới các bước làm đẹp da
+    // nút Miracle: xoá khuyết điểm chạy TRƯỚC (không ghi Hoàn tác riêng), rồi mới tới các bước làm đẹp da
     async turnOn() { if (imgOn && !ed.autoKey && !busy) await apply(suggest(), false); },
     // áp bộ màu có lưu xoá khuyết điểm: đặt 4 thanh theo bộ màu rồi bật / trộn lại
     async use(key) {
@@ -1159,12 +1159,8 @@ function buildContour(sec) { // thẻ Đánh khối 3D Pro: Nổi khối theo á
   sz.addEventListener('input', () => { Brush.setSize(+sz.value); sz.parentElement.querySelector('output').textContent = sz.value; paint(sz); });
   sf.addEventListener('input', () => { Brush.setSoft(+sf.value / 100); sf.parentElement.querySelector('output').textContent = sf.value; paint(sf); });
 }
-function buildSkin() { // nhóm Làn da Studio V11: nút Tự động + 3 thẻ (Làm mịn đa tầng · Vùng chọn da · Hoàn thiện & Màu da)
-  const g = panel.querySelector('.ce-group[data-g="skin"]'), secs = g.querySelectorAll('.ce-sec');
-  secs[0].insertAdjacentHTML(
-    'beforebegin',
-    '<div class="ce-mkb ce-mkb--auto"><button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg>Tự động làm đẹp da</button></div>'
-  );
+function buildSkin() { // nhóm Làn da: 2 phân mục tách bạch (anh dặn 6.12), đúng thứ tự làm: Xoá khuyết điểm (nút riêng, bên trái, mở sẵn) rồi Làm đẹp da (nút Tự động, KHÔNG đụng khuyết điểm)
+  const g = panel.querySelector('.ce-group[data-g="skin"]');
   const autoMaskBtn = g.querySelector('.ce-skauto');
   const viewBtn = g.querySelector('.ce-skinview');
 
@@ -1184,11 +1180,10 @@ function buildSkin() { // nhóm Làn da Studio V11: nút Tự động + 3 thẻ 
     if (viewBtn) viewBtn.setAttribute('aria-pressed', String((ed?.maskMode || 0) === 2));
   };
 
-  g.querySelector('.ce-skinauto').addEventListener('click', async () => {
+  g.querySelector('.ce-skinauto').addEventListener('click', () => {
     if (!imgOn) return;
-    await Blem.turnOn(); // bước 1: xoá khuyết điểm (có bảng chờ); bước 2: làm đẹp da trên ảnh đã xoá
     ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG });
-    applySkinVals(SKIN_V11_SWEET_SPOT, (ed.autoKey ? 'Đã xoá khuyết điểm và áp' : 'Đã áp') + ' Mịn da Xuân Hào chuẩn Studio: mịn mảng loang, giữ nguyên hạt da thật và độ sắc nét mắt môi.');
+    applySkinVals(SKIN_V11_SWEET_SPOT, 'Đã áp Mịn da Xuân Hào chuẩn Studio: mịn mảng loang, giữ nguyên hạt da thật và độ sắc nét mắt môi.');
   });
 
   autoMaskBtn?.addEventListener('click', () => {
@@ -3044,11 +3039,26 @@ function knobGrab(inp) {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => inp.addEventListener(t, stop));
   inp.addEventListener('change', () => { if (g) inp.value = g.val; }, true);
 }
+// Mặt & Dáng: nút gợi ý của từng phân mục (anh dặn 6.12). Mức nhẹ, tự nhiên; chỉ đặt các thanh trong danh sách, kéo chỉnh tiếp được.
+const SHAPE_SUGGEST = {
+  face: { smoothFace: 8, slimFace: 8, vLine: 6, eyeSize: 4, noseWing: 8, smileLift: 6 },
+  body: { waistSlim: 12, bellySlim: 8, armSlim: 10, legLength: 8 },
+};
+[['.ce-faceauto', 'face', () => hasFaces, 'Chưa thấy khuôn mặt trong ảnh này nên chưa gợi ý được.', 'Đã gợi ý ngũ quan nhẹ, tự nhiên.'],
+  ['.ce-bodyauto', 'body', () => hasPoses, 'Chưa thấy dáng người trong ảnh này nên chưa gợi ý được.', 'Đã gợi ý vóc dáng nhẹ, tự nhiên.']].forEach(([sel, key, ok, none, done]) => {
+  $(sel)?.addEventListener('click', () => {
+    if (!imgOn) return;
+    if (!ok()) { say(none, true); return; }
+    for (const [k, v] of Object.entries(SHAPE_SUGGEST[key])) { const s = $('#ce-' + k); if (s) { s.value = v; showVal(s); } }
+    noteManualOverride(Object.keys(SHAPE_SUGGEST[key])); applyAll(); markSecs(); Hist.commit(); say(done);
+  });
+});
 // chuyển phân mục (.ce-sub) theo từng nhóm (Màu sắc: Trộn/Phối · Khuôn mặt: Ngũ quan/Vóc dáng)
 panel.querySelectorAll('.ce-sub__b').forEach((b) => b.addEventListener('click', () => {
   const grp = b.closest('.ce-group'), k = b.dataset.sub;
   grp.querySelectorAll('.ce-sub__b').forEach((o) => { const on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-selected', String(on)); });
   grp.querySelectorAll('.ce-subp').forEach((p) => { p.hidden = p.dataset.sub !== k; });
+  if (grp.dataset.g === 'skin') { if (k !== 'blem') Heal.set(false); else if (ed?.maskMode) { ed.showMask(0); syncSkinUI(); } }
   if (grp.dataset.g === 'face' && k !== 'bsub') { BustPin.set(false); LiqBrush.set(null); }
 }));
 document.querySelectorAll('.ce-reset').forEach((b) => b.addEventListener('click', () => {

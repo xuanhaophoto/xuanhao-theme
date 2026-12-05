@@ -1,5 +1,9 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12 (đêm 5) — chia lại tab Làn da, nút gợi ý cho Mặt & Dáng (CHƯA lên host)
+- Làn da có 2 phân mục: **Xoá khuyết điểm** (trái, mở sẵn) và **Làm đẹp da**; mỗi bên một nút. "Tự động làm đẹp da" KHÔNG còn tự xoá khuyết điểm (Miracle vẫn làm cả hai).
+- Mặt & Dáng: "Gợi ý ngũ quan tự động" / "Gợi ý vóc dáng tự động", mức ở `SHAPE_SUGGEST` (`src/chinh-anh.js`), anh chưa duyệt mức số.
+
 ## BÀN GIAO 6.12 (đêm 4) — cỡ đá thanh kéo KNOB 22 (core/crystalslider.js); 4 thanh xoá khuyết điểm mặc định 0, 100/100/0/50 là khuyến nghị đặt lúc bật (BL_SUGGEST) nên sáng cực quang; Ngưỡng giữ nét / Độ phủ vùng da / Theo vùng da cũng ở 0 khi chưa dùng (parkSkinCfg + valOf: chỉ đổi hiển thị, giá trị thật vẫn 40/58/90; đọc thanh phải qua valOf) (CHƯA lên host)
 
 ## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (đã lên host)

@@ -2111,3 +2111,11 @@ html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { an
 .ce-mstage .ce-mbtn:disabled .ce-mbtn__ring { animation: none; opacity: 0; }
 @keyframes ce-rip { from { scale: .55; opacity: .9; } to { scale: 1.9; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ce-mstage .ce-mbtn__ring { animation: none; opacity: .4; scale: 1.1; } }
+
+/* nút riêng của từng phân mục (Làn da, Mặt & Dáng) */
+.ce-group[data-g="skin"] .ce-subp > .ce-auto, .ce-group[data-g="skin"] .ce-blemsec > .ce-auto, .ce-group[data-g="face"] .ce-subp > .ce-auto { display: flex; width: 100%; margin: 6px 0 12px; }
+.ce-ed .ce-blemauto[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(180deg, #a977ff, #8a52f0); }
+.ce-ed .ce-blemauto[aria-pressed="true"] svg { color: #fff; }
+/* phân mục Làn da: chữ dài (Xoá khuyết điểm) cần đủ chỗ, sát đầu bảng */
+.ce-ed .ce-group[data-g="skin"] .ce-sub { margin-top: 8px; gap: 4px; }
+.ce-ed .ce-group[data-g="skin"] .ce-sub__b { padding: 0 2px; font-size: 12.5px; letter-spacing: -.01em; }

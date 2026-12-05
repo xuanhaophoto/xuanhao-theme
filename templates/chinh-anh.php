@@ -277,12 +277,13 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
 <?php endif; ?>
 <?php if ($gid === 'skin'): /* Làn da: lõi V11 (core/skinV11.js) */ ?>
-            <div class="ce-sec" data-sec="skblem"><p class="ce-sec__t">Xoá khuyết điểm</p>
-            <div class="ce-mkb ce-blembox">
-              <div class="ce-mkb__btns">
-                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-blemauto" aria-pressed="false" disabled>Bật xoá khuyết điểm</button>
-              </div>
+            <div class="ce-sub" role="tablist" aria-label="Chọn phần chỉnh da">
+              <button type="button" class="ce-sub__b is-on" role="tab" aria-selected="true" data-sub="blem">Xoá khuyết điểm</button>
+              <button type="button" class="ce-sub__b" role="tab" aria-selected="false" data-sub="beauty">Làm đẹp da</button>
             </div>
+            <div class="ce-subp" data-sub="blem">
+            <div class="ce-blemsec">
+            <button type="button" class="ce-auto ce-auto--sc ce-blemauto" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Bật xoá khuyết điểm</span></button>
             <div class="ce-row">
               <label for="ce-blMun">Mụn</label>
               <output for="ce-blMun">0</output>
@@ -312,6 +313,9 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               </div>
             </div>
             </div>
+            </div>
+            <div class="ce-subp" data-sub="beauty" hidden>
+            <button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Tự động làm đẹp da</span></button>
             <div class="ce-sec" data-sec="sksmooth"><p class="ce-sec__t">Làm mịn đa tầng</p>
             <div class="ce-row">
               <label for="ce-skSmooth">Tổng độ mịn</label>
@@ -397,6 +401,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <input id="ce-skCont" type="range" min="-20" max="20" step="1" value="0" data-k="skCont" disabled />
             </div>
             </div>
+            </div>
 <?php elseif ($gid === 'face'): /* Ngũ quan + Vóc dáng + cọ nắn */ ?>
             <div class="ce-people" hidden role="tablist" aria-label="Chọn người trong ảnh"></div>
             <div class="ce-sub" role="tablist" aria-label="Chọn mục nắn dáng">
@@ -406,6 +411,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             <div class="ce-subp" data-sub="fsub">
               <p class="ce-facestat" data-need="face">Mở ảnh có khuôn mặt để chỉnh ngũ quan.</p>
               <button type="button" class="ce-facepick" hidden>Khoanh vùng khuôn mặt</button>
+              <button type="button" class="ce-auto ce-auto--sc ce-faceauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Gợi ý ngũ quan tự động</span></button>
               <div class="ce-sec" data-sec="fshape"><p class="ce-sec__t">Dáng mặt</p>
                 <div class="ce-row"><label for="ce-smoothFace">Làm mượt viền mặt</label><output for="ce-smoothFace">0</output><input id="ce-smoothFace" type="range" min="0" max="100" step="1" value="0" data-f="smoothFace" data-face disabled /></div>
                 <div class="ce-row"><label for="ce-slimFace">Thon mặt</label><output for="ce-slimFace">0</output><input id="ce-slimFace" type="range" min="0" max="100" step="1" value="0" data-f="slimFace" data-face disabled /></div>
@@ -439,6 +445,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             <div class="ce-subp" data-sub="bsub" hidden>
               <p class="ce-facestat ce-posestat" data-need="pose">Mở ảnh có dáng người để chỉnh vóc dáng AI (Cọ nắn thủ công luôn dùng được).</p>
+              <button type="button" class="ce-auto ce-auto--sc ce-bodyauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Gợi ý vóc dáng tự động</span></button>
               <div class="ce-sec" data-sec="bupper"><p class="ce-sec__t">Thân &amp; Eo</p>
                 <div class="ce-row"><label for="ce-bodySlim">Thon dáng tổng thể</label><output for="ce-bodySlim">0</output><input id="ce-bodySlim" type="range" min="0" max="100" step="1" value="0" data-b="bodySlim" data-pose disabled /></div>
                 <div class="ce-row"><label for="ce-headSize">Thu nhỏ đầu</label><output for="ce-headSize">0</output><input id="ce-headSize" type="range" min="0" max="100" step="1" value="0" data-b="headSize" data-pose disabled /></div>
