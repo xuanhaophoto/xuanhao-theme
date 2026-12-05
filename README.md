@@ -1,6 +1,6 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (khuya 2): game — có tiếng khi iPhone im lặng + nút toàn màn hình
+## BÀN GIAO 6.12 (khuya 2): game — có tiếng khi iPhone im lặng + nút toàn màn hình (đã lên host host-2026-12-05-2324)
 
 - `chem-sfx.js`: navigator.audioSession=playback (trừ khi tắt tiếng), resume cả trạng thái interrupted; đánh thức ở pointerup.
 - Nút "Toàn màn hình" (`chem-da.js`); iPhone không hỗ trợ → hiện cách Thêm vào MH chính (meta ở `templates/game.php`). Chưa thử trên iPhone thật.
@@ -17,7 +17,7 @@
 
 ## GHI CHÚ BÀN GIAO — ĐỌC MỤC NÀY TRƯỚC (cập nhật 6.12, cuối ngày)
 
-**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-2320` (commit e5e6760, thêm game /game/ — xem mục ngay dưới). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
+**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-2324` (commit 07cbc67, thêm game /game/ — xem mục ngay dưới). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
 
 **Chạy máy:** mở app Local → Start site "xuanhao" → preview `xuanhao-wp-dev` (hoặc `npm run dev`) → http://localhost:5174. App chỉnh ảnh `/chinh-anh/`, trang giới thiệu `/miracle-glow/`.
 
