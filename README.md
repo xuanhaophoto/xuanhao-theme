@@ -1,5 +1,19 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 5.12 (sáng) — CỠ CHỮ, TRANG ĐIỂM, MIRACLE, MẪU THANH KÉO ĐỘNG (CHƯA lên host)
+> - **Cỡ chữ** `chinh-anh.css`: chỉ còn 11/12/13/14/18, chữ ≤14px không đậm 800.
+> - **Trang điểm**: bỏ 4 thanh Đậm nhạt (`templates/chinh-anh.php`). Cọ sửa vùng `photoeditor.js`: `mkProf` + `_mkSeg`, mỗi nét lấy độ phủ LỚN NHẤT nên mép mềm đúng; Mềm 100 toả gần gấp đôi vòng cọ. Độ toả (`smx`) rộng hơn ~2.3 lần.
+> - **Miracle** `chinh-anh.js`:
+>   - Bấm là tự bật xoá khuyết điểm trước (`Blem.turnOn`).
+>   - Cân bằng trắng theo da (`skinZone`). Chỉ dùng điểm xám thật (`trueNeutral`, ngoài mặt) khi có; bỏ dò điểm xám cũ vì nó lấy nền be làm xám → ảnh xanh xám.
+>   - Mịn nhẹ hơn khi đã xoá mụn; nét 0.14–0.2; tương phản ≥0.1; trong 0.08.
+>   - So sánh: `docs/mockups/miracle-5-12/` (trước | cũ | mới).
+> - **Mẫu thanh kéo động** (chờ anh chọn): `docs/mockups/thanh-keo-dong/` có 5 kiểu: Ánh trăng, Vạch thước, Dải sáng, Pha lê mini, Nét chì.
+> - **Chưa kiểm:**
+>   - iPhone thật;
+>   - bảng cọ sâu và cọ Đánh khối;
+>   - công tắc về pha lê (`SLIDER_STYLE`).
+
 > ## BÀN GIAO 5.12 (đêm 2) — THANH KÉO "STUDIO SẠCH" (anh chọn A; CHƯA lên host)
 > `src/styles/studio.css` + `SLIDER_STYLE` trong chinh-anh.js. **Về lại pha lê: đổi `'studio'` → `'crystal'`** (mốc git `kieu-thanh-pha-le`). Tiêu đề mục 14px chữ thường. **Còn:** thang cỡ chữ 11/12/13/14/18 cho phần còn lại, kiểm điện thoại/các bề rộng, các tab còn lại.
 

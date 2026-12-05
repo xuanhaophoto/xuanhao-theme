@@ -1505,56 +1505,28 @@ function autoLight() {
     set.tint = +Math.max(-0.12, Math.min(0.12, ((g - (r + b) / 2) / Math.max(g, 0.05)) * 0.95)).toFixed(2);
   }
 
-  // Cân bằng trắng Bradford LMS theo sắc độ da mặt thật + điểm trung tính
+  // Cân bằng trắng theo DA (làm lại 5.12 — bản cũ coi nền be/nâu và cả làn da là "điểm xám" nên kéo da về xám tím):
+  // da đã nằm trong vùng màu da tự nhiên thì KHÔNG đổi; chỉ tin điểm xám thật (rất ít màu, nằm ngoài khuôn mặt) để bù ám màu đèn.
   if (fl.length) {
     const sk = skinProbe(d, W, H, fl, V);
     if (sk) {
       const skLab0 = labBradford(sk.lin, 0, 0);
       set._skLab = skLab0;
-      const ne = neutralProbe(d, W * H);
-      let ti = 0;
-      if (ne && Math.abs(labBradford(ne, 0, 0)[1]) > 2.5) {
-        let bc = Infinity;
-        for (let q = -0.5; q <= 0.501; q += 0.04) {
-          const cst = Math.max(0, Math.abs(labBradford(ne, 0, q)[1]) - 1.2) + 0.35 * Math.abs(q);
-          if (cst < bc) { bc = cst; ti = q; }
-        }
-      } else if (skLab0[1] < 6.5) {
-        // Da ám xanh đèn tuýp rõ ngay cả khi không có tường trắng → bù sắc hồng nhẹ
-        ti = Math.min(0.18, (8.5 - skLab0[1]) * 0.035);
+      const ne = trueNeutral(d, W, H, fl, V);
+      let best = null;
+      const tc = ne ? 0.2 : 0.08, gc = ne ? 0.14 : 0.06; // không có điểm xám thật: chỉ dựa vào da → chỉnh nhẹ tay (da ngăm, đèn ấm vẫn giữ chất)
+      for (let t = -tc; t <= tc + 1e-4; t += 0.01) for (let g = -gc; g <= gc + 1e-4; g += 0.01) {
+        const sl = labBradford(sk.lin, t, g);
+        let cst = 2 * skinZone(sl) + 6 * (Math.abs(t) + Math.abs(g));
+        if (ne) { const nl = labBradford(ne, t, g); cst += 0.35 * Math.hypot(nl[1], nl[2]); }
+        if (!best || cst < best.c) best = { c: cst, t, g };
       }
-
-      let bt = null;
-      for (let t = -0.36; t <= 0.361; t += 0.02) {
-        const cst = skinCost(labBradford(sk.lin, t, ti)) + (ne ? neutCost(labBradford(ne, t, ti)) : 0) + 3.2 * Math.abs(t);
-        if (!bt || cst < bt.cost) bt = { cost: cst, t };
-      }
-
-      const h0 = (Math.atan2(skLab0[2], skLab0[1]) * 180) / Math.PI;
-      const strongCast = h0 > 61 || h0 < 38 || skLab0[2] > 26 || skLab0[1] < 6;
-      let capT = strongCast ? 0.24 : 0.08, capS = strongCast ? 0.18 : 0.07, tn = 0;
-      if (ne) {
-        const l0 = labBradford(ne, 0, 0);
-        capT = Math.max(capT, Math.min(0.32, 0.04 + 0.032 * Math.abs(l0[2])));
-        capS = Math.max(capS, Math.min(0.28, 0.04 + 0.03 * Math.abs(l0[1])));
-        if (Math.abs(l0[2]) >= 2.2) {
-          let bn = Infinity;
-          for (let t = -0.34; t <= 0.341; t += 0.02) {
-            const cst = Math.abs(labBradford(ne, t, 0)[2]);
-            if (cst < bn) { bn = cst; tn = t; }
-          }
-        }
-      }
-      let rt = bt.t * 0.68;
-      if (Math.abs(tn) > 0.04 && Math.sign(rt) !== Math.sign(tn) && !strongCast) rt *= 0.25;
-      set.temp = +Math.max(-capT, Math.min(capT, rt)).toFixed(2);
-      // Chân dung không bao giờ đẩy tint âm (xanh lá) mạnh trừ khi chính da mặt quá hồng tím (a* > 21)
-      const minTint = skLab0[1] > 21 ? -capS : -0.04;
-      set.tint = +Math.max(minTint, Math.min(capS, ti * 0.78)).toFixed(2);
+      set.temp = +best.t.toFixed(2); set.tint = +best.g.toFixed(2);
+      if (Math.abs(set.temp) < 0.02) set.temp = 0; if (Math.abs(set.tint) < 0.02) set.tint = 0;
       const afterLab = labBradford(sk.lin, set.temp, set.tint);
       set._skLabAfter = afterLab;
       const C = Math.hypot(afterLab[1], afterLab[2]);
-      set.sat = C < 16.5 ? +Math.min(0.38, (Math.min(1.5, 16.5 / Math.max(C, 6)) - 1) * 0.7).toFixed(2) : C > 35 ? +Math.max(-0.08, 34 / C - 1).toFixed(2) : 0;
+      set.sat = C < 14 ? +Math.min(0.2, (14 / Math.max(C, 6) - 1) * 0.5).toFixed(2) : C > 34 ? +Math.max(-0.08, 33 / C - 1).toFixed(2) : 0;
     }
   }
   return set;
@@ -1582,11 +1554,23 @@ function labBradford(lin, tVal, gVal) { // mô phỏng chính xác applyBradford
   const y1 = 0.2126 * oR + 0.7152 * oG + 0.0722 * oB, k = 0.3 / Math.max(y1, 1e-6);
   return labLin([oR * k, oG * k, oB * k]);
 }
-function skinCost(lab) {
-  const a = lab[1], b = lab[2], h = (Math.atan2(b, a) * 180) / Math.PI;
-  return 0.9 * Math.max(0, 47 - h, h - 55.5) + 0.5 * Math.max(0, Math.hypot(a, b) - 28.5) + (a < 5 ? 5 - a : 0);
+// khoảng cách tới vùng màu da tự nhiên (Lab, đã chuẩn hoá sáng): góc màu 48°–66°, độ đậm 13–34, a* ≥ 8 → 0 là đã đẹp
+function skinZone(lab) {
+  const a = lab[1], b = lab[2], h = (Math.atan2(b, a) * 180) / Math.PI, C = Math.hypot(a, b);
+  return 0.9 * Math.max(0, 48 - h, h - 66) + 0.6 * Math.max(0, 13 - C, C - 34) + 0.8 * Math.max(0, 8 - a);
 }
-const neutCost = (lab) => 0.22 * Math.max(0, Math.hypot(lab[1], lab[2]) - 2);
+// điểm xám THẬT: rất ít màu (C < 7), không quá tối/sáng, nằm ngoài khung mặt (nới 35%); cần ≥ 2% ảnh mới tin
+function trueNeutral(d, W, H, fl, V) {
+  const boxes = fl.map((f) => { const P = [f[234], f[454], f[10], f[152]].map((q) => V.inv(q)), xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), mx = (x1 - x0) * 0.35, my = (y1 - y0) * 0.35; return [(x0 - mx) * W, (y0 - my) * H, (x1 + mx) * W, (y1 + my * 2) * H]; });
+  const R = [], G = [], B = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (boxes.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) continue;
+    const k = (y * W + x) * 4, r = LIN8[d[k]], g = LIN8[d[k + 1]], b = LIN8[d[k + 2]], yy = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (yy < 0.12 || yy > 0.88) continue; const lab = labLin([r, g, b]); if (Math.hypot(lab[1], lab[2]) < 7) { R.push(r); G.push(g); B.push(b); }
+  }
+  if (R.length < W * H * 0.02) return null; const md = (a) => Float64Array.from(a).sort()[a.length >> 1];
+  return [md(R), md(G), md(B)];
+}
 function skinProbe(d, W, H, fl, V) {
   const R = [], G = [], B = []; let tot = 0;
   for (const f of fl) {
@@ -1603,12 +1587,6 @@ function skinProbe(d, W, H, fl, V) {
   if (R.length < 24 || R.length < tot * 0.45) return null;
   const md = (a) => Float64Array.from(a).sort()[a.length >> 1];
   return { lin: [md(R), md(G), md(B)] };
-}
-function neutralProbe(d, n) {
-  const R = [], G = [], B = [];
-  for (let i = 0, k = 0; i < n; i++, k += 4) { const r = LIN8[d[k]], g = LIN8[d[k + 1]], b = LIN8[d[k + 2]], y = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (y < 0.1 || y > 0.85) continue; const lab = labLin([r, g, b]); if (Math.hypot(lab[1], lab[2]) < 16) { R.push(r); G.push(g); B.push(b); } }
-  if (R.length < n * 0.04) return null; const md = (a) => Float64Array.from(a).sort()[a.length >> 1];
-  return [md(R), md(G), md(B)];
 }
 $('.ce-auto:not(.ce-auto--sc)').addEventListener('click', () => {
   const set = autoLight();
@@ -1706,9 +1684,13 @@ function warmMiracle(delay = 400) {
   const key = miKey();
   miTimer = setTimeout(() => { if (!imgOn || !miSame(key, miKey())) return; MagicFx.prime(); try { miPre = { key, L: autoLight(), A: analyze() }; } catch { miPre = null; } }, delay);
 }
-mBtn?.addEventListener('click', () => {
-  if (!imgOn) return;
+let miBusy = false;
+mBtn?.addEventListener('click', async () => {
+  if (!imgOn || miBusy) return;
   clearTimeout(miTimer);
+  // bước 1 (5.12): xoá mụn, thâm, khuyết điểm bằng lõi xoá khuyết điểm (giữ vân da) — có bảng chờ riêng, rồi mới tới phép thuật
+  const blemDid = hasFaces && !ed.autoKey;
+  if (blemDid) { miBusy = true; try { await Blem.turnOn(); } finally { miBusy = false; } if (!imgOn) return; }
   const hit = miPre && miSame(miPre.key, miKey()), L = hit ? { ...miPre.L } : autoLight(), A = hit ? miPre.A : analyze(), did = []; miPre = null;
   const v = {
     exposure: L.exposure || 0, contrast: L.contrast || 0, highlights: L.highlights || 0, shadows: L.shadows || 0,
@@ -1719,6 +1701,7 @@ mBtn?.addEventListener('click', () => {
   else did.push('Giữ độ sáng cân đối');
   if (!L._backlit && (v.highlights < -0.08 || v.shadows > 0.08)) did.push('Cứu vùng sáng, mở bóng tối');
   if (Math.abs(v.temp) > 0.03 || Math.abs(v.tint) > 0.03) did.push('Cân bằng trắng chuẩn da');
+  if (ed.autoKey) did.push('Xoá mụn, thâm & khuyết điểm');
 
   // Màu sắc trong trẻo: dùng OKLab Vibrance bảo vệ da + tránh đẩy bão hoà quá tay
   v.vib = +(A.sat < 0.20 ? 0.19 : A.sat < 0.34 ? 0.12 : A.sat > 0.52 ? 0.02 : 0.07).toFixed(2);
@@ -1744,19 +1727,19 @@ mBtn?.addEventListener('click', () => {
   if (hasFaces) {
     const rough = Math.min(1, Math.max(0, (A.tex - 0.018) / 0.05));
     const close = A.big > 0.11;
-    v.sharp = Math.min(v.sharp, A.sharpQ < 0.08 ? 0.16 : 0.10); // V11 đã có skSharp: 40 siêu nét lỗ chân lông
+    v.sharp = A.sharpQ < 0.08 ? 0.2 : 0.14; // giữ ảnh nét (mắt, tóc, môi) sau khi làm mịn da
 
     // Tinh chỉnh sắc da V11 nhẹ nhàng tinh tế: giữ màu tóc nâu ấm tự nhiên, tuyệt đối không làm bạc tóc hay trắng bệt
     const skL = L._skLabAfter ? L._skLabAfter[0] : (L._faceLum != null ? L._faceLum * 100 : 68);
     const skB = L._skLabAfter ? L._skLabAfter[2] : 18;
     const autoBright = L._faceLum != null && L._faceLum < 0.60 ? Math.min(4, Math.round((0.64 - L._faceLum) * 22)) : 1;
-    const autoWhite = skB > 22.5 ? Math.min(10, Math.round((skB - 20.5) * 2.2)) : (skL < 60 ? 6 : 3);
+    const autoWhite = skB > 24 ? Math.min(4, Math.round((skB - 22) * 1.2)) : (skL < 58 ? 3 : 1);
     const autoSoft = rough > 0.35 ? 3 : 2;
 
     Object.assign(v, {
       ...SKIN_V11_SWEET_SPOT,
       skSmooth: Math.round(86 + rough * 14),
-      skOpac: Math.round(55 + rough * 9),
+      skOpac: Math.round((ed.autoKey ? 38 : 50) + rough * 8),
       skBright: autoBright,
       skWhite: autoWhite,
       skSoft: autoSoft,
@@ -1781,7 +1764,8 @@ mBtn?.addEventListener('click', () => {
   // Gu anh Hào (4.12): luôn sống động bằng "độ sống động" chứ không đẩy bão hoà, trong và nét, không mờ đục xám, mặt không bị tối vì tạo khối.
   v.sat = Math.min(v.sat || 0, 0); // không tăng bão hoà; muốn tươi thì tăng Sống động
   v.dehaze = Math.max(v.dehaze || 0, 0.05);
-  if (!L._backlit) v.contrast = Math.max(v.contrast, 0.08);
+  if (!L._backlit) v.contrast = Math.max(v.contrast, 0.1);
+  v.clarity = Math.max(v.clarity || 0, 0.08);
   if (v.sculpt) Object.assign(v, { sculpt: +(v.sculpt * 0.55).toFixed(2), sculptDa: 0.36 });
   // Studio phông trắng sáng: theo 9 cặp ảnh mẫu anh tự chỉnh (nền sáng bật, đỏ rực, tương phản, da mịn trong) — số dò bằng cách so ảnh.
   if (A.faces && A.white > STUDIO_WHITE && !L._backlit) {
