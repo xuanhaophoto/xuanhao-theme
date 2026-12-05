@@ -1,0 +1,14 @@
+/* Thanh kéo "A · Studio sạch" (5.12). Chỉ ăn khi .ce-app có class ce-st-studio (SLIDER_STYLE trong chinh-anh.js). */
+.ce-app.ce-st-studio .ce-xtal { display: none; }
+.ce-app.ce-st-studio .ce-row input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; box-shadow: none; background: var(--trk, linear-gradient(90deg, #40374f var(--lo), #a97dff var(--lo), #a97dff var(--hi), #40374f var(--hi))); }
+.ce-app.ce-st-studio .ce-row input[type="range"]::-moz-range-track { height: 3px; border-radius: 3px; box-shadow: none; background: var(--trk, linear-gradient(90deg, #40374f var(--lo), #a97dff var(--lo), #a97dff var(--hi), #40374f var(--hi))); }
+.ce-app.ce-st-studio .ce-row input[type="range"]::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -5.5px; border: 0; border-radius: 50%; background: #f4f1fc; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); animation: none; }
+.ce-app.ce-st-studio .ce-row input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #f4f1fc; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); animation: none; }
+.ce-app.ce-st-studio .ce-row input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(169, 125, 255, .5); }
+.ce-app.ce-st-studio .ce-row label { font: 500 13px var(--font); }
+.ce-app.ce-st-studio .ce-row output { padding: 0; background: none; box-shadow: none; font: 500 12px var(--font-mono); color: #8f87a8; }
+.ce-app.ce-st-studio .ce-row.is-lit label { color: #fff; }
+.ce-app.ce-st-studio .ce-row.is-lit output { color: #c7a9ff; background: none; box-shadow: none; }
+/* tiêu đề mục: to hơn tên thanh, chữ thường */
+.ce-app.ce-st-studio .ce-sec__t { font: 700 14px var(--font); letter-spacing: 0; text-transform: none; color: #ece7fc; }
+.ce-app.ce-st-studio .ce-sec__t::before { display: none; }

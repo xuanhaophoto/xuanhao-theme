@@ -1,5 +1,8 @@
 # Theme WordPress "Xuân Hào"
 
+> ## BÀN GIAO 5.12 (đêm 2) — THANH KÉO "STUDIO SẠCH" (anh chọn A; CHƯA lên host)
+> `src/styles/studio.css` + `SLIDER_STYLE` trong chinh-anh.js. **Về lại pha lê: đổi `'studio'` → `'crystal'`** (mốc git `kieu-thanh-pha-le`). Tiêu đề mục 14px chữ thường. **Còn:** thang cỡ chữ 11/12/13/14/18 cho phần còn lại, kiểm điện thoại/các bề rộng, các tab còn lại.
+
 > ## BÀN GIAO 5.12 (đêm) — SỬA Ô "TRƯỚC" + BỘ MÀU LƯU XOÁ KHUYẾT ĐIỂM (CHƯA lên host, chưa commit)
 > Ô "Trước" (sau khi vào/ra Cắt ảnh) và giữ phím \ từng hiện ảnh ĐÃ xoá khuyết điểm → dùng `ed.originalSource` / vẽ từ `pristine`. Phím Y chỉ bị chặn khi đang gõ chữ (lỗi "Shift+Y không bấm được" chưa tái hiện được). Bộ màu lưu thêm `bl` (4 mức khuyết điểm) khi đang bật. Đã kiểm Chrome headless.
 > **Chờ anh chọn:** thanh kéo A/B/C (`docs/mockups/thanh-keo-5-12/3-phuong-an.jpg`) + thang cỡ chữ mới 11/12/13/14/18 (tiêu đề mục đang 11px nhỏ hơn tên thanh 13.5px). Chưa sửa giao diện.

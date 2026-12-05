@@ -10,6 +10,7 @@ import './styles/base.css';
 import './styles/portfolio.css'; // nền tối + con trỏ sáng dùng chung các trang "phòng chiếu"
 import './styles/chinh-anh.css';
 import './styles/glowbar.css';
+import './styles/studio.css';
 import { initPfShell } from './core/pfshell.js';
 import { createEditor, DEFAULTS } from './core/photoeditor.js';
 import { SKIN_V11_SWEET_SPOT, DEFAULT_MASK_CFG } from './core/skinV11.js';
@@ -2871,7 +2872,9 @@ const inpRO = typeof ResizeObserver === 'function' ? new ResizeObserver((entries
   knobGrab(inp);
   beamRows.push({ row, canvas: en, inp, isShown, zero: () => Math.max(+inp.min, 0), width: () => inpWidths.get(inp) || inp.offsetWidth });
 });
-beams = crystalSliders(beamRows, calmFx);
+// Kiểu thanh kéo: 'studio' (anh chọn 5.12) · đổi thành 'crystal' là về lại thanh pha lê phép màu (mốc git: kieu-thanh-pha-le)
+const SLIDER_STYLE = 'studio';
+if (SLIDER_STYLE === 'crystal') beams = crystalSliders(beamRows, calmFx); else appEl?.classList.add('ce-st-studio');
 // Nắm trúng núm (kể cả lệch tâm): bấm không đổi số, kéo thì núm đi đúng bằng quãng tay đi.
 // Mặc định trình duyệt hút tâm núm về con trỏ → số tụt/nhảy đúng bằng khoảng bấm lệch. Bấm ngoài núm vẫn nhảy tới chỗ bấm.
 function knobGrab(inp) {
