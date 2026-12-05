@@ -1,5 +1,10 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12 (đêm 3) — chấm màu + vòng màu thành đá, mục 11 viên đá (CHƯA lên host)
+- App: 8 chấm Trộn màu, chấm vùng, vòng Phối màu và núm vòng theo kiểu đá cắt tròn (`src/styles/gems.css`). Vòng màu KHÔNG có đốm lấp lánh (anh bảo xoá).
+- `/miracle-glow/`: mục "Bộ đá" (nội dung anh đã duyệt) sau mục màu; đá 3D vẽ trực tiếp bằng `drawThoi` (`src/core/xtal3d.js`), chỉ vẽ khi nhìn thấy; có EN/JA.
+- Chưa thử trên iPhone thật.
+
 > ## BÀN GIAO 6.12 (đêm 2) — ĐƯỜNG CONG CÓ 4 THANH VÙNG, GHÉP ẢNH CÓ CỰC QUANG, Ô MÀU THÀNH ĐÁ TRÒN (CHƯA lên host)
 > - Đường cong: 4 thanh `data-cvr` (Vùng sáng/Trung sáng/Trung tối/Vùng tối) + 3 mốc chia `.ce-cvsplit`; toán ở `regCurve` (`chinh-anh.js`), lưu trong `Curve.state.reg`.
 > - Ghép ảnh: thanh có bộ xử lý riêng không được gắn `is-lit` → `lit()` so với `defaultValue`.

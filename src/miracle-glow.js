@@ -9,7 +9,9 @@ import { initPfShell } from './core/pfshell.js';
 import { crystalGem, crystalSliders } from './core/crystalslider.js';
 import { createMagic } from './core/magicfx.js';
 import { drawTag, tagSize } from './core/glowtag.js';
-import { drawStone } from './core/xtal3d.js';
+import { drawStone, drawThoi } from './core/xtal3d.js';
+import { GEMS } from './core/gemcolors.js';
+import { touchDevice } from './core/idle.js';
 
 const shell = initPfShell();
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -244,3 +246,20 @@ $$('.glw-fr').forEach((f) => f.insertAdjacentHTML('afterbegin', '<i class="glw-f
 
 // thanh Glow trên cùng: ở đầu trang trong suốt, kéo xuống thì hiện viền + nền (6.12)
 { const bar = document.querySelector('.glw-bar'); if (bar) { const f = () => bar.classList.toggle('is-scrolled', scrollY > 24); addEventListener('scroll', f, { passive: true }); f(); } }
+
+// ---------- Bộ đá: 11 viên xoay chậm, chỉ vẽ khi mục đang trong tầm nhìn ----------
+{
+  const box = $('.glw-gemset');
+  if (box) {
+    const items = $$('li', box).map((li, i) => { const pal = GEMS[li.dataset.gem]; li.style.setProperty('--c', pal.s.replace(/,/g, ' ')); return { pal, cv: li.querySelector('canvas'), at: i * 1.3 }; });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = false, raf = 0, last = 0;
+    const frame = (now) => {
+      raf = 0;
+      if (!seen) return;
+      if (now - last >= (touchDevice ? 40 : 30)) { last = now; for (const it of items) drawThoi(it.cv, (still ? 0 : now / 1000) + it.at, it.pal); }
+      if (!still) raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = -1e3; raf = requestAnimationFrame(frame); } }, { rootMargin: '200px' }).observe(box);
+  }
+}

@@ -201,6 +201,30 @@ export function stoneSheet(px, n, o) {
   return sheet;
 }
 
+function setThoi(pal) {
+  const { gl, U, use, thoi } = ctx;
+  use(thoi); gl.uniform1f(U.tip, 0.07); gl.uniform1f(U.ramp, pal.ramp ?? 1);
+  for (const [u, k] of [['cD', 'd'], ['cM', 'm'], ['cL', 'l'], ['cA', 'a']]) gl.uniform3fv(U[u], pal[k].map((v) => v / 255));
+  gl.uniform2f(U.at, 0, 0); gl.uniform1f(U.size, 0.8); gl.uniform1f(U.wide, 0.9); gl.uniform1f(U.lean, 0); gl.uniform1f(U.seed, 2.4); gl.uniform1f(U.power, 0);
+}
+
+// Vẽ trực tiếp một viên đá thoi lên canvas (cỡ lớn, nét): mục Bộ đá ở trang giới thiệu.
+export function drawThoi(target, t, pal) {
+  const s = target.clientWidth, px = Math.min(SIZE, Math.round(s * Math.min(2, window.devicePixelRatio || 1)));
+  if (!px) return;
+  if (ctx === undefined) ctx = init();
+  if (!ctx || ctx.gl.isContextLost()) return;
+  const { cv, gl, U, use, cluster, thoi } = ctx;
+  if (target.width !== px) { target.width = px; target.height = px; }
+  setThoi(pal);
+  gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U.t, 16.8 + 0.9 * Math.sin(t * 0.5)); gl.uniform1f(U.spin, (t * 0.55) % (Math.PI * 2));
+  gl.drawArrays(gl.TRIANGLES, 0, thoi.count);
+  use(cluster); gl.uniform1f(U.tip, 0.2); gl.uniform1f(U.ramp, 0);
+  const g = target.getContext('2d'); g.clearRect(0, 0, px, px);
+  g.drawImage(cv, 0, SIZE - px, px, px, 0, 0, px, px);
+}
+
 // Dải hình đá hình thoi xoay đủ 1 vòng theo màu pal (core/gemcolors.js). null = không có WebGL.
 export function thoiSheet(px, n, pal) {
   if (ctx === undefined) ctx = init();
@@ -208,9 +232,7 @@ export function thoiSheet(px, n, pal) {
   const { cv, gl, U, use, cluster, thoi } = ctx, sheet = document.createElement('canvas');
   px = Math.min(SIZE, px); sheet.width = px * n; sheet.height = px;
   const g = sheet.getContext('2d');
-  use(thoi); gl.uniform1f(U.tip, 0.07); gl.uniform1f(U.ramp, pal.ramp ?? 1);
-  for (const [u, k] of [['cD', 'd'], ['cM', 'm'], ['cL', 'l'], ['cA', 'a']]) gl.uniform3fv(U[u], pal[k].map((v) => v / 255));
-  gl.uniform2f(U.at, 0, 0); gl.uniform1f(U.size, 0.8); gl.uniform1f(U.wide, 0.9); gl.uniform1f(U.lean, 0); gl.uniform1f(U.seed, 2.4); gl.uniform1f(U.power, 0);
+  setThoi(pal);
   for (let f = 0; f < n; f++) {
     gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(U.t, 16.8 + Math.min(f, n - f) * 0.045); // mây sáng chạy tới rồi lui: vòng lặp không giật

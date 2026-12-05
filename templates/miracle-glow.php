@@ -147,6 +147,24 @@ $desc = 'Miracle Glow: chỉnh ảnh chân dung một chạm ngay trên trình d
       </div>
     </section>
 
+    <!-- Bộ đá (6.12): 11 viên theo 11 tab của app, mở sẵn hết, không cần rê / bấm -->
+    <section class="glw-sec glw-gems">
+      <header class="glw-head"><p class="glw-eye">Bộ đá</p><h2 class="glw-h"><span class="glw-h__t">Mười một viên đá,</span><span class="glw-h__b">mười một điều nhỏ</span></h2><p>Không có phép thuật thật đâu.<br>Mỗi viên chỉ giữ một việc, để bạn nhớ đường.</p></header>
+      <ul class="glw-gemset">
+        <li data-gem="quick"><canvas aria-hidden="true"></canvas><h3>Tím thạch anh</h3><p class="glw-gemset__tab">Miracle</p><p class="glw-gemset__say">Viên đá chủ.<br>Chạm một lần, ảnh tự sáng.</p></li>
+        <li data-gem="blend"><canvas aria-hidden="true"></canvas><h3>Cam hoàng hôn</h3><p class="glw-gemset__tab">Kiểu màu</p><p class="glw-gemset__say">Giữ màu giờ vàng cho tấm ảnh.</p></li>
+        <li data-gem="crop"><canvas aria-hidden="true"></canvas><h3>Đen huyền</h3><p class="glw-gemset__tab">Cắt ảnh</p><p class="glw-gemset__say">Bỏ đi những gì thừa.</p></li>
+        <li data-gem="skin"><canvas aria-hidden="true"></canvas><h3>Lục bảo</h3><p class="glw-gemset__tab">Làn da</p><p class="glw-gemset__say">Làm dịu làn da,<br>vẫn giữ nét thật.</p></li>
+        <li data-gem="face"><canvas aria-hidden="true"></canvas><h3>Sapphire</h3><p class="glw-gemset__tab">Mặt &amp; Dáng</p><p class="glw-gemset__say">Chỉnh khẽ thôi,<br>vẫn là chính bạn.</p></li>
+        <li data-gem="makeup"><canvas aria-hidden="true"></canvas><h3>Hồng ngọc</h3><p class="glw-gemset__tab">Trang điểm</p><p class="glw-gemset__say">Thêm chút sắc cho môi và má.</p></li>
+        <li data-gem="light"><canvas aria-hidden="true"></canvas><h3>Hoàng kim</h3><p class="glw-gemset__tab">Ánh sáng</p><p class="glw-gemset__say">Gom nắng về đúng chỗ.</p></li>
+        <li data-gem="curve"><canvas aria-hidden="true"></canvas><h3>Ngọc lam</h3><p class="glw-gemset__tab">Đường cong</p><p class="glw-gemset__say">Uốn sáng tối mềm như sóng.</p></li>
+        <li data-gem="color"><canvas aria-hidden="true"></canvas><h3>Cánh sen</h3><p class="glw-gemset__tab">Màu sắc</p><p class="glw-gemset__say">Đánh thức những màu đang ngủ.</p></li>
+        <li data-gem="detail"><canvas aria-hidden="true"></canvas><h3>Kim cương</h3><p class="glw-gemset__tab">Chi tiết</p><p class="glw-gemset__say">Rõ từng sợi tóc, từng ánh mắt.</p></li>
+        <li data-gem="collage"><canvas aria-hidden="true"></canvas><h3>Xanh cốm</h3><p class="glw-gemset__tab">Ghép ảnh</p><p class="glw-gemset__say">Đặt trước và sau cạnh nhau.</p></li>
+      </ul>
+    </section>
+
     <section class="glw-sec">
       <header class="glw-head"><p class="glw-eye">Áp hàng loạt</p><h2 class="glw-h"><span class="glw-h__t">Làm một lần,</span><span class="glw-h__b">áp cho nhiều ảnh</span></h2><p>Chép hiệu ứng sang cả bộ,<br>rồi tải về một lượt.</p></header>
       <div class="glw-film">
