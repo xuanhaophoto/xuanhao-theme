@@ -1,5 +1,5 @@
 <?php /* Trang game: /game/ (+ /en/, /ja/) — toàn màn hình, không dùng menu web; trong game có lối về trang chủ. */
-$desc = 'Chơi game chém đá quý online miễn phí trên điện thoại và máy tính, không cần cài. 25 màn hành trình, chọn phép, đấu trùm.';
+$desc = 'Chơi game chém đá quý online miễn phí trên điện thoại và máy tính, không cần cài. 40 màn hành trình, chọn phép, đấu trùm.';
 ?>
 <!doctype html>
 <html lang="vi">
@@ -37,7 +37,7 @@ $desc = 'Chơi game chém đá quý online miễn phí trên điện thoại và
     <div class="gm-seo">
       <h1>Vũ Điệu Pha Lê</h1>
       <p>Game chém đá quý online miễn phí</p>
-      <p>Vuốt ngang qua đá để chém.<br>25 màn hành trình, chọn phép, đấu trùm.</p>
+      <p>Vuốt ngang qua đá để chém.<br>40 màn hành trình, chọn phép, đấu trùm.</p>
       <a data-l href="/">Về trang chủ Xuân Hào</a>
     </div>
   </div>

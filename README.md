@@ -1,5 +1,13 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12: game thêm màn và phép (CHƯA lên host)
+
+- Chém + chọn phép: 3 chặng x 4 đợt + 3 trùm (30/45/65 nhát), `STAGES` trong `chem-run.js`; 16 phép (thêm meteor, vortex, chain, rich, fever, hammer, slow, net).
+- Hành trình: 40 màn / 8 chương; màn 26-40 tặng sẵn phép (`gift`), cảnh mới frost/cave/galaxy. Mốc sao là ước lượng, chưa có người chơi thật.
+- Âm thanh anh đã chọn (chưa gắn, anh bảo làm sau): nhạc menu-1, chơi-1, trùm-2; đá màu mau-1,4,5,6,8,9,10,12; sao-1; chop-1. Chưa ưng: viên to, băng, nguyệt, cầu vồng, đen, khói.
+
+---
+
 ## BÀN GIAO 6.12: ảnh chia sẻ + SEO trang /game/ (CHƯA lên host)
 
 - Ảnh `public/img/og-game.jpg` (nguồn `docs/mockups/chem-da/og.html`) — deploy.py KHÔNG chép, khi up phải đẩy riêng qua FTP vào /img.

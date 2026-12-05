@@ -9,6 +9,9 @@ const SCENES = {
   night: { sky: [[0, '#040716'], [0.55, '#0b1436'], [1, '#17285a']], sun: [0.17, 0.2, 0.05, '215,230,255'], ridges: ['#13204a', '#0c1434', '#060a20'], mote: '160,210,255', stars: 170, aurora: ['80,255,190', '90,170,255', '200,110,255'] },
   deep: { sky: [[0, '#0d5c78'], [0.35, '#08334f'], [0.75, '#041a30'], [1, '#020c18']], sun: [0.5, -0.04, 0.12, '150,240,255'], ridges: ['#0a2c3e', '#061d2c', '#031019'], mote: '140,235,255', stars: 0, rays: '120,230,255', down: true, bubbles: 26 },
   lava: { sky: [[0, '#12060a'], [0.5, '#36090d'], [0.8, '#82190c'], [1, '#e0561a']], sun: [0.52, 0.96, 0.2, '255,120,40'], ridges: ['#3a0d10', '#24070a', '#110305'], mote: '255,140,50', stars: 0, rays: '255,90,30', embers: 70 },
+  frost: { sky: [[0, '#0b1830'], [0.5, '#1f4168'], [0.8, '#4d7fa8'], [1, '#a9d6e8']], sun: [0.72, 0.2, 0.07, '225,245,255'], ridges: ['#2a5478', '#183656', '#0c1d34'], mote: '230,245,255', stars: 50, snow: 90 },
+  cave: { sky: [[0, '#0a0414'], [0.45, '#1b0a38'], [0.8, '#3a1670'], [1, '#6a2fa8']], sun: [0.5, 0.92, 0.12, '200,130,255'], ridges: ['#2c1252', '#1c0a38', '#0e0520'], mote: '210,160,255', stars: 0, rays: '170,110,255', roof: ['#1a0a34', '#0b0418'] },
+  galaxy: { sky: [[0, '#030208'], [0.5, '#12082c'], [0.8, '#241048'], [1, '#3c1a52']], sun: [0.76, 0.24, 0.045, '255,225,245'], ridges: ['#1c0f38', '#110926', '#080414'], mote: '255,200,240', stars: 260, aurora: ['255,90,190', '110,120,255'] },
 };
 
 export function createScenery(g, { glow, star }) {
@@ -28,6 +31,12 @@ export function createScenery(g, { glow, star }) {
       for (let i = 0, px = 0; px <= W + step; i++, px += step) { const peak = top - hash(i + layer * 31) * H * (0.17 - layer * 0.04); q.lineTo(px, top + H * 0.05); q.lineTo(px + step * (0.3 + hash(i + 5) * 0.4), peak); }
       q.lineTo(W, H); q.fill();
       q.strokeStyle = `rgba(${col},${0.22 - layer * 0.06})`; q.lineWidth = 1.2; q.stroke();
+    });
+    if (S.roof) S.roof.forEach((fill, layer) => { // thạch nhũ treo từ trần hang
+      const step = W / (9 + layer * 4);
+      q.fillStyle = fill; q.beginPath(); q.moveTo(0, 0);
+      for (let i = 0, px = 0; px <= W + step; i++, px += step) { q.lineTo(px, H * 0.02); q.lineTo(px + step * (0.3 + hash(i + 40 + layer) * 0.4), H * (0.04 + hash(i + layer * 17) * (0.17 - layer * 0.08))); }
+      q.lineTo(W, 0); q.fill();
     });
     q.fillStyle = 'rgba(8,4,18,.22)'; q.fillRect(0, 0, W, H);
     return c;
@@ -54,6 +63,7 @@ export function createScenery(g, { glow, star }) {
       g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a - 0.08) * L, y + Math.sin(a - 0.08) * L); g.lineTo(x + Math.cos(a + 0.08) * L, y + Math.sin(a + 0.08) * L); g.fill();
     }
     if (S.bubbles) { g.strokeStyle = 'rgba(190,245,255,.35)'; g.lineWidth = 1.3; for (let i = 0; i < S.bubbles; i++) { const u = frac(hash(i + 7) - t * (0.03 + hash(i) * 0.05)); g.beginPath(); g.arc(hash(i + 11) * W + Math.sin(t * 1.4 + i) * 12, u * (H + 40) - 20, 2 + hash(i + 13) * 7, 0, TAU); g.stroke(); } }
+    if (S.snow) for (let i = 0; i < S.snow; i++) { const u = frac(hash(i + 31) + t * (0.025 + hash(i) * 0.05)), r = 1 + hash(i + 37) * 2.4; g.globalAlpha = 0.25 + 0.5 * hash(i + 41); g.fillStyle = '#eaf8ff'; g.beginPath(); g.arc(hash(i + 43) * W + Math.sin(t * 0.8 + i) * 22, u * (H + 20) - 10, r, 0, TAU); g.fill(); g.globalAlpha = 1; }
     if (S.embers) for (let i = 0; i < S.embers; i++) { const u = frac(hash(i + 17) - t * (0.05 + hash(i) * 0.09)); glow(i % 3 ? '255,130,30' : '255,210,90', hash(i + 21) * W + Math.sin(t * 1.8 + i) * 18, u * H, 2 + hash(i + 23) * 4, u); }
     for (let i = 0; i < 36; i++) { const u = frac(hash(i + 60) - t * (0.012 + hash(i) * 0.02)); glow(S.mote, hash(i + 80) * W + Math.sin(t * 0.5 + i) * 20, u * H, 3 + hash(i + 90) * 9, 0.2 + 0.35 * hash(i + 4)); }
     g.restore();
