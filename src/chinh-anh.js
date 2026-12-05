@@ -1019,10 +1019,10 @@ const Brush = (() => {
   let on = false, ch = null, mode = 'add', size = 44, soft = 0.5, sec = null; // soft: Độ mềm cọ 0 (mép sắc) → 1 (mép rất mềm)
   const nr = () => size / 2 / (Z.dw * Z.z) * (ed.view ? ed.view.W / ed.loadedSize[0] : 1); // bán kính theo bề rộng ảnh gốc (vòng trên màn hình giữ nguyên cỡ dù zoom)
   const pt = (e) => { const r = view.getBoundingClientRect(); return toSrc([(e.clientX - r.left - Z.x) / (Z.dw * Z.z), (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]); };
-  const halo = document.createElement('i'); halo.className = 'ce-brushsoft'; ring.append(halo); // vòng ngoài = phạm vi độ toả (độ mềm): mềm 100 → toả rộng gấp đôi vòng cọ
+  const halo = document.createElement('i'); halo.className = 'ce-brushsoft'; ring.append(halo); // vòng ngoài = chỗ nét cọ còn ~10% (khớp mkProf trong photoeditor.js): mềm 100 → toả gần gấp đôi vòng cọ
   let lx = null, ly = null, inside = false, pin = false, tmr = 0;
   const place = (e) => { lx = e.clientX; ly = e.clientY; const r = view.getBoundingClientRect(); ring.style.width = ring.style.height = size + 'px'; ring.style.transform = `translate(${e.clientX - r.left - size / 2}px, ${e.clientY - r.top - size / 2}px)`; ring.classList.toggle('is-erase', mode === 'erase');
-    const k = 1 + soft, d = size * k; halo.style.cssText = `width:${d}px;height:${d}px;margin:${-(d - size) / 2 - 1.5}px 0 0 ${-(d - size) / 2 - 1.5}px;--in:${(100 / k).toFixed(1)}%;opacity:${soft < 0.02 ? 0 : 1}`; };
+    const k = (1 - soft) * 0.92 + 2.15 * (0.06 + 0.9 * soft), d = size * k; halo.style.cssText = `width:${d}px;height:${d}px;margin:${-(d - size) / 2 - 1.5}px 0 0 ${-(d - size) / 2 - 1.5}px;--in:${(100 / k).toFixed(1)}%;opacity:${soft < 0.02 ? 0 : 1}`; };
   const refresh = () => { if (!on) return; const r = view.getBoundingClientRect(); place({ clientX: lx ?? r.left + r.width / 2, clientY: ly ?? r.top + r.height / 2 }); };
   const peek = () => { // chỉnh Cỡ cọ / Độ mềm: hiện vòng cọ tại chỗ (hoặc giữa ảnh) để thấy ngay, rồi tự ẩn nếu chuột không ở trên ảnh
     if (!on) return; refresh(); ring.hidden = false; clearTimeout(tmr); tmr = setTimeout(() => { if (!inside && !pin) ring.hidden = true; }, 1600); };

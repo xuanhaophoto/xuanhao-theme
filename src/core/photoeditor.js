@@ -329,7 +329,8 @@ vec4 blurG(sampler2D t, vec2 u, vec2 s) {
         + texture2D(t, u + vec2( s2d.x, -s2d.y)) + texture2D(t, u + vec2(-s2d.x, -s2d.y))) * .28;
   return acc * (1. / 6.12);
 }
-vec4 smx(sampler2D t, vec2 u, vec4 sharp, float sr, float k) { return k < .01 ? sharp : blurG(t, u, lipR * sr * k); }
+// Độ toả (5.12: toả rộng hơn ~2.3 lần ở mức 100, trộn 2 tầng mờ cho mép loang mượt, không lốm đốm)
+vec4 smx(sampler2D t, vec2 u, vec4 sharp, float sr, float k) { if (k < .01) return sharp; vec2 r = lipR * sr * k * (1. + .8 * k); return blurG(t, u, r) * .55 + blurG(t, u, r * 2.1) * .45; }
 
 // Bản đồ biến dạng thống nhất: WebGL2 dùng RGBA16F tuyến tính 1 lần đọc (0.2px, 60fps); WebGL1 dùng lưới 16-bit RGBA8
 vec2 dval(vec2 t){ vec4 b = floor(texture2D(dsp, t) * 255. + .5); return vec2((b.r * 256. + b.g) / 65535. - .5, (b.b * 256. + b.a) / 65535. - .5); }
@@ -928,8 +929,11 @@ export function createEditor(canvas) {
     let i = 0; while (i < lv.length - 2 && v > lv[i + 1]) i++;
     return [m(lv[i]), m(lv[i + 1])];
   };
-  let mkSnap = null, mkBase = null, mkCur = null, mkW = 0, mkH = 0, mkStrokes = [], mkStroke = null, mkViewCh = null;
+  let mkSnap = null, mkSnapT = null, mkBase = null, mkCur = null, mkW = 0, mkH = 0, mkStrokes = [], mkStroke = null, mkViewCh = null;
   let ctBuf = null, ctBox = null, ctT = 0;
+  // Cọ trang điểm (5.12): mỗi nét lấy độ phủ LỚN NHẤT theo khoảng cách tới đường cọ (không cộng dồn từng chấm → mép mềm không bị cứng lại).
+  // soft 0 = mép sắc đúng vòng cọ · soft 1 = không lõi cứng, toả mềm ra gần gấp đôi vòng cọ. Trả [lõi, độ mềm σ, tầm với].
+  const mkProf = (R, soft) => { const rc = R * (1 - soft) * 0.92, sg = Math.max(0.6, R * (0.06 + 0.9 * soft)); return [rc, sg, rc + 3 * sg]; };
   const isCt = (st) => st && (st[0] === 'hi' || st[0] === 'sh' || st[0] === 'hs');
   const ctReset = () => {
     if (!ctBuf || ctBuf.length !== mkW * mkH) { ctBuf = new Float32Array(mkW * mkH); ctBox = null; return; }
@@ -1586,7 +1590,7 @@ export function createEditor(canvas) {
     get hasMaskEdit() { return !!mkCur; },
     get mkStrokes() { return mkStrokes; },
     setMkView(ch) { mkViewCh = ch; schedule(); },
-    mkBegin(ch, mode, nr) { if (!mkCur || !MKCH[ch]) return; mkStroke = [ch, mode, nr]; mkSnap = mkCur[2].slice(); if (isCt(mkStroke)) ctReset(); },
+    mkBegin(ch, mode, nr) { if (!mkCur || !MKCH[ch]) return; mkStroke = [ch, mode, nr]; mkSnap = mkCur[2].slice(); ctReset(); if (!isCt(mkStroke)) mkSnapT = mkCur[MKCH[ch][0]].slice(); },
     mkPoint(nx, ny) {
       if (!mkStroke) return;
       const n = mkStroke.length, R = mkStroke[2];
@@ -1595,12 +1599,8 @@ export function createEditor(canvas) {
         else this._ctSeg(mkStroke, nx, ny, nx, ny, true);
         mkStroke.push(nx, ny); return;
       }
-      if (n > 3) {
-        const px = mkStroke[n - 2], py = mkStroke[n - 1], d = Math.hypot((nx - px) * sw, (ny - py) * sh), step = R * sw * 0.3;
-        if (d < step) return;
-        const k = Math.ceil(d / step);
-        for (let i = 1; i <= k; i++) this._mkDab(mkStroke, px + (nx - px) * i / k, py + (ny - py) * i / k, true);
-      } else this._mkDab(mkStroke, nx, ny, true);
+      if (n > 3) { const px = mkStroke[n - 2], py = mkStroke[n - 1]; if (Math.hypot((nx - px) * mkW, (ny - py) * mkH) < 0.4) return; this._mkSeg(mkStroke, px, py, nx, ny, true); }
+      else this._mkSeg(mkStroke, nx, ny, nx, ny, true);
       mkStroke.push(nx, ny);
     },
     mkEnd() { if (mkStroke && mkStroke.length > 3) mkStrokes = [...mkStrokes, mkStroke]; mkStroke = null; return mkStrokes; },
@@ -1616,31 +1616,30 @@ export function createEditor(canvas) {
     _mkReplay(st) {
       mkSnap = mkCur[2].slice();
       if (isCt(st)) { ctReset(); let qx = st[3], qy = st[4]; this._ctSeg(st, qx, qy, qx, qy, false); for (let i = 5; i < st.length; i += 2) { this._ctSeg(st, qx, qy, st[i], st[i + 1], false); qx = st[i]; qy = st[i + 1]; } return; }
-      let px = st[3], py = st[4]; this._mkDab(st, px, py, false);
-      for (let i = 5; i < st.length; i += 2) {
-        const nx = st[i], ny = st[i + 1], d = Math.hypot((nx - px) * sw, (ny - py) * sh), k = Math.ceil(d / (st[2] * sw * 0.3));
-        for (let j = 1; j <= k; j++) this._mkDab(st, px + (nx - px) * j / k, py + (ny - py) * j / k, false);
-        px = nx; py = ny;
-      }
+      ctReset(); mkSnapT = mkCur[MKCH[st[0]][0]].slice();
+      let qx = st[3], qy = st[4]; this._mkSeg(st, qx, qy, qx, qy, false);
+      for (let i = 5; i < st.length; i += 2) { this._mkSeg(st, qx, qy, st[i], st[i + 1], false); qx = st[i]; qy = st[i + 1]; }
     },
-    _mkDab(st, nx, ny, up) {
-      const isC = st[0] === 'hi' || st[0] === 'sh' || st[0] === 'hs';
-      const [md, sv] = st[1].split('|'), add = md === 'add', soft = sv == null ? 1 : +sv;
-      const tg = st[0] === 'hs' ? [MKCH.hi, MKCH.sh] : [MKCH[st[0]]], ti = tg[0][0], a = mkCur[ti], R = Math.max(1.5, st[2] * mkW * (1 + 1.1 * soft * soft)), cx = nx * mkW, cy = ny * mkH;
-      const core = (1 - soft) * 0.9, flow = 0.45 + 0.5 * (1 - soft), kk = 1.5 + 0.5 * soft, e0 = Math.exp(-kk * kk);
-      const edge = Math.max(0.5 / R, 1 - core);
-      const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(mkW - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(mkH - 1, Math.ceil(cy + R));
+    _mkSeg(st, ax, ay, bx, by, up) { // một đoạn của nét cọ sửa vùng trang điểm (tô thêm / xoá bớt)
+      const [md, sv] = st[1].split('|'), add = md === 'add', soft = sv == null ? 1 : +sv, [ti, c] = MKCH[st[0]];
+      const R = Math.max(1.5, st[2] * mkW), [rc, sg, reach] = mkProf(R, soft), is2 = 0.5 / (sg * sg), r2 = reach * reach;
+      const Ax = ax * mkW, Ay = ay * mkH, Bx = bx * mkW, By = by * mkH, dx = Bx - Ax, dy = By - Ay, L2 = dx * dx + dy * dy;
+      const x0 = Math.max(0, Math.floor(Math.min(Ax, Bx) - reach)), x1 = Math.min(mkW - 1, Math.ceil(Math.max(Ax, Bx) + reach));
+      const y0 = Math.max(0, Math.floor(Math.min(Ay, By) - reach)), y1 = Math.min(mkH - 1, Math.ceil(Math.max(Ay, By) + reach));
       if (x1 < x0 || y1 < y0) return;
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const t = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / R; if (t >= 1) continue;
-        const u = Math.max(0, (t - core) / edge), f = (Math.exp(-u * u * kk * kk) - e0) / (1 - e0) * flow;
-        if (isC) { const k = (y * mkW + x) * 4;
-          if (st[0] === 'hs') { for (let c = 0; c < 4; c++) a[k + c] *= (1 - f); }
-          else { const j = k + MKCH[st[0]][1] + 2; a[j] += (255 - a[j]) * f; }
-          continue;
+      const a = mkCur[ti], sn = mkSnapT;
+      for (let y = y0; y <= y1; y++) {
+        const py = y + 0.5;
+        for (let x = x0; x <= x1; x++) {
+          const px = x + 0.5; let t = L2 > 0 ? ((px - Ax) * dx + (py - Ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = Ax + t * dx - px, ey = Ay + t * dy - py, d2 = ex * ex + ey * ey; if (d2 >= r2) continue;
+          const d = Math.sqrt(d2), p = d <= rc ? 1 : Math.exp(-(d - rc) * (d - rc) * is2), i = y * mkW + x;
+          if (p <= ctBuf[i]) continue;
+          ctBuf[i] = p; const k = i * 4 + c;
+          a[k] = add ? sn[k] + (255 - sn[k]) * p : sn[k] * (1 - p);
         }
-        for (const [, ch] of tg) { const k = (y * mkW + x) * 4 + ch; a[k] = add ? a[k] + (255 - a[k]) * f : a[k] * (1 - f); }
       }
+      ctBox = ctBox ? [Math.min(ctBox[0], x0), Math.min(ctBox[1], y0), Math.max(ctBox[2], x1), Math.max(ctBox[3], y1)] : [x0, y0, x1, y1];
       if (!up) return;
       const w = x1 - x0 + 1, h = y1 - y0 + 1, sub = new Uint8Array(w * h * 4);
       for (let y = 0; y < h; y++) sub.set(a.subarray(((y0 + y) * mkW + x0) * 4, ((y0 + y) * mkW + x1 + 1) * 4), y * w * 4);
@@ -1652,7 +1651,7 @@ export function createEditor(canvas) {
     _ctSeg(st, ax, ay, bx, by, up) {
       const [md, sv] = st[1].split('|'), soft = sv == null ? 1 : +sv, erase = md === 'erase', all = st[0] === 'hs', c = st[0] === 'sh' ? 1 : 0;
       const R = Math.max(1.5, st[2] * mkW), ts = params.sculptHandSoft ?? 0.5;
-      const rc = R * (1 - soft) * 0.85, s = Math.max(0.7, Math.hypot(R * (0.2 + 0.45 * soft), lipR[0] * mkW * (0.4 + 5 * ts) * 0.6)), reach = rc + 3 * s, OP = 0.55;
+      const [rc, sg] = mkProf(R, soft), s = Math.max(0.7, Math.hypot(sg, lipR[0] * mkW * (0.4 + 5 * ts) * 0.6)), reach = rc + 3 * s, OP = 0.55;
       const Ax = ax * mkW, Ay = ay * mkH, Bx = bx * mkW, By = by * mkH, dx = Bx - Ax, dy = By - Ay, L2 = dx * dx + dy * dy;
       const x0 = Math.max(0, Math.floor(Math.min(Ax, Bx) - reach)), x1 = Math.min(mkW - 1, Math.ceil(Math.max(Ax, Bx) + reach));
       const y0 = Math.max(0, Math.floor(Math.min(Ay, By) - reach)), y1 = Math.min(mkH - 1, Math.ceil(Math.max(Ay, By) + reach));

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<!--
+  THANH KÉO ĐỘNG — 5 mẫu thanh kéo có chuyển động cho app chỉnh ảnh "Miracle Glow"
+  ------------------------------------------------------------------------------
+  CÁCH MỞ: mở thẳng file này trong Chrome (kéo file vào cửa sổ Chrome, hoặc bấm đúp
+  file). Không cần chạy server, không cần mạng. Font nạp từ node_modules của theme
+  (đường dẫn ../../../node_modules/...), nên giữ file đúng chỗ trong thư mục docs/mockups.
+
+  CÁCH THỬ: rê chuột lên rãnh, kéo, thả tay; bấm đúp để đưa về 0; bấm Tab rồi dùng
+  phím mũi tên cũng chỉnh được (vẫn là <input type="range"> thật).
+
+  CÁCH CHÉP SANG APP: mỗi mẫu nằm gọn dưới 1 class gốc (.st-moon, .st-ruler, .st-band,
+  .st-gem, .st-pencil). Chép phần "KHUNG CHUNG" + khối CSS của mẫu chọn + hàm JS
+  update()/các sự kiện. JS chỉ cập nhật biến CSS: --p (vị trí 0..1), --z (mốc 0),
+  --lo/--hi (đầu/cuối phần tô), class is-lit (đã khác 0), is-drag (đang kéo),
+  is-rel (vừa thả, 1 lần), is-anim (bấm đúp, trượt về 0).
+  Nhẹ máy: không có vòng requestAnimationFrame chạy mãi; số đếm (Nét chì) chỉ chạy
+  vài khung rồi dừng. Hiệu ứng tắt hết khi máy bật "giảm chuyển động".
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0b16">
+<title>Thanh kéo động · Miracle Glow</title>
+<style>
+/* ============ FONT: chỉ Manrope (chữ) + Geist Mono (số) ============ */
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;
+  src:url(../../../node_modules/@fontsource-variable/manrope/files/manrope-vietnamese-wght-normal.woff2) format('woff2-variations');
+  unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;
+  src:url(../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist Mono';font-style:normal;font-display:swap;font-weight:500;
+  src:url(../../../node_modules/@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2) format('woff2')}
+
+/* Biến số đăng ký kiểu <number> để trượt mượt được (bấm đúp về 0, vạch thước dồn theo) */
+@property --p  {syntax:'<number>';inherits:true;initial-value:0}
+@property --lo {syntax:'<number>';inherits:true;initial-value:0}
+@property --hi {syntax:'<number>';inherits:true;initial-value:0}
+@property --mag{syntax:'<number>';inherits:true;initial-value:.6}
+
+/* ============ TRANG ============ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0e0b16;color:#ece7fc;font-family:'Manrope';-webkit-font-smoothing:antialiased}
+body{padding:44px 24px 56px}
+.page-head{text-align:center;margin:0 auto 34px}
+.page-head h1{margin:0 0 8px;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.page-head p{margin:0;font-size:13px;color:#a79fc0}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 28px;max-width:956px;margin:0 auto}
+.demo{width:300px}
+.demo > header{padding:0 4px 12px}
+.demo h2{margin:0 0 4px;font-size:17px;font-weight:700;color:#ece7fc}
+.demo > header p{margin:0;font-size:12px;color:#a79fc0;white-space:nowrap}
+
+/* ============ KHUNG CHUNG (mọi mẫu dùng) ============ */
+.panel{background:#1e1929;border:1px solid #2f2840;border-radius:16px;padding:18px 18px 12px}
+.panel h3{margin:0 0 8px;font-size:14px;font-weight:700;color:#ece7fc}
+.demo{--tw:12px;--th:26px}                      /* --tw: bề rộng vùng núm thật; --th: cao vùng rê */
+.row{position:relative;padding:7px 0 3px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;line-height:18px}
+.nm{font-size:13px;font-weight:500;color:#cfc8e4;transition:color .25s}
+.num{font-family:'Geist Mono';font-weight:500;font-size:12px;color:#8f87a8;font-variant-numeric:tabular-nums;transition:color .25s}
+.is-lit .nm{color:#fff}
+.is-lit .num{color:#c7a9ff}
+.trk{position:relative;height:var(--th)}
+.trk input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:transparent;
+  -webkit-appearance:none;appearance:none;z-index:2;touch-action:pan-y}
+.trk input:focus{outline:none}
+.trk input::-webkit-slider-runnable-track{background:transparent;height:100%;border:0}
+.trk input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--tw);height:var(--th);background:transparent;border:0}
+.trk input::-moz-range-track{background:transparent;border:0}
+.trk input::-moz-range-thumb{width:var(--tw);height:var(--th);background:transparent;border:0;opacity:0}
+/* .rail = hệ toạ độ: thụt vào nửa núm mỗi bên để khớp đúng vị trí núm thật */
+.rail{position:absolute;top:0;bottom:0;left:calc(var(--tw)/2);right:calc(var(--tw)/2);pointer-events:none}
+.rail > i{position:absolute;display:block}
+.track{left:calc(var(--tw)/-2);right:calc(var(--tw)/-2);top:50%;translate:0 -50%}
+.fill{left:calc(var(--lo)*100%);width:calc((var(--hi) - var(--lo))*100%);top:50%;translate:0 -50%;transition:opacity .2s}
+.one .fill{left:calc(var(--tw)/-2);width:calc(var(--hi)*100% + var(--tw)/2)}
+.row:not(.is-lit) .fill{opacity:0}
+.knob{left:calc(var(--p)*100%);top:50%;translate:-50% -50%}
+.trk:has(input:focus-visible) .knob{outline:2px solid #a97dff;outline-offset:3px}
+/* bấm đúp: trượt về 0 */
+.demo .row.is-anim{transition:--p .45s cubic-bezier(.2,.8,.2,1),--lo .45s cubic-bezier(.2,.8,.2,1),--hi .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ============ 1. ÁNH TRĂNG (.st-moon) ============
+   Núm tròn trắng. Rê: phồng nhẹ + vòng sáng mờ. Kéo: bong bóng số pop lên,
+   phần tô có vệt sáng lướt. Thả: 1 gợn sóng tròn lan ra rồi tắt. */
+.st-moon .track{height:3px;border-radius:3px;background:rgba(236,231,252,.12)}
+.st-moon .fill{height:3px;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,#8f63f5,#b993ff)}
+.st-moon .fill::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+.st-moon .is-drag .fill::after{opacity:1;animation:moonSheen 1.1s linear infinite}   /* chỉ chạy lúc đang kéo */
+@keyframes moonSheen{from{translate:-100% 0}to{translate:250% 0}}
+.st-moon .knob{width:14px;height:14px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 0 0 rgba(169,125,255,0),0 0 0 rgba(169,125,255,0);
+  transition:scale .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.st-moon .trk:hover .knob{scale:1.15;box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 0 6px rgba(169,125,255,.16),0 0 14px rgba(169,125,255,.35)}
+.st-moon .is-drag .knob{scale:1.22;box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 0 7px rgba(169,125,255,.2),0 0 18px rgba(169,125,255,.45)}
+.st-moon .bub{left:calc(var(--p)*100%);bottom:calc(50% + 14px);translate:-50% 0;z-index:3;
+  padding:2px 7px;border-radius:6px;background:#ece7fc;color:#1e1929;
+  font:500 11px/16px 'Geist Mono';white-space:nowrap;
+  opacity:0;scale:.5;transform-origin:50% 100%;transition:opacity .15s,scale .3s cubic-bezier(.34,1.7,.6,1)}
+.st-moon .bub::after{content:'';position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-3px;background:#ece7fc;rotate:45deg;border-radius:1px}
+.st-moon .is-drag .bub{opacity:1;scale:1}
+.st-moon .ripple{left:calc(var(--p)*100%);top:50%;width:14px;height:14px;translate:-50% -50%;border-radius:50%;
+  border:1.5px solid rgba(199,169,255,.9);opacity:0}
+.st-moon .is-rel .ripple{animation:moonRipple .65s cubic-bezier(.2,.7,.3,1)}        /* 1 lần khi thả */
+@keyframes moonRipple{from{scale:1;opacity:.85}to{scale:3.2;opacity:0}}
+
+/* ============ 2. VẠCH THƯỚC (.st-ruler) ============
+   Rãnh là các vạch đều (kiểu vòng chỉnh máy ảnh). Vạch gần núm cao + sáng + giãn ra
+   như kính lúp (tính bằng khoảng cách tới núm). Núm là 1 vạch dọc tím.
+   --mag: độ phóng của kính lúp, tăng khi rê/kéo (có lò xo). */
+.st-ruler .row{transition:--p .12s ease-out,--lo .12s ease-out,--hi .12s ease-out}   /* vạch dồn theo mượt */
+.st-ruler .trk{--mag:.55;transition:--mag .4s cubic-bezier(.3,1.5,.5,1)}
+.st-ruler .trk:hover{--mag:.85}
+.st-ruler .is-drag .trk{--mag:1}
+.st-ruler .ticks{inset:0}
+.st-ruler .tick{position:absolute;top:50%;width:1px;border-radius:1px;--b:5px;
+  --d:max(var(--i) - var(--p), var(--p) - var(--i));                 /* khoảng cách tới núm */
+  --k:max(0, 1 - var(--d) * 7);                                      /* 1 sát núm, 0 khi xa */
+  --g:calc(var(--k) * var(--k) * var(--mag));
+  --in:calc(clamp(0, (var(--i) - var(--lo)) * 999 + 1, 1) * clamp(0, (var(--hi) - var(--i)) * 999 + 1, 1) * var(--lit, 0));
+  left:calc(var(--i) * 100% + (var(--i) - var(--p)) * var(--k) * var(--mag) * 90px);
+  height:calc(var(--b) + 12px * var(--g));translate:-50% -50%;
+  background:color-mix(in srgb, #b48cff calc(var(--in) * 100%), #ece7fc);
+  opacity:calc(.22 + .6 * var(--g) + .3 * var(--in))}
+.st-ruler .tick.maj{--b:9px}
+.st-ruler .is-lit{--lit:1}
+.st-ruler .knob{width:2px;height:20px;border-radius:2px;background:#a97dff;
+  box-shadow:0 0 8px rgba(169,125,255,.7);transition:height .35s cubic-bezier(.34,1.6,.6,1),width .2s}
+.st-ruler .trk:hover .knob{height:23px}
+.st-ruler .is-drag .knob{height:26px;width:3px;background:#c7a9ff}
+
+/* ============ 3. DẢI SÁNG (.st-band) ============
+   Rãnh 4px, phần tô tím→hồng có quầng mềm. Núm viên thuốc dẹt.
+   Rê/kéo: rãnh nảy lên 6px kiểu lò xo. Thanh đã chỉnh: quầng thở rất chậm. */
+.st-band .track,.st-band .fill{height:4px;border-radius:4px;transition:height .5s cubic-bezier(.3,1.9,.4,1),opacity .2s}
+.st-band .track{background:rgba(236,231,252,.09)}
+.st-band .fill{background:linear-gradient(90deg,#a97dff,#e58fd0)}
+.st-band .fill::after{content:'';position:absolute;inset:-3px 0;border-radius:inherit;background:inherit;filter:blur(7px);opacity:.35}
+.st-band .is-lit .fill::after{animation:bandBreath 5s ease-in-out infinite alternate}   /* thở chậm, chỉ opacity */
+@keyframes bandBreath{from{opacity:.2}to{opacity:.6}}
+.st-band .trk:hover :is(.track,.fill),.st-band .is-drag :is(.track,.fill){height:6px}
+.st-band .knob{width:18px;height:9px;border-radius:9px;background:#f4efff;
+  box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 1px rgba(14,11,22,.35);
+  transition:width .4s cubic-bezier(.34,1.7,.6,1),height .4s cubic-bezier(.34,1.7,.6,1),box-shadow .3s}
+.st-band .trk:hover .knob{width:20px;height:11px}
+.st-band .is-drag .knob{width:22px;height:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 12px rgba(229,143,208,.6)}
+
+/* ============ 4. PHA LÊ MINI (.st-gem) ============
+   Núm kim cương nhỏ cắt giác (clip-path + conic-gradient), đứng yên thì tĩnh.
+   Kéo: núm nghiêng theo hướng kéo (--tilt), rắc tối đa 6 hạt sáng rơi phía sau.
+   Thả: loé 1 ngôi sao 4 cánh. */
+.st-gem .track{height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(169,125,255,.18),rgba(229,143,208,.18))}
+.st-gem .fill{height:2px;border-radius:2px;background:linear-gradient(90deg,#a97dff,#e58fd0);box-shadow:0 0 6px rgba(229,143,208,.35)}
+.st-gem .knob{width:16px;height:16px;rotate:var(--tilt,0deg);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));
+  transition:rotate .3s cubic-bezier(.3,1.5,.5,1),scale .35s cubic-bezier(.34,1.6,.6,1),filter .3s}
+.st-gem .gem,.st-gem .gem::after{position:absolute;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.st-gem .gem{inset:0;background:conic-gradient(from 0deg,#efe4ff 0 25%,#b98cff 25% 50%,#7d4fe6 50% 75%,#dcb8ff 75% 100%)}
+.st-gem .gem::after{content:'';inset:28%;background:linear-gradient(135deg,#fff 20%,#e4d2ff 60%,#f2b9e2)}   /* mặt bàn của viên đá */
+.st-gem .trk:hover .knob{scale:1.15;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)) drop-shadow(0 0 5px rgba(201,160,255,.7))}
+.st-gem .is-drag .knob{scale:1.25;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(229,143,208,.8))}
+.st-gem .sparks{inset:0}
+.st-gem .spark{position:absolute;left:calc(var(--sx)*100%);top:50%;width:3.5px;height:3.5px;margin:-1.75px 0 0 -1.75px;border-radius:50%;
+  background:#fff;box-shadow:0 0 5px 1px rgba(229,143,208,.9);animation:gemSpark .7s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes gemSpark{from{translate:0 0;opacity:1;scale:1}to{translate:var(--dx) var(--dy);opacity:0;scale:.3}}
+.st-gem .star{left:calc(var(--p)*100%);top:50%;width:22px;height:22px;translate:-50% -50%;opacity:0;
+  background:radial-gradient(circle,#fff 30%,#f3c9ff 60%,#c7a9ff);
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.st-gem .is-rel .star{animation:gemStar .55s cubic-bezier(.2,.7,.3,1)}              /* 1 lần khi thả */
+@keyframes gemStar{0%{opacity:0;scale:.2;rotate:0deg}35%{opacity:1;scale:1.25}100%{opacity:0;scale:.4;rotate:60deg}}
+
+/* ============ 5. NÉT CHÌ (.st-pencil) ============
+   Rãnh 1px như đường kẻ, núm vạch dọc 14px bo tròn. Rê/kéo: rãnh dày lên,
+   số chạy kiểu đếm (JS tween vài khung rồi dừng). Đã chỉnh: chấm rỗng đánh dấu mốc 0. */
+.st-pencil .track,.st-pencil .fill{height:1px;border-radius:2px;transition:height .25s ease,opacity .2s}
+.st-pencil .track{background:rgba(236,231,252,.24)}
+.st-pencil .fill{background:#c7a9ff}
+.st-pencil .trk:hover :is(.track,.fill),.st-pencil .is-drag :is(.track,.fill){height:3px}
+.st-pencil .zero{left:calc(var(--z)*100%);top:50%;width:7px;height:7px;translate:-50% -50%;border-radius:50%;
+  background:#1e1929;border:1.5px solid #c7a9ff;opacity:0;scale:.3;transition:opacity .25s,scale .35s cubic-bezier(.34,1.6,.6,1)}
+.st-pencil .is-lit .zero{opacity:1;scale:1}
+.st-pencil .knob{width:3px;height:14px;border-radius:2px;background:#ece7fc;box-shadow:0 0 0 2px #1e1929;
+  transition:height .3s cubic-bezier(.34,1.6,.6,1),background .2s}
+.st-pencil .trk:hover .knob{height:17px;background:#fff}
+.st-pencil .is-drag .knob{height:19px;background:#c7a9ff}
+
+/* ============ GIẢM CHUYỂN ĐỘNG ============ */
+@media (prefers-reduced-motion: reduce){
+  .demo *,.demo *::before,.demo *::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>Thanh kéo động · Miracle Glow</h1>
+  <p>Rê chuột, kéo, thả tay để xem chuyển động. Bấm đúp đưa về 0, phím mũi tên vẫn dùng được.</p>
+</header>
+
+<main class="grid">
+  <article class="demo st-moon"><header><h2>Ánh trăng</h2><p>Núm tròn, bong bóng số, gợn sóng khi thả</p></header><div class="panel"><h3>Ánh sáng</h3></div></article>
+  <article class="demo st-ruler"><header><h2>Vạch thước</h2><p>Vạch kiểu vòng chỉnh máy ảnh, có kính lúp</p></header><div class="panel"><h3>Ánh sáng</h3></div></article>
+  <article class="demo st-band"><header><h2>Dải sáng</h2><p>Dải tím hồng nảy dày, quầng sáng thở chậm</p></header><div class="panel"><h3>Ánh sáng</h3></div></article>
+  <article class="demo st-gem"><header><h2>Pha lê mini</h2><p>Kim cương nhỏ nghiêng theo tay, rắc hạt sáng</p></header><div class="panel"><h3>Ánh sáng</h3></div></article>
+  <article class="demo st-pencil"><header><h2>Nét chì</h2><p>Nét kẻ mảnh, số chạy đếm, chấm mốc 0</p></header><div class="panel"><h3>Ánh sáng</h3></div></article>
+</main>
+
+<script>
+(() => {
+  const ROWS = [
+    { n: 'Độ sáng',    min: -100, max: 100, v: 20 },
+    { n: 'Tương phản', min: -100, max: 100, v: 0 },
+    { n: 'Vùng sáng',  min: -100, max: 100, v: -35 },
+    { n: 'Vùng tối',   min: -100, max: 100, v: 0 },
+    { n: 'Độ nét',     min: 0,    max: 100, v: 40 },
+  ];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Phần trang trí riêng của từng mẫu (nằm trong .rail)
+  const DECO = {
+    'st-moon':   () => '<i class="track"></i><i class="fill"></i><i class="ripple"></i><i class="knob"></i><i class="bub"></i>',
+    'st-ruler':  () => { let s = '<i class="ticks">'; for (let i = 0; i <= 36; i++) s += `<i class="tick${i % 6 ? '' : ' maj'}" style="--i:${(i / 36).toFixed(4)}"></i>`; return s + '</i><i class="knob"></i>'; },
+    'st-band':   () => '<i class="track"></i><i class="fill"></i><i class="knob"></i>',
+    'st-gem':    () => '<i class="track"></i><i class="fill"></i><i class="sparks"></i><i class="knob"><i class="gem"></i></i><i class="star"></i>',
+    'st-pencil': () => '<i class="track"></i><i class="fill"></i><i class="zero"></i><i class="knob"></i>',
+  };
+
+  const fmt = (v, two) => (two && v > 0 ? '+' : '') + Math.round(v);
+
+  // Cập nhật 1 hàng: chỉ đặt biến CSS + class, không vẽ gì bằng JS
+  function update(row, v, instant) {
+    const { min, max, two, style } = row._cfg;
+    const p = (v - min) / (max - min), z = (0 - min) / (max - min);
+    row.style.setProperty('--p', p.toFixed(4));
+    row.style.setProperty('--lo', Math.min(p, z).toFixed(4));
+    row.style.setProperty('--hi', Math.max(p, z).toFixed(4));
+    row.classList.toggle('is-lit', v !== 0);
+    if (row._bub) row._bub.textContent = fmt(v, two);
+    if (style === 'st-pencil' && !instant && !calm.matches) countTo(row, v);
+    else { row._shown = v; row._num.textContent = fmt(v, two); }
+    if (style === 'st-gem' && row.classList.contains('is-drag')) gemMove(row, v);
+    row._last = v;
+  }
+
+  // Nét chì: số chạy kiểu đếm — rAF chỉ chạy tới khi bắt kịp rồi tự dừng
+  function countTo(row, target) {
+    row._target = target;
+    if (row._raf) return;
+    const step = () => {
+      const d = row._target - row._shown;
+      if (Math.abs(d) < .6) { row._shown = row._target; row._raf = 0; }
+      else { row._shown += d * .28; row._raf = requestAnimationFrame(step); }
+      row._num.textContent = fmt(row._shown, row._cfg.two);
+    };
+    row._raf = requestAnimationFrame(step);
+  }
+
+  // Pha lê: nghiêng theo hướng kéo + rắc hạt (tối đa 6, tự xoá khi tắt)
+  function gemMove(row, v) {
+    const dir = Math.sign(v - (row._last ?? v));
+    if (!dir) return;
+    row.style.setProperty('--tilt', dir * 22 + 'deg');
+    clearTimeout(row._tiltT);
+    row._tiltT = setTimeout(() => row.style.setProperty('--tilt', '0deg'), 160);
+    if (calm.matches) return;
+    const now = performance.now(), box = row._sparks;
+    if (now - (row._sparkT || 0) < 70 || box.childElementCount >= 6) return;
+    row._sparkT = now;
+    const s = document.createElement('i');
+    s.className = 'spark';
+    s.style.cssText = `--sx:${row.style.getPropertyValue('--p')};--dx:${(-dir * (6 + Math.random() * 10)).toFixed(1)}px;--dy:${(5 + Math.random() * 9).toFixed(1)}px`;
+    s.addEventListener('animationend', () => s.remove());
+    box.appendChild(s);
+  }
+
+  const dragging = new Set();
+  function endDrag() {
+    dragging.forEach((row) => {
+      row.classList.remove('is-drag');
+      row.style.setProperty('--tilt', '0deg');
+      row.classList.remove('is-rel'); void row.offsetWidth; row.classList.add('is-rel');   // chạy lại hiệu ứng thả
+      clearTimeout(row._relT); row._relT = setTimeout(() => row.classList.remove('is-rel'), 700);
+    });
+    dragging.clear();
+  }
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+
+  document.querySelectorAll('.demo').forEach((demo) => {
+    const style = [...demo.classList].find((c) => c.startsWith('st-'));
+    const panel = demo.querySelector('.panel');
+    ROWS.forEach((r) => {
+      const two = r.min < 0;
+      const row = document.createElement('div');
+      row.className = 'row' + (two ? '' : ' one');
+      row.style.setProperty('--z', ((0 - r.min) / (r.max - r.min)).toFixed(4));
+      row.innerHTML = `<div class="lab"><span class="nm">${r.n}</span><span class="num"></span></div>`
+        + `<div class="trk"><div class="rail">${DECO[style]()}</div>`
+        + `<input type="range" min="${r.min}" max="${r.max}" step="1" value="${r.v}" aria-label="${r.n}"></div>`;
+      panel.appendChild(row);
+      row._cfg = { min: r.min, max: r.max, two, style };
+      row._num = row.querySelector('.num');
+      row._bub = row.querySelector('.bub');
+      row._sparks = row.querySelector('.sparks');
+      const inp = row.querySelector('input');
+      update(row, r.v, true);
+      inp.addEventListener('input', () => update(row, +inp.value));
+      inp.addEventListener('pointerdown', () => { row.classList.remove('is-anim'); row.classList.add('is-drag'); dragging.add(row); });
+      inp.addEventListener('dblclick', () => {
+        inp.value = 0;
+        row.classList.add('is-anim');
+        update(row, 0);
+        clearTimeout(row._animT); row._animT = setTimeout(() => row.classList.remove('is-anim'), 480);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
