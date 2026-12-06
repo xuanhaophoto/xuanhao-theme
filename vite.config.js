@@ -73,11 +73,20 @@ const brWasm = () => ({
   },
 });
 
+// Dấu bản quyền đầu mọi file JS khi build (đứng đầu file, minify không xoá được vì nằm ngoài bước nén).
+const copyrightBanner = () => ({
+  name: 'xh-copyright',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    for (const f of Object.values(bundle)) if (f.type === 'chunk') f.code = '/*! Miracle Glow · © Xuân Hào Studio · xuanhaophoto.com · Mọi quyền được bảo lưu. */' + String.fromCharCode(10) + f.code;
+  },
+});
+
 export default defineConfig(({ command }) => ({
   // bản build nằm trong theme → đường dẫn file tính từ thư mục theme trên web
   base: command === 'build' ? '/wp-content/themes/xuanhao/dist/' : '/',
   publicDir: false, // ảnh/video trong public/ nằm ở gốc web (/img, /video) — trên máy là liên kết, trên host đã có sẵn
-  plugins: [hotFile(), phonePreview(), brWasm()],
+  plugins: [hotFile(), phonePreview(), brWasm(), copyrightBanner()],
   server: {
     port: PORT, strictPort: true, cors: true,
     host: true, // mở cho mạng nhà để điện thoại xem được (không đặt origin: đường dẫn file đi theo địa chỉ đang mở, localhost hay 192.168.x.x)

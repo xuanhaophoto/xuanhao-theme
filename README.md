@@ -59,6 +59,13 @@
 
 ---
 
+## BÀN GIAO 6.12 (đêm 9) — bảo vệ nhẹ Miracle Glow (CHƯA lên host)
+
+- `src/core/guard.js`: app chỉ chạy ở xuanhaophoto.com / www / máy nhà (localhost, *.local, 192.168.x, 10.x). Tên miền khác: hiện thông báo "bản sao không chính thức", dừng app, khoá nút tải ảnh (`download`, `saveLink` trong `chinh-anh.js`). In dấu bản quyền ở Console.
+- `vite.config.js`: plugin `copyrightBanner` chèn dòng bản quyền đầu mọi file JS khi build.
+- Đây chỉ là mức nhẹ (lọc người chép vội + để lại dấu vết); người giỏi/AI vẫn gỡ được. Mức mạnh (đưa lõi lên máy chủ) chưa làm vì app miễn phí.
+- Đã thử: logic khoá với 10 tên miền (đúng/sai), build chạy, banner có ở 36/38 file JS, file chinh-anh nặng thêm ~1KB. CHƯA thử app trong trình duyệt thật sau khi thêm khoá (LocalWP đang tắt lúc làm).
+
 ## BÀN GIAO 6.12 (đêm 8) — mục Bộ đá ở /miracle-glow/ có chuyển động khi cuộn tới (đã lên host host-2026-12-05-1802)
 
 ## BÀN GIAO 6.12 (đêm 7) — cột tab: đá "đã chỉnh" đều màu tím, tab đang mở chỉ còn 1 viên lớn màu tab (ĐÃ LÊN HOST host-2026-12-05-1759, commit 1d99a8c; anh duyệt: đỡ phèn)

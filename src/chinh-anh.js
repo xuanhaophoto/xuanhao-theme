@@ -30,6 +30,7 @@ import { crystalSliders, crystalGem, chargeGem, comet, crystalStar, crystalHalo,
 import { GEO_ID, geoIsId } from './core/geometry.js';
 import { initMyPresets } from './core/mypresets.js';
 import { isIdle, onWake } from './core/idle.js';
+import { ok as guardOk, lock as guardLock } from './core/guard.js';
 
 const shell = initPfShell();
 
@@ -50,6 +51,7 @@ let syncBlem = () => {}, ensureBlem = () => {}; // gắn thật ở khối Xoá 
 const RESHAPE_DEFAULTS = { ...DEFAULT_FACE_RESHAPE, ...DEFAULT_BODY_RESHAPE };
 let targetPerson = 'all', globalReshape = { ...RESHAPE_DEFAULTS }, perPersonReshape = {}, bustOverrides = {};
 
+if (!guardLock()) throw new Error('Miracle Glow: bản sao không chính thức'); // khoá tên miền (core/guard.js)
 const ed = createEditor(canvas);
 if (import.meta.env.DEV) window.__ed = ed; // chỉ khi chạy dev: để kiểm tra (ví dụ __ed.showMask(true) xem vùng da)
 const toSrc = (p) => (ed?.view ? ed.view.map(p) : p); // điểm trên ảnh đang hiện (0..1) → ảnh gốc (đã tính xoay, lật, cắt)
@@ -2823,6 +2825,7 @@ function makeZip(files) {
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
 const saveLink = (blob, name) => {
+  if (!guardOk()) { guardLock(); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
@@ -2845,6 +2848,7 @@ const shareFiles = (files) => navigator.share({ files }).catch((e) => {
   offerShare(files); say('Ảnh đã sẵn sàng. Bấm "Lưu vào Ảnh" bên dưới để lưu vào app Ảnh.');
 });
 const download = (blob, name) => {
+  if (!guardOk()) { guardLock(); return; }
   const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
   if (!/\.zip$/i.test(name) && shareable([file])) shareFiles([file]); else saveLink(blob, name);
 };
