@@ -186,7 +186,7 @@ const FS_MAIN_SRC = `precision highp float; varying vec2 vuv, ouv; uniform vec4 
 #define K_MKV true
 #endif
 uniform float exposure, contrast, highlights, shadows, temp, tint, sat, vib, sharp, skSmooth, lips, teeth, blush, lid, brow, eyes;
-uniform float lipL, lipSoft, clarity, dehaze, vignette, vigSoft, vigRound, grain, grainSize, bloom, bloomR, bloomT, bloomA; uniform vec2 lipR; uniform vec3 bloomColor;
+uniform float lipL, lipSoft, clarity, dehaze, vignette, vigSoft, vigRound, sharpR, sharpT, grain, grainSize, bloom, bloomR, bloomT, bloomA; uniform vec2 lipR; uniform vec3 bloomColor;
 #ifdef HAS_BL
 uniform sampler2D bl, cb;
 #endif
@@ -409,9 +409,9 @@ void main(){
 
   vec4 mbv = texture2D(mB, uv);
   float m = 0.;
-  if (dbg > .5) { // Xem vùng da V11: 1 = Trắng/Đen · 2 = Phủ hồng Ruby
+  if (dbg > .5) { // Xem vùng da V11: 1 = Trắng/Đen · 2 = Phủ trắng vùng KHÔNG chọn (kiểu Portraiture)
     m = texture2D(sm, uv).a;
-    if (dbg > 1.5) gl_FragColor = vec4(mix(cOrig * .45, vec3(1., .28, .50), m * .74), 1.);
+    if (dbg > 1.5) gl_FragColor = vec4(mix(cOrig, vec3(1.), (1. - m)), 1.);
     else gl_FragColor = vec4(vec3(m), 1.);
     return;
   }
@@ -423,29 +423,29 @@ void main(){
   }
   float shp = sharp + mag * .42;
   if (K_SHARP && shp > 0.) {
-    float rs = max(1., .6 / (px.y * 1600.)), y0 = luma(warped ? crmTex(tex, uv).rgb : texture2D(tex, uv).rgb), ys = y0, wsum = 1., mn = y0, mx = y0;
-    vec2 r1 = px * (rs * .8), r2 = px * (rs * 1.7), r2d = px * (rs * 1.2);
-    float q;
-    q = luma(texture2D(tex, uv + vec2( r1.x,  r1.y)).rgb); ys += q * .72; wsum += .72; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(-r1.x,  r1.y)).rgb); ys += q * .72; wsum += .72; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2( r1.x, -r1.y)).rgb); ys += q * .72; wsum += .72; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(-r1.x, -r1.y)).rgb); ys += q * .72; wsum += .72; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2( r2.x, 0.)).rgb);    ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(-r2.x, 0.)).rgb);    ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(0.,  r2.y)).rgb);    ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(0., -r2.y)).rgb);    ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2( r2d.x,  r2d.y)).rgb); ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(-r2d.x,  r2d.y)).rgb); ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2( r2d.x, -r2d.y)).rgb); ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    q = luma(texture2D(tex, uv + vec2(-r2d.x, -r2d.y)).rgb); ys += q * .26; wsum += .26; mn = min(mn, q); mx = max(mx, q);
-    float d = y0 - ys / wsum, ad = abs(d);
-    float lw = smoothstep(.02, .16, y0) * (1. - smoothstep(.88, 1., y0));
-    d *= mix(.3, 1., smoothstep(.002, .03, ad));
-    d /= 1. + ad * 4.5;
-    float skAmt = skSmooth * .01;
-    float k = shp * 2.2 * lw * (1. - m * min(1., skAmt * 1.6) * .85 + mbv.b * .6);
-    float yn = clamp(y0 + d * k, mn - .02, mx + .02);
-    c += yn - y0;
+    // Unsharp Mask kiểu Photoshop: Amount = sharp, Radius = sharpR, Threshold = sharpT. Độc lập hoàn toàn với tab Làn da.
+    float rs = max(1., .6 / (px.y * 1600.)) * (.35 + sharpR * 3.65), sg = rs;
+    vec2 g1 = px * (sg * .8), g2 = px * (sg * 1.8), g2d = px * (sg * 1.27);
+    bool fromSm = K_SKIN && useSm > .5;
+    #define USM_S(o) (fromSm ? luma(texture2D(sm, uv + (o)).rgb) : luma(texture2D(tex, uv + (o)).rgb))
+    float y0 = fromSm ? luma(warped ? crmTex(sm, uv).rgb : texture2D(sm, uv).rgb) : luma(warped ? crmTex(tex, uv).rgb : texture2D(tex, uv).rgb);
+    float ys = y0, wsum = 1., q;
+    q = USM_S(vec2( g1.x,  g1.y)); ys += q * .73; wsum += .73;
+    q = USM_S(vec2(-g1.x,  g1.y)); ys += q * .73; wsum += .73;
+    q = USM_S(vec2( g1.x, -g1.y)); ys += q * .73; wsum += .73;
+    q = USM_S(vec2(-g1.x, -g1.y)); ys += q * .73; wsum += .73;
+    q = USM_S(vec2( g2.x, 0.));    ys += q * .2; wsum += .2;
+    q = USM_S(vec2(-g2.x, 0.));    ys += q * .2; wsum += .2;
+    q = USM_S(vec2(0.,  g2.y));    ys += q * .2; wsum += .2;
+    q = USM_S(vec2(0., -g2.y));    ys += q * .2; wsum += .2;
+    q = USM_S(vec2( g2d.x,  g2d.y)); ys += q * .2; wsum += .2;
+    q = USM_S(vec2(-g2d.x,  g2d.y)); ys += q * .2; wsum += .2;
+    q = USM_S(vec2( g2d.x, -g2d.y)); ys += q * .2; wsum += .2;
+    q = USM_S(vec2(-g2d.x, -g2d.y)); ys += q * .2; wsum += .2;
+    float d = y0 - ys / wsum;
+    d *= smoothstep(sharpT * .08, sharpT * .08 + .012, abs(d)); // Threshold: bỏ qua chênh lệch nhỏ (da, nhiễu)
+    float lw = smoothstep(.01, .08, y0) * (1. - smoothstep(.94, 1., y0));
+    c += d * shp * 3.2 * lw;
   }
   if ((K_MK && useMk > .5)) {
     vec4 a = texture2D(mA, uv), b = mbv;
@@ -748,7 +748,7 @@ void main(){
 const FS_MAIN_LOD = '#extension GL_EXT_shader_texture_lod : enable\n#ifdef GL_EXT_shader_texture_lod\n#define T2(s, u) texture2DLodEXT(s, u, 0.)\n#else\n#define T2(s, u) texture2D(s, u)\n#endif\n' + FS_MAIN_SRC.replace(/texture2D\(/g, 'T2(');
 
 export const DEFAULTS = {
-  exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, ...SKIN_V11_DEFAULTS,
+  exposure: 0, contrast: 0, highlights: 0, shadows: 0, temp: 0, tint: 0, sat: 0, vib: 0, sharp: 0, sharpR: 0.25, sharpT: 0, ...SKIN_V11_DEFAULTS,
   lips: 0, teeth: 0, blush: 0, lid: 0, brow: 0, eyes: 0,
   whites: 0, blacks: 0, sculpt: 0, sculptSoft: 0.35, sculptNose: 0, sculptHand: 0.5, sculptHandSoft: 0.5, sculptLi: 0.55, sculptDa: 0.55, handLi: 0.5, handDa: 0.5, denoise: 0,
   lipTone: 0, blushTone: 0, browTone: 0, lidTone: 0,
@@ -1307,22 +1307,30 @@ export function createEditor(canvas) {
   };
   const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
 
-  const maskMemo = new Map();
+  const maskMemo = new Map(), decodedCache = new Map()
   return {
     async load(file) {
-      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const k = Math.min(1, maxTex / Math.max(bmp.width, bmp.height));
-      const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
-      const src = document.createElement('canvas'); src.width = w; src.height = h;
-      const x = src.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+      // ảnh đã giải mã rồi thì dùng lại điểm ảnh GỐC (giữ 3 ảnh gần nhất; canvas nguồn bị cọ xoá ghi đè nên không giữ canvas) → chuyển ảnh gần như tức thời
+      const hit = decodedCache.get(file); let w, h, src, x;
+      if (hit) {
+        decodedCache.delete(file); decodedCache.set(file, hit); w = hit.w; h = hit.h;
+        src = document.createElement('canvas'); src.width = w; src.height = h;
+        x = src.getContext('2d', { willReadFrequently: true }); x.putImageData(new ImageData(new Uint8ClampedArray(hit.px), w, h), 0, 0);
+      } else {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const k = Math.min(1, maxTex / Math.max(bmp.width, bmp.height));
+        w = Math.max(1, Math.round(bmp.width * k)); h = Math.max(1, Math.round(bmp.height * k));
+        src = document.createElement('canvas'); src.width = w; src.height = h;
+        x = src.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+        bmp.close?.();
+      }
       canvas.width = sw = w; canvas.height = sh = h; crop = null; geo = null; view = null; levels = null; faceWpx = 0; visBox = FULL_BOX; renderedBox = FULL_BOX; lastScale = 1;
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       skinV11.setSource(tex, src, w, h);
       liquify.resize(w, h);
-      bmp.close?.();
-      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); heals = []; autoRefs.forEach(freeGpu); autoRefs.clear(); healBox = null; cvDirty = null; clearTimeout(cvT); gpuLive = false; gpuBox = null; dotBoxes = [];
+      work = x.getImageData(0, 0, w, h); pristine = new Uint8ClampedArray(work.data); if (!hit) { decodedCache.set(file, { w, h, px: pristine }); if (decodedCache.size > 3) decodedCache.delete(decodedCache.keys().next().value); } heals = []; autoRefs.forEach(freeGpu); autoRefs.clear(); healBox = null; cvDirty = null; clearTimeout(cvT); gpuLive = false; gpuBox = null; dotBoxes = [];
       srcCanvas = src; faces = []; poses = []; roster = []; reshapeGlobal = {}; reshapePerPerson = null; bustOverrides = null;
       hasMasks = false; skinRef = [0, 0, 0];
       for (const [u, t] of [[gl.TEXTURE4, mBTex], [gl.TEXTURE6, mCTex], ...(canNose ? [[gl.TEXTURE0 + mnUnit, mNTex]] : [])]) { gl.activeTexture(u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
@@ -1364,9 +1372,9 @@ export function createEditor(canvas) {
     // heals = danh sách thao tác, phát lại từ ảnh gốc: phần tử đầu có thể là { auto: 'mụn,nâu,ruồi' } (trộn từ bản gốc của lõi tự động,
     // core/blemish.js, tính trong worker rồi nhớ ở autoRefs), còn lại là chấm cọ [nx, ny, nr]. Hoàn tác/Làm lại chỉ cần đổi danh sách.
     heal(nx, ny, nr) { heals.push([nx, ny, nr]); const b = this._healOne(nx, ny, nr, true); healBox = unionBox(healBox, b); if (b) dotBoxes.push(b); },
-    setHeals(list) {
+    setHeals(list, force = false) {
       const same = list.length === heals.length && list.every((h, i) => h === heals[i] || JSON.stringify(h) === JSON.stringify(heals[i]));
-      if ((same && !gpuLive) || !work) return;
+      if ((same && !gpuLive && !force) || !work) return;
       heals = list.slice();
       const key = this.autoKey, ref = key ? refOf(key) : null, old = unionBox(healBox, gpuLive ? gpuBox : null);
       gpuLive = false; gpuBox = null; dotBoxes = [];
@@ -1399,6 +1407,8 @@ export function createEditor(canvas) {
       const tag = +key.split(',')[2] > 0 ? 'r1' : 'r0';
       freeGpu(autoRefs.get(tag));
       autoRefs.set(tag, { R, ...r.layers, idx: idx.slice(0, m), box: m ? [x0, y0, x1, y1] : null, gpu: null });
+      // danh sách heals đã mang sẵn khoá này (ảnh vừa chuyển lại, trạng thái nạp trước khi kết quả về) → trộn ngay, không đợi bật/tắt
+      const ak = this.autoKey; if (work && ak && (+ak.split(',')[2] > 0 ? 'r1' : 'r0') === tag) this.setHeals(heals.slice(), true);
     },
     // Đang kéo thanh: hiện mức `key` ngay. Khung mặt lớn → trộn trên GPU (chưa đổi `work`/heals; thả tay gọi setHeals để chốt đúng);
     // khung nhỏ → setHeals luôn (CPU đủ nhanh). Trả false nếu chưa có bản gốc cho mức này.

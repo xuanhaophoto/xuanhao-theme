@@ -1003,18 +1003,16 @@ html.ce-locked .ce-magic, body:has(.ce-app.is-edit) .ce-magic { display: none; }
 /* =====================================================================================================
    2.12 (3) — thông báo nổi bật (Manrope, viền ánh kim, tự ẩn 7 giây) · tab Miracle thiết kế riêng
    ===================================================================================================== */
-.ce-ed .ce-msg { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 20px 10px 44px; border: 1px solid transparent; border-radius: 18px;
+.ce-ed .ce-msg { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 11px 22px; border: 1px solid transparent; border-radius: 18px;
   background: linear-gradient(180deg, rgba(34, 24, 40,.94), rgba(22, 15, 26,.94)) padding-box, linear-gradient(120deg, #ab7dfc, #d088f0 55%, #a77bf0) border-box;
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0,.85), 0 0 30px -8px rgba(171, 125, 252,.45);
   font: 600 13px/1.5 var(--font); letter-spacing: 0; color: #eee8fd; text-align: center; text-wrap: initial; }
-.ce-ed .ce-msg span { display: block; white-space: nowrap; }
-.ce-ed .ce-msg::before { content: ""; position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: linear-gradient(135deg, #c3a1ff, #ab7dfc 50%, #d088f0);
-  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 6px rgba(171, 125, 252,.9)); }
+.ce-ed .ce-msg span { display: block; white-space: normal; }
 .ce-ed .ce-msg.is-bad { color: #d6caf9; background: linear-gradient(180deg, rgba(44, 20, 22,.95), rgba(32, 19, 38,.95)) padding-box, linear-gradient(120deg, #c287fd, #d088f0) border-box; }
 .ce-ed .ce-msg.is-in { animation: ce-toast-in .45s cubic-bezier(.2,.8,.2,1); }
 .ce-ed .ce-msg.is-out { opacity: 0; translate: -50% 8px; transition: opacity .4s, translate .4s; }
 @keyframes ce-toast-in { from { opacity: 0; translate: -50% 14px; } to { opacity: 1; translate: -50% 0; } }
-@media (max-width: 900px) { .ce-ed .ce-msg { padding: 8px 14px 8px 36px; font-size: 12px; } .ce-ed .ce-msg::before { left: 12px; width: 14px; height: 14px; margin-top: -7px; } }
+@media (max-width: 900px) { .ce-ed .ce-msg { padding: 9px 16px; font-size: 12px; } }
 
 /* ---------- tab Miracle: sân khấu riêng (cực quang chuyển động + quả cầu phép) — khác hẳn các tab thanh kéo ---------- */
 .ce-miracle { width: 100%; max-width: 100%; box-sizing: border-box; gap: 14px; padding-top: 4px; }
@@ -2114,8 +2112,17 @@ html.ce-nap .ce-app :not(.ce-load, .ce-load *, .ce-scan, .ce-scan *)::after { an
 
 /* nút riêng của từng phân mục (Làn da, Mặt & Dáng) */
 .ce-group[data-g="skin"] .ce-subp > .ce-auto, .ce-group[data-g="skin"] .ce-blemsec > .ce-auto, .ce-group[data-g="face"] .ce-subp > .ce-auto { display: flex; width: 100%; margin: 6px 0 12px; }
-.ce-ed .ce-blemauto[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(180deg, #a977ff, #8a52f0); }
-.ce-ed .ce-blemauto[aria-pressed="true"] svg { color: #fff; }
+.ce-ed .ce-blemauto[aria-pressed="true"], .ce-ed .ce-skinauto[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(180deg, #a977ff, #8a52f0); }
+.ce-ed .ce-blemauto[aria-pressed="true"] svg, .ce-ed .ce-skinauto[aria-pressed="true"] svg { color: #fff; }
 /* phân mục Làn da: chữ dài (Xoá khuyết điểm) cần đủ chỗ, sát đầu bảng */
 .ce-ed .ce-group[data-g="skin"] .ce-sub { margin-top: 8px; gap: 4px; }
 .ce-ed .ce-group[data-g="skin"] .ce-sub__b { padding: 0 2px; font-size: 12.5px; letter-spacing: -.01em; }
+
+/* ---------- Vùng chọn da kiểu Portraiture ---------- */
+.ce-sktools .ce-mkb__btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ce-sktools .ce-mkb__b { min-width: 0; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+.ce-sktools .ce-mkb__b[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a1338; }
+.ce-skman, .ce-skman .ce-row { min-width: 0; }
+.ce-view.is-eye { cursor: crosshair; }
+.ce-sktools { padding: 0; margin: 8px 0 6px; background: none; border: 0; box-shadow: none; }
+.ce-sktools .ce-sk__one { grid-template-columns: 1fr; }

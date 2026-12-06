@@ -13,7 +13,7 @@ $groups = [
   ['light', 'Ánh sáng', [['#', 'Cân bằng trắng', 0, 0, 0, '', 0], ['temp', 'Nhiệt độ màu', -1, 1, 0.01, 'k', 0], ['tint', 'Sắc xanh – hồng', -1, 1, 0.01, 'k', 0], ['#', 'Ánh sáng', 0, 0, 0, '', 0], ['exposure', 'Độ sáng', -5, 5, 0.01, 'k', 0], ['contrast', 'Tương phản', -1, 1, 0.01, 'k', 0], ['highlights', 'Vùng sáng', -1, 1, 0.01, 'k', 0], ['shadows', 'Vùng tối', -1, 1, 0.01, 'k', 0], ['whites', 'Màu trắng', -1, 1, 0.01, 'k', 0], ['blacks', 'Màu đen', -1, 1, 0.01, 'k', 0], ['mids', 'Vùng trung tính', -1, 1, 0.01, 'k', 0]]],
   ['curve', 'Đường cong', []],
   ['color', 'Màu sắc', [['sat', 'Bão hoà', -1, 1, 0.01, 'k', 0], ['vib', 'Sống động', -1, 1, 0.01, 'k', 0]]],
-  ['detail', 'Chi tiết', [['#', 'Chi tiết', 0, 0, 0, '', 0], ['sharp', 'Làm nét', 0, 1, 0.01, 'k', 0], ['clarity', 'Rõ nét (Clarity)', -1, 1, 0.01, 'k', 0], ['denoise', 'Khử noise (nhiễu hạt)', 0, 1, 0.01, 'k', 0], ['dehaze', 'Khử mờ (sương)', -1, 1, 0.01, 'k', 0], ['vignette', 'Viền tối', -1, 1, 0.01, 'k', 0], ['vigSoft', 'Độ toả viền', 0, 1, 0.01, 'k', 0.5], ['vigRound', 'Độ bo viền', 0, 1, 0.01, 'k', 0.5], ['grain', 'Hạt phim', 0, 1, 0.01, 'k', 0], ['grainSize', 'Cỡ hạt', 0, 1, 0.01, 'k', 0.3], ['#', 'Glow bông', 0, 0, 0, '', 0], ['bloom', 'Glow bông', 0, 1, 0.01, 'k', 0], ['bloomR', 'Độ lan', 0, 1, 0.01, 'k', 0.5], ['bloomT', 'Chỉ vùng sáng', 0, 1, 0.01, 'k', 0.5]]],
+  ['detail', 'Chi tiết', [['#', 'Chi tiết', 0, 0, 0, '', 0], ['sharp', 'Làm nét (Số lượng)', 0, 1, 0.01, 'k', 0], ['sharpR', 'Bán kính nét', 0, 1, 0.01, 'k', 0.25], ['sharpT', 'Ngưỡng nét', 0, 1, 0.01, 'k', 0], ['clarity', 'Rõ nét (Clarity)', -1, 1, 0.01, 'k', 0], ['denoise', 'Khử noise (nhiễu hạt)', 0, 1, 0.01, 'k', 0], ['dehaze', 'Khử mờ (sương)', -1, 1, 0.01, 'k', 0], ['vignette', 'Viền tối', -1, 1, 0.01, 'k', 0], ['vigSoft', 'Độ toả viền', 0, 1, 0.01, 'k', 0.5], ['vigRound', 'Độ bo viền', 0, 1, 0.01, 'k', 0.5], ['grain', 'Hạt phim', 0, 1, 0.01, 'k', 0], ['grainSize', 'Cỡ hạt', 0, 1, 0.01, 'k', 0.3], ['#', 'Glow bông', 0, 0, 0, '', 0], ['bloom', 'Glow bông', 0, 1, 0.01, 'k', 0], ['bloomR', 'Độ lan', 0, 1, 0.01, 'k', 0.5], ['bloomT', 'Chỉ vùng sáng', 0, 1, 0.01, 'k', 0.5]]],
   ['collage', 'Ghép ảnh', []],
 ];
 // 3 màu son gợi ý phong cách Chanel (màu ước lượng bằng mắt, không phải mã màu chính hãng): đỏ, cam, và một màu lì (matte) đỏ gạch
@@ -315,7 +315,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
             </div>
             </div>
             <div class="ce-subp" data-sub="beauty" hidden>
-            <button type="button" class="ce-auto ce-auto--sc ce-skinauto" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Tự động làm đẹp da</span></button>
+            <button type="button" class="ce-auto ce-auto--sc ce-skinauto" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13.5" r="4"/><path d="M10 5.5v1.8M10 19.7v1.8M2 13.5h1.8M16.2 13.5H18M4.3 7.8l1.3 1.3M4.3 19.2l1.3-1.3M15.7 19.2l-1.3-1.3"/><path d="M18.5 2c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2z"/></svg><span>Bật làm đẹp da</span></button>
             <div class="ce-sec" data-sec="sksmooth"><p class="ce-sec__t">Làm mịn đa tầng</p>
             <div class="ce-row">
               <label for="ce-skSmooth">Tổng độ mịn</label>
@@ -347,16 +347,54 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <output for="ce-skSize">Tự động</output>
               <input id="ce-skSize" type="range" min="0" max="100" step="1" value="0" data-k="skSize" disabled />
             </div>
+            </div>
+            <div class="ce-sec" data-sec="skmask"><p class="ce-sec__t">Vùng chọn da</p>
+            <div class="ce-mkb ce-sktools"><div class="ce-mkb__btns ce-sk__one">
+              <button type="button" class="ce-mkb__b ce-skauto" aria-pressed="true" disabled>Tự chọn vùng da</button>
+              <button type="button" class="ce-mkb__b ce-skon" aria-pressed="true" disabled>Dùng vùng chọn</button>
+            </div></div>
+            <div class="ce-row">
+              <label for="ce-skFeath">Làm mềm biên</label>
+              <output for="ce-skFeath">100</output>
+              <input id="ce-skFeath" type="range" min="0" max="100" step="1" value="100" data-k="skFeath" disabled />
+            </div>
             <div class="ce-row">
               <label for="ce-skOpac">Độ phủ vùng da</label>
-              <output for="ce-skOpac">58%</output>
+              <output for="ce-skOpac">58</output>
               <input id="ce-skOpac" type="range" min="0" max="100" step="1" value="58" data-k="skOpac" disabled />
             </div>
-            <div class="ce-mkb ce-sktools">
-              <div class="ce-mkb__btns">
-                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-skauto" aria-pressed="true" disabled>Tự động chọn vùng da</button>
-                <button type="button" class="ce-mkb__b ce-mkb__b--wide ce-skinview" data-mask="2" aria-pressed="false" disabled>Xem vùng da được áp dụng</button>
-              </div>
+            <div class="ce-row">
+              <label for="ce-skFuzz">Độ chuyển màu</label>
+              <output for="ce-skFuzz">100</output>
+              <input id="ce-skFuzz" type="range" min="0" max="100" step="1" value="100" data-k="skFuzz" disabled />
+            </div>
+            <div class="ce-mkb ce-sktools"><div class="ce-mkb__btns ce-sk__view">
+              <button type="button" class="ce-mkb__b ce-skbw" data-mask="1" aria-pressed="false" title="Xem mặt nạ trắng đen" disabled>Trắng đen</button>
+              <button type="button" class="ce-mkb__b ce-skinview" data-mask="2" aria-pressed="false" title="Phủ trắng chỗ KHÔNG được chọn, chỗ giữ màu là vùng da được chỉnh" disabled>Phủ trắng</button>
+              <button type="button" class="ce-mkb__b ce-skeye" aria-pressed="false" title="Chấm một điểm da trên ảnh" disabled>Chấm da</button>
+              <button type="button" class="ce-mkb__b ce-skeye2" aria-pressed="false" title="Chấm thêm để nới dung sai" disabled>Chấm thêm</button>
+            </div></div>
+            <div class="ce-skman">
+            <div class="ce-row">
+              <label for="ce-mkHue">Tông màu da</label>
+              <output for="ce-mkHue">26</output>
+              <input id="ce-mkHue" type="range" min="0" max="360" step="1" value="26" data-mk="mkHue" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-mkSat">Độ đậm màu</label>
+              <output for="ce-mkSat">39</output>
+              <input id="ce-mkSat" type="range" min="0" max="100" step="1" value="39" data-mk="mkSat" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-mkLum">Độ sáng</label>
+              <output for="ce-mkLum">60</output>
+              <input id="ce-mkLum" type="range" min="0" max="100" step="1" value="60" data-mk="mkLum" disabled />
+            </div>
+            <div class="ce-row">
+              <label for="ce-mkLat">Dung sai màu</label>
+              <output for="ce-mkLat">30</output>
+              <input id="ce-mkLat" type="range" min="0" max="100" step="1" value="30" data-mk="mkLat" disabled />
+            </div>
             </div>
             </div>
             <div class="ce-sec" data-sec="skenh"><p class="ce-sec__t">Hoàn thiện &amp; Màu da</p>
@@ -572,6 +610,7 @@ $secKey = ['Cân bằng trắng' => 'lwb', 'Ánh sáng' => 'llight', 'Chi tiết
               <button type="button" class="ce-co__b" data-co="lay" data-v="dia2" role="radio" aria-checked="false" disabled><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="3" y="2" width="22" height="16" rx="2"/><path d="M10 2L18 18"/><circle cx="14" cy="10" r="2.6"/></svg><span>Chéo \</span></button>
             </div>
             <div class="ce-row ce-co__pos" hidden><label for="ce-co-pos">Vị trí đường chia</label><output for="ce-co-pos">50</output><input id="ce-co-pos" type="range" min="0.1" max="0.9" step="0.01" value="0.5" disabled /></div>
+            <div class="ce-row ce-co__pos" hidden><label for="ce-co-knob">Cỡ núm kéo</label><output for="ce-co-knob">55</output><input id="ce-co-knob" type="range" min="0.2" max="1.2" step="0.01" value="0.55" disabled /></div>
             <p class="ce-co__t">Tỉ lệ ảnh ghép</p>
             <div class="ce-co__grid ce-co__grid--5" role="radiogroup" aria-label="Tỉ lệ ảnh ghép">
               <button type="button" class="ce-co__b ce-co__b--s is-on" data-co="ratio" data-v="auto" role="radio" aria-checked="true" disabled><span>Theo ảnh</span></button>

@@ -38,7 +38,7 @@ const $ = (s) => document.querySelector(s);
 const drop = $('.ce-drop'), view = $('.ce-view'), canvas = $('.ce-canvas'), tag = $('.ce-tag'), app = $('.ce-app');
 const fileIn = $('#ce-file'), msg = $('.ce-msg'), actions = $('.ce-actions'), panel = $('.ce-panel'), zoomRow = $('.ce-zoom'), bar2 = $('.ce-bar2');
 const sliders = [...panel.querySelectorAll('input[data-k], input[data-f], input[data-b]')]; // data-k: shader · data-f: Ngũ quan (22) · data-b: Vóc dáng (16)
-const quickUI = [...panel.querySelectorAll('.ce-preset, .ce-auto, .ce-mbtn, [data-p], .ce-skinview, .ce-healbtn, [data-hs]')]; // Làm đẹp nhanh + xem vùng da
+const quickUI = [...panel.querySelectorAll('.ce-preset, .ce-auto, .ce-mbtn, [data-p], .ce-skinview, [data-hs]')]; // Làm đẹp nhanh + xem vùng da
 const lipBtns = [...panel.querySelectorAll('[data-lip]')]; // 3 màu son gợi ý
 const bloomBtns = [...panel.querySelectorAll('[data-bloom]')], customBloom = $('#ce-bloomcustom'); // màu Glow bông: 5 màu gợi ý + tự chọn
 const blushBtns = [...panel.querySelectorAll('[data-blush]')], customBlush = $('#ce-blushcustom'); // 3 màu má gợi ý + tự chọn
@@ -63,7 +63,7 @@ const say = (t, bad = false) => {
   const parts = [];
   for (const sen of t.split(/(?<=[.!?…])\s+/)) {
     if (sen.length <= 46) { parts.push(sen); continue; }
-    let cur = ''; for (const seg of sen.split(/(?<=,)\s+/)) { if (cur && (cur + ' ' + seg).length > 46) { parts.push(cur); cur = seg; } else cur = cur ? cur + ' ' + seg : seg; } if (cur) parts.push(cur);
+    let cur = ''; for (const seg of sen.split(/(?<=,)\s+|(?<=\/)\s+/).flatMap((q) => { if (q.length <= 46) return [q]; const o = []; let l = ''; for (const wd of q.split(' ')) { if (l && (l + ' ' + wd).length > 46) { o.push(l); l = wd; } else l = l ? l + ' ' + wd : wd; } if (l) o.push(l); return o; })) { if (cur && (cur + ' ' + seg).length > 46) { parts.push(cur); cur = seg; } else cur = cur ? cur + ' ' + seg : seg; } if (cur) parts.push(cur);
   }
   msg.innerHTML = parts.map((x) => `<span>${x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span>`).join(' ');
   msg.classList.toggle('is-bad', bad);
@@ -100,12 +100,16 @@ const zeroOf = (s) => (s.dataset.k ? DEFAULTS[s.dataset.k] : 0);
 // 3 thanh nền của làm mịn (Ngưỡng giữ nét · Độ phủ vùng da · Theo vùng da): số 40 / 58 / 90 chỉ là KHUYẾN NGHỊ (anh dặn 6.12).
 // Chưa dùng hiệu ứng da nào thì thanh nằm ở 0 ("đang đỗ", data-parked) nhưng giá trị thật vẫn là mức khuyến nghị;
 // dùng tới là thanh nhảy về mức đó và sáng cực quang. Chỉ đổi phần HIỂN THỊ: đọc giá trị phải qua valOf().
-const SKIN_SUG = ['skThr', 'skOpac', 'skUseMask'];
+const SKIN_SUG = ['skThr', 'skOpac', 'skUseMask', 'skFeath', 'skFuzz'];
+let skinForce = false; // anh vừa bấm "Bật làm đẹp da" (dù các thanh chưa kéo gì)
+const skSync = { f: null }; // buildSkin gắn hàm vẽ lại bảng Vùng chọn da vào đây
 const SKIN_FX = ['skSmooth', 'skSharp', 'skSoft', 'skWarm', 'skTint', 'skBright', 'skWhite', 'skCont'];
 const valOf = (s) => (s.dataset.parked ? zeroOf(s) : +s.value);
+const skinIsOn = () => isSkinV11Active(Object.fromEntries(SKIN_FX.map((k) => [k, +(panel.querySelector(`input[data-k="${k}"]`)?.value || 0)])));
+const skinGateOn = () => skinIsOn() || skinForce;
 const parkSkinCfg = () => {
   const el = (k) => panel.querySelector(`input[data-k="${k}"]`);
-  const on = isSkinV11Active(Object.fromEntries(SKIN_FX.map((k) => [k, +(el(k)?.value || 0)])));
+  const on = skinIsOn();
   SKIN_SUG.forEach((k) => {
     const s = el(k); if (!s) return;
     if (!on && !s.dataset.parked && +s.value === DEFAULTS[k] && s !== document.activeElement) { s.dataset.parked = '1'; s.value = 0; }
@@ -114,6 +118,7 @@ const parkSkinCfg = () => {
     if (o) o.textContent = fmt(k, +s.value, s);
     paint(s); row?.classList.toggle('is-lit', !s.dataset.parked && +s.value > 0);
   });
+  skSync.f?.();
 };
 let prevSkSmooth = 0;
 const showVal = (s, batch = false) => {
@@ -255,6 +260,7 @@ const syncEnable = () => {
   filmBtns.forEach((b) => { b.disabled = !imgOn || (b.dataset.film === 'paste' && !clip); });
   [...zoomRow.querySelectorAll('[data-z]'), $('.ce-cmpbtn'), ...document.querySelectorAll('.ce-cmpmode button'), ...document.querySelectorAll('.ce-reset'), $('.ce-save')].forEach((b) => { b.disabled = !imgOn; }); syncGSoon();
   if (!imgOn) { $('.ce-zval').textContent = '–'; undoB.disabled = redoB.disabled = true; }
+  skSync.f?.();
   syncLiq();
 };
 const faceNote = (t) => panel.querySelectorAll('[data-need="face"]').forEach((p) => { p.textContent = t; p.hidden = false; });
@@ -743,7 +749,7 @@ const Blem = (() => {
     else if (!busy) ins.forEach((s) => { s.value = 0; }); // chưa bật / ảnh khác chưa bật thì về 0
     // chưa bật thì các thanh tối xuống, không kéo được (anh dặn 5.12)
     ins.forEach((s) => { s.disabled = !imgOn || busy || !key; s.closest('.ce-row')?.classList.toggle('is-off', !key); show(s); });
-    if (hbtn) hbtn.disabled = !imgOn; if (hs) { hs.disabled = !imgOn; paint(hs); }
+    if (hbtn) { hbtn.disabled = !imgOn || busy || !key; if (!key && Heal.on) Heal.set(false); } if (hs) { hs.disabled = !imgOn || busy || !key; hs.closest('.ce-row')?.classList.toggle('is-off', !key); paint(hs); }
   };
   const apply = async (key, commit = true) => {
     if (!imgOn || busy) return;
@@ -1176,23 +1182,92 @@ function buildSkin() { // nhóm Làn da: 2 phân mục tách bạch (anh dặn 6
     if (msgText) say(msgText);
   };
 
+  const bwBtn = g.querySelector('.ce-skbw'), onBtn = g.querySelector('.ce-skon'), eyeBtn = g.querySelector('.ce-skeye'), eye2Btn = g.querySelector('.ce-skeye2');
+  const manBox = g.querySelector('.ce-skman'), mkIn = [...g.querySelectorAll('input[data-mk]')];
+  const MK = { mkHue: 'hue', mkSat: 'sat', mkLum: 'lum', mkLat: 'lat' };
+  const useMaskEl = () => $('#ce-skUseMask'), maskOn = () => { const s = useMaskEl(); return !!s.dataset.parked || +s.value > 0; };
+  let eye = 0, mkPrev = 90; // (không dùng nữa) eye: 0 tắt · 1 chấm · 2 chấm + (nới dung sai)
+
   syncSkinUI = () => {
     const cfg = ed?.getSkinMaskCfg?.() || DEFAULT_MASK_CFG;
     if (autoMaskBtn) autoMaskBtn.setAttribute('aria-pressed', String(!!cfg.auto));
     if (viewBtn) viewBtn.setAttribute('aria-pressed', String((ed?.maskMode || 0) === 2));
+    if (bwBtn) bwBtn.setAttribute('aria-pressed', String((ed?.maskMode || 0) === 1));
+    const off = !!cfg.off;
+    const gOn = skinGateOn();
+    g.querySelectorAll('.ce-subp[data-sub="beauty"] input, .ce-subp[data-sub="beauty"] button').forEach((el) => {
+      if (el.classList.contains('ce-skinauto') || el.classList.contains('ce-sec__h')) return;
+      el.disabled = !gOn || !imgOn; el.closest('.ce-row')?.classList.toggle('is-off', !gOn);
+    });
+    const bs = g.querySelector('.ce-skinauto'), sp = bs?.querySelector('span');
+    if (bs) { const on = skinGateOn(); bs.setAttribute('aria-pressed', String(on)); if (sp) sp.textContent = on ? 'Tắt làm đẹp da' : 'Bật làm đẹp da'; }
+    if (onBtn) { onBtn.setAttribute('aria-pressed', String(!off)); onBtn.textContent = off ? 'Dùng vùng chọn: Tắt' : 'Dùng vùng chọn: Bật'; }
+    if (autoMaskBtn) autoMaskBtn.textContent = cfg.auto ? 'Tự chọn vùng da: Bật' : 'Tự chọn vùng da: Tắt';
+    const sec = g.querySelector('[data-sec="skmask"]');
+    sec?.querySelectorAll('.ce-row input, .ce-skbw, .ce-skinview, .ce-skeye, .ce-skeye2').forEach((el) => { if (off || !imgOn || !gOn) el.disabled = true; else if (!el.matches('input[data-mk]')) el.disabled = false; });
+    sec?.classList.toggle('is-maskoff', off);
+    eyeBtn?.setAttribute('aria-pressed', String(eye === 1)); eye2Btn?.setAttribute('aria-pressed', String(eye === 2));
+    const skOn = gOn;
+    mkIn.forEach((i) => { i.disabled = !imgOn || off || !skOn; i.value = skOn ? (cfg[MK[i.dataset.mk]] ?? i.value) : 0; i.closest('.ce-row').querySelector('output').textContent = i.value; paint(i); });
   };
+  skSync.f = () => syncSkinUI();
+  const setEye = (n) => {
+    eye = n; view.classList.toggle('is-eye', !!n); syncSkinUI();
+    if (n) { view.scrollIntoView({ block: 'center', behavior: 'smooth' }); say(n === 2 ? 'Chấm thêm vào chỗ da còn thiếu: dung sai sẽ nới rộng dần.' : 'Bấm một điểm da đại diện trên ảnh (nên chọn chỗ da trung bình, không bóng không tối).'); }
+    else say('');
+  };
+  view.addEventListener('pointerdown', (e) => {
+    if (!eye || !imgOn) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const r = view.getBoundingClientRect();
+    const [nx, ny] = toSrc([(e.clientX - r.left - Z.x) / (Z.dw * Z.z), (e.clientY - r.top - Z.y) / (Z.dh * Z.z)]);
+    if (nx < 0 || ny < 0 || nx > 1 || ny > 1) return;
+    ed.pickSkin(nx, ny, eye === 2);
+    if (!ed.maskMode) ed.showMask(2);
+    syncSkinUI(); markSecs(); Hist.commit();
+  }, true);
+  eyeBtn?.addEventListener('click', () => { if (imgOn) setEye(eye === 1 ? 0 : 1); });
+  eye2Btn?.addEventListener('click', () => { if (imgOn) setEye(eye === 2 ? 0 : 2); });
+  bwBtn?.addEventListener('click', () => {
+    if (!imgOn) return;
+    const next = ed.maskMode === 1 ? 0 : 1; ed.showMask(next); syncSkinUI();
+    say(next === 1 ? 'Mặt nạ trắng đen: trắng là vùng da được chỉnh, đen là vùng được giữ nguyên.' : '');
+  });
+  onBtn?.addEventListener('click', () => {
+    if (!imgOn) return;
+    const cur = ed.getSkinMaskCfg?.() || DEFAULT_MASK_CFG, off = !cur.off;
+    if (off) { if (ed.maskMode) ed.showMask(0); if (eye) setEye(0); }
+    ed.setSkinMaskCfg({ ...cur, off });
+    syncSkinUI(); markSecs(); Hist.commit();
+    say(off ? 'Đã tắt vùng chọn: hiệu ứng da áp dụng lên toàn bộ ảnh.' : 'Đã bật lại vùng chọn da.');
+  });
+  mkIn.forEach((i) => {
+    i.addEventListener('input', () => {
+      const cfg = { ...(ed.getSkinMaskCfg?.() || DEFAULT_MASK_CFG), auto: false };
+      cfg[MK[i.dataset.mk]] = +i.value; ed.setSkinMaskCfg(cfg);
+      i.closest('.ce-row').querySelector('output').textContent = i.value; paint(i);
+    });
+    i.addEventListener('change', () => { syncSkinUI(); markSecs(); Hist.commit(); });
+  });
 
   g.querySelector('.ce-skinauto').addEventListener('click', () => {
     if (!imgOn) return;
-    ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG });
+    if (skinGateOn()) { // đang bật → bấm lần nữa là tắt: đưa toàn bộ hiệu ứng da về 0
+      const zero = {}; for (const k of Object.keys(SKIN_V11_SWEET_SPOT)) if (k !== 'label') zero[k] = DEFAULTS[k] ?? 0;
+      for (const k of SKIN_FX) zero[k] = 0;
+      for (const k of ['skFine', 'skMed', 'skLarge']) zero[k] = 0;
+      skinForce = false; applySkinVals(zero, 'Đã tắt làm đẹp da.'); return;
+    }
+    skinForce = true; ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG });
     applySkinVals(SKIN_V11_SWEET_SPOT, 'Đã áp Mịn da Xuân Hào chuẩn Studio: mịn mảng loang, giữ nguyên hạt da thật và độ sắc nét mắt môi.');
   });
 
   autoMaskBtn?.addEventListener('click', () => {
     if (!imgOn) return;
-    ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG });
+    const cur = ed.getSkinMaskCfg?.() || DEFAULT_MASK_CFG;
+    if (cur.auto) { ed.setSkinMaskCfg({ ...cur, auto: false }); say('Đã tắt tự chọn. Chỉnh 4 thanh màu bằng tay, hoặc bấm Chấm da trên ảnh.'); }
+    else { ed.setSkinMaskCfg({ ...DEFAULT_MASK_CFG, off: cur.off }); say('Đã bật tự chọn: máy tự chọn vùng da thích nghi theo ảnh.'); }
     syncSkinUI(); markSecs(); Hist.commit();
-    say('Đã bật tự động chọn vùng da thích nghi theo ảnh.');
   });
 
   viewBtn?.addEventListener('click', () => {
@@ -1200,11 +1275,12 @@ function buildSkin() { // nhóm Làn da: 2 phân mục tách bạch (anh dặn 6
     const next = ed.maskMode === 2 ? 0 : 2;
     ed.showMask(next);
     syncSkinUI();
-    say(next === 2 ? 'Đang phủ hồng Ruby vùng da được áp dụng. Bấm lại để xem ảnh bình thường.' : '');
+    say(next === 2 ? 'Chỗ phủ trắng là vùng KHÔNG chọn; chỗ giữ nguyên màu ảnh là vùng da được chỉnh. Bấm lại để xem ảnh bình thường.' : '');
   });
 
   groupHooks.push((grp) => {
-    if (ed?.maskMode && grp?.dataset.g !== 'skin') { ed.showMask(0); syncSkinUI(); }
+    if (grp?.dataset.g !== 'skin' && (ed?.maskMode || eye)) { ed.showMask(0); setEye(0); }
+    if (grp?.dataset.g === 'skin') syncSkinUI();
   });
 }
 mkSecs.forEach((sec, k) => {
@@ -2352,7 +2428,7 @@ const applyState = (s) => {
   sliders.forEach((el, i) => { el.value = s.v[i] ?? zeroOf(el); showVal(el); });
   preset = s.pre ? cloneObj(s.pre) : null; showPreset();
   applyLip(s.lip); if (s.blush) applyBlush(s.blush); if (s.brow) applyBrow(s.brow); if (s.bloom) applyBloom(s.bloom);
-  ed.setSkinMaskCfg(s.skMask || DEFAULT_MASK_CFG);
+  skinForce = false; ed.setSkinMaskCfg(s.skMask || DEFAULT_MASK_CFG);
   syncSoft(); applyAll();
   if (s.grid) ed.setGrid(s.grid); else ed.clearWarp();
   ed.setHeals(s.heals || []); ensureBlem();
@@ -2595,9 +2671,12 @@ async function showItem(it) {
   const seen = !!it.faces; // ảnh đã đọc rồi: chỉ hiện bảng chờ ngắn, không báo thêm dòng chữ nào
   say('');
   Loading.hide();
-  Loading.show(seen ? 'Đang mở ảnh…' : 'Đang nạp ảnh…'); const shownAt = performance.now(); await Loading.painted(); if (my !== loadId) return;
+  // ảnh đã mở rồi: KHÔNG bật bảng chờ ngay — chuyển tức thời; chỉ khi lâu hơn 0,35s mới hiện (anh dặn 6.12: qua lại không được có pop-up)
+  let lt = 0; const shownAt = performance.now();
+  if (seen) lt = setTimeout(() => { if (my === loadId) Loading.show('Đang mở ảnh…'); }, 350);
+  else { Loading.show('Đang nạp ảnh…'); await Loading.painted(); if (my !== loadId) return; }
   let size;
-  try { size = await ed.load(it.file); } catch (e) { if (my === loadId) Loading.hide(); say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
+  try { size = await ed.load(it.file); } catch (e) { clearTimeout(lt); if (my === loadId) Loading.hide(); say('Không mở được ảnh này. Bạn thử ảnh khác nhé.', true); return; }
   if (my !== loadId) return; // đã chuyển sang ảnh khác trong lúc chờ
   fileName = it.name; coReset();
   view.hidden = false; film.hidden = false;
@@ -2646,7 +2725,7 @@ async function showItem(it) {
     } catch { it.poses = []; }
   }
   if (my !== loadId) return;
-  setTimeout(() => { if (my === loadId) Loading.hide(); }, Math.max(0, 450 - (performance.now() - shownAt))); // hiện tối thiểu ~0,45s cho khỏi chớp nháy
+  clearTimeout(lt); if (!seen) setTimeout(() => { if (my === loadId) Loading.hide(); }, Math.max(0, 450 - (performance.now() - shownAt))); else Loading.hide(); // ảnh mới: bảng chờ hiện tối thiểu ~0,45s cho khỏi chớp nháy
   faceNote(hasFaces ? `Đã nhận ${it.faces.length} khuôn mặt. Kéo thanh để chỉnh.` : 'Máy chưa tự tìm ra khuôn mặt. Bấm nút dưới đây rồi khoanh một vòng quanh khuôn mặt trên ảnh.');
   const pInfo = describePoseCoverage(it.poses || []);
   poseNote(pInfo.detected ? `Đã nhận dáng người · ${pInfo.label}.` : 'Không thấy rõ dáng người trong ảnh (Cọ nắn thủ công Pro vẫn dùng bình thường).');
@@ -3136,7 +3215,7 @@ const Collage = (() => {
   const cv = document.createElement('canvas'); cv.className = 'ce-co__cv'; ov.append(cv); view.append(ov);
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'dblclick', 'contextmenu']) ov.addEventListener(t, (e) => e.stopPropagation());
   ov.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-  const S = { mode: 'ba', lay: 'side', ratio: 'auto', gap: 0.25, rad: 0.2, pos: 0.5, sz: 0.5, labels: true, tb: 'Trước', ta: 'Sau', at: 'top', bg: '#f1ecff' };
+  const S = { mode: 'ba', lay: 'side', ratio: 'auto', gap: 0.25, rad: 0.2, pos: 0.5, knob: 0.55, sz: 0.5, labels: true, tb: 'Trước', ta: 'Sau', at: 'top', bg: '#f1ecff' };
   let cB = null, cA = null, open = false, cellAR = 1, lastCells = []; // cB/cA = ảnh gốc / ảnh đã chỉnh giữ NGUYÊN kích thước thực
   const SD = { b: { c: null, fx: 0.5, fy: 0.5, z: 1 }, a: { c: null, fx: 0.5, fy: 0.5, z: 1 } }; // mỗi ảnh Trước / Sau có độ zoom (z) và vùng cắt (fx, fy) riêng
   const isSamePhoto = () => !SD.b.c && !SD.a.c; // true = cùng 1 ảnh (chỉnh đồng bộ cả 2) · false = 2 ảnh khác nhau (chỉnh riêng từng bên)
@@ -3148,7 +3227,7 @@ const Collage = (() => {
   };
   const el = {}; for (const k of ['b', 'a']) { const q = g.querySelector('.ce-co__im[data-side="' + k + '"]'); el[k] = { t: q.querySelector('.ce-co__bt'), reset: q.querySelector('[data-co="reset"]'), file: q.querySelector('input[type=file]') }; }
   const bhint = g.querySelector('.ce-co__bh'), SP = (l) => l === 'split' || l === 'splitv' || l === 'dia1' || l === 'dia2';
-  const ctrls = () => [...g.querySelectorAll('[data-co], .ce-co__in, #ce-co-gap, #ce-co-rad, #ce-co-pos, #ce-co-sz, #ce-co-mz')];
+  const ctrls = () => [...g.querySelectorAll('[data-co], .ce-co__in, #ce-co-gap, #ce-co-rad, #ce-co-pos, #ce-co-knob, #ce-co-sz, #ce-co-mz')];
   const grab = () => { // chụp ảnh gốc + ảnh đã chỉnh ở ĐÚNG độ phân giải gốc (tối đa 4096px/cạnh — không nén mất chi tiết!)
     const one = (orig) => {
       ed.showOriginal(orig); const k = Math.min(1, 4096 / Math.max(canvas.width, canvas.height)), c = document.createElement('canvas');
@@ -3179,7 +3258,7 @@ const Collage = (() => {
     }
     bhint.hidden = !any;
   };
-  const knobR = (c) => Math.max(14, Math.min(c.w, c.h) * 0.045); // bán kính núm kéo (xem trong ảnh ghép)
+  const knobR = (c) => Math.max(8, Math.min(c.w, c.h) * 0.045 * S.knob); // bán kính núm kéo (xem trong ảnh ghép)
   const splitLine = (c) => { // vùng ảnh Sau (poly), 2 đầu đường chia, tâm núm và góc xoay núm
     const big = c.w + c.h;
     if (S.lay === 'splitv') { const ly = c.y + S.pos * c.h; return { poly: [[c.x - 1, ly], [c.x + c.w + 1, ly], [c.x + c.w + 1, c.y + c.h + 1], [c.x - 1, c.y + c.h + 1]], p1: [c.x, ly], p2: [c.x + c.w, ly], mx: c.x + c.w / 2, my: ly, ang: Math.PI / 2 }; }
@@ -3460,7 +3539,7 @@ const Collage = (() => {
   const mark = (sel, v) => g.querySelectorAll('[data-co="' + sel + '"]').forEach((b) => { const on = b.dataset.v === String(v); b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
   g.addEventListener('click', (e) => {
     const b = e.target.closest('[data-co]'); if (!b || b.disabled) return; const k = b.dataset.co, v = b.dataset.v;
-    if (k === 'lay') { S.lay = v; mark('lay', v); g.querySelector('.ce-co__pos').hidden = !SP(v); draw(); }
+    if (k === 'lay') { S.lay = v; mark('lay', v); g.querySelectorAll('.ce-co__pos').forEach((e) => { e.hidden = !SP(v); }); draw(); }
     else if (k === 'ratio') { S.ratio = v; mark('ratio', v); draw(); }
     else if (k === 'at') { S.at = v; mark('at', v); draw(); }
     else if (k === 'bg') { S.bg = v; mark('bg', v); const pk = g.querySelector('.ce-co__s--pick'); pk.classList.remove('is-custom', 'is-on'); draw(); }
@@ -3527,7 +3606,7 @@ const Collage = (() => {
     S.bg = e.target.value; mark('bg', ''); const pk = e.target.parentElement; pk.style.setProperty('--c', S.bg); pk.classList.add('is-custom', 'is-on'); draw();
   });
   const sl = (id, key) => { const s = g.querySelector('#' + id), o = s.parentElement.querySelector('output'); s.addEventListener('input', () => { S[key] = +s.value; o.textContent = Math.round(S[key] * 100); paint(s); draw(); }); paint(s); };
-  sl('ce-co-gap', 'gap'); sl('ce-co-rad', 'rad'); sl('ce-co-pos', 'pos'); sl('ce-co-sz', 'sz');
+  sl('ce-co-gap', 'gap'); sl('ce-co-rad', 'rad'); sl('ce-co-pos', 'pos'); sl('ce-co-knob', 'knob'); sl('ce-co-sz', 'sz');
   g.querySelector('#ce-co-tb').addEventListener('input', (e) => { S.tb = e.target.value.trim(); draw(); });
   g.querySelector('#ce-co-ta').addEventListener('input', (e) => { S.ta = e.target.value.trim(); draw(); });
   groupHooks.push((gg) => {

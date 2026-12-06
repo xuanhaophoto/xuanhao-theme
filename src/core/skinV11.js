@@ -142,6 +142,7 @@ uniform float uTargetSat;
 uniform float uTargetLum;
 uniform float uLatitude;
 uniform float uFuzziness;
+uniform float uMaskOff;
 
 vec3 rgbToHslSkin(vec3 c) {
   float maxC = max(max(c.r, c.g), c.b);
@@ -216,6 +217,7 @@ void main() {
 
   float darkGuard = smoothstep(0.06, 0.20, l);
   mask = clamp(mask * darkGuard, 0.0, 1.0);
+  if (uMaskOff > 0.5) mask = 1.0; // tắt "Dùng vùng chọn": áp dụng lên toàn ảnh
 
   gl_FragColor = vec4(mask, mask, mask, 1.0);
 }
@@ -475,10 +477,15 @@ void main() {
     float wLargeY = uLarge > 0.0 ? mix(wLargeYRaw, 1.0, contourKeep) : wLargeYRaw;
     float wLargeC = bandWeight(uLarge, 0.82, 0.96, 0.25);
 
+    // Trả lại VÂN LỖ CHÂN LÔNG (6.12): da đẹp = tông đều (bỏ vết đỏ, loang màu ở kênh màu) nhưng còn vân li ti ở kênh sáng.
+    // Phần sáng của dải mịn bị bớt đi được trả lại một phần, chỉ với biên độ nhỏ (tanh kẹp ±0.03): vân lỗ chân lông quay lại,
+    // còn nốt mụn / chỗ lồi lõm biên độ lớn thì KHÔNG được trả (vẫn do thanh mịn và công cụ xoá khuyết điểm lo).
+    float fineYv = dot(D_fine, LUMA);
+    float poreBack = 0.034 * safeTanh(fineYv / 0.034) * (1.0 - wFineY) * 0.62;
     vec3 rec = S3
       + adjustLumaChroma(D_large, wLargeY, wLargeC)
       + adjustLumaChroma(D_med,   wMedY,   wMedC)
-      + adjustLumaChroma(D_fine,  wFineY,  wFineC)
+      + adjustLumaChroma(D_fine,  wFineY,  wFineC) + vec3(poreBack)
       + recMicro;
 
     float s2Y  = dot(S2, LUMA);
@@ -922,6 +929,9 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
         hue: Math.round(h),
         sat: Math.round(maxC > 1e-5 ? (d / maxC) * 100 : 30),
         lum: Math.round(mY * 100),
+        // Dung sai tự đo: da trong ảnh càng loang màu thì dung sai càng rộng (70–100)
+        lat: Math.round(70 + 30 * Math.min(1, Math.max(0, (
+          (autoSpread[0] - 0.32) / 0.23 + (autoSpread[1] - 0.062) / 0.053 + (autoSpread[2] - 0.065) / 0.055) / 3))),
       };
     }
   };
@@ -932,6 +942,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
     drawPass(progs.skinMask, f.maskA, (u) => {
       bindTex(0, srcTex, u.uOrigRgb);
       gl.uniform1i(u.uAutoMask, maskCfg.auto ? 1 : 0);
+      gl.uniform1f(u.uMaskOff, maskCfg.off ? 1 : 0);
       gl.uniform3fv(u.uAutoMeanYcc, autoMeanYcc);
       gl.uniform3fv(u.uAutoSpread, autoSpread);
       gl.uniform1f(u.uTargetHue, maskCfg.hue);
@@ -1115,7 +1126,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const next = { ...DEFAULT_MASK_CFG, ...cfg };
       const turnedAuto = !maskCfg.auto && next.auto;
       maskCfg = next;
-      if (turnedAuto) analyzePhotoSkinStats();
+      if (next.auto) analyzePhotoSkinStats(); // luôn đo lại để 4 thanh hiện đúng số đo của ảnh
       clearPoolSigs(false);
     },
 
@@ -1153,6 +1164,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const sat = maxC > 1e-5 ? (d / maxC) * 100 : 0;
       const lum = (0.299 * R + 0.587 * G + 0.114 * B) * 100;
       maskCfg = {
+        off: maskCfg.off,
         auto: false,
         hue: Math.round(h),
         sat: Math.round(sat),
@@ -1170,7 +1182,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const needPyr = p.skSmooth > 0 || p.skSoft > 0;
       const hasFull = !!(fullPool.fbos && fullPool.w === width && fullPool.h === height);
       if (!hasFull || !fullPool.maskSig) return false; // lần bật đầu tiên chạy 1 lần ở full-res để không nhảy mờ → rõ
-      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
+      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}${maskCfg.off ? 'x' : ''}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
       const pKey = `${sourceVer}.${healVer}|${p.skThr}|${p.skSize}`;
       if (fullPool.maskSig !== mKey || !boxIsFull(fullPool.maskBox)) return true;
       if (needPyr && fullPool.pyrSig && (fullPool.pyrSig !== pKey || !boxIsFull(fullPool.pyrBox))) return true;
@@ -1181,7 +1193,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
     readMask(p) {
       if (!srcTex || !width || !height) return null;
       ensurePool(fullPool, width, height, false);
-      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
+      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}${maskCfg.off ? 'x' : ''}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
       if (fullPool.maskSig !== mKey || !boxIsFull(fullPool.maskBox)) {
         runMask(fullPool, p, null);
         fullPool.maskSig = mKey; fullPool.maskBox = FULL_BOX;
@@ -1202,7 +1214,7 @@ export function createSkinV11(gl, isWebGL2, quadBuf) {
       const wantBox = (!roiBox || boxIsFull(roiBox)) ? FULL_BOX : roiBox;
       const isZoomRoi = !boxIsFull(wantBox);
       const needPyr = !maskOnly && (p.skSmooth > 0 || p.skSoft > 0);
-      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
+      const mKey = `${sourceVer}|${maskCfg.auto ? 1 : 0}${maskCfg.off ? 'x' : ''}|${maskCfg.hue}|${maskCfg.sat}|${maskCfg.lum}|${maskCfg.lat}|${p.skFuzz}|${p.skFeath}`;
       const pKey = `${sourceVer}.${healVer}|${p.skThr}|${p.skSize}`;
       const sKey = `${mKey}|${needPyr ? pKey : 'nop' + healVer}|${p.skSmooth}|${p.skFine}|${p.skMed}|${p.skLarge}|${p.skOpac}`;
       const eKey = `${sKey}|${p.skUseMask}|${p.skSharp}|${p.skSoft}|${p.skWarm}|${p.skTint}|${p.skBright}|${p.skWhite}|${p.skCont}`;

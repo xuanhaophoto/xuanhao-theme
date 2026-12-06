@@ -1,5 +1,28 @@
 # Theme WordPress "Xuân Hào"
 
+## BÀN GIAO 6.12 (đêm) — /chinh-anh/ tab Làn da: bảng Vùng chọn da kiểu Portraiture + bật/tắt đồng bộ
+
+Đọc mục này TRƯỚC. Anh rất khó tính về giao diện: làm nút/thanh mới phải MỞ MỘT NÚT TƯƠNG TỰ ĐÃ CÓ để làm theo (nút Xoá khuyết điểm là mẫu), chữ tiếng Việt hết (không AUTOMASK/Hue…), không dấu sao, font Manrope.
+
+- **Mục "Vùng chọn da"** (`data-sec="skmask"`, mục gập/mở trong Làm đẹp da; mã `buildSkin()` trong `src/chinh-anh.js`, HTML `templates/chinh-anh.php`): nút "Tự chọn vùng da: Bật/Tắt" (auto↔tay) · "Dùng vùng chọn: Bật/Tắt" (tắt = mặt nạ = 1 toàn ảnh, cờ `off` trong maskCfg + uniform `uMaskOff` trong `core/skinV11.js`; khoá hết thanh/nút bên dưới) · Làm mềm biên / Độ phủ vùng da / Độ chuyển màu · 4 nút: Trắng đen (showMask 1), Phủ trắng (showMask 2, phủ TRẮNG chỗ KHÔNG chọn, giống Portraiture), Chấm da, Chấm thêm (`ed.pickSkin`) · 4 thanh Tông màu da/Độ đậm màu/Độ sáng/Dung sai màu (`input[data-mk]`, ghi vào maskCfg, kéo là tắt tự chọn).
+- **Bốn thanh màu da tự nhảy theo ảnh** (như Portraiture): `setMaskCfg` luôn đo lại khi auto; Dung sai (lat) giờ TỰ ĐO từ độ loang màu da (70–100, `analyzePhotoSkinStats`) → mặt nạ tự động lệch nhẹ so với bản trước (anh đã đồng ý). Thuật toán chọn da gốc KHÔNG đổi ngoài chỗ này.
+- **Nút "Bật/Tắt làm đẹp da"** (`.ce-skinauto`) giờ là nút bật tắt giống Xoá khuyết điểm (tím, "Tắt làm đẹp da" khi đang bật). Chưa bật: mọi thanh/nút bên dưới trong Làm đẹp da KHOÁ + mờ, thanh Vùng chọn về 0; bật = số thật (SKIN_V11_SWEET_SPOT, bốn thanh màu hiện số đo); tắt = hiệu ứng da về 0. Cờ `skinForce` (vừa bấm Bật) + `skinIsOn()`; `skSync.f` vẽ lại bảng.
+- **Tab Xoá khuyết điểm**: nút "Cọ xoá tay" và thanh "Cỡ cọ" cũng khoá khi chưa bật (`sync` trong khối blemish).
+- **Thông báo (toast)**: bỏ dấu sao, đệm 11/22px, `say()` ngắt dòng thêm ở "/" và khoảng trắng khi dòng > 46 chữ → không tràn ô.
+- **Ghép ảnh**: thanh mới "Cỡ núm kéo" (`#ce-co-knob`, mặc định 0,55) cho núm tròn của đường chia trước/sau (anh chê núm to). Chưa thử kéo trên ảnh ghép thật.
+- **CHƯA thử**: Hoàn tác sau khi bật/tắt làm đẹp da; mở lại ảnh đã chỉnh dở; điện thoại thật; so mặt nạ với Portraiture trên ảnh tóc đỏ gốc (em không có ảnh; anh chụp số 4 thanh + nút Phủ trắng gửi để so; mớ tóc đỏ ở mái em nghi vẫn bị chọn dính hơn bên họ).
+- Còn mở từ trước: tab Màu sắc/HSL "khác khi bấm Miracle" (chưa tái hiện, chờ anh mô tả); mục tiêu mượt gấp 10 (Miracle ~7s, xoá khuyết điểm ~5s).
+
+## BÀN GIAO 6.12 (tối) — làm nét USM, khuyết điểm không mất khi chuyển ảnh, AI tách vùng da
+
+> **6.12 (khuya) — Bảng "Vùng chọn da" kiểu Portraiture đã khôi phục** (tab Làn da → Làm đẹp da, sau "Độ phủ vùng da"): AUTOMASK (bật/tắt tự động) · Bật vùng chọn (= skUseMask 0/mức cũ) · Làm mềm biên (skFeath) · Độ phủ (skOpac) · Độ chuyển màu (skFuzz) · "Xem & Chấm da": mặt nạ trắng đen (showMask 1), phủ hồng (2), Chấm da, Chấm da + (nới dung sai +12) → `ed.pickSkin`. Tắt AUTOMASK hiện 4 thanh tay Hue/Sat/Lum/Latitude (`input[data-mk]`, ghi vào maskCfg). KHÔNG đổi thuật toán mặt nạ. Mã: `buildSkin()` trong src/chinh-anh.js, CSS cuối chinh-anh.css. Đã thử trên dev: B/W, chấm da, thanh tay chạy, không lỗi console. Chưa commit/chưa lên host.
+- **Làm nét (tab Chi tiết)** viết lại thành Unsharp Mask độc lập tab Làn da: `sharp` (Số lượng) + `sharpR` (Bán kính) + `sharpT` (Ngưỡng) trong `core/photoeditor.js` (shader) và `templates/chinh-anh.php`. Trước đây bị giảm theo độ mịn da nên kéo Tổng độ mịn lên là mất tác dụng.
+- **Khuyết điểm mất khi chuyển ảnh qua lại**: `setHeals(list, force)` bỏ qua khi danh sách không đổi, nên kết quả về sau không được trộn. `setAutoResult` giờ tự trộn lại. Chuyển ảnh: `decodedCache` (3 ảnh) trong `load()`, bảng "Đang mở ảnh" chỉ hiện sau 0,35s nếu ảnh đã đọc rồi (`showItem` trong `chinh-anh.js`).
+- **Mặt nạ da: ĐÃ THỬ AI tách vùng + bảo vệ mắt/mày/môi rồi GỠ BỎ ngay (anh chê: chừa lỗ ở mày, mi, môi — đổi nhiệt màu là lộ lỗi). Thuật toán dò da gốc (kiểu Imagenomic Portraiture) GIỮ NGUYÊN, TUYỆT ĐỐI KHÔNG đụng/thêm chặn vùng vào mặt nạ nữa.** Vẫn còn việc phông nền/tóc cùng tông da bị lan mặt nạ — nếu làm thì hỏi anh trước, đề xuất cách khác.
+- **Trả vân lỗ chân lông** (`poreBack` trong shader ghép dải của `core/skinV11.js`): phần sáng của dải mịn bị bớt được trả lại một phần với biên độ nhỏ (tanh ±0.034, hệ số 0.62); mụn/lồi lõm biên độ lớn không được trả. Đo má ảnh cô tóc đỏ: giữ 80% chi tiết (trước 75%). Chỉnh hệ số 0.62 nếu muốn nhiều/ít vân hơn.
+- **Local**: `Mo-Local-Site.ps1` giờ kiểm site chạy thật (HTTP) chứ không chỉ có mysqld, và mở Local tách khỏi cửa sổ PowerShell (WMI).
+- Việc tiếp: cặp ảnh gốc/anh đã chỉnh của anh để chỉnh độ giữ lỗ chân lông (mẫu: ảnh bìa tạp chí găng tay đỏ, ảnh cô tóc đỏ). Đưa thuật toán mụn `gu-miracle/thu-mun` vào web.
+
 ## BÀN GIAO 6.12: game thêm màn và phép (đã lên host host-2026-12-06-0017)
 
 - Chém + chọn phép: 5 chặng x 4 đợt + 5 trùm (30/45/60/80/100 nhát), `STAGES` trong `chem-run.js`; 24 phép (đợt đầu thêm meteor, vortex, chain, rich, fever, hammer, slow, net; đợt sau thêm echo, beam, rain, feather, wind, titan, chest, revive).
