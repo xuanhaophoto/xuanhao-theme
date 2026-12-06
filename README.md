@@ -34,7 +34,7 @@
 
 ## GHI CHÚ BÀN GIAO — ĐỌC MỤC NÀY TRƯỚC (cập nhật 6.12, cuối ngày)
 
-**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-05-2324` (commit 07cbc67, thêm game /game/ — xem mục ngay dưới). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
+**Trạng thái:** web thật = máy = git. Bản trên host: `host-2026-12-06-1123` (commit 0e4c615: bảo vệ nhẹ Miracle Glow — xem mục "đêm 9" ngay dưới; trước đó là game /game/ và SEO). Không còn việc dở dang. Đã kiểm trên xuanhaophoto.com (trang chính 200, đủ file); **chưa thử trên iPhone thật** đợt này.
 
 **Chạy máy:** mở app Local → Start site "xuanhao" → preview `xuanhao-wp-dev` (hoặc `npm run dev`) → http://localhost:5174. App chỉnh ảnh `/chinh-anh/`, trang giới thiệu `/miracle-glow/`.
 
@@ -59,12 +59,14 @@
 
 ---
 
-## BÀN GIAO 6.12 (đêm 9) — bảo vệ nhẹ Miracle Glow (CHƯA lên host)
+## BÀN GIAO 6.12 (đêm 9) — bảo vệ nhẹ Miracle Glow (ĐÃ LÊN HOST host-2026-12-06-1123)
 
 - `src/core/guard.js`: app chỉ chạy ở xuanhaophoto.com / www / máy nhà (localhost, *.local, 192.168.x, 10.x). Tên miền khác: hiện thông báo "bản sao không chính thức", dừng app, khoá nút tải ảnh (`download`, `saveLink` trong `chinh-anh.js`). In dấu bản quyền ở Console.
 - `vite.config.js`: plugin `copyrightBanner` chèn dòng bản quyền đầu mọi file JS khi build.
 - Đây chỉ là mức nhẹ (lọc người chép vội + để lại dấu vết); người giỏi/AI vẫn gỡ được. Mức mạnh (đưa lõi lên máy chủ) chưa làm vì app miễn phí.
-- Đã thử: logic khoá với 10 tên miền (đúng/sai), build chạy, banner có ở 36/38 file JS, file chinh-anh nặng thêm ~1KB. CHƯA thử app trong trình duyệt thật sau khi thêm khoá (LocalWP đang tắt lúc làm).
+- Đã thử: logic khoá với 10 tên miền (đúng/sai), build chạy, banner có ở 36/38 file JS, file chinh-anh nặng thêm ~1KB. Sau khi up: đã mở xuanhaophoto.com/chinh-anh/ bằng Chrome, app chạy, không hiện thông báo khoá, 0 lỗi; host không có file .map, không còn ghi chú trong JS. Chưa thử tên miền lạ trong trình duyệt thật và chưa thử iPhone.
+- Chưa làm (anh chưa bảo): watermark tuỳ chọn trên ảnh xuất ra; làm rối shader (lợi nhỏ, rủi ro lỗi hiển thị).
+- Ảnh đăng mạng (làm 6.12, KHÔNG nằm trong repo, ở Downloads): `miracle-glow-truoc-sau.jpg` (ảnh trước/sau + logo thật), `miracle-glow-bia-tiktok.jpg` (bìa 1080×1920). Logo lấy bằng cách chụp thẳng h1 trang `/miracle-glow/` nền trong suốt (logo "Glow" pha lê + đá 3D, KHÔNG phải bản vàng-hồng cũ `.mg-g` trong chinh-anh.css đầu file). Status Facebook/TikTok đã chốt giọng khiêm tốn, không nêu số năm làm nghề.
 
 ## BÀN GIAO 6.12 (đêm 8) — mục Bộ đá ở /miracle-glow/ có chuyển động khi cuộn tới (đã lên host host-2026-12-05-1802)
 
