@@ -1,6 +1,6 @@
 # Theme WordPress "Xuân Hào"
 
-## BÀN GIAO 6.12 (đêm) — /chinh-anh/ tab Làn da: bảng Vùng chọn da kiểu Portraiture + bật/tắt đồng bộ
+## BÀN GIAO 6.12 (đêm) — ĐÃ LÊN HOST tag host-2026-12-06-2202 (commit 60d3aad) — /chinh-anh/ tab Làn da: bảng Vùng chọn da kiểu Portraiture + bật/tắt đồng bộ
 
 Đọc mục này TRƯỚC. Anh rất khó tính về giao diện: làm nút/thanh mới phải MỞ MỘT NÚT TƯƠNG TỰ ĐÃ CÓ để làm theo (nút Xoá khuyết điểm là mẫu), chữ tiếng Việt hết (không AUTOMASK/Hue…), không dấu sao, font Manrope.
 
